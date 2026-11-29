@@ -707,6 +707,7 @@ dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 .sheet .skpn{position:relative}
 .sheet .skpg{position:absolute;right:14px;bottom:8px;font-size:11px;font-weight:700;color:#555}
 .sheet .skpn:nth-child(3), .sheet .skpn:nth-child(4){transform:rotate(180deg)}
+.sheet.recht .skpn:nth-child(3), .sheet.recht .skpn:nth-child(4), #printsheet.recht .skpn:nth-child(3), #printsheet.recht .skpn:nth-child(4){transform:none!important}
 .sheet.ovz{display:block;height:auto;background:none}
 .ovpage{box-sizing:border-box;width:793px;height:1120px;margin:0 0 10px;padding:30px 30px 34px;background:#fff;color:#111;columns:4;column-gap:16px;column-fill:auto;overflow:hidden;line-height:1.22}
 .ovpage h1{column-span:all;font-size:1.55em;margin:0 0 .55em} .ovpage h1 span{font-weight:400;font-size:.8em;margin-left:.6em}
@@ -12441,11 +12442,14 @@ function renderCardView(){
   document.querySelectorAll('#cvtabs button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.cv===cvMode)));
   const named = !!(state.sk && String(state.sk.n1 || '').trim() && String(state.sk.n2 || '').trim());
   $('cvprint').disabled = !named; $('cvpdf').disabled = !named;
-  $('cvhint').textContent = (cvMode==='kaart' ? 'Eén A4 om aan je tegenstanders te geven. Vouw hem twee keer dubbel, dan staan je namen op de voorkant.' : cvMode==='plat' ? 'Voor jezelf: alle afspraken van je kaart met de antwoorden, vervolgbiedingen en toelichting, zonder voorbeeldhanden. Eén A4 dubbelzijdig; een volle kaart heeft meer kantjes nodig.' : (state.bookEx!==false ? 'Alles van je systeemkaart uitgeschreven, met bij elk onderdeel een uitgewerkte hand. Meerdere pagina’s.' : 'Alles van je systeemkaart uitgeschreven, alleen de regels. Meerdere pagina’s.'))+(named ? '' : ' Vul eerst beide namen in om te kunnen afdrukken; het NBB-nummer mag leeg blijven.');
+  $('cvhint').textContent = (cvMode==='kaart' ? (state.skRecht===true ? 'Dezelfde kaart, maar alles rechtop en in leesvolgorde. Handig om op het scherm te lezen of in vieren te snijden; vouwen kan dan niet.' : 'Eén A4 om aan je tegenstanders te geven. Vouw hem twee keer dubbel, dan staan je namen op de voorkant.') : cvMode==='plat' ? 'Voor jezelf: alle afspraken van je kaart met de antwoorden, vervolgbiedingen en toelichting, zonder voorbeeldhanden. Eén A4 dubbelzijdig; een volle kaart heeft meer kantjes nodig.' : (state.bookEx!==false ? 'Alles van je systeemkaart uitgeschreven, met bij elk onderdeel een uitgewerkte hand. Meerdere pagina’s.' : 'Alles van je systeemkaart uitgeschreven, alleen de regels. Meerdere pagina’s.'))+(named ? '' : ' Vul eerst beide namen in om te kunnen afdrukken; het NBB-nummer mag leeg blijven.');
   $('cvscale').hidden = cvMode==='boek'; $('cvbook').hidden = cvMode!=='boek';
   const withEx = state.bookEx!==false;                                // het handboek met of zonder voorbeeldhanden
-  $('cvex').hidden = cvMode!=='boek';
-  chips($('cvex'), {'ja':'Met voorbeelden', 'nee':'Zonder voorbeelden'}, withEx ? 'ja' : 'nee', 'v');
+  const recht = state.skRecht===true;                               // v438: de vouwkaart ook rechtop, niets gedraaid
+  $('cvex').hidden = cvMode==='plat';
+  if(cvMode==='kaart') chips($('cvex'), {'vouw':'Om te vouwen', 'recht':'Alles rechtop'}, recht ? 'recht' : 'vouw', 'v');
+  else chips($('cvex'), {'ja':'Met voorbeelden', 'nee':'Zonder voorbeelden'}, withEx ? 'ja' : 'nee', 'v');
+  $('cvsheet').classList.toggle('recht', cvMode==='kaart' && recht); $('printsheet').classList.toggle('recht', cvMode==='kaart' && recht);
   $('cvbook').classList.toggle('noex', !withEx); $('printbook').classList.toggle('noex', !withEx);
   if(cvMode==='boek'){
     if(!bookCache) bookCache = bookHTML();
@@ -12465,7 +12469,7 @@ function renderCardView(){
     $('cvscale').style.height = Math.round(n*1130*s0)+'px';
     return;
   }
-  const h = cardSheetHTML();
+  const h = cardSheetHTML(recht);
   $('cvsheet').innerHTML = h; $('printsheet').innerHTML = h;
   const w = $('cvscale').clientWidth, s = w ? Math.min(1, w/794) : 1;      // de kaart past in de breedte van het scherm
   $('cvsheet').style.transform = 'scale('+s+')';
@@ -12515,7 +12519,7 @@ $('cvpdf').addEventListener('click', ()=>{
   cardPrint();
 });
 window.addEventListener('afterprint', ()=>{ document.body.classList.remove('pr-card','pr-book'); if(cvTitle!==null){ document.title = cvTitle; cvTitle = null; } });
-$('cvex').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.bookEx = b.dataset.v==='ja'; save(); renderCardView(); });
+$('cvex').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; if(cvMode==='kaart') state.skRecht = b.dataset.v==='recht'; else state.bookEx = b.dataset.v==='ja'; save(); renderCardView(); });
 $('cvtabs').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; cvMode = b.dataset.cv; renderCardView(); $('cvbody').scrollTop = 0; });
 window.addEventListener('resize', ()=>{ if($('cardview').open) renderCardView(); });
 // ---------- Resultaten: waar ben je goed in en waar niet ----------
