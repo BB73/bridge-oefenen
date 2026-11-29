@@ -1915,6 +1915,16 @@ html.klas #game.bidmode > #gstatus{position:absolute!important;right:calc(2% + 3
 
 html[data-nt2c="vervalt"] .nt2c-g{display:none} html:not([data-nt2c="vervalt"]) .nt2c-v{display:none}
 .nt2cq .homebtn{margin:.45rem 0;padding:.7rem .9rem} .nt2cq .homebtn b{font-size:1.15rem}
+/* v429: op de laptop maakt de biedbox na je antwoord plaats voor de uitleg */
+html.klas main.table:has(#feedback:not([hidden])) #box.grid7{display:none!important}
+/* v428: vraag je partner */
+.pvbtn{float:right;margin:-.1rem 0 .2rem .4rem;font:600 .85rem/1 var(--body, inherit);padding:.45rem .7rem;border-radius:999px;border:1.5px solid #1D3557;background:#1D3557;color:#fff;cursor:pointer}
+.pban{display:block;background:#1D3557;color:#fff;border-radius:10px;padding:.4rem .7rem;margin:0 0 .35rem;font-size:.9rem;line-height:1.3;font-weight:400}.pban b{display:block;font-size:1rem}
+.pvres{clear:both;border:1.5px solid #1D3557;border-radius:10px;background:#fff;color:#141C26;padding:.45rem .6rem;margin:0 0 .45rem;font-size:.95rem}
+.pvres .pvrow{display:flex;gap:.3rem .9rem;flex-wrap:wrap;margin-bottom:.3rem}.pvres .pvrow span b{font-weight:700}
+.pvres input{width:100%;font:inherit;padding:.4rem .6rem;border:1.5px solid #C3CAD3;border-radius:8px;margin:0 0 .35rem;background:#fff;color:#141C26}
+.pvres button{width:100%;font:700 .95rem var(--body, inherit);padding:.55rem .4rem;border-radius:8px;border:1.5px solid #1D3557;background:#1D3557;color:#fff;cursor:pointer}
+.pvq input{width:100%;font:inherit;padding:.55rem .7rem;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 /* v422: rustiger kleuren — marineblauw accent, witte tegels en biedkaartjes, geen pastel */
 :root{--bg:#E4E8ED;--panel:#EDF0F3;--line:#C3CAD3;--felt:#1D3557;--good:#1D6A4B;--muted:#52606D;--ink:#141C26}
 .bid.d-C,.bid.d-D,.bid.d-H,.bid.d-S,.bid.d-N{background:var(--surface)!important;border-color:var(--line)!important}
@@ -9643,7 +9653,7 @@ function renderAuction(done){
   // De tafel van bovenaf: elk bod ligt voor de speler die het deed. Stoelen: 0 = West, 1 = Noord, 2 = Oost, 3 = Zuid (jij).
   const a = q.auction, seats = [[],[],[],[]];
   const full = done ? a.calls.concat([q.answer]) : a.calls, al = alertSet(full, q.conv), now = Date.now();
-  try{ if(q.d && (q.d.c2x || q.conv==='rubensohl') && a.calls[0]==='1N') al.delete(1); }catch(e){}      // het volgbod staat in de vraag zelf beschreven: geen alert van een andere conventie erop
+  try{ if(q.d && (q.d.c2x || q.conv==='rubensohl' || q.conv==='ntnat') && a.calls[0]==='1N') al.delete(1); }catch(e){}      // het volgbod staat in de vraag zelf beschreven: geen alert van een andere conventie erop
   if(!q._alertT) q._alertT = {};
   // de alertkaart blijft liggen tot jij geboden hebt; wat het bod betekent staat onder de tafel
   const myLast = a.calls.map((b,i)=>(a.start+i)%4===3 ? i : -1).filter(i=>i>=0).pop(), alOn = i => !done && al.has(i) && (a.start+i)%4!==3 && (myLast===undefined || i>myLast);
@@ -10152,6 +10162,7 @@ function answer(bid){
   const pickC = q.choices && !ok ? q.choices.find(c=>c.id===bid) : null;
   if(!ok && !q.isTest) $('verdict').insertAdjacentHTML('afterbegin', '<button class="bzbtn" id="bzopen" type="button">Niet mee eens?</button>');
   BZ.q = q; BZ.bid = bid;
+  try{ pvAfter(ok, bid); }catch(e){}
   $('why').innerHTML = (pickC && pickC.tip ? '<span class="acetip"><b>Niet meteen je aas.</b> '+pickC.tip+'</span>' : '')+explain(q)+(ok ? '' : varNote(q.conv))+learnMsg+trMsg(q.conv);
   if(q.partner){
     $('partnerlabel').textContent = 'Hand van partner (Noord), '+q.partner.hcp+' punten';
@@ -14595,6 +14606,55 @@ openMenu();
 if(Array.isArray(state.navAfter)){ nav = state.navAfter; delete state.navAfter; save(); renderModes(); }
 let CONFIRM_FN = null;
 let CONFIRM_NO = null;
+// ===== v428: vraag je partner. De situatie van vóór je antwoord gaat als link naar je partner; hij antwoordt eerst zelf en ziet dan jullie antwoorden naast elkaar =====
+const PV = {cur:null, done:false};
+const pvB64 = t => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const pvUn = t => decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/'))));
+function pvTxt(b){ if(b==='pas' || b==='X' || b==='XX') return b==='pas' ? 'pas' : b; const d = document.createElement('i'); d.innerHTML = /^[1-7][SHDCN]$/.test(String(b)) ? bidHTML(b) : (/^[SHDC]/.test(String(b)) ? cardHTML(b) : esc(String(b))); return d.textContent.replace(/︎/g, '').trim(); }
+function pvAns(x, b){ if(x.choices){ const c = x.choices.find(c=>c.id===b); if(c){ const d = document.createElement('i'); d.innerHTML = c.text || c.label || String(b); return d.textContent.trim(); } } return pvTxt(b); }
+function pvAfter(ok, bid){
+  if(PV.cur && PV.cur.q===q && !PV.done){ PV.done = true; pvPanel(bid); return; }      // jij bent de partner die antwoordt
+  if(ok || q.isTest || frisOn()) return;
+  $('verdict').insertAdjacentHTML('afterbegin', '<button class="pvbtn" id="pvopen" type="button">Vraag je partner</button>');
+}
+function pvOpen(){
+  const x = BZ.q, bid = BZ.bid; if(!x) return;
+  askConfirm('Vraag je partner', '<div class="pvq"><p>Je partner krijgt dezelfde hand en dezelfde vraag, zonder antwoord. Na zijn eigen keuze ziet hij jouw antwoord en dat van de app.</p><p class="lbl">Jouw vraag erbij</p><input id="pvnote" maxlength="140" value="Wat zou jij hier doen?"></div>', 'Deel via WhatsApp', ()=>{
+    const note = ($('pvnote') ? $('pvnote').value : '').trim().slice(0, 140);
+    let qq; try{ qq = JSON.parse(JSON.stringify(x)); delete qq.isRep; delete qq.isHerk; }catch(e){ return; }
+    const url = APP_URL+'#pv='+pvB64(JSON.stringify({q:qq, by:(typeof ACC!=='undefined' && ACC.name) || '', bid:String(bid), note}));
+    try{ gcEvent('partnervraag'); }catch(e){}
+    window.open('https://wa.me/?text='+encodeURIComponent((note || 'Wat zou jij hier doen?')+'\n'+url), '_blank');
+  }, 'Annuleren');
+}
+document.addEventListener('click', e=>{ if(e.target.closest('#pvopen')) pvOpen(); const s = e.target.closest('#pvsend'); if(s){ const P = PV.cur, r = ($('pvreact') ? $('pvreact').value : '').trim();
+  const t = 'Mijn antwoord op jouw vraag: '+pvAns(P.q, PV.mine)+'.'+(r ? ' '+r : '')+'\n(Jij: '+pvAns(P.q, P.bid)+' · de app: '+pvAns(P.q, P.q.answer)+')';
+  window.open('https://wa.me/?text='+encodeURIComponent(t), '_blank'); } });
+function pvPanel(bid){ const P = PV.cur; PV.mine = bid; const who = P.by ? esc(P.by) : 'Je partner';
+  $('feedback').insertAdjacentHTML('afterbegin', '<div class="pvres"><div class="pvrow"><span>'+who+': <b>'+esc(pvAns(P.q, P.bid))+'</b></span><span>Jij: <b>'+esc(pvAns(P.q, bid))+'</b></span><span>De app: <b>'+esc(pvAns(P.q, P.q.answer))+'</b></span></div><input id="pvreact" maxlength="200" placeholder="Reactie voor '+who.toLowerCase().replace(/^je partner$/, 'je partner')+' (mag leeg blijven)"><button id="pvsend" type="button">Stuur terug via WhatsApp</button></div>'); }
+function pvShow(P){
+  const sv = {conv:state.conv, h:herkOn, c:chOn, r:repPick, fr:(FQ ? FQ.run : null)};
+  document.querySelectorAll('dialog[open]').forEach(d=>{ try{ d.close(); }catch(e){} });
+  PV.cur = P; PV.done = false; NT2C_LATER = true;
+  try{ state.conv = P.q.conv; if(FQ) FQ.run = false; herkOn = chOn = ()=>false; repPick = ()=>P.q; next(true); }
+  finally{ if(FQ && sv.fr!=null) FQ.run = sv.fr; herkOn = sv.h; chOn = sv.c; repPick = sv.r; state.conv = sv.conv; }
+  if(q!==P.q){ PV.cur = null; return; }
+  $('prompt').insertAdjacentHTML('afterbegin', '<span class="pban"><b>'+(P.by ? esc(P.by) : 'Je partner')+' vraagt: wat zou jij hier doen?</b>'+(P.note && P.note!=='Wat zou jij hier doen?' ? '“'+esc(P.note)+'”' : '')+'</span>');
+  try{ phFitSoon(); kbAlign(); }catch(e){}
+}
+{ const a0 = answer; answer = function(bid){      // het antwoord op een partnervraag telt niet mee in je eigen cijfers
+    if(!(PV.cur && PV.cur.q===q && !PV.done)) return a0.apply(this, arguments);
+    const keep = ['stats','hist','streak','prog','mixRecent','learn'], snap = {}; keep.forEach(k=>{ snap[k] = JSON.stringify(state[k]); });
+    const r = a0.apply(this, arguments);
+    keep.forEach(k=>{ try{ if(snap[k]!==undefined) state[k] = JSON.parse(snap[k]); }catch(e){} }); save(); try{ renderScore(); }catch(e){}
+    return r; }; }
+function pvBoot(){ try{ const m = /[#&]pv=([A-Za-z0-9_-]+)/.exec(location.hash || ''); if(!m) return; const P = JSON.parse(pvUn(m[1]));
+    try{ history.replaceState(null, '', location.pathname+location.search); }catch(e){}
+    if(!P || !P.q || !P.q.conv || !P.q.me) return;
+    P.by = String(P.by || '').slice(0, 30); P.note = String(P.note || '').slice(0, 140); P.bid = String(P.bid || '');
+    setTimeout(()=>{ try{ pvShow(P); }catch(e){} }, 900); }catch(e){} }
+window.addEventListener('hashchange', pvBoot);
+pvBoot();
 // v423: na hun 2 klaveren op jullie 1SA is een bewuste keuze op de systeemkaart; wie nog niet koos, krijgt de vraag
 function nt2cTxt(hint, key){ const B = bidHTML; const one = k=>{ const wat = k==='nt2k' ? 'Na hun '+B('2C')+' als conventie op jullie 1SA' : 'Na hun echte '+B('2C')+' op jullie 1SA';
     return state[k]==='geldt' ? wat+' blijft alles gelden: het doublet neemt de plaats in van jullie '+B('2C')+'.' : state[k]==='vervalt' ? wat+' vervallen Stayman en Jacoby: een nieuwe kleur is dan echt.' : hint ? 'Nog niet gekozen.' : ''; };
