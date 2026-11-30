@@ -2004,6 +2004,23 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
 @media (max-width:999px), (max-aspect-ratio:5/4){ .dbtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem} .dbtiles.three{grid-template-columns:repeat(3,minmax(0,1fr))} .dbt{padding:.26rem .5rem;gap:0} .dbt small{-webkit-line-clamp:1;font-size:.7rem} .dbtv b{font-size:1.15rem} .dbsub{display:flex;flex-wrap:wrap;align-items:center;gap:.22rem} .dbsub .dbcs{display:contents} .dbsn{font-size:.76rem;margin-right:.15rem} .dbsn small{display:inline;margin-left:.3rem} .dbc{font-size:.7rem;padding:.12rem .38rem} .dbc i{display:none} .dbcs{gap:.22rem} .dbsubs{gap:.2rem} .dbdiag{font-size:.8rem;padding:.3rem .6rem;margin-top:.4rem} .dbchips{font-size:.78rem;margin-bottom:.35rem;flex-wrap:nowrap} .dbchips > span{display:none} .dbch{font-size:.76rem;padding:.15rem .5rem} .dbch .lg{display:none} .dbch .sh{display:inline} }
 @media (max-height:600px) and (min-width:1000px){ .pgwrap.dbon .pgk .s{display:none} .pgwrap.dbon .pgkpis{margin-bottom:5px} .dbchips{margin-bottom:.3rem} .dbtiles{gap:.35rem} .dbt{padding:.28rem .55rem!important} }
 @media (max-height:700px) and (min-width:1000px){ .dbt small{-webkit-line-clamp:1} .dbt{padding:.35rem .6rem} .dbtv b{font-size:1.2rem} .dbdiag{margin-top:.35rem;padding:.35rem .6rem;font-size:.82rem} .dbsubs{gap:.25rem} }
+/* v461: sterk en zwak */
+.swhead{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:0 0 .45rem} .swhead > b{font-size:1.02rem} .swhead .dbchips{margin:0 0 0 auto}
+.swcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.swbox{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:.4rem .65rem}
+.swbox h4{margin:.1rem 0 .25rem;font-size:.95rem} .swbox h4.up{color:#2E9E5B} .swbox h4.dn{color:#C62828}
+.swr{display:grid;grid-template-columns:minmax(0,1fr) 4.5rem 2.4rem;gap:.45rem;align-items:center;width:100%;text-align:left;font:inherit;background:none;border:0;border-top:1px solid var(--line);padding:.3rem 0;color:var(--ink);cursor:pointer}
+.swr:first-of-type{border-top:0} .swr:hover .swn{text-decoration:underline}
+.swn{font-weight:600;font-size:.9rem;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis} .swn small{display:block;font-weight:400;font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swr > b{text-align:right;font-size:.92rem} .swr > b.up{color:#2E9E5B} .swr > b.dn{color:#C62828}
+.swbar{position:relative;height:9px} .swbar::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}
+.swbar i{position:absolute;top:0;height:9px;border-radius:2px} .swbar i.up{background:#2E9E5B} .swbar i.mid{background:#C9A227} .swbar i.lo{background:#C62828}
+.swtip{margin:.3rem 0 0;font-size:.78rem;color:var(--muted)} .swempty{margin:.4rem 0}
+.swlinks{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin-top:.35rem} .swlinks .dblink{margin:0}
+@media (max-width:999px), (max-aspect-ratio:5/4){ .swcols{grid-template-columns:1fr;gap:.35rem} .swhead{flex-wrap:nowrap;margin-bottom:.35rem} .swhead .dbchips{margin:0 0 0 auto} .swr{padding:.15rem 0} .swbox{padding:.25rem .6rem} .swbox h4{margin:.05rem 0 .1rem;font-size:.9rem} .swtip{display:none} .swlinks{gap:.1rem .8rem;margin-top:.3rem} }
+.swtabs{display:flex;gap:.3rem} .swnote{font-size:.8rem;margin-left:auto}
+.swr.tr{grid-template-columns:minmax(0,1fr) 4.2rem 2.4rem} .spk{display:block;width:64px;height:18px}
+.swstrip{margin:0 0 .35rem;font-size:.85rem} .pgkn{font-size:1rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v456: kaart samenstellen met vragen */
 .wzhead{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.1rem 0 .15rem}
 .wzp{font-size:.85rem;color:var(--muted)}
@@ -13849,7 +13866,7 @@ function renderResults(){
   $('resbody').innerHTML = h;
 }
 function openResults(){
-  resTab = 'voortgang';
+  resTab = 'voortgang'; if(typeof dbV!=='undefined') dbV = null;      // v461: altijd beginnen bij sterk en zwak
   renderResults();
   const d = $('results'); if(d.showModal) d.showModal(); else d.setAttribute('open','');
   $('resbody').scrollTop = 0;
@@ -13934,8 +13951,8 @@ function dbDiag(ids){      // breed of specifiek: zit het in een hele rubriek, o
   ids.forEach(id=>{ dbSubs(id).forEach(([nm, keys, g])=>{
     const sc = keys.map(k=>({k, s:dbConv(k)})).filter(x=>x.s).map(x=>({k:x.k, p:x.s.ok/x.s.n})); if(!sc.length) return;
     const grp = dbScore(keys), low = sc.filter(x=>x.p<avg-.1);
-    if(sc.length>=2 && grp.pct<avg-.05 && low.length/sc.length>=.6) out.push({gap:avg-grp.pct, html:'<b>Breed:</b> in <b>'+nm+'</b> ('+dbName(id==='spel' ? g : id)+') scoor je op bijna alles onder je gemiddelde: '+dbPc(grp.pct)+' tegen '+dbPc(avg)+'. Oefen het als geheel.', btn:'<button class="dbgo" data-dbmix="'+keys.join(',')+'">Oefen '+nm+' ›</button>'});
-    else low.filter(x=>x.p<avg-.15).forEach(x=>out.push({gap:avg-x.p, html:'<b>Specifiek:</b> '+(sc.length>1 ? 'alleen <b>'+pgName(x.k)+'</b> blijft achter ('+dbPc(x.p)+'); de rest van '+nm+' gaat beter.' : '<b>'+pgName(x.k)+'</b> blijft achter: '+dbPc(x.p)+' tegen je gemiddelde van '+dbPc(avg)+'.'), btn:'<button class="dbgo" data-res="'+x.k+'">Oefen '+pgName(x.k)+' ›</button>'}));
+    if(sc.length>=2 && grp.pct<avg-.05 && low.length/sc.length>=.6) out.push({gap:avg-grp.pct, type:'breed', nm, keys, d:grp.pct-avg, html:'<b>Breed:</b> in <b>'+nm+'</b> ('+dbName(id==='spel' ? g : id)+') scoor je op bijna alles onder je gemiddelde: '+dbPc(grp.pct)+' tegen '+dbPc(avg)+'. Oefen het als geheel.', btn:'<button class="dbgo" data-dbmix="'+keys.join(',')+'">Oefen '+nm+' ›</button>'});
+    else low.filter(x=>x.p<avg-.15).forEach(x=>out.push({gap:avg-x.p, type:'spec', k:x.k, d:x.p-avg, html:'<b>Specifiek:</b> '+(sc.length>1 ? 'alleen <b>'+pgName(x.k)+'</b> blijft achter ('+dbPc(x.p)+'); de rest van '+nm+' gaat beter.' : '<b>'+pgName(x.k)+'</b> blijft achter: '+dbPc(x.p)+' tegen je gemiddelde van '+dbPc(avg)+'.'), btn:'<button class="dbgo" data-res="'+x.k+'">Oefen '+pgName(x.k)+' ›</button>'}));
   }); });
   return out.sort((a,b)=>b.gap-a.gap); }
 function dbChips(){ const c = state.dbCmp || 'week';
@@ -13949,7 +13966,7 @@ function dbTile(id){ const keys = dbKeys(id), s = dbScore(keys), now = s ? s.pct
 const dbBack = (to, lab) => '<button class="dbback" data-dbv="'+to+'">‹ '+lab+'</button>';
 function dbOverview(phone){ const D = dbDiag(DB_TILES);
   const anyData = DB_TILES.some(id=>dbScore(dbKeys(id)));
-  return (phone ? '<div class="dbtop">'+dbBack('', 'Mijn voortgang')+'<button class="dblink" data-dbv="week">Per week ›</button></div>' : '')+dbChips()+'<div class="dbtiles">'+DB_TILES.map(dbTile).join('')+'</div>'
+  return '<div class="dbtop">'+dbBack('', 'Sterk en zwak')+'<button class="dblink" data-dbv="week">Per week ›</button></div>'+dbChips()+'<div class="dbtiles">'+DB_TILES.map(dbTile).join('')+'</div>'
     + '<div class="dbdiag"><b class="dbh">Waar zit het?</b>'+(!anyData ? '<p class="mut">Vanaf 5 vragen per afspraak zie je hier waar je het meest kunt winnen.</p>' : D.length ? D.slice(0, phone || innerHeight<700 ? 1 : 2).map(x=>'<p>'+x.html+' '+x.btn+'</p>').join('') : '<p>Er springt niets uit: je scoort overal ongeveer even goed. Tik een onderdeel aan om dieper te kijken.</p>')+'</div>'
     + (state.dbCmp==='gem' && !BENCH ? '<p class="mut dbnote">Het gemiddelde van alle spelers is nog niet beschikbaar.</p>' : '');
 }
@@ -13958,7 +13975,7 @@ function dbCell(k){ const s = dbConv(k), p = s ? s.ok/s.n : null, ref = dbRef([k
   return '<button class="dbc '+dbCol(p)+'" data-res="'+k+'" title="'+pgName(k)+'"><span>'+(DB_SHORT[k] || pgName(k))+'</span><b>'+(p==null ? 'nog niet' : dbPc(p))+'</b>'+(p!=null && ref!=null && (state.dbCmp||'week')!=='niv' && Math.round(100*(p-ref)) ? '<i class="'+(p>ref ? 'up' : 'dn')+'">'+(p>ref ? '▲' : '▼')+'</i>' : '')+'</button>'; }
 function dbDetail(id, phone){
   const top = DB_SPEL.includes(id) ? 'spel' : '', keys = dbKeys(id), s = dbScore(keys);
-  let h = dbBack(top || (phone ? 'db' : ''), top ? 'Spelen' : 'Alle onderdelen')+'<div class="dbhead"><b>'+dbName(id)+'</b> '+(s ? dbPc(s.pct) : '')+dbDelta(s ? s.pct : null, dbRef(keys))+(phone ? '' : dbChips())+'</div>';
+  let h = dbBack(top || 'db', top ? 'Spelen' : 'Alle onderdelen')+'<div class="dbhead"><b>'+dbName(id)+'</b> '+(s ? dbPc(s.pct) : '')+dbDelta(s ? s.pct : null, dbRef(keys))+(phone ? '' : dbChips())+'</div>';
   if(id==='spel') h += '<div class="dbtiles three">'+DB_SPEL.map(dbTile).join('')+'</div>';
   else{ const onCard = k => !BIDDABLE.includes(k) || k==='openen' || state.card.includes(k) || (pg().k[k] || []).length;
     h += '<div class="dbsubs">'+dbSubs(id).map(([nm, ks])=>{ const v = ks.filter(onCard); if(!v.length) return ''; const g = dbScore(v);
@@ -13966,6 +13983,68 @@ function dbDetail(id, phone){
   const D = dbDiag([id]);
   h += '<div class="dbdiag"><b class="dbh">Waar zit het?</b>'+(D.length ? D.slice(0, 1).map(x=>'<p>'+x.html+' '+x.btn+'</p>').join('') : '<p class="mut">'+(s ? 'Hier springt niets uit. Tik een afspraak aan om die te oefenen.' : 'Tik een afspraak aan om te beginnen.')+'</p>')+'</div>';
   return h; }
+// v461: de entree. Eerst je relatief sterke en zwakke punten, tegenover je eigen gemiddelde of andere spelers
+function dbWhere(k){ for(const id of DB_TILES){ for(const [nm, keys, g] of dbSubs(id)){ if(keys.includes(k)) return {tile:id, sub:nm, grp:g}; } } return {}; }
+function dbSW(phone, tabs){
+  const rel = state.dbRel==='ander' ? 'ander' : 'eigen'; if(rel==='ander') dbLoadBench();
+  const keys = [...new Set([].concat(...DB_TILES.map(dbKeys)))], all = dbScore(keys);
+  const sc = keys.map(k=>({k, s:dbConv(k)})).filter(x=>x.s).map(x=>({k:x.k, p:x.s.ok/x.s.n}));
+  const ref = k => rel==='eigen' ? (all ? all.pct : null) : (BENCH && BENCH.c && BENCH.c[usKey(k)] && BENCH.c[usKey(k)].u>=3 ? BENCH.c[usKey(k)].p/100 : null);
+  const items = sc.map(x=>({k:x.k, p:x.p, r:ref(x.k)})).filter(x=>x.r!=null).map(x=>Object.assign(x, {d:x.p-x.r}));
+  const tag = (k, extra) => { const w = dbWhere(k); return (extra ? extra+' · ' : '')+(w.tile==='spel' ? 'Spelen · '+(w.sub || '').toLowerCase() : dbName(w.tile || '')); };
+  const bar = d => { const w = Math.min(50, Math.round(Math.abs(d)*100)); return '<span class="swbar"><i class="'+(d>=0 ? 'up' : d<=-.15 ? 'lo' : 'mid')+'" style="'+(d>=0 ? 'left' : 'right')+':50%;width:'+w+'%"></i></span>'; };
+  const row = (attr, nm, sub, d) => '<button class="swr" '+attr+'><span class="swn">'+nm+'<small>'+sub+'</small></span>'+bar(d)+'<b class="'+(d>=0 ? 'up' : 'dn')+'">'+(d>=0 ? '+' : '−')+Math.round(Math.abs(d)*100)+'</b></button>';
+  const n = phone || innerHeight<760 ? 3 : 4;
+  const strong = items.filter(x=>x.d>0.02).sort((a,b)=>b.d-a.d).slice(0, n);
+  let weak = [];
+  if(rel==='eigen'){ const D = dbDiag(DB_TILES);
+    D.forEach(x=>{ if(weak.length>=n) return; if(x.type==='breed') weak.push(row('data-dbmix="'+x.keys.join(',')+'"', x.nm, 'Breed · de hele subcategorie', x.d)); else if(!weak.some(w=>w.includes('data-res="'+x.k+'"'))) weak.push(row('data-res="'+x.k+'"', pgName(x.k), tag(x.k, 'Specifiek'), x.d)); });
+    items.filter(x=>x.d<-0.02).sort((a,b)=>a.d-b.d).forEach(x=>{ if(weak.length<n && !weak.some(w=>w.includes('data-res="'+x.k+'"')) && !D.some(y=>y.type==='breed' && y.keys.includes(x.k))) weak.push(row('data-res="'+x.k+'"', pgName(x.k), tag(x.k), x.d)); }); }
+  else items.filter(x=>x.d<-0.02).sort((a,b)=>a.d-b.d).slice(0, n).forEach(x=>weak.push(row('data-res="'+x.k+'"', pgName(x.k), tag(x.k), x.d)));
+  const chips = '<div class="dbchips"><span>Ten opzichte van</span>'+[['eigen','Mijn gemiddelde','Mijn gem.'],['ander','Andere spelers','Anderen']].map(([v,l,s])=>'<button class="dbch'+(rel===v ? ' on' : '')+'" data-dbrel="'+v+'"><span class="lg">'+l+'</span><span class="sh">'+s+'</span></button>').join('')+'</div>';
+  const empty = !sc.length ? 'Oefen eerst een paar onderdelen: vanaf 5 vragen per afspraak zie je hier waar je sterk bent en waar je het meest wint.'
+    : rel==='ander' && !items.length ? 'Het gemiddelde van andere spelers is er nog niet, of niet voor wat jij oefent.' : '';
+  return '<div class="swhead">'+(tabs || '<b>'+(all ? dbPc(all.pct)+' goed' : 'Sterk en zwak')+'</b>')+chips+'</div>'
+    + (empty ? '<p class="mut swempty">'+empty+'</p>' : '<div class="swcols"><div class="swbox"><h4 class="up">Hier ben je sterk</h4>'+(strong.map(x=>row('data-res="'+x.k+'"', pgName(x.k), tag(x.k), x.d)).join('') || '<p class="mut">Nog niets dat boven je gemiddelde uitsteekt.</p>')+'</div>'
+      + '<div class="swbox"><h4 class="dn">Hier win je het meest</h4>'+(weak.join('') || '<p class="mut">Niets dat duidelijk achterblijft. Mooi!</p>')+'</div></div><p class="swtip">Tik op een regel om meteen te oefenen.</p>')
+    + dbLinks(phone);
+}
+// v461: stijgers en dalers, en wat je altijd vooruit brengt: ervaring, dagen op rij, DDS en je beste onderdeel
+function dbSpark(a, col){ const pts = []; const L = a.slice(-40); for(let i=0;i+5<=L.length;i+=5){ const b = L.slice(i, i+5); pts.push(b.reduce((x,y)=>x+y,0)/5); }
+  if(pts.length<2) return '<span class="spk"></span>'; const W = 64, H = 18, x = i => 2 + i*(W-4)/(pts.length-1), y = v => H-2 - v*(H-4);
+  return '<svg class="spk" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><polyline points="'+pts.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/></svg>'; }
+function dbMoves(){ const p = pg(), dk = p.dk || {}, out = [];
+  const win = (k, from, to) => { let n = 0, ok = 0; for(let i=from;i<=to;i++){ const x = (dk[pgDay(pgAgo(i))] || {})[k]; if(x){ n += x[0]; ok += x[1]; } } return n>=5 ? ok/n : null; };
+  [...new Set([].concat(...DB_TILES.map(dbKeys)))].forEach(k=>{ const a = p.k[k] || []; if(a.length<10) return;
+    let now = win(k, 0, 6), was = win(k, 7, 13), lab = '';
+    if(now==null || was==null){ if(a.length<20) return; const l = a.slice(-10), o = a.slice(-20, -10); now = l.reduce((x,y)=>x+y,0)/10; was = o.reduce((x,y)=>x+y,0)/10; lab = ' · recent'; }
+    out.push({k, now, was, d:now-was, lab, a}); });
+  return out; }
+function dbTrend(phone){ const M = dbMoves(), n = phone || innerHeight<760 ? 3 : 4;
+  const row = (x, up) => '<button class="swr tr" data-res="'+x.k+'"><span class="swn">'+pgName(x.k)+'<small>van '+dbPc(x.was)+' naar '+dbPc(x.now)+x.lab+'</small></span>'+dbSpark(x.a, up ? '#2E9E5B' : '#C62828')+'<b class="'+(up ? 'up' : 'dn')+'">'+(up ? '+' : '−')+Math.round(Math.abs(x.d)*100)+'</b></button>';
+  const ups = M.filter(x=>x.d>=.05).sort((a,b)=>b.d-a.d).slice(0, n), dns = M.filter(x=>x.d<=-.05).sort((a,b)=>a.d-b.d).slice(0, phone ? 2 : n);      // op de telefoon: meer stijgers dan dalers
+  if(!M.length) return '<p class="mut swempty">Oefen een onderdeel minstens 20 keer, of een paar dagen achter elkaar: dan zie je hier wat er beter en slechter gaat.</p>';
+  return '<div class="swcols"><div class="swbox"><h4 class="up">Grootste stijgers</h4>'+(ups.map(x=>row(x, true)).join('') || '<p class="mut">Nog geen duidelijke stijgers. Blijf oefenen!</p>')+'</div>'
+    + '<div class="swbox"><h4 class="dn">Gezakt</h4>'+(dns.map(x=>row(x, false)).join('') || '<p class="mut">Niets gezakt. Mooi!</p>')+'</div></div><p class="swtip">Tik op een regel om meteen te oefenen.</p>'; }
+function dbPrik(kpi){ const p = pg(), now = pgTomorrow(), cnt = (a, b) => ['b','s','t'].reduce((t,c)=>t+pgSum(c, a, b)[0], 0);
+  const w1 = cnt(pgAgo(6), now), w0 = cnt(pgAgo(13), pgAgo(6)), ds = pgStreakDays();
+  const per = x => x[0] ? (x[1]/x[0]).toFixed(1).replace('.', ',') : null, m28 = pgAgo(27), m56 = pgAgo(55);
+  let dds = ['ga','Afspelen'].concat([pgSum('ga', m28, now), pgSum('ga', m56, m28)]); if(!dds[2][0]){ const t1 = pgSum('gt', m28, now); if(t1[0]) dds = ['gt','Tegenspel', t1, pgSum('gt', m56, m28)]; }
+  const dv = per(dds[2]), dw = per(dds[3]);
+  const keys = [...new Set([].concat(...DB_TILES.map(dbKeys)))], all = dbScore(keys); let best = null, bestLab = 'Je sterkste';
+  if(BENCH && BENCH.c){ keys.forEach(k=>{ const s = dbConv(k), b = BENCH.c[usKey(k)]; if(s && b && b.u>=3){ const d = s.ok/s.n - b.p/100; if(!best || d>best.d) best = {k, d}; } }); if(best) bestLab = 'Beste tegen anderen'; }
+  if(!best && all) keys.forEach(k=>{ const s = dbConv(k); if(s){ const d = s.ok/s.n - all.pct; if(!best || d>best.d) best = {k, d}; } });
+  return '<div class="pgkpis">'
+    + kpi('Ervaring deze week|Ervaring', w1+' vragen', w0 || w1 ? (w1>w0 ? '<span class="up">▲ '+(w1-w0)+' meer dan vorige wk</span>' : w1<w0 ? '<span class="mut">vorige week '+w0+'</span>' : '<span class="mut">net als vorige week</span>') : '<span class="mut">begin vandaag</span>')
+    + kpi('Dagen op rij geoefend|Dagen op rij', ds, '<span class="mut">record '+Math.max(ds, p.bestDays)+'</span>')
+    + kpi(dds[1]+' tegen DDS|'+dds[1]+' vs DDS', dv, dv==null ? '<span class="mut">speel een heel spel</span>' : '<span class="mut">gemist per spel</span>'+(dw!=null && dv!==dw ? ' <span class="'+(parseFloat(dv.replace(',','.'))<parseFloat(dw.replace(',','.')) ? 'up">▲ was ' : 'dn">▼ was ')+dw+'</span>' : ''))
+    + kpi(bestLab+'|'+bestLab, best ? '<span class="pgkn">'+pgName(best.k)+'</span>' : null, best ? '<span class="up">+'+Math.round(best.d*100)+' boven gemiddeld</span>' : '<span class="mut">nog te weinig gegevens</span>')
+    + '</div>'; }
+function dbEntry(phone){ const tab = state.dbTab==='sw' ? 'sw' : 'trend';
+  const tabs = '<div class="swtabs">'+[['trend','Stijgers en dalers','Stijgers'],['sw','Sterk en zwak','Sterk/zwak']].map(([v,l,s])=>'<button class="dbch'+(tab===v ? ' on' : '')+'" data-dbtab="'+v+'"><span class="lg">'+l+'</span><span class="sh">'+s+'</span></button>').join('')+'</div>';
+  let strip = ''; if(phone){ const now = pgTomorrow(), w1 = ['b','s','t'].reduce((t,c)=>t+pgSum(c, pgAgo(6), now)[0], 0), ds = pgStreakDays(); strip = '<p class="swstrip"><b>'+w1+'</b> vragen deze week · <b>'+ds+'</b> '+(ds===1 ? 'dag' : 'dagen')+' op rij</p>'; }
+  return strip + (tab==='sw' ? dbSW(phone, tabs) : '<div class="swhead">'+tabs+'<span class="mut swnote">tegen vorige week</span></div>'+dbTrend(phone)+dbLinks(phone)); }
+const dbLinks = phone => '<div class="swlinks"><button class="dblink" data-dbv="db">Per onderdeel ›</button><button class="dblink" data-dbv="week">Per week ›</button>'+(phone ? '<button class="dblink" data-dbv="trap">De trap ›</button><button class="dblink" data-pggo="uitd">Uitdaging ›</button>' : '')+'</div>';
 function dbLoadBench(){ if(Date.now()-benchAt<600000 || !FB_CONFIG || SAMEN_TEST) return; benchAt = Date.now();
   fetch(FB_CONFIG.databaseURL+'/bench.json', {cache:'no-store'}).then(r=>r.ok ? r.json() : null).then(v=>{ if(v && v.c){ BENCH = v; try{ if($('results').open && resTab==='voortgang') renderResults(); }catch(e){} } }).catch(()=>{}); }
 // de webmaster maakt het gemiddelde van alle spelers: per onderdeel het gemiddelde percentage van spelers met minstens 10 vragen, alleen als er minstens 3 zijn
@@ -13974,6 +14053,8 @@ async function benchPublish(v){ try{ if(!wmIs() || !v) return; const acc = {};
   const c = {}; Object.entries(acc).forEach(([k, a])=>{ if(a.u>=3) c[k] = {p:Math.round(100*a.s/a.u), u:a.u}; });
   await firebase.database().ref('bench').set({t:firebase.database.ServerValue.TIMESTAMP, c}); }catch(e){} }
 function dbClick(b){ const d = b.dataset;
+  if(d.dbtab){ state.dbTab = d.dbtab; save(); renderResults(); return true; }
+  if(d.dbrel){ state.dbRel = d.dbrel; save(); renderResults(); return true; }
   if(d.dbcmp){ state.dbCmp = d.dbcmp; save(); if(d.dbcmp==='gem') dbLoadBench(); renderResults(); return true; }
   if(d.dbv!==undefined){ dbV = d.dbv || null; renderResults(); $('resbody').scrollTop = 0; return true; }
   if(d.dbmix){ const ks = d.dbmix.split(',').filter(k=>(pg().k[k] || []).length || PLAYABLE.includes(k));
@@ -14042,6 +14123,7 @@ function renderProg(){
     + kpi('Afspelen: slagen gemist per spel|Afspelen: gemist/spel', per(a1), trend(per(a1), per(a0), true, ''))
     + kpi('Tegenspel: slagen gemist per spel|Tegenspel: gemist/spel', per(t1), trend(per(t1), per(t0), true, ''))
     + kpi('Dagen op rij geoefend|Dagen op rij', ds, '<span class="mut">record '+Math.max(ds, p.bestDays)+'</span>') + '</div>';
+  if(LAPTOP() && !dbV) h = h.slice(0, h.indexOf('<div class="pgkpis">')) + dbPrik(kpi);      // v461: bij binnenkomst wat je altijd vooruit brengt
   // grafiek: 8 weken, percentage goed per week
   const W = [], ws = pgWeekStart(); for(let i=7;i>=0;i--){ const a = new Date(ws); a.setDate(a.getDate()-7*i); const b = new Date(a); b.setDate(b.getDate()+7); W.push([a, b]); }
   const L = [['b','Bieden','#2E6B4E',''],['s','Afspelen','#C9A227',''],['t','Tegenspel','#7A8FA6','6 4']];
@@ -14056,9 +14138,10 @@ function renderProg(){
   const op = LAPTOP() ? ' open' : '';
   const chart = '<div class="pgcard"><h3>Ontwikkeling per week <span class="mut">percentage goed, vanaf 5 vragen in een week</span></h3><div class="pglg">'+L.map(([c,nm,col])=>'<span><i style="background:'+col+'"></i>'+nm+'</span>').join('')+'</div>'+svg+(any ? '' : '<p class="mut pgempty">Vanaf nu houdt de app per dag bij hoe het gaat. Na een paar dagen oefenen zie je hier je lijn.</p>')+'</div>';
   if(state.dbCmp==='gem') dbLoadBench();
-  if(!LAPTOP() && dbV){ $('resbody').innerHTML = '<div class="dbw">'+(dbV==='week' ? dbBack('', 'Mijn voortgang')+chart : dbV==='db' ? dbOverview(true) : dbDetail(dbV, true))+'</div>'; return; }
-  if(LAPTOP()) h += '<div class="dbw">'+(dbV==='week' ? dbBack('', 'Alle onderdelen')+chart : dbV ? dbDetail(dbV) : dbOverview()+'<button class="dblink" data-dbv="week">Ontwikkeling per week ›</button>')+'</div></div>';
-  else h += '<button class="navrow has" data-dbv="db" data-ic="📊"><span>Per onderdeel</span><small>Per rubriek en afspraak, en waar je het meest wint</small></button></div>';
+  const phone = !LAPTOP();
+  if(phone && dbV!=='trap'){ $('resbody').innerHTML = '<div class="dbw">'+(dbV==='week' ? dbBack('', 'Sterk en zwak')+chart : dbV==='db' ? dbOverview(true) : dbV ? dbDetail(dbV, true) : dbEntry(true))+'</div>'; return; }
+  if(!phone) h += '<div class="dbw">'+(dbV==='week' ? dbBack('', 'Sterk en zwak')+chart : dbV==='db' ? dbOverview() : dbV ? dbDetail(dbV) : dbEntry())+'</div></div>';
+  else h += '</div>';
   // v387: de trap — per onderdeel treden van 5 vragen, met brons, zilver en goud als mijlpalen
   const wk = [0,0]; { const a = pgWeekStart(); ['b','s','t'].forEach(c=>{ const x = pgSum(c, a, now); wk[0] += x[0]; wk[1] += x[1]; }); }
   const wpct = wk[0] ? Math.round(100*wk[1]/wk[0]) : 0, wdone = wk[0]>=PG_GOAL.n && wpct>=PG_GOAL.pct;
@@ -14084,8 +14167,7 @@ function renderProg(){
     + (rows ? '<div class="pgcth">Ook op de trap</div>'+rows : '')
     + '<div class="pgchips">'+(nw ? '<button data-pggo="herk">Herkansing · '+nw+'</button>' : '')+'<button data-pggo="week"'+(wdone ? ' class="done"' : '')+'>Weekdoel · '+wk[0]+'/'+PG_GOAL.n+(wdone ? ' ✓' : '')+'</button><button data-pggo="uitd" class="chchip">Kies een uitdaging ›</button></div>'
     + '</div></div></div>';
-  $('resbody').innerHTML = h;
-  $('resbody').innerHTML = h;
+  $('resbody').innerHTML = (!LAPTOP() && dbV==='trap' ? dbBack('', 'Sterk en zwak') : '')+h;
 }
 // ===== v387: de trap. Elk onderdeel heeft 9 treden; een trede is een rondje van 5 vragen. Tot brons zijn 3 goed genoeg, tot zilver 4, tot goud alle 5. Je zakt nooit. =====
 const TR_N = 9, TR_R = 5;
