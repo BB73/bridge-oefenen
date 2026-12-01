@@ -2085,6 +2085,10 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
 .pcq summary{cursor:pointer;font-weight:600;line-height:1.3}
 .pcq p{margin:.35rem 0 .1rem;line-height:1.35}
 .ltwarn{color:var(--bad,#b42318)!important;font-weight:600}
+.resgoal{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:.2rem 0 .5rem;font-size:.85rem}
+.resgoal button{min-width:2.4rem;padding:.2rem .5rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.resgoal button[aria-pressed="true"]{background:var(--accent,#2f7d5b);color:#fff;border-color:transparent}
+.wzhead .wzi{margin-left:auto;flex:none}
 </style>
 </head>
 <body>
@@ -2536,7 +2540,7 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
         <li>Een nieuwe kleur op 2-niveau: pas vanaf 11 punten. Voor 2<span class="H">♥︎</span> na 1<span class="S">♠︎</span> heb je een vijfkaart nodig.</li>
         <li>1SA: 6–10 punten, als je niet kunt steunen en geen kleur op 1-niveau kunt bieden. Dat doe je ook met een onevenwichtige hand.</li>
         <li>Partners lage kleur steunen: alleen zonder vierkaart hoog en met vijf kaarten mee, want partner kan er maar drie hebben. Met 6–9 punten naar 2, met 10–12 punten naar 3.</li>
-        <li>Sprong in een nieuwe kleur: 16 of meer punten met een goede vijfkaart of langer (twee van de drie tophonneurs). Mancheforcing, met sleminteresse.</li>
+        <li>Sprong in een nieuwe kleur: 16 of meer punten met een goede vijfkaart of langer (twee van de drie tophonneurs). Mancheforcing, met sleminteresse. Spelen jullie de zwakke sprong (systeemkaart, veel gespeeld bij 2 over 1), dan is de sprong juist zwak: een goede zeskaart en 3–6 punten, om te spelen. Met een sterke hand bied je dan eerst gewoon een nieuwe kleur.</li>
         <li>16 of meer punten zonder goede eigen kleur: bied gewoon een nieuwe kleur zo laag mogelijk. Die is forcing; daarna bied je door tot minstens de manche.</li>
         <li>Partner opent 1<span class="C">♣︎</span> of 1<span class="D">♦︎</span> en jij hebt een evenwichtige hand zonder vierkaart hoog en zonder vijfkaart steun: 1SA met 6–10 punten, 2SA met 11–12 (uitnodigend) en 3SA met 13–15. Na 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> bied je met 11 of meer punten eerst een eigen kleur; staat Jacoby 2SA op je kaart, dan is 2SA daar een sterke steun.</li>
       </ul>
@@ -4718,8 +4722,12 @@ function respAction(h, open){
   const os = open[1], oi = SI[os], p = h.hcp, [S,H,D,C] = h.len;
   if(p>19 || Math.max(...h.len)>6) return null;
   const fit = oi<=1 && h.len[oi]>=3 && h.len[oi]<=4, dp = fit ? distPts(h) : 0, tp = p+dp;      // met fit tellen distributiepunten mee
-  if(tp<6) return {bid:'pas', kind:'pas'};
   const out = (bid, kind, suit) => ({bid, kind, suit, n: suit ? h.len[SI[suit]] : 0, dp, tp});
+  if(state.jsr==='zwak' && p>=3 && p<=6 && h.len[oi]<=2){      // v470: zwakke sprong in een nieuwe kleur
+    const six = [0,1,2,3].filter(i=>i!==oi && h.len[i]===6 && h.suits[i].filter(r=>r>=12).length>=2);
+    if(six.length===1){ const su = SUITS[six[0]], lvl = bidRank('1'+su)>bidRank(open) ? 2 : 3; return out(lvl+su, 'sprong', su); }
+  }
+  if(tp<6) return {bid:'pas', kind:'pas'};
   // gewoon een nieuwe kleur bieden, zo laag mogelijk (voor handen vanaf 11 punten)
   const natural = () => {
     if(oi<=1){
@@ -4739,6 +4747,7 @@ function respAction(h, open){
     if(os==='D' && C>=5) return {bid:'2C', suit:'C'};
     return null;
   };
+  if(p>=16 && state.jsr==='zwak'){ const n = natural(); return n ? out(n.bid, 'sterk', n.suit) : null; }      // v470: met de zwakke sprong bied je sterk eerst gewoon een kleur
   if(p>=16){                                   // sprong in een nieuwe kleur: sterk, met een goede eigen kleur
     const good = [0,1,2,3].filter(i=>i!==oi && h.len[i]>=5 && h.suits[i].filter(r=>r>=12).length>=2);
     if(good.length===0){ const n = natural(); return n ? out(n.bid, 'sterk', n.suit) : null; }
@@ -4823,7 +4832,8 @@ function explainB(q){
     case 'steun4': return 'Partner belooft vijf '+SNAME[os]+' en jij hebt er '+N[a.n]+': fit. Met '+tot+' (13–15) is er genoeg voor de manche: bied '+B(a.bid)+'.';
     case 'steunlaag2': return 'Je hebt geen vierkaart hoog, maar wel '+N[a.n]+' '+SNAME[os]+'. Met '+punten+' (6–9) steun je partners kleur naar 2-niveau: '+B(a.bid)+'. In een lage kleur heb je daar een vijfkaart voor nodig, want partner kan er maar drie hebben.';
     case 'steunlaag3': return 'Je hebt geen vierkaart hoog, maar wel '+N[a.n]+' '+SNAME[os]+'. Met '+punten+' (10–12) spring je in partners kleur naar 3-niveau: '+B(a.bid)+'. Dat is uitnodigend.';
-    case 'sprong': return 'Je hebt '+punten+' en een goede '+NK[a.n]+' '+SNAME[a.suit]+'. Met 16 of meer punten en een goede eigen kleur spring je in die kleur: '+B(a.bid)+'. Dat is mancheforcing en laat partner weten dat slem mogelijk is.';
+    case 'sprong': if(state.jsr==='zwak') return 'Je hebt maar '+punten+', maar een goede zeskaart '+SNAME[a.suit]+' en weinig '+SNAME[q.d.open ? q.d.open[1] : 'H']+'. Jullie spelen de zwakke sprong in een nieuwe kleur: '+B(a.bid)+'. Om te spelen, zoals een zwakke twee; partner past bijna altijd.';
+      return 'Je hebt '+punten+' en een goede '+NK[a.n]+' '+SNAME[a.suit]+'. Met 16 of meer punten en een goede eigen kleur spring je in die kleur: '+B(a.bid)+'. Dat is mancheforcing en laat partner weten dat slem mogelijk is.';
     case 'een': {
       let t = 'Je hebt '+punten+' en een '+NK[a.n]+' '+SNAME[a.suit]+'. Die kun je op 1-niveau bieden, en dat mag al vanaf 6 punten: '+B(a.bid)+'.';
       if(a.both) t += a.n>=5 ? ' Met twee vijfkaarten bied je eerst de hoogste.' : ' Met twee vierkaarten hoog bied je eerst de laagste.';
@@ -10503,7 +10513,7 @@ function presetApply(id){
 }
 // ---------- v456: systeemkaart samenstellen met meerkeuzevragen ----------
 let WZ = null;      // {base, d:{card, o, t2}, s:{card, o}, done:{}, blk, i, hist}
-const WZ_OKEYS = ['ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','m44','nt5','w2','muidl','muid','t1r','t1n','t1d','fkf','rkh','heren','ctrl','drury','nt2c','nt2k','rubd','rubm','rux','lm3','xs','xt','first','smith','base','c2','d2','multi','acold','benr','bens','n2','bergr','pup1','pupnm','tmv','rkc','leadLen','leadSuit','leadAK','att','dis','cnt'];
+const WZ_OKEYS = ['jsr','ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','m44','nt5','w2','muidl','muid','t1r','t1n','t1d','fkf','rkh','heren','ctrl','drury','nt2c','nt2k','rubd','rubm','rux','lm3','xs','xt','first','smith','base','c2','d2','multi','acold','benr','bens','n2','bergr','pup1','pupnm','tmv','rkc','leadLen','leadSuit','leadAK','att','dis','cnt'];
 const WZ_BLOCKS = [
   {id:'open', name:'Openingen', small:'1-niveau, 2♣︎, 2♦︎, 2♥︎/2♠︎ en 2SA'},
   {id:'antw', name:'Antwoorden en slem', small:'2 over 1, Jacoby 2SA, splinters, 4SA'},
@@ -10601,7 +10611,8 @@ const WZ_Q = [
   {b:'antw', n:'Bergen-raises', k:'bergen', q:'Partner opent 1♥︎ en jij antwoordt 3♣︎. Wat belooft dat?', ex:['1H','pas','3C'], o:[
     {l:'Vier harten, 7–9 punten', s:'Bergen', set:d=>{ wzAdd(d,'bergen'); d.o.bergr = false; }, is:d=>wzHas(d,'bergen') && !d.o.bergr},
     {l:'Vier harten, 10–12 punten', s:'Reverse Bergen', set:d=>{ wzAdd(d,'bergen'); d.o.bergr = true; }, is:d=>wzHas(d,'bergen') && !!d.o.bergr},
-    {l:'Sterk, met klaveren', s:'Sprong in een nieuwe kleur: mancheforcing', set:d=>wzDel(d,'bergen'), is:d=>!wzHas(d,'bergen')}]},
+    {l:'Sterk, met klaveren', s:'Sprong in een nieuwe kleur: mancheforcing', set:d=>{ wzDel(d,'bergen'); d.o.jsr = 'sterk'; }, is:d=>!wzHas(d,'bergen') && d.o.jsr!=='zwak'},
+    {l:'Zwak, met klaveren (preëmptief)', s:'Zwakke sprong in een nieuwe kleur', set:d=>{ wzDel(d,'bergen'); d.o.jsr = 'zwak'; }, is:d=>!wzHas(d,'bergen') && d.o.jsr==='zwak'}]},
   {b:'antw', n:'Inverted minors', k:'inverted', q:'Partner opent 1♦︎ en jij antwoordt 2♦︎. Hoe sterk ben je?', ex:['1D','pas','2D'], o:wzYN('inverted', 'Sterk, 10+ punten', 'Inverted minors', 'Zwak, 6–9 punten', 'Gewone steun')},
   {b:'antw', n:'Vierde kleur forcing', k:'vierde', q:'Wat betekent 2♦︎ in deze bieding?', ex:['1C','pas','1H','pas','1S','pas','2D'], o:wzYN('vierde', 'Forcing, geen belofte in ruiten', 'Vierde kleur forcing', 'Natuurlijk, met ruiten', '')},
   {b:'antw', n:'Vierde kleur: hoe lang', k:'vierde', q:'Hoe lang is de vierde kleur forcing?', ex:['1C','pas','1H','pas','1S','pas','2D'], show:d=>wzHas(d,'vierde'), o:[
@@ -10679,9 +10690,9 @@ const WZ_Q = [
     {l:'Een goede zeskaart, 11–15', s:'Intermediate', set:d=>{ d.o.jov = 'inter'; }, is:d=>d.o.jov==='inter'},
     {l:'Een goede zeskaart, 16–18', s:'Sterk', set:d=>{ d.o.jov = 'sterk'; }, is:d=>d.o.jov==='sterk'}]},
   {b:'tegen', n:'Na hun doublet', k:'nadbl', q:'Partner opent en zij doubleren. Wat toont jouw redoublet?', ex:['1H','X','XX'], o:wzYN('nadbl', '10 of meer punten', 'Na hun doublet', 'Daar hebben we geen afspraak over', '')},
-  {b:'tegen', n:'Steunen in competitie', k:'steun', q:'Partner opent 1♠︎, zij bieden 2♥︎ en jij springt naar 3♠︎. Wat belooft dat?', ex:['1S','2H','3S'], o:wzYN('steun', 'Storend: zwak met vier troeven', 'Goede steun via hun kleur', 'Uitnodigend, net als zonder tussenbod', '')},
+  {b:'tegen', n:'Steunen in competitie', k:'steun', q:'Na hun 2♥︎ spring jij naar 3♠︎. Wat belooft dat?', ex:['1S','2H','3S'], o:wzYN('steun', 'Storend; goede steun via hun kleur', 'Steunen in competitie', 'Hetzelfde als zonder tussenbod', '')},
   {b:'tegen', n:'Wet van de troeven', k:'wet', q:'Bieden jullie in competitie tot het aantal troeven dat jullie samen hebben?', o:wzYN('wet', 'Ja', 'De WET', 'Nee', '')},
-  {b:'tegen', n:'Tegen 1SA', k:'landy', q:'De tegenstander opent 1SA. Wat betekent jouw 2♣︎?', ex:['1N','2C'], o:[
+  {b:'tegen', n:'Tegen 1SA', k:'landy', q:'Wat betekent jouw 2♣︎ na hun 1SA?', ex:['1N','2C'], o:[
     {l:'Beide hoge kleuren', s:'Landy', set:d=>{ wzDel(d,'dont','cappelletti','mlandy'); wzAdd(d,'landy'); }, is:d=>wzHas(d,'landy')},
     {l:'Klaveren en een hogere kleur', s:'DONT', set:d=>{ wzDel(d,'landy','cappelletti','mlandy'); wzAdd(d,'dont'); }, is:d=>wzHas(d,'dont')},
     {l:'Eén lange kleur', s:'Cappelletti', set:d=>{ wzDel(d,'landy','dont','mlandy'); wzAdd(d,'cappelletti'); }, is:d=>wzHas(d,'cappelletti')},
@@ -10768,6 +10779,21 @@ function wzSave(){
   state.card = CARDKEYS.filter(k=>k!=='openen' && d.card.includes(k)); state.preInit = 1; state.navAfter = ['kaart'];
   WZ = null; save(); gcEvent('kaart-wizard'); location.reload();
 }
+// v470: welke uitleg hoort bij een vraag? Probeer de keuzes uit en kijk welke kaartinstelling verandert.
+const WZ_IK = new Map();
+function wzInfoKey(q){
+  if(WZ_IK.has(q)) return WZ_IK.get(q);
+  let key = null;
+  try{
+    const base = JSON.parse(JSON.stringify(WZ.d)), ks = new Set();
+    q.o.forEach(o=>{ const d = JSON.parse(JSON.stringify(base)); try{ o.set(d); }catch(e){} Object.keys(Object.assign({}, d.o, base.o)).forEach(k=>{ if(JSON.stringify(d.o[k])!==JSON.stringify(base.o[k])) ks.add(k); }); });
+    key = [...ks].map(k=>'set:'+k).find(k=>INFO[k]) || null;
+  }catch(e){}
+  if(!key && q.k && INFO[q.k]) key = q.k;
+  if(!key && q.b==='uit') key = /Aan\/af|signaal|Smith|Lengte|Afgooien/i.test(q.n) ? 'set:sig' : 'set:lead';
+  if(!key && /Preëmptief/.test(q.n)) key = 'o:3x';
+  WZ_IK.set(q, key); return key;
+}
 function wzPage(nav){
   const B = bidHTML, esc = s => String(s);
   if(!WZ){
@@ -10783,10 +10809,10 @@ function wzPage(nav){
     const qs = wzQs(blk.id); if(WZ.i>=qs.length) WZ.i = Math.max(0, qs.length-1);
     const q = qs[WZ.i], cur = wzOpts(q).find(o=>o.is(WZ.d));
     const ex = q.ex ? '<span class="wzex">'+q.ex.map(c=>c==='pas' ? 'pas' : B(c)).join(' – ')+'</span>' : q.tx ? '<span class="wzex">'+q.tx+'</span>' : '';
-    return '<div class="wzhead"><span class="wzp">Vraag '+(WZ.i+1)+' van '+qs.length+'</span>'+ex+'</div>'
+    return '<div class="wzhead"><span class="wzp">Vraag '+(WZ.i+1)+' van '+qs.length+'</span>'+ex+(wzInfoKey(q) ? '<button class="ibtn wzi" data-info="'+wzInfoKey(q)+'" aria-label="Uitleg over deze vraag">i</button>' : '')+'</div>'
       + '<p class="wzq">'+q.q+'</p>'
       + '<div class="wzopts">'+wzOpts(q).map(o=>'<button class="wzo'+(o===cur ? ' has' : '')+'" data-wzpick="'+q.o.indexOf(o)+'"><b>'+o.l+'</b>'+((o.s || o===cur) ? '<small>'+(o===cur ? '✓ Nu op je kaart'+(o.s ? ' · ' : '') : '')+(o.s || '')+'</small>' : '')+'</button>').join('')+'</div>'
-      + '<div class="navtools wztools">'+(WZ.i>0 ? '<button class="navclear all" data-wzprev="1">Vorige</button>' : '')+'<button class="navclear all" data-wzpick="-1">Weet ik niet</button>'+((q.k && INFO[q.k]) ? '<button class="navclear all" data-info="'+q.k+'">Wat is '+q.n+'?</button>' : '')+'</div>';
+      + '<div class="navtools wztools">'+(WZ.i>0 ? '<button class="navclear all" data-wzprev="1">Vorige</button>' : '')+'<button class="navclear all" data-wzpick="-1">Weet ik niet</button>'+((q.k && INFO[q.k] && wzInfoKey(q)!==q.k) ? '<button class="navclear all" data-info="'+q.k+'">Wat is '+q.n+'?</button>' : '')+'</div>';
   }
   if(nav[2]==='sum'){
     const c = wzChanges(), n = c.out.length;
@@ -13960,6 +13986,23 @@ const INFO = {
   'set:tmv':{t:'Verdediging tegen de Multi', w:'Welke afspraken spelen jullie tegen hun {2D}?', o:[
     ['Bondslijn', 'Gemiddeld', 'Veel', 'Doublet = 13–15 evenwichtig of 19+; {2H} en {2S} = goede vijfkaart; 2SA = 16–18. Uit het lesmateriaal van de bridgebond.'],
     ['Bergen', 'Gevorderd', 'Weinig', '{2H} = kort in harten, doublet = kort in schoppen (of 18+), {2S} = beide lage kleuren, 2SA = 16–18, 3 in een kleur = zeskaart. Je toont meteen waar je kort bent, maar {2H} en {2S} zijn niet echt.']]},
+  'set:lead':{t:'Uitkomen', w:'Met welke kaart kom je uit? Partner leidt uit jouw kaart af hoe lang je kleur is en of je een plaatje hebt.', o:[
+    ['4e van boven', 'Basis', 'Veel', 'Uit een lange kleur met een plaatje de vierde van boven. Partner rekent met de regel van 11.'],
+    ['3e of 5e', 'Gemiddeld', 'Regelmatig', 'Uit een even aantal de derde, uit een oneven aantal de laagste. Partner leest je lengte zo het vaakst goed.'],
+    ['2e en 4e', 'Gemiddeld', 'Regelmatig', 'Uit een slechte kleur de tweede, uit een kleur met een plaatje de vierde.'],
+    ['Romeins', 'Gemiddeld', 'Weinig', 'Een oneven kaart belooft een plaatje, een even kaart ontkent dat.'],
+    ['Kleintje belooft plaatje', 'Gemiddeld', 'Regelmatig', 'Een kleine kaart belooft een plaatje; uit alleen kleintjes kom je hoog uit.'],
+    ['Aas-heer', 'Basis', 'Veel', 'Van A H de aas (klassiek in Nederland) of de heer (internationaal; dan van H V de vrouw). Met precies A H in omgekeerde volgorde.']]},
+  'set:sig':{t:'Signaleren', w:'Met je bijkaarten vertel je partner wat je graag wilt, of hoeveel kaarten je hebt.', o:[
+    ['Aan/af hoog', 'Basis', 'Veel', 'Een hoge kaart vraagt om doorspelen, een lage niet.'],
+    ['Aan/af laag', 'Gemiddeld', 'Regelmatig', 'Omgekeerd: een lage kaart vraagt om doorspelen.'],
+    ['Romeins', 'Gemiddeld', 'Regelmatig', 'Oneven is aan; even is af en zegt iets over de kleur die je wel wilt.'],
+    ['Lengte', 'Basis', 'Veel', 'Hoog-laag toont een even aantal kaarten (bij omgekeerd: een oneven aantal).'],
+    ['Smith', 'Gevorderd', 'Weinig', 'Tegen SA: je eerste bijkaart in de kleur van de leider zegt of je de uitkomstkleur terug wilt.'],
+    ['Afgooien', 'Gemiddeld', 'Veel', 'Je eerste afgooier: aan/af, Romeins-Lavinthal of Italiaans.']]},
+  'set:jsr':{t:'Sprong in een nieuwe kleur', w:'Partner opent 1 in een kleur en jij springt in een nieuwe kleur, zoals {1H} – {3C}. Wat belooft dat?', o:[
+    ['Sterk', 'Basis', 'Veel', '16 of meer punten met een goede eigen kleur: mancheforcing, met sleminteresse.'],
+    ['Zwak (preëmptief)', 'Gemiddeld', 'Regelmatig', 'Een goede zeskaart en 3–6 punten: om te spelen, zoals een zwakke twee. Veel gespeeld bij 2 over 1. Met een sterke hand bied je dan eerst gewoon een nieuwe kleur.']]},
   'set:stz':{t:'Zwak met Stayman', w:'Mag je met een heel zwakke hand (0–7 punten) toch {2C} bieden?', o:[
     ['Nee', 'Basis', 'Veel', 'Stayman vanaf 8 punten. Alleen met 0–5 punten en 5-4 in de hoge kleuren bied je zwak {2C}.'],
     ['Garbage', 'Basis', 'Veel', 'Ook met 4-4-4-1 of 4-4-5-0, kort in klaveren: {2C} en op elk antwoord pas je.'],
@@ -14133,6 +14176,7 @@ function cardSheetHTML0(flat){
     aM.push('Steun: 6–9 naar 2; 10–11 met 4-krt naar 3');
   }else aM.push('Steun: 6–9 naar 2, 10–12 naar 3, 13–15 naar 4');
   if(on('jac2n')) aM.push('2SA: Jacoby, 4-krt steun, mancheforcing');
+  aM.push('Sprong in een nieuwe kleur: '+(state.jsr==='zwak' ? 'zwak, 6-krt, 3–6 pnt' : 'sterk, 16+, mancheforcing'));
   if(on('splinter')) aM.push('Dubbele sprong: splinter');
   aM.push(t21 ? '2 over 1: mancheforcing' : 'Nieuwe kleur op 2-niveau: 11+ pnt');
   aM.push(t21 ? '1SA: 6–11 pnt, '+(state.t1n==='semi' ? 'semi-forcing' : 'forcing') : '1SA: 6–10 pnt');
@@ -14435,6 +14479,14 @@ function resRows(which){
   }
   return rows;
 }
+// v470: doel per onderdeel: minstens zoveel vragen, ook voor wat je nog nooit speelde
+const resGoal = () => [5,10,20,50].includes(+state.resGoal) ? +state.resGoal : 5;
+function resFew(which){
+  const rows = resRows(which), have = new Set(rows.map(r=>r.k)), G = resGoal();
+  const pool = which==='spelen' ? PLAYABLE : BIDDABLE.filter(k=>onCardK(k));
+  pool.filter(k=>!have.has(k)).forEach(k=>{ const g = groupOf(k); rows.push({k, name:CONVS[k] || STAT_LABEL[k] || k, good:0, n:0, pct:0, group:g ? RES_GROUP[g] : '', can:true, last:''}); });
+  return rows.filter(r=>r.can && r.n<G).sort((a,b)=>b.n-a.n);
+}
 function resWeak(which){
   const rows = resRows(which).filter(r=>r.can && r.n>=RES_MIN).sort((a,b)=>a.pct-b.pct);
   const weak = rows.filter(r=>r.pct<0.6);
@@ -14450,19 +14502,21 @@ function renderResults(){
   const tot = rows.reduce((a,r)=>a+r.n,0), good = rows.reduce((a,r)=>a+r.good,0);
   const rated = rows.filter(r=>r.n>=RES_MIN).sort((a,b)=>a.pct-b.pct || b.n-a.n);
   const weak = rated.filter(r=>r.pct<0.6), mid = rated.filter(r=>r.pct>=0.6 && r.pct<0.8), strong = rated.filter(r=>r.pct>=0.8).reverse();
-  const few = rows.filter(r=>r.n<RES_MIN).sort((a,b)=>b.n-a.n);
-  const row = (r, cls) => '<button class="resrow'+(cls ? ' '+cls : '')+'" data-res="'+r.k+'"'+(r.can ? '' : ' disabled')+'><span class="nm">'+r.name+'<small>'+r.group+(r.last ? ' · '+r.last : '')+'</small></span>'
+  const G = resGoal(), few = resFew(resTab), allN = (resTab==='spelen' ? PLAYABLE : BIDDABLE.filter(k=>onCardK(k))).length;
+  const row = (r, cls) => cls==='few' ? '<button class="resrow few" data-res="'+r.k+'"><span class="nm">'+r.name+'<small>'+r.group+'</small></span><span class="pc">'+r.n+'<small>van '+G+'</small></span><span class="resbar"><i style="width:'+Math.round(100*Math.min(1, r.n/G))+'%"></i></span></button>' : '<button class="resrow'+(cls ? ' '+cls : '')+'" data-res="'+r.k+'"'+(r.can ? '' : ' disabled')+'><span class="nm">'+r.name+'<small>'+r.group+(r.last ? ' · '+r.last : '')+'</small></span>'
     +'<span class="pc">'+Math.round(r.pct*100)+'%<small>'+r.good+' van '+r.n+'</small></span><span class="resbar"><i style="width:'+Math.round(r.pct*100)+'%"></i></span></button>';
   let h = '<p class="ressum"><b>'+good+' van '+tot+'</b> '+wat+' goed ('+Math.round(100*good/tot)+'%).';
   if(strong.length) h += ' Het sterkst: <b>'+strong[0].name+'</b>.';
   if(weak.length) h += ' Het meest te winnen: <b>'+weak[0].name+'</b>.';
   h += '</p>';
   const pick = resWeak(resTab);
+  h += '<div class="resgoal"><span>Doel per onderdeel</span>'+[5,10,20,50].map(g=>'<button data-resgoal="'+g+'" aria-pressed="'+(g===G)+'">'+g+'</button>').join('')+'<span>vragen · '+Math.max(0, allN-few.length)+' van '+allN+' gehaald</span></div>';
   if(pick.length) h += '<button class="resact" data-resweak="1">Oefen mijn zwakste punten ('+pick.length+')</button>';
+  if(few.length) h += '<button class="resact" data-resfew="1">Oefen wat nog niet aan het doel zit ('+few.length+')</button>';
   if(weak.length) h += '<h3 class="resgrp weak">Hier valt nog te winnen · onder 60%</h3>'+weak.map(r=>row(r)).join('');
   if(mid.length) h += '<h3 class="resgrp">Redelijk · 60 tot 80%</h3>'+mid.map(r=>row(r)).join('');
   if(strong.length) h += '<h3 class="resgrp strong">Hier ben je goed in · 80% of meer</h3>'+strong.map(r=>row(r)).join('');
-  if(few.length) h += '<h3 class="resgrp">Nog te weinig gespeeld · minder dan '+RES_MIN+' vragen</h3>'+few.map(r=>row(r,'few')).join('');
+  if(few.length) h += '<h3 class="resgrp">Nog niet aan je doel · minder dan '+G+' vragen</h3>'+few.map(r=>row(r,'few')).join('');
   h += '<p class="resnote">Tik op een regel om die oefening te starten. Heel spel spelen telt hier niet mee.</p>';
   $('resbody').innerHTML = h;
 }
@@ -14492,10 +14546,11 @@ $('resbody').addEventListener('click', e=>{
     else { state.conv = state.bidSet && state.bidSet.length>1 ? 'biedmix' : (state.bidSet && state.bidSet[0]) || 'stayman'; }
     state.step = 'alles'; save(); renderModes(); closeResults(); next(true); return;
   }
+  if(b.dataset.resgoal){ state.resGoal = +b.dataset.resgoal; save(); renderResults(); return; }
   if(b.dataset.res==='') return;
   if(state.prog) state.prog.herk = null;
-  if(b.dataset.resweak){
-    const ks = resWeak(resTab).map(r=>r.k);
+  if(b.dataset.resweak || b.dataset.resfew){
+    const ks = (b.dataset.resfew ? resFew(resTab) : resWeak(resTab)).map(r=>r.k);
     if(!ks.length) return;
     if(resTab==='spelen'){ state.playSet = PLAYABLE.filter(k=>ks.includes(k)); state.conv = state.playSet.length===1 ? state.playSet[0] : 'spelmix'; PLAY_SET = state.playSet.slice(); }
     else{
@@ -14992,7 +15047,8 @@ async function tipShotHti(){
   const skip = n => n.nodeType===1 && (n.id==='tipdlg' || n.id==='tipfab' || n.id==='wmfab' || n.tagName==='SCRIPT' || (n.hidden && n.tagName!=='BODY') || (n.tagName==='DIALOG' && !n.open));
   const opt = {pixelRatio:Math.min(1.5, 900/innerWidth), backgroundColor:getComputedStyle(document.body).backgroundColor || '#FFFFFF', filter:n=>!skip(n), cacheBust:false};
   if(/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)){ try{ await htmlToImage.toCanvas(dlg || document.body, Object.assign({}, opt, dlg ? {} : {width:innerWidth, height:innerHeight})); }catch(e){} }      // Safari tekent de eerste keer soms niet alles
-  const c = dlg ? await htmlToImage.toCanvas(dlg, opt) : await htmlToImage.toCanvas(document.body, Object.assign(opt, {width:innerWidth, height:innerHeight}));
+  const dopt = dlg ? Object.assign({}, opt, {width:dlg.offsetWidth, height:dlg.offsetHeight, style:{margin:'0', position:'static', inset:'auto', top:'0', left:'0', transform:'none', maxHeight:'none'}}) : null;      // v470: de dialoog zelf, niet verschoven: anders viel de onderkant weg
+  const c = dlg ? await htmlToImage.toCanvas(dlg, dopt) : await htmlToImage.toCanvas(document.body, Object.assign(opt, {width:innerWidth, height:innerHeight}));
   let cv = c;
   if(c.width>720){ cv = document.createElement('canvas'); cv.width = 720; cv.height = Math.round(c.height*720/c.width); cv.getContext('2d').drawImage(c, 0, 0, cv.width, cv.height); }
   const u = cv.toDataURL('image/jpeg', .6); if(u.length<3000) throw new Error('leeg');
@@ -17698,7 +17754,7 @@ $('welcome').addEventListener('cancel', ()=>{ state.welcomed = 1; save(); });
 $('welagain').addEventListener('click', welOpen);
 // ---------- Systeemkaart delen: de afspraken gaan mee in een link, de voortgang niet ----------
 const APP_URL = 'https://bb73.github.io/bridge-oefenen/';
-const SHARE_KEYS = ['ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','tmv','drury','pupnm','ctrl','m44','first','smith','att','cnt','dis','xs','xt','n2','bens','card','d2','c2','base','leadLen','leadSuit','leadAK','lt','lp','sig','sigChosen','acold','w2','bergr','benr','lm3','rkc','rkh','heren','pup1','nt2c','nt2k','nt2xAsked','nt5','multi','muid','muidl','fkf','rux','rubd','rubm','t1r','t1n','t1d'];
+const SHARE_KEYS = ['jsr','ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','tmv','drury','pupnm','ctrl','m44','first','smith','att','cnt','dis','xs','xt','n2','bens','card','d2','c2','base','leadLen','leadSuit','leadAK','lt','lp','sig','sigChosen','acold','w2','bergr','benr','lm3','rkc','rkh','heren','pup1','nt2c','nt2k','nt2xAsked','nt5','multi','muid','muidl','fkf','rux','rubd','rubm','t1r','t1n','t1d'];
 const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 function shareLink(){ const o = {}; SHARE_KEYS.forEach(k=>{ if(state[k]!==undefined) o[k] = state[k]; }); return APP_URL+'#kaart='+b64e(JSON.stringify(o)); }
