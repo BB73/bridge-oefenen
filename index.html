@@ -2482,6 +2482,7 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
         <li>Met een goede vijfkaart en 8–15 punten doe je een volgbod in plaats van een doublet (zie Volgbod).</li>
         <li>Met 17–20 punten en een eigen vijfkaart doubleer je eerst en bied je daarna je kleur.</li>
         <li>Pas met te weinig punten, of met vier of meer kaarten in hun kleur.</li>
+        <li>Hebben beide tegenstanders een kleur geboden (1<span class="D">♦︎</span> – pas – 1<span class="H">♥︎</span>), dan vraagt je doublet om de twee ongeboden kleuren. Je hebt dan vier of meer kaarten in allebei.</li>
       </ul>
       <h3>Informatiedoublet: antwoorden na een opening op 1-niveau</h3>
       <ul>
@@ -3049,6 +3050,14 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
         <li>Met minder verzwijg je de tweede kleur: 1SA met 5-4-2-2, of je zeskaart herhalen.</li>
         <li>Het antwoord op partners reverse. Zwak (6–8 punten) zijn alleen: je eigen vijfkaart herhalen, 2SA met een dekking in de vierde kleur, en terug naar partners eerste kleur op 3-niveau. Al het andere is mancheforcing: met 9 of meer punten bied je 3SA met een dekking, of de manche met een fit.</li>
         <li>Is je tweede kleur lager dan je eerste, zoals 1<span class="D">♦︎</span> – 1<span class="S">♠︎</span> – 2<span class="C">♣︎</span>, dan is het geen reverse. Partner kan op 2-niveau terug naar je eerste kleur, dus het belooft geen extra kracht.</li>
+      </ul>
+      <h3>Tweede bod van de openaar</h3>
+      <ul>
+        <li>De openaar herhaalt zijn kleur zo laag mogelijk met een zeskaart en 12–15 punten, zonder fit voor partner en zonder tweede vierkaart.</li>
+        <li>Met een goede zeskaart (minstens twee van aas, heer en vrouw) en 16–18 punten springt hij naar 3 in zijn kleur. Dat nodigt uit voor de manche.</li>
+        <li>Dat geldt ook na een tussenbod van de tegenpartij, en ook als partner gepast heeft.</li>
+        <li>Met vier kaarten bij partners hoge kleur steun je liever. Met een evenwichtige hand zonder zeskaart herbied je 1SA.</li>
+        <li>Een tweede kleur bied je zo laag mogelijk met 12–17 punten. Met 18 of meer spring je in die kleur (bijvoorbeeld 1<span class="S">♠︎</span> – 1SA – 3<span class="C">♣︎</span>): dat is mancheforcing.</li>
       </ul>
       <h3>Texas, lage transfers en 4SA kwantitatief</h3>
       <ul>
@@ -3653,7 +3662,7 @@ function newQuestion(conv, idx, stepKey){
   const vAll = conv==='volgbod' && (stepKey==='alles' || !V_TARGETS[stepKey]);      // v417: 'alles' staat zelf ook in V_TARGETS, waardoor deel 3 en 4 nooit meededen
   if(conv==='volgbod' && (+stepKey===4 || (vAll && rnd(6)===0))) return newVQ4();
   if(conv==='volgbod') return (+stepKey===3 || (vAll && rnd(4)===0)) ? newVQ3() : newVQ(V_TARGETS[stepKey] ? stepKey : 'alles');
-  if(conv==='doublet') return (+stepKey===4 || (![1,2,3].includes(+stepKey) && rnd(5)===0)) ? newDQ4() : newDQ(Math.min(idx,3));
+  if(conv==='doublet'){ if(+stepKey===4 || (![1,2,3].includes(+stepKey) && rnd(5)===0)) return newDQ4(); const s0 = Math.min(idx,3); if((+stepKey===1 || (s0===1 && ![2,3].includes(+stepKey))) && rnd(4)===0) return newDQ5(); return newDQ(s0); }
   let c = conv;
   if(c==='beide' && idx>1) c = Math.random()<0.5 ? 'stayman' : 'jacoby';
   let targets = TARGETS[c][idx];
@@ -9784,6 +9793,98 @@ function newRVQ2(){
   }
   return newRVQ();
 }
+// ---------- v471: kleur herhalen. De openaar met een zeskaart: 2 in de kleur = 12–15, sprong naar 3 = goede zeskaart, 16–18. Ook na een tussenbod. ----------
+function newHHQ(sk){
+  const B = bidHTML, step = [1,2].includes(+sk) ? +sk : 1+rnd(2);
+  const NOC = [['C','D'],['C','H'],['C','S'],['D','H'],['D','S'],['H','S']];
+  const CA = [['C','D','H'],['C','D','S'],['C','H','S'],['D','H','S']];      // 1X – pas – 1Y – (1Z)
+  const CB = [['C','D'],['C','H'],['C','S'],['D','H'],['D','S'],['H','S']];   // 1X – pas – pas – (1Z)
+  const tops = h => h.filter(r=>r>=12).length;
+  for(let t=0;t<400;t++){
+    const v = step===1 ? 'n' : (rnd(3)===0 ? 'b' : 'a');
+    let X, Y = null, Z = null;
+    if(v==='n') [X,Y] = NOC[rnd(NOC.length)]; else if(v==='a') [X,Y,Z] = CA[rnd(CA.length)]; else [X,Z] = CB[rnd(CB.length)];
+    const pool = ['herhaal','herhaal','sprong','sprong'].concat(Y && 'HS'.includes(Y) ? ['steun'] : []).concat(v==='n' ? ['sa'] : []);
+    const want = pool[rnd(pool.length)];
+    const xi = SI[X], yi = Y ? SI[Y] : -1, zi = Z ? SI[Z] : -1, open = '1'+X;
+    const me = drawHand(fullDeck(), h=>{
+      if(openingBid(h)!==open) return false;
+      const p = h.hcp, others = [0,1,2,3].filter(i=>i!==xi);
+      if(want==='steun') return p>=12 && p<=15 && h.len[yi]===4 && h.len[xi]===5 && others.every(i=>i===yi || h.len[i]<=3);
+      if(want==='sa') return p>=12 && p<=14 && h.len[xi]<=5 && others.every(i=>h.len[i]<=3) && Math.min(...h.len)>=2 && h.len.filter(x=>x===2).length<=1;
+      if(h.len[xi]!==6 || others.some(i=>h.len[i]>3) || (yi>=0 && h.len[yi]>2) || (zi>=0 && h.len[zi]>3)) return false;
+      if(want==='sprong') return p>=16 && p<=18 && tops(h.suits[xi])>=2;
+      return p>=12 && p<=15;
+    }, 200000);
+    if(!me) continue;
+    const pa = drawHand(me.rest, h=>{ const r = respAction(h, open); return v==='b' ? (h.hcp<=5 && (!r || r.bid==='pas')) : (r && r.bid==='1'+Y && h.len[xi]<=2 && (zi<0 || h.len[zi]<=3)); }, 60000);
+    if(!pa) continue;
+    if(Z){ const e = drawHand(pa.rest, h=>{ const r = volgAction(h, v==='a' ? '1'+Y : open); return r && r.bid==='1'+Z; }, 6000); if(!e) continue; }
+    const p = me.h.hcp, xs = SNAME[X], over = Z ? '1'+Z : null, resp = Y ? '1'+Y : null;
+    let answer, why;
+    const nb = v==='a' ? ' Het tussenbod van Oost verandert daar niets aan.' : v==='b' ? ' Partner paste, dus hij heeft weinig. Toch laat je zien wat je hebt; partner beslist daarna.' : '';
+    if(want==='herhaal'){ answer = '2'+X; why = 'Je hebt '+pts(p)+' en zes '+xs+', zonder tweede vierkaart'+(Y ? ' en zonder fit voor partner' : '')+'. Met 12–15 herhaal je je kleur zo laag mogelijk: '+B(answer)+'. Met 16–18 en een goede zeskaart zou je springen naar '+B('3'+X)+'.'+nb; }
+    else if(want==='sprong'){ answer = '3'+X; why = 'Je hebt '+pts(p)+' en een goede zeskaart '+xs+': minstens twee van aas, heer en vrouw. Met 16–18 spring je: '+B(answer)+'. Dat nodigt uit voor de manche; '+B('2'+X)+' zou 12–15 beloven.'+nb; }
+    else if(want==='steun'){ answer = '2'+Y; why = 'Je hebt vier '+SNAME[Y]+' bij partner. Een fit in een hoge kleur gaat voor: met '+pts(p)+' steun je op 2-niveau, '+B(answer)+'. Je eigen kleur herhalen verzwijgt die fit.'; }
+    else { answer = '1N'; why = 'Je hebt een evenwichtige hand met '+pts(p)+' en geen zeskaart. Dan herbied je 1SA (12–14), niet je eigen kleur. Herhalen belooft een zeskaart.'; }
+    const prompt = v==='n' ? 'Je opende '+B(open)+' en partner antwoordt '+B(resp)+'. Wat bied je?' : v==='a' ? 'Je opende '+B(open)+', partner antwoordt '+B(resp)+' en Oost biedt '+B(over)+'. Wat bied je?' : 'Je opende '+B(open)+'. West en partner passen, Oost biedt '+B(over)+'. Wat bied je?';
+    const calls = v==='n' ? [open,'pas',resp,'pas'] : v==='a' ? [open,'pas',resp,over] : [open,'pas','pas',over];
+    return mkQ('herhaal', step, {why, kind:v+'-'+want, prompt}, me.h, pa.h, answer, 'open', over || resp, {start:3, calls});
+  }
+  return newRVQ();
+}
+// v472: de openaar springt in een nieuwe kleur: 18+, mancheforcing. Met 12–17 bied je de tweede kleur zo laag mogelijk.
+function newJSQ(){
+  const B = bidHTML, SEQ = [['S','N','C'],['S','N','D'],['S','N','H'],['H','N','C'],['H','N','D'],['H','S','C'],['H','S','D'],['D','S','C'],['D','H','C']];
+  for(let t=0;t<400;t++){
+    const [X,Y,T] = SEQ[rnd(SEQ.length)], xi = SI[X], ti = SI[T], yi = Y==='N' ? -1 : SI[Y];
+    const open = '1'+X, resp = Y==='N' ? '1N' : '1'+Y, want = rnd(2) ? 'sprong' : 'gewoon';
+    const me = drawHand(fullDeck(), h=>{
+      if(openingBid(h)!==open || h.len[xi]<5 || h.len[xi]>6 || h.len[ti]<4 || h.len[ti]>5 || (yi>=0 && h.len[yi]>2)) return false;
+      if([0,1,2,3].some(i=>i!==xi && i!==ti && h.len[i]>3)) return false;
+      if(Math.min(...h.len)>1 && h.len[xi]+h.len[ti]<10) return false;      // geen 5-4-2-2: daarmee bied je eerder SA
+      const p = h.hcp; return want==='sprong' ? (p>=18 && p<=21) : (p>=12 && p<=17);
+    }, 300000);
+    if(!me) continue;
+    const pa = drawHand(me.rest, h=>{ const r = respAction(h, open); return r && r.bid===resp && h.len[ti]<=3 && h.len[xi]<=2; }, 60000);
+    if(!pa) continue;
+    const p = me.h.hcp, xs = SNAME[X], ts = SNAME[T], two = '2'+T, three = '3'+T, n1 = NTAL[me.h.len[xi]], n2 = NTAL[me.h.len[ti]];
+    let answer, why;
+    if(want==='sprong'){ answer = three; why = 'Je hebt '+pts(p)+' met '+n1+' '+xs+' en '+n2+' '+ts+'. Met 18 of meer spring je in je tweede kleur: '+B(answer)+'. Dat is mancheforcing: partner mag niet passen voordat de manche bereikt is. Op '+B(two)+' (12–17) zou partner mogen passen, en dan mis je de manche.'; }
+    else { answer = two; why = 'Je hebt '+pts(p)+' met '+n1+' '+xs+' en '+n2+' '+ts+'. Bied je tweede kleur zo laag mogelijk: '+B(answer)+'. Een sprong naar '+B(three)+' belooft 18 of meer en is mancheforcing.'; }
+    return mkQ('herhaal', 3, {why, kind:'js-'+want, prompt:'Je opende '+B(open)+' en partner antwoordt '+B(resp)+'. Wat bied je?'}, me.h, pa.h, answer, 'open', resp, {start:3, calls:[open,'pas',resp,'pas']});
+  }
+  return newRVQ();
+}
+// v472: doublet nadat beide tegenstanders hebben geboden (1x – pas – 1y): de twee ongeboden kleuren
+function newDQ5(){
+  const B = bidHTML, SEQ = [['C','H'],['D','H'],['C','D']];
+  for(let t=0;t<400;t++){
+    const [O,R] = SEQ[rnd(SEQ.length)], oi = SI[O], ri = SI[R], open = '1'+O, resp = '1'+R;
+    const un = [0,1,2,3].filter(i=>i!==oi && i!==ri);
+    const want = ['x','x','kleur','pas'][rnd(4)];
+    const me = drawHand(fullDeck(), h=>{
+      const p = h.hcp;
+      if(Math.max(...h.len)>5) return null;
+      if(want==='x') return (p>=12 && p<=16 && un.every(i=>h.len[i]>=4) && h.len[ri]<=2) ? {} : null;
+      if(want==='kleur'){ const f = un.filter(i=>i<=1 && h.len[i]===5); return (p>=9 && p<=15 && f.length===1 && un.some(i=>h.len[i]<=3) && bidRank('1'+SUITS[f[0]])>bidRank(resp)) ? {si:f[0]} : null; }
+      return (p>=12 && p<=14 && h.len[ri]>=4 && un.every(i=>h.len[i]<=3) && h.len[oi]<=3) ? {} : null;
+    }, 200000);
+    if(!me) continue;
+    const w = drawHand(me.rest, h=>openingBid(h)===open, 20000); if(!w) continue;
+    const pa = drawHand(w.rest, h=>h.hcp<=8 && Math.max(...h.len)<=5, 5000); if(!pa) continue;
+    const e = drawHand(pa.rest, h=>{ const r = respAction(h, open); return r && r.bid===resp; }, 20000); if(!e) continue;
+    const p = me.h.hcp, uN = un.map(i=>SNAME[SUITS[i]]).join(' en ');
+    let answer, why = 'West en Oost hebben allebei een kleur geboden. Een doublet vraagt dan om de twee ongeboden kleuren: '+uN+'. ';
+    if(want==='x'){ answer = 'X'; why += 'Je hebt '+pts(p)+' en vier of meer kaarten in allebei: doubleer.'; }
+    else if(want==='kleur'){ answer = '1'+SUITS[me.r.si]; why += 'Maar je hebt maar één ongeboden kleur die goed is: vijf '+SNAME[SUITS[me.r.si]]+'. Doe dan een volgbod: '+B(answer)+'.'; }
+    else { answer = 'pas'; why += 'Je hebt '+pts(p)+', maar je kracht en lengte zitten in hun kleuren. Je hebt geen vierkaart in '+uN+'. Pas.'; }
+    return {conv:'doublet', idx:1, d:{open, why, kind:'twee-'+want, prompt:'West opent '+B(open)+', partner past en Oost biedt '+B(resp)+'. Wat doe je?'}, me:me.h, partner:pa.h, answer, box:'dbl', last:resp,
+            auction:{start:0, calls:[open,'pas',resp]}, hasNext:false};
+  }
+  return newDQ(1);
+}
+NEWCONV.herhaal = sk => (+sk===3 || (![1,2].includes(+sk) && rnd(3)===0)) ? newJSQ() : newHHQ(sk);
 NEWCONV.reverse = sk => (+sk===2 || (+sk!==1 && rnd(3)===0)) ? newRVQ2() : newRVQ();
 // ---------- Na 1SA: Texas, transfers naar de lage kleuren en 4SA kwantitatief ----------
 function newTXQ(stepKey){
@@ -10338,7 +10439,7 @@ NEWCONV.lezen = function(){ const x = newLZN(); try{ const p = String(x.d.prompt
 
 const $ = id => document.getElementById(id);
 const STORE = 'bridge-na-1sa-v2';
-const CONVS = {'d2:flan':'Flannery 2♦︎', flannery:'Flannery 2♦︎', responsive:'Responsief doublet', cappelletti:'Cappelletti', dopi:'DOPI en ROPI', verdeel:'Verdelingen aanvullen', aftel:'Aftellen en hoogste kaart', inpren:'Kaarten inprenten', biedmem:'Het bieden onthouden', controle:'Controlebiedingen', lebensohl:'Lebensohl', tegenmulti:'Verdediging tegen Multi 2♦︎', smolen:'Smolen', drury:'Drury', steundbl:'Steundoublet', meetel:'Meetellen tijdens het spelen', michaels:'Michaels cuebid', ntnat:'Natuurlijk na hun volgbod op 1SA', puppet2:'Niemeijer (Puppet Stayman) na 2SA', puppet1:'Puppet Stayman na 1SA', 'o:1C':'1♣︎', 'o:1D':'1♦︎', 'o:1H':'1♥︎', 'o:1S':'1♠︎', 'o:1N':'1SA', 'o:pas':'Pas: te zwak om te openen', 'o:derde':'Derde hand', 'o:vierde':'Vierde hand', 'o:34':'Derde en vierde hand', 'o:2C':'2♣︎ sterk', 'o:2D':'2♦︎ openen', 'o:2N':'2SA', 'o:3x':'Preëmptief op 3-niveau', 'o:4x':'Preëmptief op 4-niveau', zwak2h:'Zwakke 2 in harten en schoppen', zwak2a:'Zwakke 2 in ruiten, harten en schoppen', openen:'Openen', bijbod:'Bijbod', twee1:'2 over 1 mancheforcing', antw2:'Antwoord op 2-opening', gambling:'Gambling 3SA', inverted:'Inverted minors', uppercue:'Upper cuebid', unusual:'Unusual 2SA', rubensohl:'Rubensohl', dont:'DONT', muiderberg:'Muiderberg', na2sa:'Na 2SA van partner', ballumer:'Ballumer Stayman', checkback:'Checkback Stayman', blackwood:'Blackwood', landy:'Landy', mlandy:'Multi-Landy', multi:'Multi 2♦\uFE0E', nmf:'New Minor Forcing', vierde:'Vierde kleur forcing', reverse:'Reverse', texas:'Texas en lage transfers', ophouden:'Ophouden', gevaar:'De gevaarlijke hand', entree:'Entrees en deblokkeren', veilig:'Veiligheidsspel', dekken:'Honneur op honneur', regel11:'Regel van 11', dsnit:'Dubbele snit', combi:'Kansen combineren', vrij:'Lange kleur vrijspelen', weggooi:'Weggooien of troef trekken', telhand:'De hand uittellen', lezen:'De tegenpartij lezen', biedlees:'Van bieding naar speelplan', terug:'Partners kleur terugspelen', lengte:'Lengtesignaal', ophoudt:'Aas ophouden (tegenspel)', actief:'Actief of passief', nadbl:'Na hun doublet', stayman:'Stayman', jacoby:'Jacoby', beide:'Stayman + Jacoby', doublet:'Doublet', volgbod:'Volgbod', negatief:'Negatief doublet', wet:'Wet van de troeven', steun:'Steunen: storend of uitnodigend', rkcb:'RKC', exclusion:'Exclusion RKC', gerber:'Gerber', acol2:'Acol-tweeën', benji:'Benjamin', leaping:'Wereldconventie', bergen:'Bergen-raises', jac2n:'Jacoby 2SA', splinter:'Splinters', montreal:'Montreal relay', walsh:'Walsh', twalsh:'Transfer Walsh', bart:'Bart', gazzilli:'Gazzilli', alles:'Alles (bieden)', tellen:'Slagen tellen', ontwikkel:'Slagen ontwikkelen', verliezers:'Verliezers tellen', troef:'Troef trekken', snijden:'Snijden', uitkomst:'Uitkomstkaart', doorsterk:'Door sterk, naar zwak', handen:'Tweede en derde hand', signaal:'Signaleren', spel:'Heel spel spelen', spelmix:'Spelen: mix', biedmix:'Bieden: mix'};
+const CONVS = {'d2:flan':'Flannery 2♦︎', flannery:'Flannery 2♦︎', responsive:'Responsief doublet', cappelletti:'Cappelletti', dopi:'DOPI en ROPI', verdeel:'Verdelingen aanvullen', aftel:'Aftellen en hoogste kaart', inpren:'Kaarten inprenten', biedmem:'Het bieden onthouden', controle:'Controlebiedingen', lebensohl:'Lebensohl', tegenmulti:'Verdediging tegen Multi 2♦︎', smolen:'Smolen', drury:'Drury', steundbl:'Steundoublet', meetel:'Meetellen tijdens het spelen', michaels:'Michaels cuebid', ntnat:'Natuurlijk na hun volgbod op 1SA', puppet2:'Niemeijer (Puppet Stayman) na 2SA', puppet1:'Puppet Stayman na 1SA', 'o:1C':'1♣︎', 'o:1D':'1♦︎', 'o:1H':'1♥︎', 'o:1S':'1♠︎', 'o:1N':'1SA', 'o:pas':'Pas: te zwak om te openen', 'o:derde':'Derde hand', 'o:vierde':'Vierde hand', 'o:34':'Derde en vierde hand', 'o:2C':'2♣︎ sterk', 'o:2D':'2♦︎ openen', 'o:2N':'2SA', 'o:3x':'Preëmptief op 3-niveau', 'o:4x':'Preëmptief op 4-niveau', zwak2h:'Zwakke 2 in harten en schoppen', zwak2a:'Zwakke 2 in ruiten, harten en schoppen', openen:'Openen', bijbod:'Bijbod', twee1:'2 over 1 mancheforcing', antw2:'Antwoord op 2-opening', gambling:'Gambling 3SA', inverted:'Inverted minors', uppercue:'Upper cuebid', unusual:'Unusual 2SA', rubensohl:'Rubensohl', dont:'DONT', muiderberg:'Muiderberg', na2sa:'Na 2SA van partner', ballumer:'Ballumer Stayman', checkback:'Checkback Stayman', blackwood:'Blackwood', landy:'Landy', mlandy:'Multi-Landy', multi:'Multi 2♦\uFE0E', nmf:'New Minor Forcing', vierde:'Vierde kleur forcing', reverse:'Reverse', herhaal:'Tweede bod openaar', texas:'Texas en lage transfers', ophouden:'Ophouden', gevaar:'De gevaarlijke hand', entree:'Entrees en deblokkeren', veilig:'Veiligheidsspel', dekken:'Honneur op honneur', regel11:'Regel van 11', dsnit:'Dubbele snit', combi:'Kansen combineren', vrij:'Lange kleur vrijspelen', weggooi:'Weggooien of troef trekken', telhand:'De hand uittellen', lezen:'De tegenpartij lezen', biedlees:'Van bieding naar speelplan', terug:'Partners kleur terugspelen', lengte:'Lengtesignaal', ophoudt:'Aas ophouden (tegenspel)', actief:'Actief of passief', nadbl:'Na hun doublet', stayman:'Stayman', jacoby:'Jacoby', beide:'Stayman + Jacoby', doublet:'Doublet', volgbod:'Volgbod', negatief:'Negatief doublet', wet:'Wet van de troeven', steun:'Steunen: storend of uitnodigend', rkcb:'RKC', exclusion:'Exclusion RKC', gerber:'Gerber', acol2:'Acol-tweeën', benji:'Benjamin', leaping:'Wereldconventie', bergen:'Bergen-raises', jac2n:'Jacoby 2SA', splinter:'Splinters', montreal:'Montreal relay', walsh:'Walsh', twalsh:'Transfer Walsh', bart:'Bart', gazzilli:'Gazzilli', alles:'Alles (bieden)', tellen:'Slagen tellen', ontwikkel:'Slagen ontwikkelen', verliezers:'Verliezers tellen', troef:'Troef trekken', snijden:'Snijden', uitkomst:'Uitkomstkaart', doorsterk:'Door sterk, naar zwak', handen:'Tweede en derde hand', signaal:'Signaleren', spel:'Heel spel spelen', spelmix:'Spelen: mix', biedmix:'Bieden: mix'};
 const STEPS_A2 = {alles:'Alles door elkaar', 1:'Na een zwakke twee', 2:'Na de sterke 2♣\uFE0E', 3:'Openaar na 2SA (zwakke twee)', 4:'Openaar na 2♣\uFE0E – 2♦\uFE0E', 5:'Vrager na het antwoord op 2SA'};
 const STEPS_DO = {alles:'Alles door elkaar', 1:'Zelf bieden', 2:'Partner biedt DONT', 3:'Na je doublet'};
 const STEPS_RU = {alles:'Alles door elkaar', 1:'Partner opent 1SA', 2:'Jij opende 1SA', 3:'Vervolg na de transfer', 4:'Na hun doublet op 1SA', 5:'Na 1♣\uFE0E en een zwak sprongvolgbod', 6:'Na een conventioneel volgbod'};
@@ -10402,13 +10503,14 @@ const STEPS_BY = {puppet2:STEPS_PU, puppet1:{alles:'Alles door elkaar', 1:'Vrage
   negatief:STEPS_NEG, tellen:STEPS_ONE, snijden:STEPS_SN, ontwikkel:STEPS_OW, verliezers:STEPS_ONE, spel:STEPS_ONE, spelmix:STEPS_ONE, biedmix:STEPS_ONE,
   signaal:STEPS_SG, ophouden:STEPS_ONE, gevaar:STEPS_GV, entree:STEPS_EN, veilig:STEPS_VE, dekken:STEPS_DK, regel11:STEPS_DS, dsnit:STEPS_DN, combi:STEPS_ONE, vrij:STEPS_VR, weggooi:STEPS_ONE, telhand:STEPS_ONE, meetel:STEPS_MTL, verdeel:STEPS_VD, aftel:STEPS_AF, inpren:STEPS_IP, biedmem:STEPS_BM, lezen:STEPS_ONE, biedlees:STEPS_ONE, terug:STEPS_DS, lengte:STEPS_DS, ophoudt:STEPS_DS, actief:STEPS_DS, landy:STEPS_LA, mlandy:STEPS_LA, multi:STEPS_MT, flannery:STEPS_FL, nmf:STEPS_NMF, vierde:STEPS_ONE, reverse:STEPS_ONE, texas:STEPS_TX, nadbl:STEPS_ONE, checkback:STEPS_CB, blackwood:STEPS_BW, ballumer:STEPS_BA, inverted:STEPS_IM, rubensohl:STEPS_RU, ntnat:STEPS_ONE, dont:STEPS_DO, na2sa:STEPS_2N};
 STEPS_BY.vierde = {alles:'Alles door elkaar', 1:'Jouw vierde-kleurbod', 2:'De openaar antwoordt'};
+STEPS_BY.herhaal = {alles:'Alles door elkaar', 1:'Kleur herhalen', 2:'Herhalen na tussenbod', 3:'Sprong in nieuwe kleur'};
 STEPS_BY.reverse = {alles:'Alles door elkaar', 1:'Reverse of niet', 2:'Antwoord op de reverse'};
 const CONV_SUBS = {
   convsB1:[['Openingen op 1-niveau',['o:1C','o:1D','o:1H','o:1S','o:1N']], ['Sterke openingen',['o:2C','o:2N','c2:sterk','benji','d2:drie','acol2','c2:2n']], ['Multi en tweekleuren (zwak)',['multi','muiderberg','d2:majors','d2:flan','flannery','o:2D']], ['Multi (zwak of sterk)',['d2:multib','d2:multis','d2:multi3','c2:ruiten']], ['Preëmptieve openingen',['zwak2h','zwak2a','o:pre','gambling','o:pas','o:34']]],
   convsB2:[['Antwoorden op 1 in een kleur',['bijbod','twee1']], ['Na 1♣︎ of 1♦︎',['inverted','montreal','walsh','twalsh']], ['Na 1♥︎ of 1♠︎',['bergen','jac2n','splinter','drury']], ['Antwoorden na 1SA',['stayman','ballumer','jacoby','texas','puppet1']], ['Antwoorden na een 2-opening',['na2sa','puppet2','antw2']]],
   convsB3:[['Volgbod en doublet',['volgbod','doublet','responsive']], ['Tweekleurenspelen',['uppercue','michaels','unusual','leaping']], ['Tegen hun 1SA',['dont','landy','mlandy','cappelletti']], ['Tegen hun 2-opening',['tegenmulti']]],
   convsB4:[['Na hun volgbod op 1SA',['ntnat','lebensohl','rubensohl']], ['Na hun volgbod of doublet',['negatief','steundbl','nadbl']], ['Steunen in competitie',['wet','steun']], ['Tweekleurenspelen',['uppercue','michaels','unusual']]],      // de tweekleurenspelen staan ook bij groep 3
-  convsB5:[['Herbiedingen',['reverse','vierde','checkback','nmf']], ['Vervolg na 1SA',['smolen','bart','gazzilli']], ['Slem onderzoeken',['controle','dopi']], ['Azen vragen',['rkcb','blackwood','gerber','exclusion']]],
+  convsB5:[['Herbiedingen',['reverse','vierde','checkback','nmf','herhaal']], ['Vervolg na 1SA',['smolen','bart','gazzilli']], ['Slem onderzoeken',['controle','dopi']], ['Azen vragen',['rkcb','blackwood','gerber','exclusion']]],
   convsL:[['Plannen en tellen',[['Je eigen kaarten',['tellen','verliezers']], ['De tegenpartij',['lezen','biedlees']]]],
            ['Slagen maken',[['Met honneurs',['ontwikkel','snijden','dsnit']], ['Met lengte',['vrij']], ['De volgorde',['combi']]]],
            ['Troef',['troef','weggooi']],
@@ -10430,7 +10532,7 @@ const CONV_GROUPS = {};
 const subKeys = s => [].concat(...s[1].map(x=>Array.isArray(x) ? x[1] : [x]));      // een subgroep kan zelf weer in stukjes verdeeld zijn
 for(const id in CONV_SUBS) CONV_GROUPS[id] = [].concat(...CONV_SUBS[id].map(subKeys));
 const PLAYABLE = ['verdeel','aftel','inpren','biedmem','tellen','ontwikkel','verliezers','troef','snijden','ophouden','gevaar','entree','veilig','dsnit','combi','vrij','weggooi','telhand','meetel','lezen','biedlees','uitkomst','doorsterk','handen','signaal','dekken','regel11','terug','lengte','ophoudt','actief'];
-const BIDDABLE = ['responsive','cappelletti','dopi','controle','lebensohl','tegenmulti','smolen','drury','steundbl','puppet1','puppet2','openen','zwak2h','zwak2a','muiderberg','gambling','bijbod','twee1','inverted','stayman','ballumer','jacoby','na2sa','antw2','volgbod','doublet','uppercue','michaels','unusual','dont','negatief','wet','ntnat','rubensohl','rkcb','blackwood','checkback','nadbl','landy','mlandy','multi','nmf','vierde','reverse','texas','exclusion','gerber','steun','acol2','benji','leaping','bergen','jac2n','splinter','montreal','bart','gazzilli','walsh','twalsh'];
+const BIDDABLE = ['responsive','cappelletti','dopi','controle','lebensohl','tegenmulti','smolen','drury','steundbl','puppet1','puppet2','openen','zwak2h','zwak2a','muiderberg','gambling','bijbod','twee1','inverted','stayman','ballumer','jacoby','na2sa','antw2','volgbod','doublet','uppercue','michaels','unusual','dont','negatief','wet','ntnat','rubensohl','rkcb','blackwood','checkback','nadbl','landy','mlandy','multi','nmf','vierde','reverse','texas','exclusion','gerber','steun','acol2','benji','leaping','bergen','jac2n','splinter','montreal','bart','gazzilli','walsh','twalsh','herhaal'];
 const BID_DEFAULT_V453 = ['openen','bijbod','stayman','jacoby','na2sa','antw2','volgbod','doublet','uppercue','unusual','dont','negatief','wet','rubensohl','rkcb'];
 const BID_DEFAULT = BID_DEFAULT_V453.concat(['steundbl','tegenmulti']);   // de standaardkaart
 // officiële namen
@@ -10849,7 +10951,7 @@ const BID_EXCL = [['bart','gazzilli'], ['montreal','walsh'], ['montreal','twalsh
 const tabOf = c => (PLAYABLE.includes(c) || c==='spel' || c==='spelmix') ? 'spelen' : 'bieden';
 let tab = 'bieden';
 const groupOf = c => c==='spelmix' ? 'convsL' : (c==='biedmix' || c==='openen') ? 'convsB1' : (Object.keys(CONV_GROUPS).find(id=>CONV_GROUPS[id].includes(c)) || null);
-const STAT_LABEL = {flannery:'Flannery 2♦︎', responsive:'Responsief doublet', cappelletti:'Cappelletti', dopi:'DOPI en ROPI', verdeel:'Verdelingen aanvullen', aftel:'Aftellen en hoogste kaart', inpren:'Kaarten inprenten', biedmem:'Het bieden onthouden', controle:'Controlebiedingen', lebensohl:'Lebensohl', tegenmulti:'Verdediging tegen Multi 2♦︎', smolen:'Smolen', drury:'Drury', steundbl:'Steundoublet', meetel:'Meetellen tijdens het spelen', michaels:'Michaels cuebid', ntnat:'Natuurlijk na hun volgbod op 1SA', puppet2:'Niemeijer (Puppet Stayman) na 2SA', puppet1:'Puppet Stayman na 1SA', zwak2h:'Zwakke 2 in harten en schoppen', zwak2a:'Zwakke 2 in ruiten, harten en schoppen', stayman:'Stayman', jacoby:'Jacoby', geen:'Zonder conventie', doublet:'Doublet', openen:'Openen', volgbod:'Volgbod', negatief:'Negatief doublet', wet:'Wet van de troeven', steun:'Steunen: storend of uitnodigend', rkcb:'RKC', exclusion:'Exclusion RKC', gerber:'Gerber', acol2:'Acol-tweeën', benji:'Benjamin', leaping:'Wereldconventie', bergen:'Bergen-raises', jac2n:'Jacoby 2SA', splinter:'Splinters', montreal:'Montreal relay', walsh:'Walsh', twalsh:'Transfer Walsh', bart:'Bart', gazzilli:'Gazzilli', bijbod:'Bijbod', tellen:'Slagen tellen', snijden:'Snijden', uitkomst:'Uitkomstkaart', doorsterk:'Door sterk, naar zwak', handen:'Tweede en derde hand', signaal:'Signaleren', ontwikkel:'Slagen ontwikkelen', verliezers:'Verliezers tellen', troef:'Troef trekken', antw2:'Antwoord op 2-opening', twee1:'2 over 1 mancheforcing', gambling:'Gambling 3SA', inverted:'Inverted minors', uppercue:'Upper cuebid', unusual:'Unusual 2SA', rubensohl:'Rubensohl', dont:'DONT', muiderberg:'Muiderberg', na2sa:'Na 2SA van partner', signaal:'Signaleren', ballumer:'Ballumer Stayman', checkback:'Checkback Stayman', blackwood:'Blackwood', ophouden:'Ophouden', gevaar:'De gevaarlijke hand', entree:'Entrees en deblokkeren', veilig:'Veiligheidsspel', dekken:'Honneur op honneur', regel11:'Regel van 11', dsnit:'Dubbele snit', combi:'Kansen combineren', vrij:'Lange kleur vrijspelen', weggooi:'Weggooien of troef trekken', telhand:'De hand uittellen', lezen:'De tegenpartij lezen', biedlees:'Van bieding naar speelplan', terug:'Partners kleur terugspelen', lengte:'Lengtesignaal', ophoudt:'Aas ophouden (tegenspel)', actief:'Actief of passief', nadbl:'Na hun doublet', landy:'Landy', mlandy:'Multi-Landy', multi:'Multi 2♦\uFE0E', nmf:'New Minor Forcing', vierde:'Vierde kleur forcing', reverse:'Reverse', texas:'Texas en lage transfers'};
+const STAT_LABEL = {flannery:'Flannery 2♦︎', responsive:'Responsief doublet', cappelletti:'Cappelletti', dopi:'DOPI en ROPI', verdeel:'Verdelingen aanvullen', aftel:'Aftellen en hoogste kaart', inpren:'Kaarten inprenten', biedmem:'Het bieden onthouden', controle:'Controlebiedingen', lebensohl:'Lebensohl', tegenmulti:'Verdediging tegen Multi 2♦︎', smolen:'Smolen', drury:'Drury', steundbl:'Steundoublet', meetel:'Meetellen tijdens het spelen', michaels:'Michaels cuebid', ntnat:'Natuurlijk na hun volgbod op 1SA', puppet2:'Niemeijer (Puppet Stayman) na 2SA', puppet1:'Puppet Stayman na 1SA', zwak2h:'Zwakke 2 in harten en schoppen', zwak2a:'Zwakke 2 in ruiten, harten en schoppen', stayman:'Stayman', jacoby:'Jacoby', geen:'Zonder conventie', doublet:'Doublet', openen:'Openen', volgbod:'Volgbod', negatief:'Negatief doublet', wet:'Wet van de troeven', steun:'Steunen: storend of uitnodigend', rkcb:'RKC', exclusion:'Exclusion RKC', gerber:'Gerber', acol2:'Acol-tweeën', benji:'Benjamin', leaping:'Wereldconventie', bergen:'Bergen-raises', jac2n:'Jacoby 2SA', splinter:'Splinters', montreal:'Montreal relay', walsh:'Walsh', twalsh:'Transfer Walsh', bart:'Bart', gazzilli:'Gazzilli', bijbod:'Bijbod', tellen:'Slagen tellen', snijden:'Snijden', uitkomst:'Uitkomstkaart', doorsterk:'Door sterk, naar zwak', handen:'Tweede en derde hand', signaal:'Signaleren', ontwikkel:'Slagen ontwikkelen', verliezers:'Verliezers tellen', troef:'Troef trekken', antw2:'Antwoord op 2-opening', twee1:'2 over 1 mancheforcing', gambling:'Gambling 3SA', inverted:'Inverted minors', uppercue:'Upper cuebid', unusual:'Unusual 2SA', rubensohl:'Rubensohl', dont:'DONT', muiderberg:'Muiderberg', na2sa:'Na 2SA van partner', signaal:'Signaleren', ballumer:'Ballumer Stayman', checkback:'Checkback Stayman', blackwood:'Blackwood', ophouden:'Ophouden', gevaar:'De gevaarlijke hand', entree:'Entrees en deblokkeren', veilig:'Veiligheidsspel', dekken:'Honneur op honneur', regel11:'Regel van 11', dsnit:'Dubbele snit', combi:'Kansen combineren', vrij:'Lange kleur vrijspelen', weggooi:'Weggooien of troef trekken', telhand:'De hand uittellen', lezen:'De tegenpartij lezen', biedlees:'Van bieding naar speelplan', terug:'Partners kleur terugspelen', lengte:'Lengtesignaal', ophoudt:'Aas ophouden (tegenspel)', actief:'Actief of passief', nadbl:'Na hun doublet', landy:'Landy', mlandy:'Multi-Landy', multi:'Multi 2♦\uFE0E', nmf:'New Minor Forcing', vierde:'Vierde kleur forcing', reverse:'Reverse', herhaal:'Tweede bod openaar', texas:'Texas en lage transfers'};
 let state = {conv:'beide', step:'alles', stats:{}, streak:0, rkc:'1430'};
 let FIRST_RUN = false; try{ FIRST_RUN = !localStorage.getItem(STORE); }catch(e){}
 try{
@@ -11437,10 +11539,10 @@ function renderModes(){
   // nav = [bieden|spelen, kaart|oefen, rubriek, subrubriek, oefening]. Bij bieden kies je eerst: de systeemkaart invullen, of oefenen wat erop staat.
   const T = nav[0] || null, mode = nav[1] || null, cardMode = mode==='kaart';
   const isOn = k => k.startsWith('o:') ? (isOn('openen') && oSet(k).some(x=>effOpen().includes(x))) : (state.conv===k || (state.conv==='spelmix' && state.playSet.includes(k)) || (state.conv==='biedmix' && state.bidSet.includes(k)));
-  const onCard = k => k==='flannery' ? D2==='flan' : k==='benji' ? D2==='benji' : k==='c2:sterk' ? D2!=='benji' : k==='c2:2n' ? C2!=='sa' : k==='c2:ruiten' ? C2==='ruiten' : k.startsWith('d2:') ? D2===k.slice(3) : k==='o:pre' ? state.card.includes('o:3x') : (k==='multi' && cardMode) ? D2==='multi' : state.card.includes(k);
+  const onCard = k => k==='herhaal' ? true : k==='flannery' ? D2==='flan' : k==='benji' ? D2==='benji' : k==='c2:sterk' ? D2!=='benji' : k==='c2:2n' ? C2!=='sa' : k==='c2:ruiten' ? C2==='ruiten' : k.startsWith('d2:') ? D2===k.slice(3) : k==='o:pre' ? state.card.includes('o:3x') : (k==='multi' && cardMode) ? D2==='multi' : state.card.includes(k);
   const sel = k => cardMode ? onCard(k) : isOn(k);
   // wat je op een pagina ziet: op de kaart geen losse openingen, bij oefenen alleen wat op de kaart staat
-  const vis = keys => T==='spelen' ? keys : cardMode ? keys.filter(k=>(!k.startsWith('o:') || k==='o:pre') && k!=='flannery') : keys.filter(k=>(k.startsWith('d2:') || k.startsWith('c2:')) ? false : k==='o:pre' ? onCard(k) : k.startsWith('o:') ? true : onCard(k));
+  const vis = keys => T==='spelen' ? keys : cardMode ? keys.filter(k=>(!k.startsWith('o:') || k==='o:pre') && k!=='flannery' && k!=='herhaal') : keys.filter(k=>(k.startsWith('d2:') || k.startsWith('c2:')) ? false : k==='o:pre' ? onCard(k) : k.startsWith('o:') ? true : onCard(k));
   const stepsN = k => Object.keys(STEPS_BY[k] || STEPS).length;
   const hasOpts = k => (!k.startsWith('o:') || (['o:pre','o:1N','o:derde','o:34'].includes(k) && cardMode)) && (cardMode ? !!OPTMAP[k] : T==='spelen' ? (stepsN(k)>1 || !!OPTMAP[k]) : stepsN(k)>1);
   const learnPage = !!T && mode==='leer';
@@ -13816,9 +13918,9 @@ function clubBid(nr){
 }
 function bidStartRandomOrGame(){ if(state.gbid==='ja') bidStartRandom(); else gStart(); }
 const THEORY = {responsive:['Responsief doublet'], cappelletti:['Cappelletti'], dopi:['DOPI en ROPI'], verdeel:['Spelen: kaarten onthouden'], aftel:['Spelen: kaarten onthouden'], inpren:['Spelen: kaarten onthouden'], biedmem:['Spelen: kaarten onthouden'], controle:['Controlebiedingen'], lebensohl:['Lebensohl'], tegenmulti:['Verdediging tegen de Multi'], smolen:['Smolen'], drury:['Drury'], steundbl:['Steundoublet'], meetel:['Spelen: meetellen tijdens het spelen'], michaels:['Michaels cuebid'], ntnat:['Natuurlijk na hun volgbod op 1SA'], puppet2:['Puppet Stayman'], puppet1:['Puppet Stayman'], zwak2h:['Zwakke twee','Antwoorden op de zwakke twee'], zwak2a:['Zwakke twee','Antwoorden op de zwakke twee'], openen:['Openen'], stayman:['Opening','Stayman','Uitnodigingen'], jacoby:['Opening','Jacoby','Uitnodigingen'],
-  geen:['Opening','Stayman','Jacoby','Uitnodigingen'], doublet:['Informatiedoublet'], volgbod:['Volgbod'], negatief:['Negatief doublet'], wet:['Wet van de troeven'], steun:['Steunen: storend'], rkcb:['RKC'], exclusion:['Exclusion'], gerber:['Gerber'], acol2:['Acol-tweeën'], benji:['Benjamin'], leaping:['Wereldconventie'], bergen:['Bergen-raises'], jac2n:['Jacoby 2SA'], splinter:['Splinters'], montreal:['Montreal relay'], walsh:['Walsh'], twalsh:['Transfer Walsh'], bart:['Bart'], gazzilli:['Gazzilli'], bijbod:['Bijbod'], tellen:['Spelen: vaste'], snijden:['Spelen: snijden'], uitkomst:['Tegenspel: uitkomen'], doorsterk:['Tegenspel: door sterk'], handen:['Tegenspel: tweede hand'], signaal:['Tegenspel: signaleren'], ontwikkel:['Spelen: slagen ontwikkelen'], verliezers:['Spelen: verliezers tellen'], troef:['Spelen: troef trekken'], antw2:['Antwoorden op'], twee1:['2 over 1'], gambling:['Gambling'], inverted:['Inverted'], uppercue:['Upper cuebid'], unusual:['Upper cuebid'], rubensohl:['Rubensohl'], ballumer:['Ballumer'], checkback:['Checkback'], blackwood:['Blackwood'], nadbl:['Na een informatiedoublet'], ophouden:['Spelen: ophouden'], gevaar:['Spelen: de gevaarlijke'], entree:['Spelen: entrees'], veilig:['Spelen: veiligheidsspel'], dekken:['Tegenspel: honneur'], regel11:['Tegenspel: de regel van 11'], dsnit:['Spelen: dubbele snit'], combi:['Spelen: kansen combineren'], vrij:['Spelen: lange kleur'], weggooi:['Spelen: weggooien'], telhand:['Spelen: de hand uittellen'], lezen:['Spelen: de tegenpartij lezen'], biedlees:['Spelen: van bieding naar speelplan'], terug:['Tegenspel: terugspelen'], lengte:['Tegenspel: lengtesignaal'], ophoudt:['Tegenspel: je aas ophouden'], actief:['Tegenspel: actief of passief'], landy:['Landy'], mlandy:['Multi-Landy'], multi:['Multi 2'], flannery:['Flannery'], nmf:['New Minor'], vierde:['Vierde kleur'], reverse:['Reverse'], texas:['Texas'], na2sa:['Na een 2SA-opening'], dont:['DONT'], muiderberg:['Muiderberg'], spel:['Spelen: een heel spel']};
+  geen:['Opening','Stayman','Jacoby','Uitnodigingen'], doublet:['Informatiedoublet'], volgbod:['Volgbod'], negatief:['Negatief doublet'], wet:['Wet van de troeven'], steun:['Steunen: storend'], rkcb:['RKC'], exclusion:['Exclusion'], gerber:['Gerber'], acol2:['Acol-tweeën'], benji:['Benjamin'], leaping:['Wereldconventie'], bergen:['Bergen-raises'], jac2n:['Jacoby 2SA'], splinter:['Splinters'], montreal:['Montreal relay'], walsh:['Walsh'], twalsh:['Transfer Walsh'], bart:['Bart'], gazzilli:['Gazzilli'], bijbod:['Bijbod'], tellen:['Spelen: vaste'], snijden:['Spelen: snijden'], uitkomst:['Tegenspel: uitkomen'], doorsterk:['Tegenspel: door sterk'], handen:['Tegenspel: tweede hand'], signaal:['Tegenspel: signaleren'], ontwikkel:['Spelen: slagen ontwikkelen'], verliezers:['Spelen: verliezers tellen'], troef:['Spelen: troef trekken'], antw2:['Antwoorden op'], twee1:['2 over 1'], gambling:['Gambling'], inverted:['Inverted'], uppercue:['Upper cuebid'], unusual:['Upper cuebid'], rubensohl:['Rubensohl'], ballumer:['Ballumer'], checkback:['Checkback'], blackwood:['Blackwood'], nadbl:['Na een informatiedoublet'], ophouden:['Spelen: ophouden'], gevaar:['Spelen: de gevaarlijke'], entree:['Spelen: entrees'], veilig:['Spelen: veiligheidsspel'], dekken:['Tegenspel: honneur'], regel11:['Tegenspel: de regel van 11'], dsnit:['Spelen: dubbele snit'], combi:['Spelen: kansen combineren'], vrij:['Spelen: lange kleur'], weggooi:['Spelen: weggooien'], telhand:['Spelen: de hand uittellen'], lezen:['Spelen: de tegenpartij lezen'], biedlees:['Spelen: van bieding naar speelplan'], terug:['Tegenspel: terugspelen'], lengte:['Tegenspel: lengtesignaal'], ophoudt:['Tegenspel: je aas ophouden'], actief:['Tegenspel: actief of passief'], landy:['Landy'], mlandy:['Multi-Landy'], multi:['Multi 2'], flannery:['Flannery'], nmf:['New Minor'], vierde:['Vierde kleur'], reverse:['Reverse'], herhaal:['Tweede bod van de openaar'], texas:['Texas'], na2sa:['Na een 2SA-opening'], dont:['DONT'], muiderberg:['Muiderberg'], spel:['Spelen: een heel spel']};
 ['openen','zwak2h','zwak2a','volgbod','multi','muiderberg','uppercue','unusual','wet'].forEach(k=>{ if(THEORY[k]) THEORY[k].push('Kwetsbaarheid'); });
-const THEORY_TITLE = {responsive:'Responsief doublet', cappelletti:'Cappelletti', dopi:'DOPI en ROPI', verdeel:'Kaarten onthouden', aftel:'Kaarten onthouden', inpren:'Kaarten onthouden', biedmem:'Kaarten onthouden', controle:'Controlebiedingen', lebensohl:'Lebensohl', tegenmulti:'Verdediging tegen de Multi', smolen:'Smolen', drury:'Drury', steundbl:'Steundoublet', meetel:'Meetellen tijdens het spelen', michaels:'Michaels cuebid', ntnat:'Natuurlijk na hun volgbod op 1SA', puppet2:'Puppet Stayman', puppet1:'Puppet Stayman', zwak2h:'Zwakke twee', zwak2a:'Zwakke twee', openen:'Openen', stayman:'Stayman', jacoby:'Jacoby', geen:'Bieden na 1SA', doublet:'Informatiedoublet', volgbod:'Volgbod', negatief:'Negatief doublet', wet:'Wet van de troeven', steun:'Steunen: storend of uitnodigend', rkcb:'RKC', exclusion:'Exclusion RKC', gerber:'Gerber', acol2:'Acol-tweeën', benji:'Benjamin', leaping:'Wereldconventie', bergen:'Bergen-raises', jac2n:'Jacoby 2SA', splinter:'Splinters', montreal:'Montreal relay', walsh:'Walsh', twalsh:'Transfer Walsh', bart:'Bart', gazzilli:'Gazzilli', bijbod:'Bijbod', tellen:'Slagen tellen', snijden:'Snijden', uitkomst:'Uitkomstkaart', doorsterk:'Door sterk, naar zwak', handen:'Tweede en derde hand', signaal:'Signaleren', ontwikkel:'Slagen ontwikkelen', verliezers:'Verliezers tellen', troef:'Troef trekken', antw2:'Antwoord op 2-opening', twee1:'2 over 1 mancheforcing', gambling:'Gambling 3SA', inverted:'Inverted minors', uppercue:'Upper cuebid en Unusual 2SA', unusual:'Upper cuebid en Unusual 2SA', rubensohl:'Rubensohl', ballumer:'Ballumer Stayman', checkback:'Checkback Stayman', blackwood:'Blackwood', ophouden:'Ophouden', gevaar:'De gevaarlijke hand', entree:'Entrees en deblokkeren', veilig:'Veiligheidsspel', dekken:'Honneur op honneur', regel11:'Regel van 11', dsnit:'Dubbele snit', combi:'Kansen combineren', vrij:'Lange kleur vrijspelen', weggooi:'Weggooien of troef trekken', telhand:'De hand uittellen', lezen:'De tegenpartij lezen', biedlees:'Van bieding naar speelplan', terug:'Partners kleur terugspelen', lengte:'Lengtesignaal', ophoudt:'Aas ophouden (tegenspel)', actief:'Actief of passief', nadbl:'Na hun doublet', landy:'Landy', mlandy:'Multi-Landy', multi:'Multi 2♦\uFE0E', nmf:'New Minor Forcing', vierde:'Vierde kleur forcing', reverse:'Reverse', texas:'Texas en lage transfers', na2sa:'Na 2SA van partner', dont:'DONT', muiderberg:'Muiderberg', spel:'Een heel spel spelen'};
+const THEORY_TITLE = {responsive:'Responsief doublet', cappelletti:'Cappelletti', dopi:'DOPI en ROPI', verdeel:'Kaarten onthouden', aftel:'Kaarten onthouden', inpren:'Kaarten onthouden', biedmem:'Kaarten onthouden', controle:'Controlebiedingen', lebensohl:'Lebensohl', tegenmulti:'Verdediging tegen de Multi', smolen:'Smolen', drury:'Drury', steundbl:'Steundoublet', meetel:'Meetellen tijdens het spelen', michaels:'Michaels cuebid', ntnat:'Natuurlijk na hun volgbod op 1SA', puppet2:'Puppet Stayman', puppet1:'Puppet Stayman', zwak2h:'Zwakke twee', zwak2a:'Zwakke twee', openen:'Openen', stayman:'Stayman', jacoby:'Jacoby', geen:'Bieden na 1SA', doublet:'Informatiedoublet', volgbod:'Volgbod', negatief:'Negatief doublet', wet:'Wet van de troeven', steun:'Steunen: storend of uitnodigend', rkcb:'RKC', exclusion:'Exclusion RKC', gerber:'Gerber', acol2:'Acol-tweeën', benji:'Benjamin', leaping:'Wereldconventie', bergen:'Bergen-raises', jac2n:'Jacoby 2SA', splinter:'Splinters', montreal:'Montreal relay', walsh:'Walsh', twalsh:'Transfer Walsh', bart:'Bart', gazzilli:'Gazzilli', bijbod:'Bijbod', tellen:'Slagen tellen', snijden:'Snijden', uitkomst:'Uitkomstkaart', doorsterk:'Door sterk, naar zwak', handen:'Tweede en derde hand', signaal:'Signaleren', ontwikkel:'Slagen ontwikkelen', verliezers:'Verliezers tellen', troef:'Troef trekken', antw2:'Antwoord op 2-opening', twee1:'2 over 1 mancheforcing', gambling:'Gambling 3SA', inverted:'Inverted minors', uppercue:'Upper cuebid en Unusual 2SA', unusual:'Upper cuebid en Unusual 2SA', rubensohl:'Rubensohl', ballumer:'Ballumer Stayman', checkback:'Checkback Stayman', blackwood:'Blackwood', ophouden:'Ophouden', gevaar:'De gevaarlijke hand', entree:'Entrees en deblokkeren', veilig:'Veiligheidsspel', dekken:'Honneur op honneur', regel11:'Regel van 11', dsnit:'Dubbele snit', combi:'Kansen combineren', vrij:'Lange kleur vrijspelen', weggooi:'Weggooien of troef trekken', telhand:'De hand uittellen', lezen:'De tegenpartij lezen', biedlees:'Van bieding naar speelplan', terug:'Partners kleur terugspelen', lengte:'Lengtesignaal', ophoudt:'Aas ophouden (tegenspel)', actief:'Actief of passief', nadbl:'Na hun doublet', landy:'Landy', mlandy:'Multi-Landy', multi:'Multi 2♦\uFE0E', nmf:'New Minor Forcing', vierde:'Vierde kleur forcing', reverse:'Reverse', herhaal:'Tweede bod openaar', texas:'Texas en lage transfers', na2sa:'Na 2SA van partner', dont:'DONT', muiderberg:'Muiderberg', spel:'Een heel spel spelen'};
 if(!THEORY.beide) THEORY.beide = (THEORY.stayman||[]).concat(THEORY.jacoby||[]);
 if(!THEORY_TITLE.beide) THEORY_TITLE.beide = 'Stayman en Jacoby';
 function showTheory(full, key){
@@ -13872,6 +13974,7 @@ const INFO = {
   muiderberg:{n:'Gemiddeld', g:'Veel', w:'{2H} en {2S} tonen precies een vijfkaart in die kleur met een vierkaart of langer in een lage kleur, 6–10 punten.', v:'Komt vaker voor dan een zwakke twee, want je hebt maar een vijfkaart nodig. Typisch Nederlands en hier veel gespeeld, vaak samen met Multi {2D}. Het is minder veilig dan een zeskaart, en je moet het alerteren.'},
   multi:{n:'Gevorderd', g:'Regelmatig', w:'{2D} toont een zwakke twee in harten óf schoppen (zeskaart, 6–10 punten); partner weet nog niet welke. Dit is de variant zonder sterke hand, ook wel mini-Multi genoemd.', v:'Maakt {2H} en {2S} vrij voor Muiderberg of voor Acol-tweeën. De tegenpartij weet je kleur nog niet, maar je partner ook niet. Vraagt meer afspraken dan gewone zwakke tweeën.'},
   gambling:{n:'Gemiddeld', g:'Regelmatig', w:'Een opening van 3SA toont een dichte zevenkaart in klaveren of ruiten, zonder aas of heer ernaast.', v:'Zonder deze afspraak zou 3SA een zeer sterke evenwichtige hand zijn, maar die open je al met {2C}. Gambling komt zelden voor, maar het kost niets om af te spreken.'},
+  herhaal:{n:'Basis', g:'Veel', w:'Herhaalt de openaar zijn kleur zo laag mogelijk, dan belooft dat een zeskaart en 12–15 punten. Een sprong naar 3 belooft een goede zeskaart en 16–18. Een sprong in een nieuwe kleur belooft 18+ en is mancheforcing.', v:'Geen conventie, maar een afspraak uit het natuurlijke bieden. Spreek de grens tussen 2 en 3 met je partner af.'},
   reverse:{n:'Gemiddeld', g:'Veel', w:'Biedt de openaar op 2-niveau een tweede kleur die hoger is dan zijn eerste, dan belooft dat 16 of meer punten. Het is forcing.', v:'Geen conventie die je wel of niet speelt, maar een regel uit het natuurlijke bieden. Wie hem niet kent, biedt met een minimale hand te hoog.'},
   vierde:{n:'Gemiddeld', g:'Veel', w:'Zijn er drie kleuren geboden, dan is een bod in de vierde kleur kunstmatig en forcing. Je vraagt partner zijn hand verder te omschrijven.', v:'De variant zit in de kracht: mancheforcing (12 of meer punten) of al vanaf een uitnodiging (11 of meer). Mancheforcing is eenvoudiger, want daarna hoeft niemand meer te springen.'},
   checkback:{n:'Gemiddeld', g:'Regelmatig', w:'Na 1 laag – 1 hoog – 1SA vraagt {2C} of de openaar een driekaart steun heeft voor je vijfkaart hoog.', v:'New Minor Forcing doet hetzelfde met de andere lage kleur als vraagbod. Checkback is altijd {2C} en daardoor makkelijker te onthouden. Je speelt één van de twee.'},
@@ -14198,7 +14301,10 @@ function cardSheetHTML0(flat){
         [B('1D')+': 12–21, '+dl+'-krt'+(state.m44==='ruiten' ? '<br>ook met 4-4 lage' : ''), 'Zelfde antwoorden als na '+B('1C')],
         [B('1H')+': 12–21, '+ml+'-krt', aM.join('<br>')],
         [B('1S')+': 12–21, '+ml+'-krt', 'Zelfde antwoorden als na '+B('1H')],
-        ['1SA: 15–17'+(state.nt5 ? '<br>ook met 5-krt hoog' : '')+({strikt:'', '5422':'<br>ook 5-4-2-2', single:'<br>ook singleton plaatje', beide:'<br>ook 5-4-2-2, singl. plaatje'})[nt1sV()], aN.join('<br>') || '&nbsp;']]);
+        ['1SA: 15–17'+(state.nt5 ? '<br>ook met 5-krt hoog' : '')+({strikt:'', '5422':'<br>ook 5-4-2-2', single:'<br>ook singleton plaatje', beide:'<br>ook 5-4-2-2, singl. plaatje'})[nt1sV()], aN.join('<br>') || '&nbsp;'],
+        ['Openaar herhaalt kleur', '12–15 · sprong: goede 6-krt, 16–18 (ook na tussenbod)'],
+        ['Openaar: nieuwe kleur', '12–17 · sprong: 18+, mancheforcing'],
+        ['Lichte opening', 'Wet van 20 · 4e hand: wet van 15']]);
   // vlak 3 (linksonder): openingen vanaf 2-niveau, en na tussenbieden
   const c2 = state.d2==='benji' ? (state.benr ? 'Reversed Benjamin: mancheforcing' : 'Benjamin: 8 slagen of '+benSBt()+' SA') : state.c2==='sa' ? 'Sterk, ook 20–21 SA' : state.c2==='ruiten' ? 'Sterk of zwak in '+B('1D').slice(1) : 'Sterk, 23+';
   const d2 = (on('acol2') && state.acold) ? 'Acol-twee: sterk, 6+ krt, forcing' : (state.d2==='zwak' && !on('zwak2a')) ? 'Geen afspraak' : {multib:'Multi: zwak hoog, of 22–23 evenwichtig', multi3:'Multi: zwak hoog, of sterk driekleurenspel', zwak:'Zwakke twee: 6-krt, 6–10', multi:'Multi: zwak in '+B('1H').slice(1)+' of '+B('1S').slice(1), multis:'Multi: zwak hoog, of 20–21 met lange lage kleur', benji:(state.benr ? 'Reversed Benjamin: 8 slagen of 19–20 SA' : 'Benjamin: mancheforcing'), drie:'Romeins: driekleurenspel, 17+', majors:'Ekren: zwak, '+B('1H').slice(1)+' en '+B('1S').slice(1)+' (5-4), 5–10', flan:'Flannery: 4'+B('1S').slice(1)+' + 5'+B('1H').slice(1)+', 11–15'}[state.d2];
@@ -14224,6 +14330,7 @@ function cardSheetHTML0(flat){
   if(on('rubensohl') && state.rux==='tr') tus.push(['Na doublet op 1SA', 'Transfers vanaf redoublet']);
   if(on('steundbl')) tus.push(['Steundoublet', (state.sdr===false ? 'Doublet' : 'Doublet of redoublet')+' van de openaar: precies 3-krt steun']);
   if(on('nadbl')) tus.push(['Na hun doublet', 'Redoublet: 10+ pnt zonder fit · 2SA: steun 10+ (Truscott) · sprongsteun: zwak']);
+  tus.push(['Nieuwe kleur 2-niveau na hun volgbod', '5-krt, 11+'+(on('negatief') ? '; zwakker: negatief doublet' : '')]);
   if(on('wet')) tus.push(['Verhogen', 'Volgens de Wet van de troeven']);
   if(on('steun')) tus.push(['Steun na hun volgbod', 'Sprong: storend. Hun kleur: steun, 10+']);
   tus.push(['&nbsp;', '']);
@@ -14232,6 +14339,7 @@ function cardSheetHTML0(flat){
   const vb = [];
   if(on('volgbod')){ vb.push(['Zonder sprong', '5+ krt, 8–15 pnt (2-niveau: 11–15)']); vb.push(['Sprongbod', jovV()==='inter' ? 'Intermediate: goede 6-krt, 11–15' : jovV()==='sterk' ? 'Sterk: goede 6-krt, 16–18' : 'Zwak: 6-krt, 6–10']); vb.push(['1SA', '15–18, evenwichtig, met stop']); }
   if(on('doublet')) vb.push(['Informatiedoublet', '12+, kort in hun kleur · t/m '+B(tdlV())]);
+  if(on('doublet')) vb.push(['Doublet na 1x – pas – 1y', 'De twee ongeboden kleuren, 12+']);
   if(on('responsive')) vb.push(['Responsief doublet', 'Na partners doublet en hun steun: punten, geen duidelijke kleur']);
   if(on('uppercue')) vb.push(['Upper cuebid', '5-5 in de hoogste ongeboden kleuren']);
   if(on('michaels')) vb.push(['Michaels cuebid', '5-5: na een lage kleur beide hoge; na een hoge kleur de andere hoge en een lage (2SA vraagt welke); 8–12 of 16+']);
@@ -14626,14 +14734,14 @@ function dbOverview(phone){ const D = dbDiag(DB_TILES);
     + '<div class="dbdiag"><b class="dbh">Waar zit het?</b>'+(!anyData ? '<p class="mut">Vanaf 5 vragen per afspraak zie je hier waar je het meest kunt winnen.</p>' : D.length ? D.slice(0, phone || innerHeight<700 ? 1 : 2).map(x=>'<p>'+x.html+' '+x.btn+'</p>').join('') : '<p>Er springt niets uit: je scoort overal ongeveer even goed. Tik een onderdeel aan om dieper te kijken.</p>')+'</div>'
     + (state.dbCmp==='gem' && !BENCH ? '<p class="mut dbnote">Het gemiddelde van alle spelers is nog niet beschikbaar.</p>' : '');
 }
-const DB_SHORT = {twee1:'2 over 1', jacoby:'Jacoby', texas:'Texas', ballumer:'Ballumer', puppet1:'Puppet 1SA', na2sa:'Na 2SA', puppet2:'Niemeijer 2SA', antw2:'Na 2-opening', montreal:'Montreal', twalsh:'Transfer Walsh', jac2n:'Jacoby 2SA', bergen:'Bergen', inverted:'Inverted', zwak2h:'Zwakke 2 ♥♠', zwak2a:'Zwakke 2 ♦♥♠', ntnat:'Natuurlijk', tegenmulti:'Tegen Multi', mlandy:'Multi-Landy', uppercue:'Upper cuebid', michaels:'Michaels', unusual:'Unusual 2SA', leaping:'Wereldconventie', responsive:'Responsief', negatief:'Negatief dbl', steundbl:'Steundoublet', nadbl:'Na hun dbl', wet:'De WET', steun:'Steunen', checkback:'Checkback', nmf:'NMF', vierde:'Vierde kleur', exclusion:'Exclusion', dopi:'DOPI', controle:'Controle', biedlees:'Bieding → plan', openen:'Openen'};
+const DB_SHORT = {twee1:'2 over 1', jacoby:'Jacoby', texas:'Texas', ballumer:'Ballumer', puppet1:'Puppet 1SA', na2sa:'Na 2SA', puppet2:'Niemeijer 2SA', antw2:'Na 2-opening', montreal:'Montreal', twalsh:'Transfer Walsh', jac2n:'Jacoby 2SA', bergen:'Bergen', inverted:'Inverted', zwak2h:'Zwakke 2 ♥♠', zwak2a:'Zwakke 2 ♦♥♠', ntnat:'Natuurlijk', tegenmulti:'Tegen Multi', mlandy:'Multi-Landy', uppercue:'Upper cuebid', michaels:'Michaels', unusual:'Unusual 2SA', leaping:'Wereldconventie', responsive:'Responsief', negatief:'Negatief dbl', steundbl:'Steundoublet', nadbl:'Na hun dbl', wet:'De WET', steun:'Steunen', checkback:'Checkback', nmf:'NMF', vierde:'Vierde kleur', exclusion:'Exclusion', dopi:'DOPI', controle:'Controle', biedlees:'Bieding → plan', openen:'Openen', herhaal:'Tweede bod'};
 function dbCell(k){ const s = dbConv(k), p = s ? s.ok/s.n : null, ref = dbRef([k]);
   return '<button class="dbc '+dbCol(p)+'" data-res="'+k+'" title="'+pgName(k)+'"><span>'+(DB_SHORT[k] || pgName(k))+'</span><b>'+(p==null ? 'nog niet' : dbPc(p))+'</b>'+(p!=null && ref!=null && (state.dbCmp||'week')!=='niv' && Math.round(100*(p-ref)) ? '<i class="'+(p>ref ? 'up' : 'dn')+'">'+(p>ref ? '▲' : '▼')+'</i>' : '')+'</button>'; }
 function dbDetail(id, phone){
   const top = DB_SPEL.includes(id) ? 'spel' : '', keys = dbKeys(id), s = dbScore(keys);
   let h = dbBack(top || 'db', top ? 'Spelen' : 'Alle onderdelen')+'<div class="dbhead"><b>'+dbName(id)+'</b> '+(s ? dbPc(s.pct) : '')+dbDelta(s ? s.pct : null, dbRef(keys))+(phone ? '' : dbChips())+'</div>';
   if(id==='spel') h += '<div class="dbtiles three">'+DB_SPEL.map(dbTile).join('')+'</div>';
-  else{ const onCard = k => !BIDDABLE.includes(k) || k==='openen' || state.card.includes(k) || (pg().k[k] || []).length;
+  else{ const onCard = k => !BIDDABLE.includes(k) || k==='openen' || k==='herhaal' || state.card.includes(k) || (pg().k[k] || []).length;
     h += '<div class="dbsubs">'+dbSubs(id).map(([nm, ks])=>{ const v = ks.filter(onCard); if(!v.length) return ''; const g = dbScore(v);
       return '<div class="dbsub"><span class="dbsn">'+nm+'<small>'+(g ? dbPc(g.pct) : '')+'</small></span><span class="dbcs">'+v.map(dbCell).join('')+'</span></div>'; }).join('')+'</div>'; }
   const D = dbDiag([id]);
@@ -16384,7 +16492,7 @@ function startLearn(t, i){
 function syncPractice(){
   const cur = state.conv==='biedmix' ? state.bidSet : BIDDABLE.includes(state.conv) ? [state.conv] : null;
   if(!cur) return;
-  const keep = cur.filter(k=>k==='openen' || state.card.includes(k));
+  const keep = cur.filter(k=>k==='openen' || k==='herhaal' || state.card.includes(k));
   if(keep.length!==cur.length){ state.bidSet = keep; state.conv = keep.length===1 ? keep[0] : 'biedmix'; }
 }
 // Staat deze regel op de systeemkaart? (ook de regels die een variant van 2 klaveren of 2 ruiten zijn)
@@ -16460,7 +16568,7 @@ function setD2(v){
 function cardDrop(keys){ state.card = state.card.filter(k=>!keys.includes(k)); normD2(); syncPractice(); }
 function cardAdd(k){
   if(k==='benji'){ if(D2!=='benji') setD2('benji'); return; }
-  if(k==='openen' || state.card.includes(k) || !CARDKEYS.includes(k)) return;
+  if(k==='openen' || k==='herhaal' || state.card.includes(k) || !CARDKEYS.includes(k)) return;
   let c = state.card.slice();
   BID_EXCL.forEach(pair=>{ if(pair.includes(k)) c = c.filter(x=>!pair.includes(x)); });      // alternatieven sluiten elkaar uit
   if(PUP1==='2c'){ if(k==='puppet1') c = c.filter(x=>x!=='stayman' && x!=='ballumer'); else if(k==='stayman' || k==='ballumer') c = c.filter(x=>x!=='puppet1'); }
@@ -16475,7 +16583,7 @@ function cardAdd(k){
   syncPractice();
 }
 const fixEmptySel = () => {
-  if(state.conv==='biedmix' && !state.bidSet.length){ state.bidSet = BIDDABLE.filter(k=>k==='openen' || state.card.includes(k)); return true; }
+  if(state.conv==='biedmix' && !state.bidSet.length){ state.bidSet = BIDDABLE.filter(k=>k==='openen' || k==='herhaal' || state.card.includes(k)); return true; }
   if(state.conv==='spelmix' && !state.playSet.length){ state.playSet = PLAYABLE.slice(); PLAY_SET = state.playSet.slice(); return true; }
   return false;
 };
@@ -16585,7 +16693,7 @@ $('convs').addEventListener('click', e=>{
     if(set.length===1 && set[0]==='spel'){ state.conv = 'spel'; }
     else{ state.playSet = PLAYABLE.filter(x=>set.includes(x)); state.conv = state.playSet.length===1 ? state.playSet[0] : 'spelmix'; PLAY_SET = state.playSet.slice(); }
   }else{
-    set = set.filter(k=>k!=='openen' && state.card.includes(k));
+    set = set.filter(k=>k!=='openen' && (k==='herhaal' || state.card.includes(k)));
     if(os.length){ set.push('openen'); state.openSet = O_ALL.filter(x=>os.includes(x)); OPEN_SET = state.openSet.slice(); }
     state.bidSet = BIDDABLE.filter(x=>set.includes(x));
     state.conv = state.bidSet.length===1 ? state.bidSet[0] : 'biedmix';
@@ -16942,7 +17050,7 @@ $('confirmdlg').addEventListener('close', ()=>{ try{ avRestore(); }catch(e){} })
 $('cfbody').addEventListener('click', e=>{ if(!AV.moved.length || !e.target.closest('#avopts button')) return; setTimeout(()=>{ AV.moved.forEach(m=>{ m.el.hidden = false; }); const n = $('avsaved'); if(n) n.hidden = false; const u = document.querySelector('#cfbody .avnu'); if(u) u.hidden = true; }, 0); }, true);
 function avOpen(){
   const x = BZ.q; if(!x) return; avRestore();
-  const k = x.conv, nm = CONVS[k] || STAT_LABEL[k] || '', bied = CARDKEYS.includes(k) && k!=='openen', opK = bied && state.card.includes(k), vn = bied ? varNav(k) : null, c2 = !!(x.d && x.d.c2x);
+  const k = x.conv, nm = CONVS[k] || STAT_LABEL[k] || '', bied = CARDKEYS.includes(k) && k!=='openen' && k!=='herhaal', opK = bied && state.card.includes(k), vn = bied ? varNav(k) : null, c2 = !!(x.d && x.d.c2x);
   const boxes = c2 ? [] : (OPTMAP[k] || []).filter(id=>id!=='nt2cbox'), inl = boxes.length && (opK || k==='uitkomst' || k==='signaal');
   const optH = '<div id="avopts"></div><p class="leadnote" id="avsaved" hidden>Opgeslagen op je systeemkaart.</p>';
   let h = '<div class="avq">', navK = '';
@@ -16950,6 +17058,8 @@ function avOpen(){
     h += '<p>Deze vraag gaat over jullie afspraak <b>na hun echte '+bidHTML('2C')+' op 1SA</b>.</p><p class="avnu">'+(state.nt2c ? 'Op je systeemkaart staat: '+nt2cTxt(0,'nt2c') : 'Op je systeemkaart is dit nog niet gekozen. De app gaat uit van: alles blijft gelden.')+'</p>'
        + '<p class="lbl">Wat spelen jullie?</p><button class="homebtn'+(state.nt2c==='geldt' ? ' on' : '')+'" data-avset="geldt"><b>'+(state.nt2c==='geldt' ? '✓ ' : '')+'Alles blijft gelden</b><small>Doublet neemt de plaats in van jullie '+bidHTML('2C')+'; '+bidHTML('2D')+' en '+bidHTML('2H')+' blijven Jacoby.</small></button>'
        + '<button class="homebtn'+(state.nt2c==='vervalt' ? ' on' : '')+'" data-avset="vervalt"><b>'+(state.nt2c==='vervalt' ? '✓ ' : '')+'Stayman en Jacoby vervallen</b><small>Na hun tussenbod is een nieuwe kleur echt: 2 in een kleur om te spelen, 2SA uitnodigend, 3 in een kleur mancheforcing.</small></button>';
+  }else if(k==='herhaal'){
+    h += '<p>Deze vraag gaat over het <b>tweede bod van de openaar</b>: kleur herhalen 12–15, sprong 16–18. Dat staat op je systeemkaart bij de openingen.</p>'; navK = 'openen';
   }else if(k==='openen'){
     h += '<p>Deze vraag gaat over jullie <b>openingen</b>. Die stel je in op je systeemkaart.</p>'; navK = 'openen';
   }else if(bied && nm){
