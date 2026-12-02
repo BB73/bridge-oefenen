@@ -2410,6 +2410,10 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
     <p class="lbl">RKC-antwoorden <button class="ibtn" data-info="set:rkc" aria-label="Uitleg over deze keuze">i</button></p>
     <nav class="modes" id="rkc" aria-label="Kies 1430 of 3014"></nav>
   </div>
+  <div id="exrbox">
+    <p class="lbl">Exclusion: antwoorden <button class="ibtn" data-info="set:exr" aria-label="Uitleg over deze keuze">i</button></p>
+    <nav class="modes" id="exr" aria-label="Kies de antwoorden op Exclusion"></nav>
+  </div>
   </div>
   <div id="homeextra">
   <div class="scorebox">
@@ -4637,7 +4641,8 @@ function explainW(q){
   return 'Jij hebt zes '+suit+' en partner beloofde er met zijn steun drie: samen 9 troeven. Met 9 troeven mag je naar 3-niveau: '+B(q.answer)+'.';
 }
 // ---------- RKC (Roman Key Card Blackwood) ----------
-let RKC = '1430';                      // of '3014'; de app zet dit vanuit de instellingen
+let RKC = '1430';
+const EXR = () => (typeof state!=='undefined' && state.exr) || RKC;      // v479: antwoorden op Exclusion: '1430', '3014' (= 0314) of 'stap' (0-1-2-3)                      // of '3014'; de app zet dit vanuit de instellingen
 function keycards(h, mi){ return [0,1,2,3].filter(i=>h.suits[i].includes(14)).length + (h.suits[mi].includes(13) ? 1 : 0); }
 function rkcAnswer(kc, queen){
   if(kc===2 || kc===5) return queen ? '5S' : '5H';
@@ -8952,11 +8957,13 @@ function newEXQ(sk){
               auction:{start:3, calls:['1S','pas',RS,'pas']}, hasNext:false};
     }
     const kc = [0,1,2,3].filter(i=>i!==o.r.v && R.suits[i].includes(14)).length + (R.suits[0].includes(13) ? 1 : 0), qn = R.suits[0].includes(12);
-    const base = LADDER.indexOf(ask)+1, st = LADDER.slice(base, base+4), s1430 = RKC==='1430';
-    const low = kc===1 || kc===4, answer = kc===2 ? st[qn ? 3 : 2] : st[(s1430 === low) ? 0 : 1];
-    const m0 = s1430 ? '1 of 4' : '0 of 3', m1 = s1430 ? '0 of 3' : '1 of 4';
-    const why = 'Partners sprong naar '+B(ask)+' is Exclusion: hij heeft een renonce in '+vn+' en vraagt naar je sleutelkaarten buiten die kleur. Tel de azen in de andere drie kleuren en troefheer; '+vn+'aas telt niet mee. Je hebt er '+['geen','één','twee','drie','vier'][kc]+'. Je antwoordt in stapjes volgens '+RKC+': '+B(st[0])+' '+m0+', '+B(st[1])+' '+m1+', '+B(st[2])+' 2 zonder troefvrouw, '+B(st[3])+' 2 met troefvrouw. Dus '+B(answer)+'.';
-    return {conv:'exclusion', idx:2, d:{why, kind:'ex-antw'+kc, prompt:'Schoppen is troef. Partner opende '+B('1S')+', jij bood '+B(RS)+' en partner springt naar '+B(ask)+' (Exclusion, '+RKC+'). Wat antwoord je?'}, me:R, partner:O, answer, box:'slam', last:ask,
+    const base = LADDER.indexOf(ask)+1, X = EXR(), stap = X==='stap', st = LADDER.slice(base, base+(stap ? 5 : 4)), s1430 = X==='1430';
+    const low = kc===1 || kc===4, answer = stap ? st[kc] : kc===2 ? st[qn ? 3 : 2] : st[(s1430 === low) ? 0 : 1];
+    const m0 = s1430 ? '1 of 4' : '0 of 3', m1 = s1430 ? '0 of 3' : '1 of 4', XN = stap ? '0-1-2-3' : X;
+    const why = 'Partners sprong naar '+B(ask)+' is Exclusion: hij heeft een renonce in '+vn+' en vraagt naar je sleutelkaarten buiten die kleur. Tel de azen in de andere drie kleuren en troefheer; '+vn+'aas telt niet mee. Je hebt er '+['geen','één','twee','drie','vier'][kc]+'. '
+      + (stap ? 'Jullie antwoorden met één stap per aantal (0-1-2-3): '+B(st[0])+' 0, '+B(st[1])+' 1, '+B(st[2])+' 2, '+B(st[3])+' 3, '+B(st[4])+' 4. Over troefvrouw zeg je nog niets.'
+              : 'Je antwoordt in stapjes volgens '+X+': '+B(st[0])+' '+m0+', '+B(st[1])+' '+m1+', '+B(st[2])+' 2 zonder troefvrouw, '+B(st[3])+' 2 met troefvrouw.')+' Dus '+B(answer)+'.';
+    return {conv:'exclusion', idx:2, d:{why, kind:'ex-antw'+kc+(stap ? 's' : ''), prompt:'Schoppen is troef. Partner opende '+B('1S')+', jij bood '+B(RS)+' en partner springt naar '+B(ask)+' (Exclusion, '+XN+'). Wat antwoord je?'}, me:R, partner:O, answer, box:'slam', last:ask,
             auction:{start:1, calls:['1S','pas',RS,'pas',ask,'pas']}, hasNext:false};
   }
 }
@@ -10543,7 +10550,7 @@ const CONV_SUBS = {
 // Het keuzescherm: Home, dan Bieden of Spelen, dan een rubriek, dan (als er meer zijn) een subrubriek, dan de oefeningen.
 const NAV = {bieden:[{id:'convsB1', name:'Eigen team opent'}, {id:'convsB2', name:'Antwoorden'}, {id:'convsB3', name:'Tegenpartij opent'}, {id:'convsB4', name:'Competitief bieden'}, {id:'convsB5', name:'Herbiedingen en slem'}],
              spelen:[{id:'convsL', name:'Als leider'}, {id:'convsT', name:'Als tegenspeler'}, {id:'convsK', name:'Kaarten onthouden'}]};
-const OPTMAP = {'o:1N':['nt1sbox'], 'o:derde':['w2posbox'], 'o:34':['w2posbox'], doublet:['tdlbox'], dopi:['dopvbox'], multi:['muxbox'], 'o:pre':['pre5box'], volgbod:['jovbox'], negatief:['ndlbox'], steundbl:['sdrbox'], 'c2:sterk':['c2pbox'], 'c2:2n':['n2box'], na2sa:['n2box','n4qbox'], puppet1:['pupbox','nt2cbox'], stayman:['stzbox','nt2cbox'], jacoby:['nt2cbox'], uitkomst:['leadbox'], signaal:['sigbox'], antw2:['w2box','c2pbox'], zwak2h:['w2box'], zwak2a:['w2box'], muiderberg:['muidlbox','muidbox'], vierde:['fkfbox'], rubensohl:['rubdbox','rubmbox','ruxbox'], ntnat:['rubdbox'], lebensohl:['rubdbox'], controle:['ctrlbox'], drury:['drurybox'], tegenmulti:['tmvbox'], blackwood:['bwbox'], rkcb:['rkcbox','rkhbox'], twee1:['t1rbox','t1nbox','t1dbox'], exclusion:['rkcbox'], acol2:['acolbox'], benji:['benbox'], leaping:['lmbox'], bergen:['bergbox']};
+const OPTMAP = {'o:1N':['nt1sbox'], 'o:derde':['w2posbox'], 'o:34':['w2posbox'], doublet:['tdlbox'], dopi:['dopvbox'], multi:['muxbox'], 'o:pre':['pre5box'], volgbod:['jovbox'], negatief:['ndlbox'], steundbl:['sdrbox'], 'c2:sterk':['c2pbox'], 'c2:2n':['n2box'], na2sa:['n2box','n4qbox'], puppet1:['pupbox','nt2cbox'], stayman:['stzbox','nt2cbox'], jacoby:['nt2cbox'], uitkomst:['leadbox'], signaal:['sigbox'], antw2:['w2box','c2pbox'], zwak2h:['w2box'], zwak2a:['w2box'], muiderberg:['muidlbox','muidbox'], vierde:['fkfbox'], rubensohl:['rubdbox','rubmbox','ruxbox'], ntnat:['rubdbox'], lebensohl:['rubdbox'], controle:['ctrlbox'], drury:['drurybox'], tegenmulti:['tmvbox'], blackwood:['bwbox'], rkcb:['rkcbox','rkhbox'], twee1:['t1rbox','t1nbox','t1dbox'], exclusion:['exrbox'], acol2:['acolbox'], benji:['benbox'], leaping:['lmbox'], bergen:['bergbox']};
 const oSet = k => k==='o:34' ? ['derde','vierde'] : k==='o:pre' ? ['3x','4x'] : [k.slice(2)];      // welke openingen horen bij een regel in het menu
 let nav = [];                       // waar je in het keuzescherm bent: [] = Home
 const CONV_GROUPS = {};
@@ -10633,7 +10640,7 @@ function presetApply(id){
 }
 // ---------- v456: systeemkaart samenstellen met meerkeuzevragen ----------
 let WZ = null;      // {base, d:{card, o, t2}, s:{card, o}, done:{}, blk, i, hist}
-const WZ_OKEYS = ['jsr','ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','m44','nt5','w2','muidl','muid','t1r','t1n','t1d','fkf','rkh','heren','ctrl','drury','nt2c','nt2k','rubd','rubm','rux','lm3','xs','xt','first','smith','base','c2','d2','multi','acold','benr','bens','n2','bergr','pup1','pupnm','tmv','rkc','leadLen','leadSuit','leadAK','att','dis','cnt'];
+const WZ_OKEYS = ['jsr','ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','m44','nt5','w2','muidl','muid','t1r','t1n','t1d','fkf','rkh','exr','heren','ctrl','drury','nt2c','nt2k','rubd','rubm','rux','lm3','xs','xt','first','smith','base','c2','d2','multi','acold','benr','bens','n2','bergr','pup1','pupnm','tmv','rkc','leadLen','leadSuit','leadAK','att','dis','cnt'];
 const WZ_BLOCKS = [
   {id:'open', name:'Openingen', small:'1-niveau, 2♣︎, 2♦︎, 2♥︎/2♠︎ en 2SA'},
   {id:'antw', name:'Antwoorden en slem', small:'2 over 1, Jacoby 2SA, splinters, 4SA'},
@@ -11016,6 +11023,7 @@ function testPractice(ks){                           // oefen een of meer afspra
 }
 if(state.rkc!=='1430' && state.rkc!=='3014') state.rkc = '1430';
 RKC = state.rkc;
+if(state.exr && !['1430','3014','stap'].includes(state.exr)) delete state.exr;      // v479: Exclusion eigen antwoorden; zonder keuze dezelfde als bij RKC
 if(state.muid!=='minmax' && state.muid!=='lengte') state.muid = 'minmax';
 if(!['54','55','kw'].includes(state.muidl)) state.muidl = 'kw';
 MUIDL = state.muidl;
@@ -11851,6 +11859,7 @@ function renderModes(){
   chips($('benr'), {std:'Benjamin: 2♦\uFE0E mancheforcing', rev:'Reversed: 2♣\uFE0E mancheforcing'}, state.benr ? 'rev' : 'std', 'v');
   chips($('acolv'), {hs:'2♥\uFE0E en 2♠\uFE0E', dhs:'2♦\uFE0E, 2♥\uFE0E en 2♠\uFE0E'}, state.acold ? 'dhs' : 'hs', 'v');
   chips($('rkh'), {aantal:'Aantal heren', spec:'Specifieke heren'}, state.rkh, 'v');
+  chips($('exr'), {'1430':'1430', '3014':'3014 (0314)', stap:'0-1-2-3'}, EXR(), 'v');
   chips($('multi'), {'nee':'Zwakke twee in ruiten', 'ja':'Multi'}, state.multi ? 'ja' : 'nee', 'v');
   chips($('nt5'), {'nee':'Nee', 'ja':'Ja'}, state.nt5 ? 'ja' : 'nee', 'v');
   chips($('m44'), {'laag':'1♣\uFE0E (de laagste)', 'ruiten':'1♦\uFE0E'}, state.m44==='ruiten' ? 'ruiten' : 'laag', 'v');
@@ -14209,6 +14218,10 @@ const INFO = {
   'set:rkc':{t:'RKC: 1430 of 3014', w:'De volgorde van de eerste twee antwoorden op 4SA.', o:[
     ['1430', 'Gemiddeld', 'Veel', '{5C} toont 1 of 4 sleutelkaarten, {5D} 0 of 3. Na {5C} is er ruimte om goedkoop naar troefvrouw te vragen. In Nederland het meest gespeeld.'],
     ['3014', 'Gemiddeld', 'Regelmatig', '{5C} toont 0 of 3, {5D} 1 of 4. De oorspronkelijke volgorde. Het maakt weinig uit, als jullie maar hetzelfde spelen.']]},
+  'set:exr':{t:'Exclusion: antwoorden', w:'Hoe antwoord je op de sprong naar 5 in de renoncekleur? Je telt je sleutelkaarten zonder de aas van die kleur en antwoordt in stappen vanaf het eerstvolgende bod.', o:[
+    ['1430', 'Gemiddeld', 'Regelmatig', 'Net als bij RKC 1430: eerste stap 1 of 4, tweede stap 0 of 3, dan 2 zonder en 2 met troefvrouw.'],
+    ['3014 (0314)', 'Gemiddeld', 'Veel', 'Eerste stap 0 of 3, tweede stap 1 of 4, dan 2 zonder en 2 met troefvrouw. Bij Exclusion de meest gespeelde volgorde; 0314 is dezelfde afspraak.'],
+    ['0-1-2-3', 'Gevorderd', 'Weinig', 'Eén stap per aantal: 0, 1, 2, 3 (en 4). Geen verwarring tussen 0 en 3, maar je zegt niets over troefvrouw en het kost meer ruimte.']]},
   'set:heren':{t:'Blackwood: heren vragen', w:'Hoe vraag je na de azen naar heren?', o:[
     ['Met 5SA', 'Basis', 'Veel', '5SA vraagt naar heren en belooft dat jullie alle azen hebben. Eenvoudig en bekend.'],
     ['Gestroomlijnd', 'Gevorderd', 'Weinig', 'Het eerstvolgende bod boven het azenantwoord vraagt naar heren. Je blijft lager, maar het kan niet samen met de troefvrouwvraag van RKC.']]},
@@ -14413,7 +14426,7 @@ function cardSheetHTML0(flat){
   if(on('controle')) sl.push(['Controlebiedingen', state.ctrl==='klassiek' ? 'Eerst azen en renonces' : 'Gemengd: eerste en tweede controles']);
   if(on('dopi')) sl.push(['Na hun tussenbod op 4SA', state.dopv==='depo' ? 'DEPO: doublet even, pas oneven · ROPI: redoublet 0, pas 1' : 'DOPI: doublet 0, pas 1 · ROPI: redoublet 0, pas 1']);
   if(on('gerber')) sl.push(['4♣︎ na 1SA of 2SA', 'Gerber: azen 0/4, 1, 2, 3; 5♣︎ vraagt heren']);
-  if(on('exclusion')) sl.push(['Sprong naar 5 in een kleur', 'Exclusion: renonce, vraagt sleutelkaarten']);
+  if(on('exclusion')) sl.push(['Sprong naar 5 in een kleur', 'Exclusion: renonce, vraagt sleutelkaarten zonder die aas · '+(EXR()==='stap' ? 'stappen 0 · 1 · 2 · 3 · 4' : EXR()==='1430' ? 'stappen 1/4 · 0/3 · 2 zonder V · 2 met V' : 'stappen 0/3 · 1/4 · 2 zonder V · 2 met V')]);
   sl.push(['&nbsp;', '']);
   const ov = [];
   if(on('drury')) ov.push(['Drury (gepaste hand)', '2♣\uFE0E: steun, 10–11 · openaar: '+(state.drury==='klassiek' ? '2♦\uFE0E = licht' : 'kleur herhalen = licht')]);
@@ -16984,6 +16997,12 @@ $('acolv').addEventListener('click', e=>{
   save();
   renderModes(); next(true);
 });
+$('exr').addEventListener('click', e=>{
+  const b = e.target.closest('button');
+  if(!b) return;
+  state.exr = b.dataset.v; save();
+  renderModes(); next(true);
+});
 $('rkh').addEventListener('click', e=>{
   const b = e.target.closest('button');
   if(!b) return;
@@ -17943,7 +17962,7 @@ $('welcome').addEventListener('cancel', ()=>{ state.welcomed = 1; save(); });
 $('welagain').addEventListener('click', welOpen);
 // ---------- Systeemkaart delen: de afspraken gaan mee in een link, de voortgang niet ----------
 const APP_URL = 'https://bb73.github.io/bridge-oefenen/';
-const SHARE_KEYS = ['jsr','ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','tmv','drury','pupnm','ctrl','m44','first','smith','att','cnt','dis','xs','xt','n2','bens','card','d2','c2','base','leadLen','leadSuit','leadAK','lt','lp','sig','sigChosen','acold','w2','bergr','benr','lm3','rkc','rkh','heren','pup1','nt2c','nt2k','nt2xAsked','nt5','multi','muid','muidl','fkf','rux','rubd','rubm','t1r','t1n','t1d'];
+const SHARE_KEYS = ['jsr','ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','tmv','drury','pupnm','exr','ctrl','m44','first','smith','att','cnt','dis','xs','xt','n2','bens','card','d2','c2','base','leadLen','leadSuit','leadAK','lt','lp','sig','sigChosen','acold','w2','bergr','benr','lm3','rkc','rkh','heren','pup1','nt2c','nt2k','nt2xAsked','nt5','multi','muid','muidl','fkf','rux','rubd','rubm','t1r','t1n','t1d'];
 const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 function shareLink(){ const o = {}; SHARE_KEYS.forEach(k=>{ if(state[k]!==undefined) o[k] = state[k]; }); return APP_URL+'#kaart='+b64e(JSON.stringify(o)); }
