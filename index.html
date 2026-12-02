@@ -2004,7 +2004,8 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
 @media (max-width:999px), (max-aspect-ratio:5/4){ .dbtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem} .dbtiles.three{grid-template-columns:repeat(3,minmax(0,1fr))} .dbt{padding:.26rem .5rem;gap:0} .dbt small{-webkit-line-clamp:1;font-size:.7rem} .dbtv b{font-size:1.15rem} .dbsub{display:flex;flex-wrap:wrap;align-items:center;gap:.22rem} .dbsub .dbcs{display:contents} .dbsn{font-size:.76rem;margin-right:.15rem} .dbsn small{display:inline;margin-left:.3rem} .dbc{font-size:.7rem;padding:.12rem .38rem} .dbc i{display:none} .dbcs{gap:.22rem} .dbsubs{gap:.2rem} .dbdiag{font-size:.8rem;padding:.3rem .6rem;margin-top:.4rem} .dbchips{font-size:.78rem;margin-bottom:.35rem;flex-wrap:nowrap} .dbchips > span{display:none} .dbch{font-size:.76rem;padding:.15rem .5rem} .dbch .lg{display:none} .dbch .sh{display:inline} }
 @media (max-height:600px) and (min-width:1000px){ .pgwrap.dbon .pgk .s{display:none} .pgwrap.dbon .pgkpis{margin-bottom:5px} .dbchips{margin-bottom:.3rem} .dbtiles{gap:.35rem} .dbt{padding:.28rem .55rem!important} }
 @media (max-height:700px) and (min-width:1000px){ .dbt small{-webkit-line-clamp:1} .dbt{padding:.35rem .6rem} .dbtv b{font-size:1.2rem} .dbdiag{margin-top:.35rem;padding:.35rem .6rem;font-size:.82rem} .dbsubs{gap:.25rem} }
-@media (max-height:700px){ #cloudmsg.kcloud{display:none} }
+@media (max-height:700px){ #cloudmsg.applus{margin:.4em 0 0;padding-left:1.3em}.applus li{margin:.25em 0;list-style:'✓  '}
+.kcloud{display:none} }
 .ltab .ltgap{width:1.2rem} .lttabs{padding-bottom:.3rem!important} .lttabs .dbch{margin-right:.3rem}
 /* v461: sterk en zwak */
 .swhead{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:0 0 .45rem} .swhead > b{font-size:1.02rem} .swhead .dbchips{margin:0 0 0 auto}
@@ -2686,7 +2687,7 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
         <li>1SA is forcing of semi-forcing. Bij semi-forcing mag de openaar passen met een minimale 5-3-3-2 (12–13 punten). De structuur met de wet van de troeven vraagt een volledig forcing 1SA.</li>
         <li>Na 1<span class="D">♦︎</span> kies je of 2<span class="C">♣︎</span> ook mancheforcing is, of 10 punten of meer belooft.</li>
         <li>De openaar na het forcing 1SA: zeskaart herhalen, anders een tweede vierkaart, en anders de beste lage kleur, ook als dat maar een driekaart is.</li>
-        <li>De openaar na een 2-over-1-bod hoeft niet te springen. In deze volgorde: partners kleur steunen, een zeskaart herhalen, een tweede vierkaart bieden als dat onder 2 in je eigen kleur kan, 2SA met een evenwichtige hand, en anders je kleur herhalen.</li>
+        <li>De openaar na een 2-over-1-bod hoeft niet te springen. In deze volgorde: partners kleur steunen, een zeskaart herhalen, een tweede vierkaart bieden (ook op 3-niveau: in 2 over 1 belooft dat geen extra kracht), 2SA met een evenwichtige hand, en anders je kleur herhalen.</li>
       </ul>
       <p>In de app heeft de openaar steeds 12–15 punten.</p>
       <h3>Gambling 3SA</h3>
@@ -3387,6 +3388,11 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
   <div class="dhead"><h2 id="shtitle">Systeemkaart overnemen?</h2></div>
   <div class="dbody" id="shbody"></div>
   <div class="dfoot"><div class="wfoot"><button class="reset" id="shno">Niet nu</button><button class="close" id="shyes" autofocus>Overnemen</button></div></div>
+</dialog>
+<dialog id="accpitch" aria-labelledby="aptitle">
+  <div class="dhead"><h2 id="aptitle">Leg je systeemkaart vast</h2></div>
+  <div class="dbody" id="apbody"></div>
+  <div class="dfoot"><div class="wfoot"><button class="reset" id="apno">Later</button><button class="close" id="apyes" autofocus>Aanmelden</button></div></div>
 </dialog>
 <dialog id="confirmdlg" aria-labelledby="cftitle">
   <div class="dhead"><h2 id="cftitle"></h2></div>
@@ -8484,14 +8490,16 @@ function new21Q3(){
     const h = me.h, p = h.hcp;
     const bal = Math.min(...h.len)>=2 && h.len.filter(x=>x===2).length<=1 && h.len[mi]===5;
     const second = [0,1,2,3].filter(i=>i!==mi && i!==psi && h.len[i]>=4 && bidRank('2'+SUITS[i])>bidRank(pb));
+    const third = [3,2,1,0].filter(i=>i!==mi && i!==psi && h.len[i]>=4 && !second.includes(i));   // v474: een vierkaart op 3-niveau belooft in 2/1 geen extra kracht
     let answer, kind, why = 'Partners '+B(pb)+' is mancheforcing: jullie bieden door tot de manche, dus je hoeft niet te springen. ';
     // volgorde: eerst een fit in partners hoge kleur, dan je eigen zeskaart hoog, dan steun voor partners lage kleur
     if(ps==='H' && h.len[psi]>=3){ answer = '3H'; kind = 'steun'; why += 'Je hebt '+NTAL[h.len[psi]]+' harten mee: met een fit in een hoge kleur steun je meteen, '+B(answer)+'.'; }
     else if(h.len[mi]>=6){ answer = '2'+M; kind = 'zes'; why += 'Je hebt een zeskaart '+SNAME[M]+': herhaal je kleur, '+B(answer)+'.'+(h.len[psi]>=4 ? ' Dat gaat vóór je steun voor '+SNAME[ps]+': een zeskaart hoog is het belangrijkste wat partner moet weten, en je steun kun je in de volgende ronde nog laten zien. Bied je meteen '+B('3'+ps)+', dan raakt de fit in '+SNAME[M]+' makkelijk uit beeld.' : ''); }
     else if(h.len[psi]>=4){ answer = '3'+ps; kind = 'steun'; why += 'Je hebt '+NTAL[h.len[psi]]+' '+SNAME[ps]+' mee: steun partners kleur met '+B(answer)+'.'; }
     else if(second.length){ const t = second.sort((a,b)=>bidRank('2'+SUITS[a])-bidRank('2'+SUITS[b]))[0]; answer = '2'+SUITS[t]; kind = 'tweede'; why += 'Je hebt een tweede kleur van vier kaarten die je op 2-niveau kunt bieden: '+B(answer)+'.'+(bidRank(answer)>bidRank('2'+M) ? ' Dat ligt boven '+B('2'+M)+', maar omdat jullie toch al tot de manche bieden, belooft het in 2 over 1 meestal geen extra kracht. Spreek dat wel met je partner af: sommige paren spelen het nog als reverse met extra kracht.' : ''); }
+    else if(third.length){ const t = third[0]; answer = '3'+SUITS[t]; kind = 'tweede3'; why += 'Je hebt '+NTAL[h.len[t]]+' '+SNAME[SUITS[t]]+' als tweede kleur: bied die, ook al moet dat op 3-niveau: '+B(answer)+'. In 2 over 1 belooft dat geen extra kracht, want jullie zitten toch al in de manche. Zo vinden jullie ook een fit in '+SNAME[SUITS[t]]+'. '+B('2'+M)+' zou juist een zeskaart suggereren.'; }
     else if(bal){ answer = '2N'; kind = 'sa'; why += 'Je hebt een evenwichtige hand met '+pts(p)+' en geen steun: 2SA.'; }
-    else { answer = '2'+M; kind = 'wacht'; why += 'Je hebt geen steun, geen zeskaart en geen tweede kleur die je laag kunt bieden. Dan herhaal je je kleur: '+B(answer)+'. Dat belooft hier geen zeskaart; het is het bod dat overblijft. Een nieuwe kleur op 3-niveau zou wel extra kracht beloven.'; }
+    else { answer = '2'+M; kind = 'wacht'; why += 'Je hebt geen steun, geen zeskaart en geen tweede kleur die je laag kunt bieden. Dan herhaal je je kleur: '+B(answer)+'. Dat belooft hier geen zeskaart; het is het bod dat overblijft.'; }
     return {conv:'twee1', idx:3, d:{why, kind:'o-'+kind, prompt:'Jullie spelen 2 over 1. Je opende '+B(open)+' en partner biedt '+B(pb)+'. Wat bied je?'}, me:h, partner:pa.h, answer,
             box:'open', last:pb, auction:{start:3, calls:[open,'pas',pb,'pas']}, hasNext:false};
   }
@@ -10936,7 +10944,7 @@ function wzClick(d, top){
     const qs = wzQs(WZ.blk), q = qs[WZ.i], j = +d.wzpick;
     if(j>=0){ q.o[j].set(WZ.d); wzFix(WZ.d); }
     const qs2 = wzQs(WZ.blk), at = qs2.indexOf(q);
-    if(at+1<qs2.length){ WZ.i = at+1; } else { WZ.done[WZ.blk] = 1; WZ.blk = null; WZ.i = 0; nav = ['kaart','wiz']; }
+    if(at+1<qs2.length){ WZ.i = at+1; } else { WZ.done[WZ.blk] = 1; WZ.blk = null; WZ.i = 0; nav = ['kaart','wiz']; if(!state.accPitched && !accLogged()){ state.accPitched = 1; save(); setTimeout(accPitch, 400); } }
     top(); return true;
   }
   if(d.wzprev && WZ){ WZ.i = Math.max(0, WZ.i-1); top(); return true; }
@@ -11169,7 +11177,35 @@ function kbAlign(){ try{ const m = document.querySelector('main.table'), pr = $(
 window.addEventListener('resize', ()=>{ kbAlign(); });
 try{ new MutationObserver(()=>klasFit()).observe(document.getElementById('gsrow'), {childList:true}); }catch(e){}
 function layRerender(){ try{ if(BIDS) bidRender(); else if(G) gRender(); }catch(e){} }
-function save(){ try{ localStorage.setItem(STORE, JSON.stringify(CLUB_OVR ? Object.assign({}, state, {club:CLUB_OVR.club, clubMe:CLUB_OVR.me}) : state)); }catch(e){} }
+// v475: de systeemkaart gaat bij een aangemelde speler vanzelf mee naar zijn account
+function cardSubset(){ const o = {}; SHARE_KEYS.forEach(k=>{ if(state[k]!==undefined) o[k] = state[k]; }); return JSON.stringify(o); }
+function cardHash(){ const t = cardSubset(); let h = 5381; for(let i=0;i<t.length;i++) h = ((h<<5) + h + t.charCodeAt(i)) | 0; return h; }
+let cardUpT = null;
+function cardAutoUp(){ clearTimeout(cardUpT); cardUpT = setTimeout(async()=>{ try{
+  const u = window.firebase && firebase.apps.length && firebase.auth().currentUser;
+  if(!FB_CONFIG || SAMEN_TEST || !u || u.isAnonymous || !u.emailVerified) return;
+  await firebase.database().ref('users/'+u.uid+'/kaart').set({j:cardSubset(), n:(state.card||[]).length, t:state.cardT || Date.now()});
+}catch(e){} }, 4000); }
+async function cardSync(){ try{
+  const u = window.firebase && firebase.apps.length && firebase.auth().currentUser;
+  if(!FB_CONFIG || SAMEN_TEST || !u || u.isAnonymous || !u.emailVerified) return;
+  const ref = firebase.database().ref('users/'+u.uid+'/kaart'), v = (await ref.once('value')).val(), loc = cardSubset(), lt = state.cardT || 0;
+  if(!v || !v.j){ if((state.card||[]).length) await ref.set({j:loc, n:state.card.length, t:lt || Date.now()}); return; }
+  if(v.j===loc) return;
+  if((v.t||0) > lt){ if(v.t!==state.cardAsk){ state.cardAsk = v.t; save(); cardCloud('load'); } }
+  else await ref.set({j:loc, n:(state.card||[]).length, t:lt});
+}catch(e){} }
+// v476: vrijwillig aanmelden, met de voordelen erbij
+const ACC_PLUS = '<ul class="applus"><li>Je systeemkaart ligt vast, op elk toestel hetzelfde</li><li>Je kaart is veilig als je je browser wist of een nieuwe telefoon neemt</li><li>Samen met je partner spelen</li><li>Gratis</li></ul>';
+function accLogged(){ try{ return accIn(); }catch(e){ return false; } }
+function accPitch(){ const d = $('accpitch'); if(!d || d.open || !FB_CONFIG) return;
+  $('apbody').innerHTML = '<p>Je kaart staat nu alleen op dit toestel. Meld je aan en:</p>'+ACC_PLUS;
+  $('apyes').onclick = () => { d.close(); samenOpen(); };
+  $('apno').onclick = () => d.close();
+  d.showModal ? d.showModal() : d.setAttribute('open',''); }
+document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-accpitch]'); if(b) accPitch(); });
+function save(){ try{ const h = cardHash(); if(state.cardH!==h){ const first = state.cardH===undefined; state.cardH = h; if(!first){ state.cardT = Date.now(); cardAutoUp(); } } }catch(e){}
+  try{ localStorage.setItem(STORE, JSON.stringify(CLUB_OVR ? Object.assign({}, state, {club:CLUB_OVR.club, clubMe:CLUB_OVR.me}) : state)); }catch(e){} }
 
 let q = null, answered = false, qSrc = null;
 // ---------- Foutherhaling: een hand die je fout had komt pas na minstens 10 andere vragen terug (v388), en bij een tweede fout na minstens 15 ----------
@@ -11679,7 +11715,8 @@ function renderModes(){
        + '<button class="navrow" data-kwiz="1" data-ic="❓"><span>Samenstellen met vragen</span><small>Meerkeuzevragen met voorbeeldbiedingen</small></button>'
        + '<button class="navrow" data-cardview="1" data-ic="🖨️"><span>Bekijken en afdrukken</span><small>Vouwkaart, overzicht op één A4 of handboek</small></button>'
        + '<button class="navrow" data-kgo="delen" data-ic="🔗"><span>Delen met je partner</span><small>Link sturen en partnercheck</small></button>'
-       + (FB_CONFIG ? '<div class="navrow2"><button data-cardcloud="save">Opslaan in je account</button><button data-cardcloud="load">Ophalen uit je account</button></div><small id="cloudmsg" class="kcloud">Bewaar je kaart en haal hem op een ander toestel weer op</small>' : '');
+       + (!FB_CONFIG ? '' : accLogged() ? '<div class="navrow2"><button data-cardcloud="save">Opslaan in je account</button><button data-cardcloud="load">Ophalen uit je account</button></div><small id="cloudmsg" class="kcloud">✓ Je kaart staat in je account en gaat vanzelf mee</small>'
+          : '<button class="navrow" data-accpitch="1" data-ic="🔒"><span>Vastleggen in een account</span><small>Nu alleen op dit toestel · gratis aanmelden</small></button>');
   }else if(T==='kaart' && nav[1]==='delen'){
     pg = '<p class="hint">Stuur je partner de link, en kijk dan samen of jullie het over deze vijf vragen eens zijn.</p>'
        + '<button class="navrow" data-cardshare="1" data-ic="🔗"><span>Link naar je kaart sturen</span><small id="sharemsg">Je partner oefent dan met dezelfde afspraken</small></button>'
@@ -14281,7 +14318,7 @@ function cardSheetHTML0(flat){
   if(on('jac2n')) aM.push('2SA: Jacoby, 4-krt steun, mancheforcing');
   aM.push('Sprong in een nieuwe kleur: '+(state.jsr==='zwak' ? 'zwak, 6-krt, 3–6 pnt' : 'sterk, 16+, mancheforcing'));
   if(on('splinter')) aM.push('Dubbele sprong: splinter');
-  aM.push(t21 ? '2 over 1: mancheforcing' : 'Nieuwe kleur op 2-niveau: 11+ pnt');
+  aM.push(t21 ? '2 over 1: mancheforcing; openaar: nieuwe kleur op 3-niv. = 4-krt, geen extra' : 'Nieuwe kleur op 2-niveau: 11+ pnt');
   aM.push(t21 ? '1SA: 6–11 pnt, '+(state.t1n==='semi' ? 'semi-forcing' : 'forcing') : '1SA: 6–10 pnt');
   if(on('bart')) aM.push('Na '+B('1S')+'–1SA–'+B('2C')+': '+B('2D')+' Bart');
   if(on('gazzilli')) aM.push('Na 1SA: '+B('2C')+' Gazzilli');
@@ -17396,6 +17433,7 @@ function accHTML(){
   if(v==='login' || v==='new'){
     const isNew = v==='new';
     return '<nav class="modes" id="acctab"><button data-acv="login" aria-pressed="'+!isNew+'">Inloggen</button><button data-acv="new" aria-pressed="'+isNew+'">Account maken</button></nav>'
+      + (isNew ? '<p class="hint">Gratis. Je systeemkaart ligt vast en is op elk toestel hetzelfde, en je kunt samen met je partner spelen.</p>' : '')
       + (isNew ? '<label class="lbl" for="acname">Je naam (anderen zien deze)</label><input class="acin" id="acname" maxlength="20" autocomplete="nickname" value="'+esc(state.myName||'')+'">' : '')
       + '<label class="lbl" for="acmail">E-mailadres</label><input class="acin" id="acmail" type="email" autocomplete="email">'
       + '<label class="lbl" for="acpw">Wachtwoord'+(isNew ? ' (minstens 6 tekens)' : '')+'</label><input class="acin" id="acpw" type="password" autocomplete="'+(isNew ? 'new-password' : 'current-password')+'">'
@@ -17937,7 +17975,8 @@ async function cardCloud(mode){
     const ref = firebase.database().ref('users/'+u.uid+'/kaart');
     if(mode==='save'){
       const o = {}; SHARE_KEYS.forEach(k=>{ if(state[k]!==undefined) o[k] = state[k]; });
-      await ref.set({j:JSON.stringify(o), n:(state.card||[]).length, t:firebase.database.ServerValue.TIMESTAMP});
+      state.cardT = Date.now(); save();
+      await ref.set({j:JSON.stringify(o), n:(state.card||[]).length, t:state.cardT});
       gcEvent('kaart-opgeslagen'); msg('Opgeslagen: '+(state.card||[]).length+' afspraken.'); return;
     }
     const v = (await ref.once('value')).val(); let IN = null; try{ IN = v && v.j ? JSON.parse(v.j) : null; }catch(e){}
@@ -17947,7 +17986,7 @@ async function cardCloud(mode){
     $('shbody').innerHTML = '<p>In je account staat een systeemkaart van '+keys.length+' afspraken'+(d ? ', opgeslagen op '+d : '')+'.</p><p>Je huidige afspraken worden vervangen. Je scores en voortgang blijven bewaard.</p>';
     msg('Opslaan of ophalen'); shareDlg(true);
     $('shyes').onclick = () => { SHARE_KEYS.forEach(k=>{ if(IN[k]!==undefined && (typeof IN[k]!=='object' || IN[k]===null || k==='card' || k==='lt' || k==='lp')) state[k] = IN[k]; });
-      state.card = keys; state.preInit = 1; save(); gcEvent('kaart-opgehaald'); location.reload(); };
+      state.card = keys; state.preInit = 1; state.cardH = cardHash(); state.cardT = v.t || Date.now(); save(); gcEvent('kaart-opgehaald'); location.reload(); };
     $('shno').onclick = () => shareDlg(false);
   }catch(e){ msg('Dat lukte niet. Heb je internet?'); }
 }
@@ -18013,7 +18052,7 @@ async function accNewMail(cur, mail){ mail = accMail(mail); if(!accMailOk(mail))
 const accStart0 = accStart, accLogout0 = accLogout, accBind0 = accBind;
 accStart = async function(){
   try{ await accStart0();
-    if(accHas()){ try{ const f = (await firebase.database().ref('users/'+ACC.user.uid+'/foto').once('value')).val(); if(accFotoOk(f)) state.myFoto = f; else delete state.myFoto; save(); }catch(e){} } }
+    if(accHas()){ try{ const f = (await firebase.database().ref('users/'+ACC.user.uid+'/foto').once('value')).val(); if(accFotoOk(f)) state.myFoto = f; else delete state.myFoto; save(); }catch(e){} cardSync(); } }
   finally{ accHead(); accDraw(); }
 };
 accLogout = async function(){ try{ await accLogout0(); } finally{ delete state.myFoto; save(); accHead(); } };
