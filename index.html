@@ -5373,6 +5373,14 @@ function newDSQ(stepKey){
   const mine = dummy.map((d,i)=>pick(lens[i], [2,3,4,5,6,7,8,9,10,11].filter(r=>!d.includes(r))).sort((a,b)=>b-a));
   const toHand = hold => { const c = []; hold.forEach((rs,si)=>rs.forEach(r=>c.push(si*13+r-2))); return makeHand(c); };
   const want = left ? 'broken' : 'weak', ai = types.indexOf(want);
+  // v477 (tip): speelt West, dan komt Noord uit en kan Zuid niet met 13 kaarten aan slag zijn. Dan heb jij al een slag gewonnen:
+  // in een kleur buiten de goede (niet de dichte) speelde de dummy een kleintje en jij nam met een hogere kaart. Jij en de dummy hebben dan 12 kaarten.
+  if(!left){
+    const ok = [0,1,2,3].filter(i=>i!==ai && types[i]!=='solid4' && mine[i].length>=2 && dummy[i].some(r=>r<=8) && mine[i][0]>Math.min(...dummy[i].filter(r=>r<=8)));
+    if(!ok.length) return newDSQ(stepKey);
+    const i = ok[rnd(ok.length)], lo = Math.min(...dummy[i].filter(r=>r<=8));
+    dummy[i] = dummy[i].filter(r=>r!==lo); mine[i] = mine[i].slice(1);
+  }
   const txt = i => dummy[i].map(r=>RANK[r]||r).join(' ');
   const nm = i => SNAME[SUITS[i]];
   let why;
@@ -5383,12 +5391,13 @@ function newDSQ(stepKey){
     const b1 = types.indexOf('broken'), b2 = types.indexOf('broken2');
     why = 'De dummy ligt rechts van je en speelt dus als laatste. Speel naar zijn zwakke kleur toe: '+nm(ai)+' ('+txt(ai)+'). Partner speelt als derde en de dummy kan zijn hoge kaarten dan niet overtreffen. Speel je naar '+nm(b1)+' ('+txt(b1)+') of '+nm(b2)+' ('+txt(b2)+') toe, dan krijgt de leider een gratis snit.';
   }
-  const prompt = (left ? 'Oost' : 'West')+' speelt 3SA en jij bent aan slag. De dummy ligt '+(left ? 'links' : 'rechts')+' van je. Welke kleur speel je?';
+  const atLead = left ? 'Oost speelt 3SA en jij komt uit.' : 'West speelt 3SA. Partner kwam uit en jij won de eerste slag.';      // v477: bij West als leider komt Noord uit, niet jij
+  const prompt = atLead+' De dummy ligt '+(left ? 'links' : 'rechts')+' van je. Welke kleur speel je?';
   if(stepKey!==1 && stepKey!=='1' && stepKey!==2 && stepKey!=='2' && rnd(5)<2){            // v416: eerst de regel, dan pas de kleur
     const o = [{title:'Door zijn gebroken kleur', sub:'Zoals H x x of A V x'}, {title:'Naar zijn zwakke kleur', sub:'Drie kleintjes'}];
     const w = left ? 'De dummy ligt links van je en speelt dus direct na jou; partner speelt daarna. Speel dóór de sterke, gebroken kleur van de dummy heen: heeft partner daar hoge kaarten achter, dan maakt hij ze. Een dichte kleur laat je met rust, en in een zwakke kleur van de dummy zit de kracht bij de leider.'
       : 'De dummy ligt rechts van je en speelt dus als laatste. Speel náár zijn zwakke kleur toe: partner speelt als derde en de dummy kan zijn hoge kaarten niet overtreffen. Speel je naar een gebroken kleur toe, dan krijgt de leider een gratis snit.';
-    return {conv:'doorsterk', idx:1, d:{why:w, prompt:(left ? 'Oost' : 'West')+' speelt 3SA en jij bent aan slag. De dummy ligt '+(left ? 'links' : 'rechts')+' van je. Wat voor kleur zoek je?', left, kind:'regel-'+(left ? 'links' : 'rechts'), goodText:o[left ? 0 : 1].title}, me:toHand(mine), dummy:toHand(dummy), dummyLabel: left ? 'Dummy (West, links van je)' : 'Dummy (Oost, rechts van je)',
+    return {conv:'doorsterk', idx:1, d:{why:w, prompt:atLead+' De dummy ligt '+(left ? 'links' : 'rechts')+' van je. Wat voor kleur zoek je?', left, kind:'regel-'+(left ? 'links' : 'rechts'), goodText:o[left ? 0 : 1].title}, me:toHand(mine), dummy:toHand(dummy), dummyLabel: left ? 'Dummy (West, links van je)' : 'Dummy (Oost, rechts van je)',
             dummyRight:!left, partner:null, answer:left ? 'c0' : 'c1', choices:o.map((x,i)=>({id:'c'+i, text:x.title, title:x.title, sub:x.sub})), box:'choice', last:null, auction:null, hasNext:false}; }
   return {conv:'doorsterk', idx:1, d:{why, prompt, left, kind:'kleur-'+(left ? 'links' : 'rechts')}, me:toHand(mine), dummy:toHand(dummy), dummyLabel: left ? 'Dummy (West, links van je)' : 'Dummy (Oost, rechts van je)',
           dummyRight:!left, partner:null, answer:SUITS[ai], suitPick:true, box:'suit', last:null, auction:null, hasNext:false};
@@ -10518,7 +10527,7 @@ const CONV_SUBS = {
   convsB2:[['Antwoorden op 1 in een kleur',['bijbod','twee1']], ['Na 1♣︎ of 1♦︎',['inverted','montreal','walsh','twalsh']], ['Na 1♥︎ of 1♠︎',['bergen','jac2n','splinter','drury']], ['Antwoorden na 1SA',['stayman','ballumer','jacoby','texas','puppet1']], ['Antwoorden na een 2-opening',['na2sa','puppet2','antw2']]],
   convsB3:[['Volgbod en doublet',['volgbod','doublet','responsive']], ['Tweekleurenspelen',['uppercue','michaels','unusual','leaping']], ['Tegen hun 1SA',['dont','landy','mlandy','cappelletti']], ['Tegen hun 2-opening',['tegenmulti']]],
   convsB4:[['Na hun volgbod op 1SA',['ntnat','lebensohl','rubensohl']], ['Na hun volgbod of doublet',['negatief','steundbl','nadbl']], ['Steunen in competitie',['wet','steun']], ['Tweekleurenspelen',['uppercue','michaels','unusual']]],      // de tweekleurenspelen staan ook bij groep 3
-  convsB5:[['Herbiedingen',['reverse','vierde','checkback','nmf','herhaal']], ['Vervolg na 1SA',['smolen','bart','gazzilli']], ['Slem onderzoeken',['controle','dopi']], ['Azen vragen',['rkcb','blackwood','gerber','exclusion']]],
+  convsB5:[['Herbiedingen',['reverse','vierde','checkback','nmf','herhaal']], ['Vervolg na 1SA',['smolen','bart','gazzilli']], ['Slem onderzoeken',['controle','dopi']], ['Azen en heren vragen',['rkcb','blackwood','gerber','exclusion']]],
   convsL:[['Plannen en tellen',[['Je eigen kaarten',['tellen','verliezers']], ['De tegenpartij',['lezen','biedlees']]]],
            ['Slagen maken',[['Met honneurs',['ontwikkel','snijden','dsnit']], ['Met lengte',['vrij']], ['De volgorde',['combi']]]],
            ['Troef',['troef','weggooi']],
@@ -11765,6 +11774,7 @@ function renderModes(){
   }else if(!pk){
     const rows = sub[1].map(x=>Array.isArray(x) ? (vis(x[1]).length ? '<p class="navsub">'+x[0]+'</p>'+vis(x[1]).map(convRow).join('') : '') : (vis([x]).length ? convRow(x) : '')).join('');
     pg = (sysPage ? '<p class="hint syshint">Kies hieronder jullie basissysteem. 2 over 1 mancheforcing zet je op je kaart onder Antwoorden en herbiedingen.</p>' : '')
+       + ((cardMode && sub[0]==='Azen en heren vragen') ? '<p class="hint">Heren vragen hoort bij je azenvraag. Zet RKC of Blackwood aan en tik op <b>Variant ›</b>: daar kies je hoe jullie naar heren vragen en hoe je antwoordt. Bij Gerber vraag je met '+bidHTML('5C')+' naar heren.</p>' : '')      // v477 (tip): waar stel je heren vragen in?
        + (rows || (cardMode ? '' : '<p class="hint">Hiervan staat niets op je systeemkaart.</p>'))
        + (vis(subKeys(sub)).length ? tools(subKeys(sub), 'in deze rubriek', T==='spelen' && subKeys(sub).length>1 && !subKeys(sub).includes('spel')) : '');
   }else{
