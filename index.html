@@ -795,6 +795,7 @@ dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 .modes{display:flex;flex-wrap:wrap;gap:.4rem}
 .modes button{font:inherit;font-size:.95rem;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#optbox.varnew .modes:not(.vdone) button[aria-pressed="true"]{background:transparent;color:var(--ink);border-color:var(--line)}      /* v478: nieuwe afspraak: eerst zelf kiezen */
 .modes.conv button{font-weight:700}
 .subh{flex:0 0 100%;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .subset{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:.4rem;padding:.1rem 0 .45rem}
@@ -11774,12 +11775,12 @@ function renderModes(){
   }else if(!pk){
     const rows = sub[1].map(x=>Array.isArray(x) ? (vis(x[1]).length ? '<p class="navsub">'+x[0]+'</p>'+vis(x[1]).map(convRow).join('') : '') : (vis([x]).length ? convRow(x) : '')).join('');
     pg = (sysPage ? '<p class="hint syshint">Kies hieronder jullie basissysteem. 2 over 1 mancheforcing zet je op je kaart onder Antwoorden en herbiedingen.</p>' : '')
-       + ((cardMode && sub[0]==='Azen en heren vragen') ? '<p class="hint">Heren vragen hoort bij je azenvraag. Zet RKC of Blackwood aan en tik op <b>Variant ›</b>: daar kies je hoe jullie naar heren vragen en hoe je antwoordt. Bij Gerber vraag je met '+bidHTML('5C')+' naar heren.</p>' : '')      // v477 (tip): waar stel je heren vragen in?
+       + ((cardMode && sub[0]==='Azen en heren vragen') ? '<p class="hint">Heren vragen hoort bij je azenvraag. Zet je RKC of Blackwood aan, dan kies je meteen hoe jullie naar heren vragen en hoe je antwoordt. Later aanpassen kan via <b>Variant ›</b>. Bij Gerber vraag je met '+bidHTML('5C')+' naar heren.</p>' : '')      // v477 (tip): waar stel je heren vragen in?
        + (rows || (cardMode ? '' : '<p class="hint">Hiervan staat niets op je systeemkaart.</p>'))
        + (vis(subKeys(sub)).length ? tools(subKeys(sub), 'in deze rubriek', T==='spelen' && subKeys(sub).length>1 && !subKeys(sub).includes('spel')) : '');
   }else{
     const single = state.conv===pk;
-    pg = '<p class="hint">'+(cardMode ? 'Welke variant spelen jullie bij '+CONVS[pk]+'?' : 'Opties bij '+CONVS[pk]+'.')+'</p>';
+    pg = '<p class="hint">'+(cardMode ? 'Welke variant spelen jullie bij '+CONVS[pk]+'? '+((typeof VARPICK!=='undefined' && VARPICK && VARPICK.pk===pk) ? 'Kies hieronder; daarna ga je vanzelf terug.' : '') : 'Opties bij '+CONVS[pk]+'.')+'</p>';
     if(!cardMode && stepsN(pk)>1 && !single) pg += '<p class="hint">Je oefent nu meerdere dingen door elkaar. Kies je hieronder een onderdeel, dan oefen je alleen '+CONVS[pk]+'.</p><div class="navtools"><button class="navclear all" data-only="'+pk+'">Alleen '+CONVS[pk]+' oefenen</button></div>';
   }
   if(cardMode && cardNote && cardNote.nav===nav.slice(0,4).join('/') && !pk) pg = '<p class="cnote" role="status">'+cardNote.html+'</p>'+pg;
@@ -11795,6 +11796,7 @@ function renderModes(){
   $('stepsbox').hidden = !(showOpt && !cardMode && Object.keys(pkSteps).length>1);
   renderOpenSel();
   $('optbox').hidden = !boxes.length && $('stepsbox').hidden;
+  try{ varpickMark(); }catch(e){}
   const emptySel = (state.conv==='biedmix' && !state.bidSet.length) || (state.conv==='spelmix' && !state.playSet.length);
   $('close').disabled = emptySel;
   $('close').parentNode.hidden = (nav[0]==='test' && nav[1]==='fris') || nav[0]==='heel' || (nav[0]==='kaart' && nav[1]==='wiz');      // v456: ook niet tijdens de vragen voor je kaart      // in de opfrisser en bij 'Zelf een heel spel spelen' start je met de keuzes zelf      // in de opfrisser hoort de knop naar de gewone oefeningen niet
@@ -16645,6 +16647,26 @@ $('box').addEventListener('click', e=>{
   const b = e.target.closest('.bid');
   if(b && !b.disabled) answer(b.dataset.bid);
 });
+// v478: varianten expliciet kiezen. Na het aanzetten (of via Variant ›) kies je elke variant; heb je ze allemaal gekozen, dan ga je terug naar de vorige pagina.
+let VARPICK = null;
+function varpickMark(){
+  const ob = $('optbox'), on = !!(VARPICK && nav[4]===VARPICK.pk);
+  if(!on) VARPICK = null;
+  ob.classList.toggle('varnew', !!(on && VARPICK.fresh));
+  ob.querySelectorAll('.modes').forEach(m=>m.classList.toggle('vdone', !!(on && VARPICK.done.has(m.id))));
+}
+$('optbox').addEventListener('click', e=>{
+  if(!VARPICK || nav[4]!==VARPICK.pk) return;
+  const b = e.target.closest('.modes button'), m = b && b.closest('.modes');
+  if(!m || !m.id) return;
+  VARPICK.done.add(m.id);
+  setTimeout(()=>{
+    if(!VARPICK) return;
+    const open = [...$('optbox').querySelectorAll('.modes')].filter(n=>n.id && n.offsetParent!==null && n.querySelector('button'));
+    if(open.every(n=>VARPICK.done.has(n.id))){ nav = VARPICK.ret; VARPICK = null; renderModes(); $('dbody').scrollTop = 0; }
+    else varpickMark();
+  }, 0);
+}, true);      // in de vangfase: de eigen afhandeling tekent de knoppen opnieuw
 $('convs').addEventListener('click', e=>{
   const b = e.target.closest('button');
   if(!b || !b.isConnected || b.disabled) return;
@@ -16691,13 +16713,17 @@ $('convs').addEventListener('click', e=>{
   if(d.lreset){ const t = nav[0]; LEARN[t].forEach(s=>{ delete state.learn.hist[s.id]; }); state.learn.step[t] = 0; if(state.learn.run && state.learn.run.t===t) state.learn.run = null; learnView = null; save(); top(); return; }
   if(d.cat){ nav = nav.slice(0,2).concat(d.cat); if(CONV_SUBS[d.cat].length===1) nav.push(0); top(); return; }
   if(d.subi!==undefined){ nav = nav.slice(0,3).concat(+d.subi); top(); return; }
-  if(d.opt){
+  const optNav = k => {
     let ci = nav[2], si = nav[3];
-    if(ci==null || si==null || !subKeys(CONV_SUBS[ci][si]).includes(d.opt)){      // de keuze stond een niveau hoger: zoek zijn eigen rubriek op
+    if(ci==null || si==null || !subKeys(CONV_SUBS[ci][si]).includes(k)){      // de keuze stond een niveau hoger: zoek zijn eigen rubriek op
       const cs = ci!=null ? [ci] : NAV[nav[0]].map(c=>c.id);
-      outer: for(const c of cs){ for(let i=0;i<CONV_SUBS[c].length;i++){ if(subKeys(CONV_SUBS[c][i]).includes(d.opt)){ ci = c; si = i; break outer; } } }
+      outer: for(const c of cs){ for(let i=0;i<CONV_SUBS[c].length;i++){ if(subKeys(CONV_SUBS[c][i]).includes(k)){ ci = c; si = i; break outer; } } }
     }
-    nav = [nav[0], nav[1], ci, si, d.opt]; top(); return;
+    return [nav[0], nav[1], ci, si, k];
+  };
+  if(d.opt){
+    VARPICK = nav[1]==='kaart' ? {ret:nav.slice(), pk:d.opt, done:new Set(), fresh:false} : null;      // v478: na je keuze vanzelf terug
+    nav = optNav(d.opt); top(); return;
   }
   const isPlayTab = nav[0]==='spelen';
   const scope = () => { const subs = nav[2] ? CONV_SUBS[nav[2]] : null; return nav[3]!=null ? subKeys(subs[nav[3]]) : nav[2] ? CONV_GROUPS[nav[2]] : [].concat(...NAV[nav[0]].map(c=>CONV_GROUPS[c.id])); };
@@ -16710,6 +16736,11 @@ $('convs').addEventListener('click', e=>{
       cardToggle(k);
       const gone = before.filter(x=>x!==k && !cardOn(x));
       cardNote = gone.length ? {nav:nav.slice(0,4).join('/'), html:'Van je kaart: <b>'+gone.map(x=>CONVS[x]).join(', ')+'</b>. '+exclWhy(k, gone)} : null;
+      // v478: zet je iets aan dat varianten heeft, dan ga je direct door om die expliciet te kiezen; daarna kom je vanzelf terug
+      if(!before.includes(k) && cardOn(k) && OPTMAP[k] && (!k.startsWith('o:') || ['o:pre','o:1N','o:derde','o:34'].includes(k))){
+        VARPICK = {ret:nav.slice(), pk:k, done:new Set(), fresh:true}; nav = optNav(k);
+        save(); renderModes(); $('dbody').scrollTop = 0; next(true); return;
+      }
     }
     if(nav[4] && !state.card.includes(nav[4])) nav = nav.slice(0,4);
     save();
