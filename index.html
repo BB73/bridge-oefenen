@@ -3265,7 +3265,7 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
       <ul>
         <li>Mis je twee honneurs, snijd dan twee keer. Met A B T: eerst naar de tien, later naar de boer. Je maakt twee slagen als minstens één honneur goed zit.</li>
         <li>Met A B 9: eerst de diepe snit naar de negen.</li>
-        <li>Met A V T (heer en boer ontbreken): eerst naar de tien, later naar de vrouw.</li>
+        <li>Met A V T (heer en boer ontbreken): twee keer snijden, naar de tien en naar de vrouw; de volgorde maakt voor twee slagen niet uit. Sla niet na één snit de aas.</li>
         <li>De kans: het gaat alleen mis als beide honneurs verkeerd zitten, en dat is één op de vier. Twee keer snijden lukt dus drie van de vier keer.</li>
       </ul>
       <h3>Spelen: kansen combineren</h3>
@@ -10111,12 +10111,12 @@ function newDSN(sk){      // v414: ook A V T (heer en boer ontbreken) en de kans
     q3.choices = o3.map((o,i)=>({id:'c'+i, text:o.title, title:o.title, sub:o.sub, tip:o.tip})); q3.d.kind = 'kans'; return q3;
   }
   const P = t===0 ? [14,11,10] : t===1 ? [14,11,9] : [14,12,10], Q = [sm[0],sm[1],sm[2]], lowc = t===1 ? 'negen' : 'tien', hic = t===2 ? 'vrouw' : 'boer';
-  const opts = [{title:'Twee keer snijden', sub:'Klein uit '+qName+' naar de '+lowc+'; later nog een keer klein naar de '+hic},
+  const opts = [{title:'Twee keer snijden', sub: t===2 ? 'Klein uit '+qName+' naar de tien of de vrouw; later nog een keer naar de andere' : 'Klein uit '+qName+' naar de '+lowc+'; later nog een keer klein naar de '+hic},
                 {title:'Eén keer snijden', sub:'Klein uit '+qName+' naar de '+hic+', daarna de aas slaan'},
                 {title:'De aas slaan', sub:'En daarna de '+hic+' naspelen', tip: t===2 ? 'Sla je de aas, dan is je vork weg en maken heer en boer allebei een slag. Laat de aas liggen en speel er twee keer naartoe.' : 'Sla je de aas, dan geef je daarna slagen af aan heer en vrouw. Laat de aas liggen en speel er twee keer naartoe.'}];
   const why = t===0 ? 'Je mist heer en vrouw. Snijd twee keer: eerst naar de tien, en als die verliest later naar de boer. Je maakt twee slagen zodra minstens één van de twee honneurs goed zit, en dat is drie van de vier keer. Snijd je maar één keer, dan heb je beide honneurs goed nodig of geluk.'
     : t===1 ? 'Je mist heer, vrouw en tien. Begin met de diepe snit naar de negen. Zit de tien goed met een honneur erbij, dan jaagt de negen een honneur weg en snijd je daarna over de andere met de boer. Begin je met de boer, dan heb je heer en vrouw allebei goed nodig.'
-    : 'Je mist heer en boer. Snijd twee keer: eerst naar de tien, later naar de vrouw. Zit de boer goed, dan jaagt de tien de heer weg en zijn aas en vrouw allebei hoog. Zit de boer verkeerd maar de heer goed, dan lukt de tweede snit. Je maakt twee slagen zodra één van de twee goed zit: drie van de vier keer. Begin je met de vrouw, dan heb je de heer goed nodig: de helft.';
+    : 'Je mist heer en boer. Snijd twee keer: eerst naar de tien, later naar de vrouw. Zit de boer goed, dan jaagt de tien de heer weg en zijn aas en vrouw allebei hoog. Zit de boer verkeerd maar de heer goed, dan lukt de tweede snit. Je maakt twee slagen zodra één van de twee goed zit: drie van de vier keer. Je mag ook eerst naar de vrouw snijden en later naar de tien: voor twee slagen is dat even goed. Het gaat mis als je na één snit de aas slaat: dan heb je de heer goed nodig, de helft.';
   const q0 = pxQ('dsnit', si, pNorth ? P : Q, pNorth ? Q : P, 'Je speelt 3SA en hebt in deze kleur twee slagen nodig. Je kunt vaak genoeg oversteken. Hoe speel je?', opts, 0, why);
   q0.d.kind = 't'+t+(pNorth ? '-d' : '-h'); return q0;
 }
@@ -13743,7 +13743,8 @@ function bidStartRandom(){
     return bidStart({hands:H, dealer:rnd(4), vul:['-','NZ','OW','Allen'][rnd(4)]});
   }
 }
-function bidStart(o){
+function demoClear(){ try{ if(!DEMO) return; }catch(e){ return; } DEMO = null; $('game').classList.remove('demo'); const p = $('gdemo'); if(p) p.remove(); ['gnorth','gsrow','gdl','gdr'].forEach(i=>{ const e = $(i); if(e) e.classList.remove('dmo'); }); }      // v480: een nieuw spel ruimt het terugkijken van het vorige op
+function bidStart(o){ demoClear();
   gRun++; G = null; gBusy = false;
   BIDS = Object.assign({calls:[], why:[], done:false}, o); tableNames(true);
   $('gtip').hidden = true; $('gend').hidden = true; try{ dealHide(); }catch(e){} try{ gDefRender(); }catch(e){}      // v457: ook het overzicht van het vorige spel weg
@@ -13898,9 +13899,9 @@ function bidSummary(){
       const bestB = Math.min(brk(best.lvl, best.tr), 2), ctB = ct ? brk(ct.level, ct.trump) : 0, bn = best.lvl+(best.tr===4 ? 'SA' : '<span class="'+SUITS[best.tr]+'">'+SYM[SUITS[best.tr]]+'</span>');
       if(bestSc - cur >= 300 && bestB > curB && !B.tipN){
         const el = $('bidsum'), d = document.createElement('div'); d.className = 'abtip';
-        const m = ct && ct.decl%2===1 ? 'De tegenpartij kreeg het contract, maar met open kaarten maakten jullie zelf '+bn+'. Jouw biedingen volgden je systeemkaart. Bekijk de handen.'
-          : ct && ctB>=bestB ? 'Jullie boden wel een manche, maar '+chtml(ct)+' gaat met open kaarten niet; '+bn+' wel. Jouw biedingen volgden je systeemkaart: soms kies je zo toch de verkeerde kleur. Bekijk in de handen waar de slagen ontbreken.'
-          : 'Er zat flink meer in: met open kaarten maakten jullie '+bn+'. Jouw biedingen volgden je systeemkaart, dus aan jou lag het niet: hier liet partner het liggen.';
+        const m = ct && ct.decl%2===1 ? 'De tegenpartij kreeg het contract, maar met open kaarten maakten jullie zelf '+bn+'. Jij bood goed volgens je systeemkaart; met je partner (de computer) samen kwamen jullie er niet bij. Bekijk de handen.'
+          : ct && ctB>=bestB ? 'Jullie boden wel een manche, maar '+chtml(ct)+' gaat met open kaarten niet; '+bn+' wel. Jij bood goed volgens je systeemkaart; ook met goede afspraken kies je soms de verkeerde kleur. Bekijk in de handen waar de slagen ontbreken.'
+          : 'Er zat flink meer in: met open kaarten maakten jullie '+bn+'. Jij bood goed volgens je systeemkaart. Je partner (de computer) bood hier te voorzichtig. Aan jou en je kaart lag het niet.';
         d.innerHTML = lampMark()+'<div><p>'+m+'</p></div>';
         const wr = $('bidopenwrap'); if(wr) wr.insertBefore(d, wr.firstChild);
       }
@@ -14657,6 +14658,10 @@ function resFew(which){
   pool.filter(k=>!have.has(k)).forEach(k=>{ const g = groupOf(k); rows.push({k, name:CONVS[k] || STAT_LABEL[k] || k, good:0, n:0, pct:0, group:g ? RES_GROUP[g] : '', can:true, last:''}); });
   return rows.filter(r=>r.can && r.n<G).sort((a,b)=>b.n-a.n);
 }
+function resFast(which){      // v480: de snelste stap — de onderdelen die het dichtst bij het doel zitten
+  const G = resGoal(), few = resFew(which).filter(r=>r.n>0), near = few.filter(r=>G-r.n<=Math.max(2, Math.ceil(G/5)));
+  return (near.length ? near : few).slice(0,3);
+}
 function resWeak(which){
   const rows = resRows(which).filter(r=>r.can && r.n>=RES_MIN).sort((a,b)=>a.pct-b.pct);
   const weak = rows.filter(r=>r.pct<0.6);
@@ -14682,6 +14687,8 @@ function renderResults(){
   const pick = resWeak(resTab);
   h += '<div class="resgoal"><span>Doel per onderdeel</span>'+[5,10,20,50].map(g=>'<button data-resgoal="'+g+'" aria-pressed="'+(g===G)+'">'+g+'</button>').join('')+'<span>vragen · '+Math.max(0, allN-few.length)+' van '+allN+' gehaald</span></div>';
   if(pick.length) h += '<button class="resact" data-resweak="1">Oefen mijn zwakste punten ('+pick.length+')</button>';
+  const fast = resFast(resTab);
+  if(fast.length) h += '<button class="resact" data-resfast="1">Snelste stap: bijna aan het doel ('+fast.length+')</button>';
   if(few.length) h += '<button class="resact" data-resfew="1">Oefen wat nog niet aan het doel zit ('+few.length+')</button>';
   if(weak.length) h += '<h3 class="resgrp weak">Hier valt nog te winnen · onder 60%</h3>'+weak.map(r=>row(r)).join('');
   if(mid.length) h += '<h3 class="resgrp">Redelijk · 60 tot 80%</h3>'+mid.map(r=>row(r)).join('');
@@ -14719,8 +14726,8 @@ $('resbody').addEventListener('click', e=>{
   if(b.dataset.resgoal){ state.resGoal = +b.dataset.resgoal; save(); renderResults(); return; }
   if(b.dataset.res==='') return;
   if(state.prog) state.prog.herk = null;
-  if(b.dataset.resweak || b.dataset.resfew){
-    const ks = (b.dataset.resfew ? resFew(resTab) : resWeak(resTab)).map(r=>r.k);
+  if(b.dataset.resweak || b.dataset.resfew || b.dataset.resfast){
+    const ks = (b.dataset.resfast ? resFast(resTab) : b.dataset.resfew ? resFew(resTab) : resWeak(resTab)).map(r=>r.k);
     if(!ks.length) return;
     if(resTab==='spelen'){ state.playSet = PLAYABLE.filter(k=>ks.includes(k)); state.conv = state.playSet.length===1 ? state.playSet[0] : 'spelmix'; PLAY_SET = state.playSet.slice(); }
     else{
@@ -15856,8 +15863,10 @@ async function dailyStart(){
   const t = dailyToday(), p = DAILY[t.id], ds = dailyState();
   if(ds.res[t.date]) return;                                   // vandaag al gedaan: niet nog eens
   if(DAILY_BUSY) return; DAILY_BUSY = true;
-  try{ if(FB_CONFIG && navigator.onLine){ const {db, uid} = await Promise.race([fbLoad(), new Promise((_, no)=>setTimeout(()=>no(0), 2500))]);
-      const v = (await Promise.race([db.ref('daily/'+t.date+'/'+uid).once('value'), new Promise((_, no)=>setTimeout(()=>no(0), 2500))])).val();
+  document.querySelectorAll('[data-daily] small').forEach(x=>{ x.textContent = 'Even laden…'; });     // v480: direct zichtbaar dat er iets gebeurt
+  try{ if(FB_CONFIG && navigator.onLine){ const t0 = Date.now(), left = ()=>Math.max(200, 2000-(Date.now()-t0));
+      const {db, uid} = await Promise.race([fbLoad(), new Promise((_, no)=>setTimeout(()=>no(0), left()))]);
+      const v = (await Promise.race([db.ref('daily/'+t.date+'/'+uid).once('value'), new Promise((_, no)=>setTimeout(()=>no(0), left()))])).val();
       if(typeof v==='string'){ ds.res[t.date] = v; save(); DAILY_BUSY = false; if(typeof openMenu==='function') openMenu(); return; } } }catch(e){}
   DAILY_BUSY = false;
   const th = $('theory'); if(th && th.open) th.close(); if($('settings').open) $('settings').close();
@@ -15974,7 +15983,7 @@ function demoRender(){ dealHide();
 function revRender(){
   const R = RV, t = R.rows[R.i], def = R.role==='tegen', rot = s => def ? (s - R.me + 6) % 4 : s;
   const ct = c => cardHTML(SUITS[gSuit(c)]+gRank(c)), sl = n => n+' slag'+(n===1 ? '' : 'en');
-  const NAME = def ? ['De dummy', R.me===1 ? 'Jij' : 'Partner', 'De leider', R.me===3 ? 'Jij' : 'Partner'] : ['De dummy','Oost','Jij','West'];
+  const NAME = def ? ['De dummy', R.me===1 ? 'Jij' : 'Partner (de computer)', 'De leider (de computer)', R.me===3 ? 'Jij' : 'Partner (de computer)'] : ['De dummy','Oost (de computer)','Jij','West (de computer)'];      // v480: duidelijk wie de computer is
   const H = [[],[],[],[]], played = new Set(t.plays.map(p=>p.card));
   t.before.forEach((h, seat)=>{ H[rot(seat)] = h.filter(c=>!played.has(c)); });
   const bad = new Set(t.plays.filter(p=>p.loss>0).map(p=>p.card)), hl = new Set();
@@ -16199,7 +16208,7 @@ function gDo(seat, card){
     setTimeout(()=>{ if(run!==gRun || state.conv!=='spel') return; gShown = [null,null,null,null]; gAdvance(); }, 1200);
   }else gAdvance();
 }
-function gStart(){
+function gStart(){ demoClear();
   gcEvent('heel-spel');
   if(!CLUB_PRESET && state.gbid==='ja'){ dealHide(); $('gtip').hidden = true; $('gend').hidden = true; bidStartRandom(); return; }      // v457: de uitslag van het vorige spel weg voor je opnieuw biedt
   if(BIDS){ BIDS = null; bidRender(); }
