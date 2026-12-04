@@ -15420,17 +15420,17 @@ function renderProg(){
   let open = cand.filter(k=>trGet(k).lv<TR_N); if(open.some(seen)) open = open.filter(seen);
   open.sort((a,b)=>(trGet(b).r.length>0)-(trGet(a).r.length>0) || trGet(b).r.length-trGet(a).r.length || rcN(a)-rcN(b) || trGet(a).lv-trGet(b).lv);
   const focus = open[0];
-  const others = open.slice(1,4);
+  const others = open.slice(1, LAPTOP() && innerHeight<600 ? 3 : 4);      // v495: op een laag laptopscherm (1280×551) twee in plaats van drie, anders scrolt het paneel
   const sofar = k => { const st = pgTot(k); return st[1] ? ' · '+st[0]+' uit '+st[1]+' goed' : ''; };
   const vr = n => n===1 ? '1 vraag' : n+' vragen';
   let card;
   if(!focus) card = '<div class="lab">De trap</div><h3>🥇 Goud in alles wat je oefent</h3><p class="why">Kies een nieuw onderdeel om ook daar de trap op te gaan.</p>';
   else{ const t = trGet(focus), L = trLeft(t), nm = pgName(focus);
-    card = '<div class="lab">'+nm+sofar(focus)+'</div><h3>Naar trede '+(t.lv+1)+' '+(trMile(t.lv+1)===t.lv+1 ? trMed(t.lv+1)+' ' : '')+'— nog '+L.todo+' goed</h3>'
+    card = '<div class="lab">'+nm+sofar(focus)+'</div><h3>Naar trede '+(t.lv+1)+' '+(trMile(t.lv+1)===t.lv+1 ? trMed(t.lv+1)+' ' : '')+'— nog '+(L.todo ? L.todo+' goed' : vr(L.left))+'</h3>'
       + '<div class="pgcd">'+trDots(t)+'<span>'+(t.r.length ? L.g+' van de '+t.r.length+' goed · ' : '')+'rondje van '+TR_R+', met '+L.need+' goed ga je omhoog</span></div>'
       + '<div class="pglad">'+Array.from({length:TR_N}, (_,i)=>'<b class="'+(i<t.lv ? 'd' : i===t.lv ? 'cur' : '')+'">'+(i+1)+(trMile(i+1)===i+1 ? '<u>'+trMed(i+1)+'</u>' : '')+'</b>').join('')+'</div>'
-      + '<button class="pgcgo" data-res="'+focus+'"><span><b>'+(t.r.length ? 'Verder: nog '+vr(L.left) : 'Start: '+TR_R+' vragen')+' '+nm+'</b><small>daarna sta je op trede '+(t.lv+1)+', als je er '+(t.r.length ? 'nog '+L.todo : L.need)+' goed hebt</small></span><i>›</i></button>'; }
-  const rows = others.map(k=>{ const t = trGet(k), L = trLeft(t); return '<button class="pgtr" data-res="'+k+'"><span class="n">'+pgName(k)+'</span><span class="lv">'+(t.lv ? 'trede '+t.lv+(trMed(t.lv) ? ' '+trMed(t.lv) : '') : 'nog geen trede')+'</span>'+trDots(t, 'sm')+'<span class="td">nog '+L.todo+' goed</span></button>'; }).join('');
+      + '<button class="pgcgo" data-res="'+focus+'"><span><b>'+(t.r.length ? 'Verder: nog '+vr(L.left) : 'Start: '+TR_R+' vragen')+' '+nm+'</b><small>daarna sta je op trede '+(t.lv+1)+(t.r.length && !L.todo ? ', wat je ook antwoordt' : ', als je er '+(t.r.length ? 'nog '+L.todo : L.need)+' goed hebt')+'</small></span><i>›</i></button>'; }
+  const rows = others.map(k=>{ const t = trGet(k), L = trLeft(t); return '<button class="pgtr" data-res="'+k+'"><span class="n">'+pgName(k)+'</span><span class="lv">'+(t.lv ? 'trede '+t.lv+(trMed(t.lv) ? ' '+trMed(t.lv) : '') : 'nog geen trede')+'</span>'+trDots(t, 'sm')+'<span class="td">nog '+(L.todo ? L.todo+' goed' : vr(L.left))+'</span></button>'; }).join('');
   h += '<div class="pgr"><div class="pgc">'+card
     + (rows ? '<div class="pgcth">Ook op de trap</div>'+rows : '')
     + '<div class="pgchips">'+(nw ? '<button data-pggo="herk">Herkansing · '+nw+'</button>' : '')+'<button data-pggo="week"'+(wdone ? ' class="done"' : '')+'>Weekdoel · '+wk[0]+'/'+PG_GOAL.n+(wdone ? ' ✓' : '')+'</button><button data-pggo="uitd" class="chchip">Kies een uitdaging ›</button></div>'
@@ -15461,7 +15461,7 @@ function trMsg(k){ try{ if(!k || k==='fris' || !state.prog || !state.prog.tr || 
   if(e && e.up){ const m = trMile(t.lv), d = m - t.lv; return '<span class="lmsg trm up"><b>🎉 Trede '+t.lv+' gehaald</b> · '+nm+(d===0 ? ' · '+TR_NAME[m]+' '+trMed(m) : ' · nog '+d+' trede'+(d===1 ? '' : 'n')+' tot '+TR_NAME[m]+' '+trMed(m))+'</span>'; }
   if(e) return '<span class="lmsg trm">'+nm+': dit rondje haalt trede '+(t.lv+1)+' niet ('+e.g+' van de '+e.n+' goed, nodig '+e.need+' van de '+TR_R+'). Je blijft op trede '+t.lv+' en begint een nieuw rondje.</span>';
   if(t.lv>=TR_N) return '';
-  const L = trLeft(t); return '<span class="lmsg trm">'+nm+' · trede '+(t.lv+1)+' '+trDots(t, 'sm')+' nog '+L.todo+' goed</span>'; }catch(err){ return ''; } }
+  const L = trLeft(t); return '<span class="lmsg trm">'+nm+' · trede '+(t.lv+1)+' '+trDots(t, 'sm')+' nog '+(L.todo ? L.todo+' goed' : L.left+(L.left===1 ? ' vraag' : ' vragen')+', de trede heb je al binnen')+'</span>'; }catch(err){ return ''; } }
 // ===== v390: uitdagingen. Eerst wat (bieden, spelen of beide), dan hoe (trap, 10 op een rij, toets van 20, zwakste punten). Niets op tijd. =====
 const CH_WHAT = {b:['Bieden','je hele systeemkaart'], s:['Spelen','afspelen en tegenspel'], x:['Beide','bieden en spelen door elkaar']};
 const CH_HOW = {trap:['🪜','De trap','5 vragen, met genoeg goed een trede omhoog'], rij:['🔥','10 op een rij','een fout en je telt opnieuw'], toets:['🎯','Toets van 20','20 vragen, daarna je uitslag'], zwak:['💪','Mijn zwakste punten','10 vragen uit waar je het laagst scoort']};
