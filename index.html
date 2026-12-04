@@ -644,6 +644,8 @@ dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 .navrow[disabled] small{color:var(--muted)}
 .navrow[disabled]::after{content:""}
 .convrow{display:flex;align-items:stretch;gap:.4rem;margin:.4rem 0}
+/* v488: rechterkant van alle regels in één lijn (tip: vreemde uitlijning) — ruimte voor de i en, als die op de pagina staat, de knop Variant */
+#navpage:has(.convrow > .ibtn) > .navrow{width:calc(100% - 2.4rem)}
 .pick .pl{min-width:0}
 .pick .pl small{display:block;font-weight:400;font-size:.8rem;line-height:1.25;opacity:.8;margin-top:.1rem}
 .vul{display:inline-block;font-size:.85rem;font-weight:700;padding:.05rem .45rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);margin-right:.15rem}
@@ -3137,7 +3139,7 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
       <p>De app telt sleutelkaarten (vier azen en troefheer) als RKC op je kaart staat, en anders azen. Het onderscheid 1430 of 3014 speelt hier niet; sommige paren spelen de stappen wel in hun eigen RKC-volgorde.</p>
       <h3>RKC (Roman Key Card Blackwood)</h3>
       <ul>
-        <li>Staat de troefkleur vast en denk je aan slem, dan vraagt 4SA naar de vijf sleutelkaarten: de vier azen en troefheer.</li>
+        <li>Staat de troefkleur vast en denk je aan slem, dan vraagt 4SA naar de vijf sleutelkaarten: de vier azen en troefheer. Troefvrouw is geen sleutelkaart; die laat je apart zien.</li>
         <li>Antwoorden bij 1430: 5<span class="C">♣︎</span> = 1 of 4, 5<span class="D">♦︎</span> = 0 of 3.</li>
         <li>Antwoorden bij 3014: 5<span class="C">♣︎</span> = 0 of 3, 5<span class="D">♦︎</span> = 1 of 4.</li>
         <li>In beide gevallen: 5<span class="H">♥︎</span> = 2 zonder troefvrouw, 5<span class="S">♠︎</span> = 2 met troefvrouw.</li>
@@ -4774,11 +4776,11 @@ function explainR(q){
   const shows = b => (b==='5C' || b==='5D') ? meaning(b)+' sleutelkaarten' : b==='5H' ? 'twee sleutelkaarten zonder troefvrouw' : 'twee sleutelkaarten met troefvrouw';
   if(q.idx===1){
     const aces = [0,1,2,3].filter(i=>me.suits[i].includes(14)).length, king = me.suits[mi].includes(13);
-    let t = 'Tel de vier azen en troefheer. Je hebt '+(aces===0 ? 'geen azen' : aces===1 ? 'één aas' : N[aces]+' azen')+(king ? ' en '+suit+'heer' : ' en geen '+suit+'heer')+': '+N[d.rk]+' sleutelkaart'+(d.rk===1 ? '' : 'en')+'.';
-    if(d.rk===2) t += ' Met twee laat je ook de troefvrouw zien: je hebt '+suit+'vrouw '+(d.rq ? 'wel' : 'niet')+'.';
+    let t = 'Tel de vier azen en troefheer; troefvrouw is geen sleutelkaart. Je hebt '+(aces===0 ? 'geen azen' : aces===1 ? 'één aas' : N[aces]+' azen')+(king ? ' en '+suit+'heer' : ' en geen '+suit+'heer')+': '+N[d.rk]+' sleutelkaart'+(d.rk===1 ? '' : 'en')+'.';
+    t += ' Met twee sleutelkaarten laat je apart zien of je troefvrouw hebt'+(d.rk===2 ? ': je hebt '+suit+'vrouw '+(d.rq ? 'wel' : 'niet')+'.' : '.');
     return t+' Volgens '+d.scheme+' antwoord je '+B(d.ans)+' ('+meaning(d.ans)+').';
   }
-  let t = 'Partner toont met '+B(d.ans)+' '+shows(d.ans)+'. Jij hebt er zelf '+N[d.k]+'.';
+  let t = 'Partner toont met '+B(d.ans)+' '+shows(d.ans)+'. Jij hebt er zelf '+N[d.k]+' (troefvrouw telt niet mee als sleutelkaart).';
   if(d.rk===1) t += ' Er zijn er maar vijf, dus partner heeft er één.';
   if(d.rk===0) t += ' Er zijn er maar vijf, dus partner heeft er geen.';
   t += ' Samen '+d.total+' van de 5: jullie missen er '+N[d.missing]+'.';
@@ -11772,7 +11774,9 @@ function renderBox(){
     return;
   }
   const rdbl = q.box==='rdbl';
-  const last = q.last ? bidRank(q.last) : -1, dbl = q.box==='dbl' || rdbl;
+  // v488 (tip): staat er als laatste een doublet of pas, dan telt het laatste echte bod (na 1SA – X mocht je 1♣︎ bieden)
+  const lastB = q.last && /^[1-7]/.test(q.last) ? q.last : ((q.auction && q.auction.calls) || []).filter(b=>/^[1-7]/.test(b)).pop();
+  const last = lastB ? bidRank(lastB) : -1, dbl = q.box==='dbl' || rdbl;
   const from = q.box==='slam' ? 5 : q.box==='g46' ? 4 : q.box==='mid' ? 3 : q.box==='std' || q.box==='slamlow' ? 2 : 1, to = q.box==='slam' ? 7 : q.box==='g46' ? 6 : q.box==='mid' ? 5 : dbl ? 3 : 4;
   let html = '';
   if(GRID7()){
@@ -12018,7 +12022,7 @@ function renderModes(){
   }else if(!pk){
     const rows = sub[1].map(x=>Array.isArray(x) ? (vis(x[1]).length ? '<p class="navsub">'+x[0]+'</p>'+vis(x[1]).map(convRow).join('') : '') : (vis([x]).length ? convRow(x) : '')).join('');
     pg = (sysPage ? '<p class="hint syshint">Kies hieronder jullie basissysteem. 2 over 1 mancheforcing zet je op je kaart onder Antwoorden en herbiedingen.</p>' : '')
-       + ((cardMode && sub[0]==='Azen en heren vragen') ? '<p class="hint">Heren vragen kies je bij RKC of Blackwood, via <b>Variant ›</b>. Bij Gerber vraag je met '+bidHTML('5C')+' naar heren.</p>' : '')      // v477 (tip): waar stel je heren vragen in?
+       + ((cardMode && sub[0]==='Azen en heren vragen') ? '<p class="hint">Hier kies je hoe jullie naar <b>azen</b> vragen. Hoe je daarna naar <b>heren</b> vraagt, kies je via <b>Variant ›</b>.</p>' : '')      // v477 (tip): waar stel je heren vragen in?
        + (rows || (cardMode ? '' : '<p class="hint">Hiervan staat niets op je systeemkaart.</p>'))
        + (vis(subKeys(sub)).length ? tools(subKeys(sub), 'in deze rubriek', T==='spelen' && subKeys(sub).length>1 && !subKeys(sub).includes('spel')) : '');
   }else{
@@ -14360,9 +14364,9 @@ const INFO = {
   'set:t1d':{t:'2 over 1: 2♣︎ na 1♦︎', w:'Is {2C} na partners {1D} ook mancheforcing?', o:[
     ['Mancheforcing', 'Gevorderd', 'Regelmatig', 'Volledig 2 over 1: elk antwoord op 2-niveau in een nieuwe kleur is mancheforcing. Met 10–11 punten en klaveren bied je 1SA, of met ruitensteun de Inverted minor.'],
     ['Vanaf 10 punten', 'Gevorderd', 'Regelmatig', '2 over 1 is alleen mancheforcing na {1H} en {1S}. Na {1D} belooft {2C} 10 punten of meer, zodat je een uitnodigende hand met klaveren gewoon kunt bieden.']]},
-  'set:rkh':{t:'RKC: antwoorden op de herenvraag', w:'5SA vraagt naar heren buiten troef en belooft alle vijf de sleutelkaarten en troefvrouw. Hoe antwoord je?', o:[
+  'set:rkh':{t:'RKC: antwoorden op de herenvraag', w:'5SA vraagt naar heren buiten troef en belooft alle vijf de sleutelkaarten en troefvrouw. Hoe antwoord je? Jullie kiezen één van de twee: met specifieke heren hoor je niet meteen het aantal, maar partner kan daarna verder vragen.', o:[
     ['Aantal heren', 'Gemiddeld', 'Veel', '{6C} geen, {6D} één, {6H} twee. Eenvoudig en hetzelfde idee als bij Blackwood.'],
-    ['Specifieke heren', 'Gevorderd', 'Regelmatig', 'Je biedt de laagste kleur waarin je een heer hebt; zonder heer bied je 6 in troef. Voor groot slem heb je vaak één bepaalde heer nodig, en die vind je zo. Partner kan daarna nog naar een andere heer vragen.']]},
+    ['Specifieke heren', 'Gevorderd', 'Regelmatig', 'Je biedt de laagste kleur waarin je een heer hebt; zonder heer bied je 6 in troef. Voor groot slem heb je vaak één bepaalde heer nodig, en die vind je zo. Het aantal hoor je niet in één keer: wil partner weten of je er nog een hebt, dan vraagt hij verder met de volgende kleur.']]},
   'set:base':{t:'Hoge kleuren en de lengte van 1♣︎', w:'Hoeveel kaarten beloven jullie openingen op 1-niveau?', o:[
     ['Vijfkaart hoog, 1♣︎ vanaf 3 kaarten', 'Basis', 'Veel', '{1H} en {1S} beloven een vijfkaart. Zonder vijfkaart hoog open je je beste lage kleur. Natuurlijk, en je hoeft niets te alerteren. Dit leren de meeste cursussen.'],
     ['Vijfkaart hoog, 1♣︎ vanaf 2 kaarten', 'Gemiddeld', 'Veel', '{1D} belooft altijd een vierkaart; alle andere handen zonder vijfkaart hoog openen {1C}. Ruiten wordt daardoor nauwkeuriger, maar {1C} moet je alerteren en partner kan klaveren minder makkelijk steunen.'],
