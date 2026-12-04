@@ -779,6 +779,7 @@ dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 .lbtn{flex:none;font:inherit;font-size:.85rem;font-weight:700;padding:.4rem .7rem;border-radius:999px;border:1px solid var(--felt);background:var(--surface);color:var(--felt);cursor:pointer}
 .lbtns .lbtn{flex:1;min-height:2.5rem}
 .lbtn.go{background:var(--felt);color:var(--on-felt)}
+.mprefb{margin:.35rem 0 0;font-size:.9rem;font-weight:400;color:var(--felt);line-height:1.35}
 .lmsg{display:block;margin:.6rem 0 0;padding:.45rem .6rem;border-radius:8px;background:color-mix(in srgb, currentColor 8%, transparent);font-size:.9rem}
 .lmsg .lbtn{display:block;margin:.4rem 0 0}
 .navsub{margin:.7rem 0 .1rem;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -7630,11 +7631,15 @@ function koUnpin(){ try{ $('box').style.marginBottom = ''; $('box').style.minHei
 function memoRender(){ try{ if(!q || !q.d || !q.d.memo) return; const d = q.d, m = document.querySelector('main.table'), P = $('prompt'), Bx = $('box');
   m.dataset.memo = d.memo; m.classList.toggle('memohide', !answered && d.ph>=1);
   if(answered) return;
-  const p0 = () => { P.innerHTML = d.intro; Bx.className = 'box'; Bx.innerHTML = '<button type="button" class="mtbtn" data-mt="next">'+(d.memo==='hand' ? 'Ik weet het, verberg de hand ›' : 'Ik weet het, verberg het bieden ›')+'</button>'; };
+  const PRE = d.pre && !d.preDone, preFb = d.pre && d.preDone ? '<p class="mprefb">'+(MPRE[d.preDone] || [,''])[1]+'</p>' : '';
+  const p0 = () => { P.innerHTML = PRE ? d.intro.replace(/<br><small>Truc:.*$/, '')+'<br><b>Eerst een vraag: waar let je bij deze '+(d.n===13 ? 'hand' : 'kaarten')+' vooral op?</b>' : d.intro+preFb; Bx.className = 'box'+(PRE ? ' choices' : '');
+    if(PRE){ Bx.innerHTML = Object.entries(MPRE).map(([k,v])=>'<button type="button" class="bid choice" data-mpre="'+k+'"><span class="ctext"><b>'+v[0]+'</b></span></button>').join(''); return; }
+    Bx.innerHTML = '<button type="button" class="mtbtn" data-mt="next">'+(d.memo==='hand' ? 'Ik weet het, verberg de hand ›' : 'Ik weet het, verberg het bieden ›')+'</button>'; };
   const p1 = () => { P.innerHTML = d.ask; renderBox(); if(q.box==='num'){ Bx.classList.add('mt8'); [...Bx.querySelectorAll('.bid')].forEach(x=>{ if(+x.dataset.bid>7) x.remove(); }); } };
   koPin(d, p0, p1, d.ph<1 ? p0 : p1);
   try{ phFitSoon(); }catch(e){} }catch(e){} }
 { const a0 = answer; answer = function(bid){ const was = answered, r = a0.apply(this, arguments);
+  try{ if(!was && q && q.d && q.d.vkey) koAfter(q, bid===q.answer || (!!q.accept && q.accept.includes(bid))); }catch(e){}
   try{ if(!was && q && q.conv==='inpren' && q.d && q.d.auto){ const P = iprState(), ok = bid===q.answer || (!!q.accept && q.accept.includes(bid)); if(ok){ P.ok++; if(P.ok>=IPR_NEED && P.lv<3){ P.lv++; P.ok = 0; } } else { if(P.lv>0) P.lv--; P.ok = 0; } save(); } }catch(e){}
   try{ if(q && q.d && (q.d.memo || q.d.tricks)){ const m = document.querySelector('main.table'); if(m) m.classList.remove('memohide'); koUnpin(); } }catch(e){} return r; }; }
 const KO_NW = ['nul','één','twee','drie','vier','vijf','zes','zeven','acht'];
@@ -7703,27 +7708,65 @@ const STEPS_IP = {alles:'Stap voor stap (vanzelf moeilijker)', 1:'Drie kaarten',
 const IPR_N = [3,5,8,13], IPR_NEED = 3;
 function iprState(){ const x = state.ipr && typeof state.ipr==='object' ? state.ipr : (state.ipr = {lv:0, ok:0}); x.lv = Math.max(0, Math.min(3, x.lv|0)); x.ok = x.ok|0; return x; }
 const IPR_TIPS = ['Kijk eerst alleen naar de lengtes: zeg ze als één woord, zoals 4-3-3-3.', 'Noem per kleur alleen de plaatjes (A, H, V, B); de kleine kaarten zijn gewoon „klein”.', 'Zeg de kaarten in je hoofd in een vaste volgorde: schoppen, harten, ruiten, klaveren.', 'Maak groepjes: „schoppen aas-heer-klein” onthoud je beter dan drie losse kaarten.', 'Tel ook even de punten: dat is meteen een controle op wat je zag.', 'Kijk twee keer: eerst de lengtes, dan de hoge kaarten.'];
+// v491 (tip): veel meer soorten vragen, en afwisselen: niet twee keer achter elkaar dezelfde soort.
+// Fout? Dan komt die soort nog één keer terug; gaat het dan weer mis, dan niet nog een keer.
+function koPick(key, kinds){ const x = ((state.koV && typeof state.koV==='object') ? state.koV : {})[key] || {last:[], retry:null};
+  if(x.retry && kinds.includes(x.retry)) return {k:x.retry, re:true};
+  const pool = kinds.filter(c=>!(x.last||[]).includes(c)), L = pool.length ? pool : kinds; return {k:L[rnd(L.length)], re:false}; }
+function koAfter(q, ok){ try{ const d = q.d; if(!d || !d.vkey || !d.vk) return; const S = state.koV && typeof state.koV==='object' ? state.koV : (state.koV = {}), x = S[d.vkey] || (S[d.vkey] = {last:[], retry:null});
+  x.retry = (!ok && !d.vre) ? d.vk : null; x.last = [d.vk].concat(x.last||[]).slice(0, 4); save(); }catch(e){} }
 function newIPR(sk){
   const auto = ![1,2,3,4].includes(+sk), P = iprState(), li = auto ? P.lv : +sk-1, lvl = li+1, n = IPR_N[li];
-  for(let t=0;t<300;t++){
+  const KINDS = ['aantal','kaart','hoogste','waar','langst','geen','rood','welke'].concat(n>=5 ? ['plaatjes','punten','kort'] : []).concat(n===13 ? ['patroon','tweede'] : []);
+  const pick = koPick('inpren', KINDS);
+  const C4 = (good, opts) => { const o = [good].concat(opts.filter(x=>x!==good)).slice(0, 4).sort(()=>Math.random()-.5); return {answer:'c'+o.indexOf(good), choices:o.map((x,j)=>({id:'c'+j, text:String(x), title:String(x)})), good}; };
+  const NUMO = (v, lo, hi) => { const o = [v]; [v-1, v+1, v-2, v+2, v+3, v-3].forEach(x=>{ if(o.length<4 && x>=lo && x<=hi) o.push(x); }); return o.sort((a,b)=>a-b).map(String); };
+  for(let t=0;t<600;t++){
     const deck = []; for(let c=0;c<52;c++) deck.push(c); deck.sort(()=>Math.random()-.5);
     const cards = deck.slice(0, n), h = makeHand(cards); if(Math.max(...h.len)>7) continue;
-    const kind = (n===13 ? ['aantal','kaart','patroon','punten'] : ['aantal','aantal','kaart'])[rnd(n===13 ? 4 : 3)];
+    const kind = t<500 ? pick.k : 'aantal';
     const stap = auto ? '<small class="iprstap">Stap '+lvl+' van 4'+(li<3 ? ' · nog '+(IPR_NEED-P.ok)+' keer goed, dan '+KO_NW[IPR_N[li+1]]+(IPR_N[li+1]===13 ? ' (een hele hand)' : ' kaarten') : ' · de hele hand')+'</small><br>' : '';
     const intro = stap+'Bekijk deze '+(n===13 ? 'hand' : KO_NW[n]+' kaarten')+' goed. Tik op de knop als je '+(n===13 ? 'hem kent' : 'ze kent')+'; daarna '+(n===13 ? 'verdwijnt hij' : 'verdwijnen ze')+' en krijg je een vraag.<br><small>Truc: '+IPR_TIPS[rnd(IPR_TIPS.length)]+'</small>';
-    const base = {memo:'hand', ph:0, intro, prompt:intro, auto}, mk = (d, answer, box, choices) => ({conv:'inpren', idx:lvl, d:Object.assign(d, base), me:h, dummy:null, partner:null, only:null, answer, box, choices, last:null, auction:null, hasNext:false});
+    const base = {memo:'hand', ph:0, intro, prompt:intro, auto, vkey:'inpren', vk:kind, vre:pick.re, n, pre:n>=5 && rnd(3)===0};
+    const mk = (d, answer, box, choices) => ({conv:'inpren', idx:lvl, d:Object.assign(d, base), me:h, dummy:null, partner:null, only:null, answer, box, choices, last:null, auction:null, hasNext:false});
+    const mkC = (d, c) => mk(Object.assign(d, {goodText:c.good}), c.answer, 'choice', c.choices);
     const toon = i => h.suits[i].length ? h.suits[i].map(r=>PXN[r] || r).join(', ') : 'geen';
+    const alles = 'Schoppen: '+toon(0)+'. Harten: '+toon(1)+'. Ruiten: '+toon(2)+'. Klaveren: '+toon(3)+'.';
+    const SN = i => SNAME[SUITS[i]], CAP = x => x.charAt(0).toUpperCase()+x.slice(1), suitsC = [0,1,2,3].map(i=>CAP(SN(i)));
     const tip = ' Sorteer in je hoofd per kleur en zeg het als een rijtje getallen: '+h.len.join('-')+' (schoppen, harten, ruiten, klaveren).';
-    if(kind==='aantal'){ const si = rnd(4), sn = SNAME[SUITS[si]];
-      return mk({why:'Er zaten '+KO_NW[h.len[si]]+' '+sn+' in: '+toon(si)+'.'+tip, kind:'aantal-'+n, numlbl:'Aantal '+sn, ask:'Hoeveel <b>'+sn+'</b> zaten erin?'}, String(h.len[si]), 'num'); }
+    const kd = x => 'v-'+kind+(x ? '-'+x : '')+'-'+n;
+    if(kind==='aantal'){ const si = rnd(4);
+      return mk({why:'Er zaten '+KO_NW[h.len[si]]+' '+SN(si)+' in: '+toon(si)+'.'+tip, kind:kd(), numlbl:'Aantal '+SN(si), ask:'Hoeveel <b>'+SN(si)+'</b> zaten erin?'}, String(h.len[si]), 'num'); }
     if(kind==='kaart'){ const yes = rnd(2)===0, cand = [];
-      for(let i=0;i<4;i++) for(const r of [14,13,12,11]) if(h.suits[i].includes(r)===yes) cand.push([i,r]);
-      if(!cand.length) continue; const [i, r] = cand[rnd(cand.length)], nm = 'de '+PXN[r]+' van '+SNAME[SUITS[i]];
-      return mk({why:(yes ? 'Ja: ' : 'Nee: ')+'in '+SNAME[SUITS[i]]+' zat '+toon(i)+'.'+' Let eerst op de plaatjes: per kleur de hoogste kaart, dan de rest.', kind:'kaart-'+(yes ? 'ja' : 'nee'), goodText:yes ? 'Ja' : 'Nee', ask:'Zat <b>'+nm+'</b> erbij?'}, yes ? 'c0' : 'c1', 'choice', [{id:'c0', text:'Ja', title:'Ja'}, {id:'c1', text:'Nee', title:'Nee'}]); }
-    if(kind==='patroon'){ const good = koPat(h.len), o = koOpts(good).sort(()=>Math.random()-.5), gi = o.indexOf(good);
-      return mk({why:'De hand had '+h.len[0]+' schoppen, '+h.len[1]+' harten, '+h.len[2]+' ruiten en '+h.len[3]+' klaveren. Van lang naar kort: <b>'+good+'</b>. Zeg het patroon van je eigen hand bij elk spel even in je hoofd; na een paar weken herken je het zonder tellen.', kind:'patroon', goodText:good, ask:'Welke verdeling had de hand, van lang naar kort?'}, 'c'+gi, 'choice', o.map((x,j)=>({id:'c'+j, text:x, title:x}))); }
-    const p = h.hcp, o = [p, p+2, p-2, p+(rnd(2) ? 4 : -4)].filter(x=>x>=0); if(new Set(o).size<4) continue; o.sort((a,b)=>a-b); const gi = o.indexOf(p);
-    return mk({why:'De hand had '+p+' punten. Schoppen: '+toon(0)+'. Harten: '+toon(1)+'. Ruiten: '+toon(2)+'. Klaveren: '+toon(3)+'. Tel je punten altijd in dezelfde volgorde, kleur voor kleur.', kind:'punten', goodText:String(p), ask:'Hoeveel punten had de hand?'}, 'c'+gi, 'choice', o.map((x,j)=>({id:'c'+j, text:String(x), title:String(x)})));
+      for(let i=0;i<4;i++) for(const r of [14,13,12,11,10]) if(h.suits[i].includes(r)===yes) cand.push([i,r]);
+      if(!cand.length) continue; const [i, r] = cand[rnd(cand.length)];
+      return mkC({why:(yes ? 'Ja: ' : 'Nee: ')+'in '+SN(i)+' zat '+toon(i)+'. Let eerst op de plaatjes: per kleur de hoogste kaart, dan de rest.', kind:kd(yes ? 'ja' : 'nee'), ask:'Zat <b>de '+PXN[r]+' van '+SN(i)+'</b> erbij?'}, C4(yes ? 'Ja' : 'Nee', ['Ja','Nee'])); }
+    if(kind==='hoogste'){ const ok = [0,1,2,3].filter(i=>h.len[i]); const si = ok[rnd(ok.length)], top = h.suits[si][0], nm = r => PXN[r] ? CAP(PXN[r]) : String(r);
+      const opts = [nm(top)].concat([14,13,12,11,10,9,8,7].filter(r=>r!==top).sort(()=>Math.random()-.5).map(nm));
+      return mkC({why:'De hoogste '+SN(si)+' was '+(PXN[top] ? 'de '+PXN[top] : 'de '+top)+'. In '+SN(si)+' zat: '+toon(si)+'. Onthoud per kleur eerst de hoogste kaart.', kind:kd(), ask:'Wat was de <b>hoogste '+SN(si)+'</b>?'}, C4(nm(top), opts)); }
+    if(kind==='waar'){ const one = [14,13,12,11].filter(r=>h.suits.filter(x=>x.includes(r)).length===1); if(!one.length) continue; const r = one[rnd(one.length)], si = h.suits.findIndex(x=>x.includes(r));
+      return mkC({why:'De '+PXN[r]+' zat in '+SN(si)+'. '+alles, kind:kd(), ask:'In welke kleur zat <b>de '+PXN[r]+'</b>?'}, C4(suitsC[si], suitsC)); }
+    if(kind==='langst'){ const mx = Math.max(...h.len), L = [0,1,2,3].filter(i=>h.len[i]===mx); if(L.length!==1) continue;
+      return mkC({why:'De langste kleur was '+SN(L[0])+', met '+KO_NW[mx]+' kaarten. De lengtes waren '+h.len.join('-')+' (schoppen, harten, ruiten, klaveren).', kind:kd(), ask:'Welke kleur was <b>het langst</b>?'}, C4(suitsC[L[0]], suitsC)); }
+    if(kind==='kort'){ const mn = Math.min(...h.len), L = [0,1,2,3].filter(i=>h.len[i]===mn); if(L.length!==1) continue;
+      return mkC({why:'De kortste kleur was '+SN(L[0])+', met '+(mn ? KO_NW[mn] : 'geen')+' kaart'+(mn===1 ? '' : 'en')+'. De lengtes waren '+h.len.join('-')+'.', kind:kd(), ask:'Welke kleur was <b>het kortst</b>?'}, C4(suitsC[L[0]], suitsC)); }
+    if(kind==='geen'){ const L = [0,1,2,3].filter(i=>!h.len[i]); if(L.length!==1) continue;
+      return mkC({why:'Er zat geen '+SN(L[0])+' bij. '+alles, kind:kd(), ask:'Welke kleur zat er <b>niet</b> bij?'}, C4(suitsC[L[0]], suitsC)); }
+    if(kind==='rood'){ const v = h.len[1]+h.len[2];
+      return mkC({why:'Harten en ruiten samen: '+h.len[1]+' + '+h.len[2]+' = '+v+'. Tel de rode en zwarte kaarten apart; dat is een snelle controle.', kind:kd(), ask:'Hoeveel <b>rode kaarten</b> (harten en ruiten) zaten erin?'}, C4(String(v), NUMO(v, 0, n))); }
+    if(kind==='welke'){ const inH = cards[rnd(cards.length)], out = deck.slice(n).sort(()=>Math.random()-.5).slice(0, 3), nm = c => cardHTML(SUITS[Math.floor(c/13)]+(c%13+2));
+      const o = [inH].concat(out).sort(()=>Math.random()-.5);
+      return mk({why:'Van deze vier zat alleen '+nm(inH)+' erbij. '+alles, kind:kd(), ask:'Welke van deze kaarten <b>zat erbij</b>?', goodText:nm(inH)}, 'c'+o.indexOf(inH), 'choice', o.map((c,j)=>({id:'c'+j, text:nm(c), title:nm(c)}))); }
+    if(kind==='plaatjes'){ const v = h.suits.reduce((a,x)=>a+x.filter(r=>r>=11).length, 0);
+      return mkC({why:'Plaatjes (aas, heer, vrouw, boer): '+v+'. '+alles, kind:kd(), ask:'Hoeveel <b>plaatjes</b> (aas, heer, vrouw, boer) zaten erin?'}, C4(String(v), NUMO(v, 0, Math.min(16, n)))); }
+    if(kind==='punten'){ const p = h.hcp, o = [p, p+2, p-2, p+(rnd(2) ? 4 : -4)].filter(x=>x>=0); if(new Set(o).size<4) continue;
+      return mkC({why:'De '+(n===13 ? 'hand' : 'kaarten')+' had'+(n===13 ? '' : 'den')+' '+p+' punten. '+alles+' Tel je punten altijd in dezelfde volgorde, kleur voor kleur.', kind:kd(), ask:'Hoeveel <b>punten</b> zaten erin?'}, C4(String(p), o.map(String))); }
+    if(kind==='patroon'){ const good = koPat(h.len);
+      return mkC({why:'De hand had '+h.len[0]+' schoppen, '+h.len[1]+' harten, '+h.len[2]+' ruiten en '+h.len[3]+' klaveren. Van lang naar kort: <b>'+good+'</b>. Zeg het patroon van je eigen hand bij elk spel even in je hoofd.', kind:kd(), ask:'Welke <b>verdeling</b> had de hand?'}, C4(good, koOpts(good))); }
+    if(kind==='tweede'){ const ok = [0,1,2,3].filter(i=>h.len[i]>=2); if(!ok.length) continue; const si = ok[rnd(ok.length)], r2 = h.suits[si][1], nm = r => PXN[r] ? CAP(PXN[r]) : String(r);
+      const opts = [nm(r2)].concat([13,12,11,10,9,8,7,6,5].filter(r=>r!==r2 && r<h.suits[si][0]).sort(()=>Math.random()-.5).map(nm));
+      if(opts.length<4) continue;
+      return mkC({why:'In '+SN(si)+' zat '+toon(si)+': de op één na hoogste was '+(PXN[r2] ? 'de '+PXN[r2] : 'de '+r2)+'.', kind:kd(), ask:'Wat was de <b>op één na hoogste '+SN(si)+'</b>?'}, C4(nm(r2), opts)); }
   }
   return null;
 }
@@ -7783,6 +7826,12 @@ function mtRender(){ try{ if(!isMT(q)) return;
     renderBox(); if(q.box==='num'){ const b = $('box'); b.classList.add('mt8'); [...b.querySelectorAll('.bid')].forEach(x=>{ if(+x.dataset.bid>7) x.remove(); }); } };
   if(!answered) koPin(d, rT(0), rQ, ph<T ? rT(ph) : rQ);
   try{ phFitSoon(); }catch(e){} }catch(e){} }
+// v491 (tip): soms eerst een meerkeuzevraag voordat de kaarten verdwijnen: waar let je vooral op? Er is geen fout antwoord; je krijgt een korte uitleg.
+const MPRE = {len:['De lengtes per kleur', 'Goed begin: de lengtes zijn de basis. Zeg ze als één woord, zoals 4-3-3-3; dan volgt de rest makkelijker.'],
+  hoog:['De hoge kaarten (plaatjes)', 'Plaatjes eerst is slim: per kleur de hoogste kaart, de rest is „klein”. Vergeet de lengtes niet: die heb je bij elke vraag nodig.'],
+  serie:['Een serie (bv. H-V-B)', 'Een serie onthoud je als één stukje: „harten heer-vrouw-boer”. Let daarnaast op de lengtes van de andere kleuren.'],
+  punt:['Het aantal punten', 'Punten zijn een goede controle, maar zeggen niet waar ze zitten. Onthoud ook per kleur de plaatjes.']};
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-mpre]'); if(!b || !q || answered || !q.d || !q.d.pre) return; e.stopPropagation(); q.d.preDone = b.dataset.mpre; try{ gcEvent('inpren-voorvraag-'+b.dataset.mpre); }catch(er){} memoRender(); }, true);
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-mt]'); if(!b || !q || answered) return; if(q.d && q.d.memo){ e.stopPropagation(); q.d.ph = 1; memoRender(); return; } if(!isMT(q)) return; e.stopPropagation();
   q.d.ph = b.dataset.mt==='again' ? 0 : Math.min((q.d.ph||0)+1, q.d.tricks.length); mtRender(); });
 { const n0 = next; next = function(){ const r = n0.apply(this, arguments); try{ const m = document.querySelector('main.table'); if(m) m.classList.remove('memohide'); koUnpin(); if(isMT(q)){ if(!answered) q.d.ph = 0; mtRender(); } else if(q && q.d && q.d.memo){ if(!answered) q.d.ph = 0; memoRender(); } }catch(e){} return r; }; }
@@ -11479,7 +11528,7 @@ function save(){ try{ const h = cardHash(); if(state.cardH!==h){ const first = s
 
 let q = null, answered = false, qSrc = null;
 // ---------- Foutherhaling: een hand die je fout had komt pas na minstens 10 andere vragen terug (v388), en bij een tweede fout na minstens 15 ----------
-const REP_GAP = [11, 16], REP_MAX = 20;
+const REP_GAP = [11], REP_MAX = 20;      // v491 (tip): een foute vraag komt één keer terug, niet nog een keer
 function repList(){ if(!Array.isArray(state.rep)) state.rep = []; return state.rep; }
 function repFree(){ return !testOn() && !frisOn() && !(typeof chOn==='function' && chOn()) && state.conv!=='spel'; }
 function repPick(card){
@@ -11492,6 +11541,7 @@ function repPick(card){
 }
 function repAfter(ok){
   if(!repFree() || !qSrc || q.conv==='fris') return '';
+  if(q.d && q.d.vkey) return ok || q.d.vre ? '' : '<span class="lmsg">Dit soort vraag komt zo nog één keer terug.</span>';
   const L = repList(), n = q.isRep || 0;
   if(ok) return n ? '<span class="lmsg"><b>✓ Deze had je eerder fout, nu goed.</b></span>' : '';
   if(n>=REP_GAP.length) return '<span class="lmsg">Deze blijft lastig. Lees de uitleg nog eens rustig door.</span>';
