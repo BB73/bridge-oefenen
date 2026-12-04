@@ -7715,20 +7715,26 @@ function koPick(key, kinds){ const x = ((state.koV && typeof state.koV==='object
   const pool = kinds.filter(c=>!(x.last||[]).includes(c)), L = pool.length ? pool : kinds; return {k:L[rnd(L.length)], re:false}; }
 function koAfter(q, ok){ try{ const d = q.d; if(!d || !d.vkey || !d.vk) return; const S = state.koV && typeof state.koV==='object' ? state.koV : (state.koV = {}), x = S[d.vkey] || (S[d.vkey] = {last:[], retry:null});
   x.retry = (!ok && !d.vre) ? d.vk : null; x.last = [d.vk].concat(x.last||[]).slice(0, 4); save(); }catch(e){} }
-function newIPR(sk){
-  const auto = ![1,2,3,4].includes(+sk), P = iprState(), li = auto ? P.lv : +sk-1, lvl = li+1, n = IPR_N[li];
-  const KINDS = ['aantal','kaart','hoogste','waar','langst','geen','rood','welke'].concat(n>=5 ? ['plaatjes','punten','kort'] : []).concat(n===13 ? ['patroon','tweede'] : []);
+// v492 (tip): meer vragen over dezelfde hand. F = de vorige vraag (dezelfde kaarten, andere soort vraag, kaarten blijven verborgen)
+function iprFollow(prev){ const d = prev.d || {}, x = newIPR(null, {cards:d.cards, n:d.n, li:d.li, auto:d.auto, used:d.used || [], nr:(d.nr || 1)+1, tot:d.tot}); return x || newIPR(prev.idx); }
+function newIPR(sk, F){
+  const auto = F ? F.auto : ![1,2,3,4].includes(+sk), P = iprState(), li = F ? F.li : auto ? P.lv : +sk-1, lvl = li+1, n = F ? F.n : IPR_N[li];
+  const KALL = ['aantal','kaart','hoogste','waar','langst','geen','rood','welke'].concat(n>=5 ? ['plaatjes','punten','kort'] : []).concat(n===13 ? ['patroon','tweede'] : []);
+  const KINDS = F ? KALL.filter(k=>!F.used.includes(k)) : KALL, nr = F ? F.nr : 1, tot = F ? F.tot : (n<=3 ? 2 : 3);
   const pick = koPick('inpren', KINDS);
   const C4 = (good, opts) => { const o = [good].concat(opts.filter(x=>x!==good)).slice(0, 4).sort(()=>Math.random()-.5); return {answer:'c'+o.indexOf(good), choices:o.map((x,j)=>({id:'c'+j, text:String(x), title:String(x)})), good}; };
   const NUMO = (v, lo, hi) => { const o = [v]; [v-1, v+1, v-2, v+2, v+3, v-3].forEach(x=>{ if(o.length<4 && x>=lo && x<=hi) o.push(x); }); return o.sort((a,b)=>a-b).map(String); };
   for(let t=0;t<600;t++){
-    const deck = []; for(let c=0;c<52;c++) deck.push(c); deck.sort(()=>Math.random()-.5);
-    const cards = deck.slice(0, n), h = makeHand(cards); if(Math.max(...h.len)>7) continue;
-    const kind = t<500 ? pick.k : 'aantal';
+    let deck = []; for(let c=0;c<52;c++) deck.push(c); deck.sort(()=>Math.random()-.5);
+    if(F){ deck = F.cards.concat(deck.filter(c=>!F.cards.includes(c))); }
+    const cards = deck.slice(0, n), h = makeHand(cards); if(!F && Math.max(...h.len)>7) continue;
+    const kind = F ? KINDS[(KINDS.indexOf(pick.k)+t)%KINDS.length] || 'aantal' : t<500 ? pick.k : 'aantal';
+    if(F && t>=KINDS.length*3) return null;
     const stap = auto ? '<small class="iprstap">Stap '+lvl+' van 4'+(li<3 ? ' · nog '+(IPR_NEED-P.ok)+' keer goed, dan '+KO_NW[IPR_N[li+1]]+(IPR_N[li+1]===13 ? ' (een hele hand)' : ' kaarten') : ' · de hele hand')+'</small><br>' : '';
     const intro = stap+'Bekijk deze '+(n===13 ? 'hand' : KO_NW[n]+' kaarten')+' goed. Tik op de knop als je '+(n===13 ? 'hem kent' : 'ze kent')+'; daarna '+(n===13 ? 'verdwijnt hij' : 'verdwijnen ze')+' en krijg je een vraag.<br><small>Truc: '+IPR_TIPS[rnd(IPR_TIPS.length)]+'</small>';
-    const base = {memo:'hand', ph:0, intro, prompt:intro, auto, vkey:'inpren', vk:kind, vre:pick.re, n, pre:n>=5 && rnd(3)===0};
-    const mk = (d, answer, box, choices) => ({conv:'inpren', idx:lvl, d:Object.assign(d, base), me:h, dummy:null, partner:null, only:null, answer, box, choices, last:null, auction:null, hasNext:false});
+    const fIntro = 'Vraag '+nr+' van '+tot+' over dezelfde '+(n===13 ? 'hand' : 'kaarten')+'. Ze blijven verborgen.';
+    const base = {memo:'hand', ph:F ? 1 : 0, intro:F ? fIntro : intro, prompt:F ? fIntro : intro, auto, vkey:'inpren', vk:kind, vre:F ? false : pick.re, n, li, cards:cards.slice(), used:(F ? F.used : []).concat(kind), nr, tot, pre:!F && n>=5 && rnd(3)===0};
+    const mk = (d, answer, box, choices) => ({conv:'inpren', idx:lvl, d:Object.assign(d, base, F ? {ask:fIntro+'<br>'+d.ask} : {}), me:h, dummy:null, partner:null, only:null, answer, box, choices, last:null, auction:null, hasNext:nr<tot});
     const mkC = (d, c) => mk(Object.assign(d, {goodText:c.good}), c.answer, 'choice', c.choices);
     const toon = i => h.suits[i].length ? h.suits[i].map(r=>PXN[r] || r).join(', ') : 'geen';
     const alles = 'Schoppen: '+toon(0)+'. Harten: '+toon(1)+'. Ruiten: '+toon(2)+'. Klaveren: '+toon(3)+'.';
@@ -7834,7 +7840,7 @@ const MPRE = {len:['De lengtes per kleur', 'Goed begin: de lengtes zijn de basis
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-mpre]'); if(!b || !q || answered || !q.d || !q.d.pre) return; e.stopPropagation(); q.d.preDone = b.dataset.mpre; try{ gcEvent('inpren-voorvraag-'+b.dataset.mpre); }catch(er){} memoRender(); }, true);
 document.addEventListener('click', e=>{ const b = e.target.closest('[data-mt]'); if(!b || !q || answered) return; if(q.d && q.d.memo){ e.stopPropagation(); q.d.ph = 1; memoRender(); return; } if(!isMT(q)) return; e.stopPropagation();
   q.d.ph = b.dataset.mt==='again' ? 0 : Math.min((q.d.ph||0)+1, q.d.tricks.length); mtRender(); });
-{ const n0 = next; next = function(){ const r = n0.apply(this, arguments); try{ const m = document.querySelector('main.table'); if(m) m.classList.remove('memohide'); koUnpin(); if(isMT(q)){ if(!answered) q.d.ph = 0; mtRender(); } else if(q && q.d && q.d.memo){ if(!answered) q.d.ph = 0; memoRender(); } }catch(e){} return r; }; }
+{ const n0 = next; next = function(){ const r = n0.apply(this, arguments); try{ const m = document.querySelector('main.table'); if(m) m.classList.remove('memohide'); koUnpin(); if(isMT(q)){ if(!answered) q.d.ph = 0; mtRender(); } else if(q && q.d && q.d.memo){ if(!answered) q.d.ph = (q.d.nr||1)>1 ? 1 : 0; memoRender(); } }catch(e){} return r; }; }
 // ---------- v432: Michaels cuebid. 2 in hun kleur = 5-5: na een lage kleur beide hoge, na een hoge kleur de andere hoge en een lage. Zwak (8-12) of sterk (16+). ----------
 function newMIQ(stepKey){
   const B = bidHTML, step = sk12(stepKey, 0.5);
@@ -12213,7 +12219,7 @@ function next(fresh){
   document.querySelector('main.table').hidden = isGame;
   if(isGame){ $('feedback').hidden = true; try{ renderScore(); }catch(e){} if((!G && !BIDS) || fresh) gStart(); return; }
   if(!fresh && q && answered && q.hasNext){
-    q = q.conv==='doublet' ? makeDQ(q.d, 3) : makeQ(q.d, q.idx+2);
+    q = q.conv==='inpren' ? iprFollow(q) : q.conv==='doublet' ? makeDQ(q.d, 3) : makeQ(q.d, q.idx+2);
   }else{
     const idx = state.step==='alles' ? 1+Math.floor(Math.random()*4) : +state.step;
     const card = state.conv==='spelmix' ? state.playSet : state.conv==='biedmix' ? state.bidSet : null;
@@ -15380,9 +15386,15 @@ function chAnswer(ok){ const c = state.ch, r = chRec(c.what); c.n++; if(ok){ c.o
   else if(c.how==='trap'){ if(trEvt || c.n>=c.N) end = '<b>Rondje klaar</b> · '+c.ok+' van de '+c.n+' goed.'; }
   else if(c.n>=c.N){ const key = c.how; if(c.ok>(r[key]||0)) r[key] = c.ok; r[key+'L'] = c.ok;
     end = '<b>'+CH_HOW[c.how][1]+' klaar: '+c.ok+' van de '+c.N+' goed</b>'+(c.ok>=r[key] ? ' · je beste uitslag' : ' · je beste is '+r[key])+'.'; }
-  if(end){ c.run = false; pgPushSoon();
-    return '<span class="lmsg chm">'+end+'<button class="lbtn go" data-chagain="1">Nog een keer</button><button class="lbtn" data-chopen="1">Andere uitdaging</button></span>'; }
+  if(end){ c.run = false; c.ended = end; pgPushSoon();
+    return '<span class="lmsg chm">'+end+'<button class="lbtn go" data-chagain="1">'+chAgainTxt(c)+'</button><button class="lbtn" data-chopen="1">Terug naar het overzicht</button></span>'; }
   return '<span class="lmsg chm">'+(c.how==='rij' ? '10 op een rij: '+c.st+' goed'+(ok ? '' : ', je telt opnieuw') : c.how==='trap' ? '' : CH_HOW[c.how][1]+': '+c.n+' van de '+c.N+' gedaan, '+c.ok+' goed')+'</span>'; }
+// v492 (tip): na een rondje niet stilletjes verder, maar vragen: nog een rondje, of terug naar het overzicht?
+function chAgainTxt(c){ return c.how==='trap' ? 'Nog 5 vragen' : c.how==='toets' ? 'Nog 20 vragen' : c.how==='zwak' ? 'Nog 10 vragen' : 'Nog een keer'; }
+document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('#next'); const c = state.ch; if(!b || !c || c.run || !c.ended) return;
+  if(!((state.conv==='biedmix' && c.what!=='s' && state.bidSet.join(',')===c.bs) || (state.conv==='spelmix' && c.what!=='b' && state.playSet.join(',')===c.ps))){ c.ended = null; return; }
+  e.preventDefault(); e.stopImmediatePropagation(); const end = c.ended;
+  askConfirm('Rondje klaar', '<p>'+end+'</p><p>Wil je verder met deze uitdaging, of terug naar het overzicht om een nieuwe te kiezen?</p>', chAgainTxt(c), ()=>{ c.ended = null; chStart(c.what, c.how); }, 'Terug naar het overzicht', ()=>{ c.ended = null; save(); chSel = {what:c.what, how:c.how}; openResults(); resTab = 'uitd'; renderResults(); }); }, true);
 function renderChal(){ const w = chSel.what, P = chPool(w), r = chRec(w), fk = chFocus(P.pool), wk = chWeak(P.pool);
   const rec = {trap: fk ? pgName(fk)+' · trede '+trGet(fk).lv : '', rij:'record '+(r.rij||0), toets: r.toets ? 'beste '+r.toets+'/20' : 'nog niet gedaan', zwak: wk.length ? pgName(wk[0])+(wk.length>1 ? ' +'+(wk.length-1) : '') : 'eerst meer oefenen'};
   if(chSel.how==='zwak' && !wk.length) chSel.how = 'trap';
@@ -15391,6 +15403,7 @@ function renderChal(){ const w = chSel.what, P = chPool(w), r = chRec(w), fk = c
     + '<button class="chgo" data-chstart="1">Start: '+CH_WHAT[w][0]+' · '+CH_HOW[chSel.how][1]+'</button></div>';
   $('resbody').innerHTML = h; }
 document.addEventListener('click', e=>{ const t = e.target.closest && e.target.closest('[data-chagain],[data-chopen]'); if(!t) return;
+  if(state.ch) state.ch.ended = null;
   if(t.dataset.chagain && state.ch){ chStart(state.ch.what, state.ch.how); return; }
   if(state.ch) chSel = {what:state.ch.what, how:state.ch.how}; openResults(); resTab = 'uitd'; renderResults(); });
 // herkansing: de foute vragen één voor één opnieuw
