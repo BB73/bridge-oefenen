@@ -863,6 +863,19 @@ dialog#samen[open]{display:flex;flex-direction:column} #samen #samenbody{flex:1;
 .sqa{position:absolute;left:24%;right:24%;top:17%;bottom:17%;background:rgba(255,255,255,.95);border-radius:10px;color:#14211C;overflow:hidden;padding:.15rem}
 .sqa .smauc{font-size:.85rem} .sqa .smauc th{font-size:.7rem;color:#56655E;padding:.1rem 0} .sqa .smauc th.turn{color:#1E6A4E;text-decoration:underline;text-decoration-thickness:2px} .sqa .smauc th.vul{color:#C0392B} .sqa .smauc td{height:1.25rem;padding:0}
 .smsq .cn{position:absolute;font-size:.72rem;background:rgba(0,0,0,.22);padding:0 .4rem;border-radius:6px;line-height:1.3rem} .smsq .cn.c1{left:.45rem;top:.45rem} .smsq .cn.c2{right:.45rem;top:.45rem} .smsq .cn b{color:#fff}
+.smsq .sqm.prev{top:auto;bottom:2.1rem;background:#fff;color:#14211C;border-radius:.5rem;padding:.25rem .5rem;font-size:.72rem;opacity:1;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.smcl{background:var(--surface,#fff);border:1px solid #dfe4ea;border-radius:.8rem;padding:.6rem .75rem;margin:.4rem 0;font-size:.95rem;line-height:1.35}
+.smcl h4{margin:0 0 .3rem;font-size:1rem} .smcl .chips{display:flex;gap:.35rem;flex-wrap:wrap;margin:.45rem 0}
+.smcl .chips button{min-width:2.4rem;padding:.35rem .55rem;border-radius:.5rem;border:1.5px solid #cfd6de;background:#fff;font-weight:700;color:#14211C}
+.smcl .chips button.on{border-color:#1F3A5F;background:#EAF0F7}
+.smcl input{width:100%;box-sizing:border-box;padding:.45rem .6rem;border-radius:.5rem;border:1.5px solid #cfd6de;font:inherit}
+.smcl .two{display:flex;gap:.5rem;margin-top:.5rem} .smcl .two button{flex:1}
+.smcl .cards{display:flex;flex-wrap:wrap;gap:.2rem .6rem;margin:.35rem 0;font-size:1.05rem;font-weight:600}
+.smsc{width:100%;border-collapse:collapse;font-size:.9rem} .smsc th,.smsc td{padding:.3rem .25rem;text-align:right;border-bottom:1px solid #e5e9ee} .smsc th:nth-child(-n+2),.smsc td:nth-child(-n+2){text-align:left}
+.smsc tr.tot td{font-weight:700;border-top:2px solid #14211C;border-bottom:none}
+.smalt{display:flex;gap:.4rem;align-items:center;margin:.3rem 0} .smalt input{flex:1;padding:.4rem .55rem;border-radius:.5rem;border:1.5px solid #cfd6de;font:inherit}
+.smbx button.alon{background:#C0392B;color:#fff;border-color:#C0392B}
+.smsq .st .alc.smsq-alc{position:static;display:inline-flex;align-items:center;justify-content:center;width:.85rem;height:.85rem;font-size:.55rem;font-style:normal;font-weight:800;border-radius:50%;background:#C0392B;color:#fff;border:none;margin-left:.2rem;transform:none;box-shadow:none}
 .smsq .sqm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:.7rem;white-space:nowrap;opacity:.9}
 .tcd{position:absolute;transform:translate(-50%,-50%);z-index:1} .tcd.t{left:50%;top:34%} .tcd.b{left:50%;top:70%} .tcd.l{left:37%;top:52%} .tcd.r{left:63%;top:52%} .smsq.last .tcd{opacity:.7}
 .pc{display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.05rem;width:2.15rem;height:2.95rem;border-radius:6px;background:#FBFBF8;border:1px solid #BFC9C2;font:inherit;font-weight:800;line-height:1;padding:.3rem 0 0;color:#141414;box-sizing:border-box}
@@ -17840,7 +17853,8 @@ function samenDraw(){
   const G = SM.game, mode = SM.mode || 'oefen', locked = mode==='wedstrijd' && G && G.phase!=='done';
   const unread = Math.max(0, SM.chat.length - (SM.seen||0)), tab = G ? (SM.tab || 'spel') : 'chat';
   if(tab==='chat') SM.seen = SM.chat.length;
-  const tabs = G ? '<div class="sm-tabs"><button class="'+(tab==='spel' ? 'on' : '')+'" data-smtab="spel">Spel'+(tab==='chat' && G && SM.seat && smAskLine(G, s=>'') ? ' <i>!</i>' : '')+'</button><button class="'+(tab==='chat' ? 'on' : '')+'" data-smtab="chat">Chat'+(unread+V.length+(askMe ? 1 : 0) && tab!=='chat' ? ' <i>'+(unread+V.length+(askMe ? 1 : 0))+'</i>' : '')+'</button></div>' : '';
+  const hasH = Object.keys(SM.hist || {}).length>0;
+  const tabs = G ? '<div class="sm-tabs"><button class="'+(tab==='spel' ? 'on' : '')+'" data-smtab="spel">Spel'+(tab==='chat' && G && SM.seat && smAskLine(G, s=>'') ? ' <i>!</i>' : '')+'</button>'+(hasH ? '<button class="'+(tab==='stand' ? 'on' : '')+'" data-smtab="stand">Stand</button>' : '')+'<button class="'+(tab==='chat' ? 'on' : '')+'" data-smtab="chat">Chat'+(unread+V.length+(askMe ? 1 : 0) && tab!=='chat' ? ' <i>'+(unread+V.length+(askMe ? 1 : 0))+'</i>' : '')+'</button></div>' : '';
   const chatHTML = '<div class="sm-chat'+(G && !visHTML && !reqHTML ? '' : ' lob')+'" id="smchat">'+(msgs || '<p class="sm-empty">Nog geen berichten.</p>')+'</div>'
     + (locked ? '<p class="hint">Wedstrijdstand: chatten kan weer na het spel.</p>'
        : '<form class="sm-row" id="smform"><input id="smtext" maxlength="300" autocomplete="off" placeholder="Typ een bericht…" aria-label="Bericht"><button class="gview" type="submit">Stuur</button></form>');
@@ -17853,7 +17867,7 @@ function samenDraw(){
   } else el.innerHTML = (G ? '' : stat)
     + (full || G || !host || V.length ? '' : (humans<2 && !V.length ? '<p class="hint">Stuur de link naar je partner, en eventueel naar tegenstanders. Wie binnenkomt, geef jij een stoel.</p>' : '')+'<button class="gview" id="smshare">'+(humans<2 ? 'Link sturen' : 'Nog iemand uitnodigen')+'</button>')
     + tabs
-    + (G && tab==='spel' ? smGameHTML(G) : (G ? stat : '') + (reqHTML ? '' : (visHTML && V.length>1 ? '' : chatHTML) + (G ? '' : lobby)))
+    + (G && tab==='stand' ? smStandHTML() : G && tab==='spel' ? smGameHTML(G) : (G ? stat : '') + (reqHTML ? '' : (visHTML && V.length>1 ? '' : chatHTML) + (G ? '' : lobby)))
     + (!G || tab==='chat' ? '<button class="navclear" id="smleave">'+(SM.seat==='Z' ? 'Tafel sluiten' : 'Tafel verlaten')+'</button>' : '');
   if(host && !G && accIn() && !SM_KEY.every(k=>(SM.players||{})[k])){ const fo = accFriendsOnline(3); if(fo.html && $('smshare')) $('smshare').insertAdjacentHTML('afterend', '<div class="acinv"><p class="lbl">Nu online</p>'+fo.html+'</div>'); accBind(el); }
   if($('smshare')) $('smshare').onclick = () => shareUrl(samenLink(), (state.myName||'Je partner')+' wil samen bridge spelen. Open de link om mee te doen.', 'Samen spelen', t=>{ const b = $('smshare'); if(b) b.textContent = t; }, 'Link naar de kamer');
@@ -17907,6 +17921,7 @@ function samenSub(){
   SM.offs.forEach(f=>f()); SM.offs = [];
   SM.offs.push(SM.tr.on('players', v=>{ const prev = SM.players || {}, was = SM.seat && smIsHost(); SM.players = Object.fromEntries(Object.entries(v || {}).filter(([k,x])=>x && x.uid)); smOffTrack(); smGone(prev); smSeatSync(); if(!was && smIsHost()) smAdopt(); smHelpResolve(); smOnceResolve(); samenDraw(); }));
   SM.offs.push(SM.tr.on('visitors', v=>{ SM.visitors = v || {}; samenDraw(); }));
+  SM.offs.push(SM.tr.on('hist', v=>{ SM.hist = v || {}; if(SM.tab==='stand') samenDraw(); }));
   SM.offs.push(SM.tr.on('meta/closed', v=>{ if(!v || SM.seat==='Z') return; if(!SM.code || SM.closing) return; SM.closing = true; SM.note = esc(v.name||'De gastheer')+' heeft de tafel gesloten.'; SM.offs.forEach(f=>f()); SM.offs = []; samenLeave(true); SM.closing = false; }));
   SM.offs.push(SM.tr.on('meta/mode', v=>{ SM.mode = v || 'oefen'; samenDraw(); }));
   SM.offs.push(SM.tr.on('meta/oreq', v=>{ SM.oreq = v; smOnceResolve();
@@ -17952,7 +17967,7 @@ function samenLeave(quiet){ if(SM.tr && !quiet){ const nm = state.myName || (SM.
     if(SM.seat==='Z') SM.tr.set('meta/closed', {name:nm, t:Date.now()});
     else if(SM.seat) SM.tr.push('chat', {sys:1, uid:SM.tr.uid, name:nm, text:nm+(busy ? ' is gestopt. De computer speelt '+SM_NM[SM_SEAT[SM.seat]]+' verder.' : ' heeft de tafel verlaten.'), t:Date.now()}); }
   if(SM.tr && quiet){ if(SM.seat) SM.tr.leave('players/'+SM.seat); else SM.tr.leave('visitors/'+SM.tr.uid); }
-  else if(SM.tr){ if(SM.seat){ SM.tr.leave('players/'+SM.seat); if(SM.seat!=='Z') SM.tr.set('players/'+SM.seat, null); } else { SM.tr.leave('visitors/'+SM.tr.uid); SM.tr.set('visitors/'+SM.tr.uid, null); } } SM.game = null; SMH.g = null; SM.offs.forEach(f=>f()); Object.assign(SM, {code:null, seat:null, tr:null, players:{}, visitors:{}, chat:[], offs:[]}); delete state.samen; save(); samenDraw(); }
+  else if(SM.tr){ if(SM.seat){ SM.tr.leave('players/'+SM.seat); if(SM.seat!=='Z') SM.tr.set('players/'+SM.seat, null); } else { SM.tr.leave('visitors/'+SM.tr.uid); SM.tr.set('visitors/'+SM.tr.uid, null); } } SM.game = null; SMH.g = null; SM.offs.forEach(f=>f()); Object.assign(SM, {code:null, seat:null, tr:null, players:{}, visitors:{}, chat:[], offs:[], hist:{}, claimUI:null, alOn:false, alTxt:'', prev:null}); delete state.samen; save(); samenDraw(); }
 // ---------- Samen spelen: het spel zelf. Zuid (wie de kamer maakte) rekent; Noord stuurt zijn zetten via de database. ----------
 const SMH = {g:null, done:{}, busy:false, board:0, off:{}};
 // v486: wie rekent er? Zuid (wie de tafel opende). Is Zuid weg, dan neemt de eerste speler die er wel is het over, tot Zuid terug is.
@@ -17989,10 +18004,13 @@ function smHostActs(v){
     const g = SMH.g;
     if(a.type==='deal'){ if(!g || (g.phase==='done' && (a.after==null || a.after===g.id))) smDeal(); return; }
     if(!g || g.id!==a.game) return;
-    if(a.n!=null && (a.type==='bid' || a.type==='card')){ const c = smNow(g); if(!c || c.n!==a.n) return; }
-    if(a.type==='bid' && g.phase==='bid'){ const seat = (g.dealer+g.calls.length)%4; if(seat!==SM_SEAT[a.by] || !smHuman(g, seat) || !bidLegal({dealer:g.dealer, calls:g.calls}, a.v)) return; g.calls.push(a.v); smAfterBid(); }
+    if(a.n!=null && (a.type==='bid' || a.type==='card' || a.type==='claim')){ const c = smNow(g); if(!c || c.n!==a.n) return; }
+    if(a.type==='bid' && g.phase==='bid'){ const seat = (g.dealer+g.calls.length)%4; if(seat!==SM_SEAT[a.by] || !smHuman(g, seat) || !bidLegal({dealer:g.dealer, calls:g.calls}, a.v)) return; if(a.al) (g.al = g.al || {})[g.calls.length] = String(a.al).slice(0, 80); g.calls.push(a.v); smAfterBid(); }
+    if(a.type==='claim' && g.phase==='play' && !g.claim){ const cs = SM_SEAT[a.by], R = 13-(g.st.ns+g.st.ew), x = +a.x; if(cs==null || !smHuman(g, cs) || cs===g.dummy || !(x>=0 && x<=R)) return;
+      g.claim = {s:cs, x, why:String(a.why || '').slice(0, 80), ok:{}, id:a.id, n:g.st.played.length}; g.claimNo = null; smSave(); if(!smClaimCheck(g)) smHostStep(); return; }
+    if(a.type==='claimok' && g.claim && a.cid===g.claim.id){ const os = SM_SEAT[a.by]; if(os==null || !smClaimOpp(g, g.claim).includes(os)) return; g.claim.ok[os] = !!a.v; if(!smClaimCheck(g)) smSave(); return; }
     if(a.type==='help'){ const c = smNow(g); if(c && c.kind===a.kind && c.n===a.n && SM_SEAT[a.by]!=null && !(g.helps||[]).some(h=>h.s===SM_SEAT[a.by] && h.kind===a.kind && h.n===a.n)){ (g.helps = g.helps || []).push({s:SM_SEAT[a.by], kind:a.kind, n:a.n, sug:a.sug, ask:!!a.ask}); smSave(); } return; }
-    if(a.type==='card' && g.phase==='play'){ const real = (g.st.turn+g.rot)%4; if(smController(g, real)!==SM_SEAT[a.by]) return; smPlayCard(real, +a.v); }
+    if(a.type==='card' && g.phase==='play' && !g.claim){ const real = (g.st.turn+g.rot)%4; if(smController(g, real)!==SM_SEAT[a.by]) return; smPlayCard(real, +a.v); }
   });
 }
 function smHuman(g, s){ return g.humans ? g.humans.includes(s) : s%2===0; }
@@ -18001,7 +18019,7 @@ function smAfterBid(){
   const g = SMH.g;
   if(brDone(g.calls)){
     const c = brContract(g.calls, g.dealer);
-    if(!c){ g.phase = 'done'; g.result = {passed:true}; smSave(); return; }
+    if(!c){ g.phase = 'done'; g.result = {passed:true}; smSave(); smHist(g); return; }
     const li = g.calls.map(b=>b!=='pas' && b!=='X' && b!=='XX').lastIndexOf(true), after = g.calls.slice(li+1);
     g.dbl = after.includes('XX') ? 2 : after.includes('X') ? 1 : 0;
     Object.assign(g, {phase:'play', contract:c.bid, level:c.level, trump:c.trump, decl:c.decl, dummy:(c.decl+2)%4, rot:(c.decl-2+4)%4});
@@ -18020,15 +18038,55 @@ function smPlayCard(real, card){
   g.cur = st.trick.map(x=>({seat:(x.seat+g.rot)%4, card:x.card}));
   if(r.complete){ g.lastTrick = {cards:prev.concat({seat:real, card}), winner:(r.winner+g.rot)%4}; g.cur = []; g.pause = 1; }
   else g.pause = 0;
-  g.declTricks = st.ns; g.defTricks = st.ew;
-  if(st.over){
-    g.phase = 'done';
-    const vul = sideVul(g.vul, g.decl%2), sc = bridgeScore(g.level, g.trump, g.dbl||0, vul, st.ns);
-    g.result = {tricks:st.ns, score:sc, nz:g.decl%2===0 ? sc : -sc};
-    try{ if(ddsOK()){ const v = window.DDS.solve(g.orig.map(h=>h.slice()), g.trump, (g.decl+1)%4, []); if(v>=0) g.result.dd = 13-v; } }catch(e){}
-  }
-  smSave(); smHostStep();
+  g.declTricks = st.ns; g.defTricks = st.ew; g.claimNo = null;
+  if(st.over) smFinish(g, st.ns);
+  smSave(); if(g.phase==='done') smHist(g); smHostStep();
 }
+// v487: einde van het spel (ook na een geaccepteerde claim)
+function smFinish(g, t){
+  g.phase = 'done';
+  const vul = sideVul(g.vul, g.decl%2), sc = bridgeScore(g.level, g.trump, g.dbl||0, vul, t);
+  g.result = {tricks:t, score:sc, nz:g.decl%2===0 ? sc : -sc};
+  try{ if(ddsOK()){ const v = window.DDS.solve(g.orig.map(h=>h.slice()), g.trump, (g.decl+1)%4, []); if(v>=0) g.result.dd = 13-v; } }catch(e){}
+}
+// v487: de stand. Per spel de score voor NZ en de par-score met open kaarten; IMP's = jullie score tegenover par.
+function smHist(g){ if(!SM.tr || !g || g.phase!=='done') return; const R = g.result || {};
+  const row = {b:g.board, c:g.contract || null, decl:g.decl==null ? null : g.decl, dbl:g.dbl || 0, t:R.tricks==null ? null : R.tricks, nz:R.passed ? 0 : (R.nz || 0), par:null, cl:g.claimed ? 1 : 0, id:g.id};
+  SM.tr.set('hist/b'+g.board, row);
+  smParOf(g).then(v=>{ if(v!=null && SM.tr){ row.par = v; SM.tr.set('hist/b'+g.board, row); } }).catch(()=>{}); }
+async function smParOf(g){
+  try{ if(!ddsOK()) await ddsLoad(); }catch(e){ return null; } if(!ddsOK()) return null;
+  const H = g.orig, dd = [[],[],[],[]], pause = () => new Promise(r=>setTimeout(r, 0));
+  for(let tr=0; tr<5; tr++) for(let k=0; k<4; k++){ dd[k][tr] = 13 - window.DDS.solve(H.map(x=>x.slice()), tr, (k+1)%4, []); await pause(); }
+  const P = clubPar({dd, vul:g.vul, dealer:g.dealer}); return P.pass ? 0 : P.v; }
+function smStandHTML(){
+  const rows = Object.values(SM.hist || {}).filter(r=>r && r.b).sort((a,b)=>a.b-b.b); if(!rows.length) return '<p class="hint">Nog geen spellen gespeeld.</p>';
+  const me = SM.seat ? SM_SEAT[SM.seat]%2 : 0, LET = ['N','O','Z','W'];
+  let tn = 0, to = 0, ti = 0, ni = 0;
+  const tr = rows.map(r=>{ const lv = r.c ? +r.c[0] : 0, d = r.c && r.t!=null ? r.t-(lv+6) : 0;
+    const ctr = r.c ? bidHTML(r.c)+(r.dbl===2 ? 'xx' : r.dbl ? 'x' : '')+' '+LET[r.decl]+' '+(d===0 ? 'C' : d>0 ? '+'+d : '−'+(-d))+(r.cl ? ' (claim)' : '') : 'rondpas';
+    if(r.nz>0) tn += r.nz; else to += -r.nz;
+    let imp = '';
+    if(r.par!=null){ const v = toImp(me===0 ? r.nz-r.par : r.par-r.nz); ti += v; ni++; imp = impTxt(v); }
+    return '<tr><td>'+r.b+'</td><td>'+ctr+'</td><td>'+(r.nz>0 ? r.nz : '')+'</td><td>'+(r.nz<0 ? -r.nz : '')+'</td><td>'+(imp || '…')+'</td></tr>'; }).join('');
+  return '<p class="lbl">Stand na '+rows.length+' spel'+(rows.length===1 ? '' : 'len')+'</p><table class="smsc"><tr><th>Spel</th><th>Contract</th><th>NZ</th><th>OW</th><th>IMP</th></tr>'+tr
+    + '<tr class="tot"><td>Totaal</td><td></td><td>'+tn+'</td><td>'+to+'</td><td>'+(ni ? impTxt(ti) : '')+'</td></tr></table>'
+    + '<p class="hint">IMP = jullie score tegenover het beste resultaat met open kaarten (par). Zo telt geluk met de kaarten niet mee.'+(rows.some(r=>r.par==null) ? ' … = wordt nog berekend.' : '')+'</p>'; }
+// v487: claimen. Wie aan tafel speelt (niet de dummy) claimt een aantal van de resterende slagen. De tegenpartij accepteert of weigert; de computer beslist met open kaarten.
+function smClaimOpp(g, C){ return C.s%2===g.decl%2 ? [(g.decl+1)%4, (g.decl+3)%4] : [g.decl]; }
+function smClaimDD(g, C){ try{ if(!ddsOK()) return true; const st = g.st, R = 13-(st.ns+st.ew);
+    const lead = st.trick.length ? st.trick[0].seat : st.turn, v = window.DDS.solve(st.hands.map(h=>h.slice()), g.trump, lead, st.trick.map(x=>x.card));
+    const ci = (C.s-g.rot+4)%4, mine = lead%2===ci%2 ? v : R-v; return C.x<=mine; }catch(e){ return true; } }
+function smClaimCheck(g){ const C = g.claim; if(!C) return false;
+  const hum = smClaimOpp(g, C).filter(i=>smHuman(g, i) && !smAway(i));
+  const no = hum.find(i=>C.ok[i]===false);
+  let yes = no!=null ? false : hum.length ? (hum.every(i=>C.ok[i]===true) ? true : null) : smClaimDD(g, C);
+  if(yes===null) return false;
+  if(!yes){ g.claimNo = {s:C.s, by:no==null ? -1 : no, n:g.st.played.length}; g.claim = null; smSave(); smHostStep(); return true; }
+  const st = g.st, R = 13-(st.ns+st.ew), mine = C.s%2===g.decl%2;
+  g.claimed = {s:C.s, x:C.x}; g.claim = null; g.cur = [];
+  g.declTricks = st.ns+(mine ? C.x : R-C.x); g.defTricks = 13-g.declTricks;
+  smFinish(g, g.declTricks); smSave(); smHist(g); return true; }
 function smHostStep(){
   const g = SMH.g; if(!g || SMH.busy || g.phase==='done' || !smIsHost()) return;
   if(g.phase==='bid'){
@@ -18037,9 +18095,12 @@ function smHostStep(){
     setTimeout(()=>{ SMH.busy = false; if(SMH.g!==g || g.phase!=='bid' || !smIsHost()) return; const n0 = g.calls.length; if((g.dealer+n0)%4!==seat) return;
       let r = brBid(makeHand(g.hands[seat]), g.calls, (g.dealer-seat+4)%4) || {bid:'pas'};
       if(!bidLegal({dealer:g.dealer, calls:g.calls}, r.bid)) r = {bid:'pas'};
-      (g.why = g.why || [])[g.calls.length] = r.why || ''; g.calls.push(r.bid); smAfterBid(); }, 800);
+      (g.why = g.why || [])[g.calls.length] = r.why || '';
+      try{ const m = alertSet(g.calls.concat(r.bid), ''); if(m.has(g.calls.length)) (g.al = g.al || {})[g.calls.length] = r.why || m.get(g.calls.length); }catch(e){}
+      g.calls.push(r.bid); smAfterBid(); }, 800);
     return;
   }
+  if(g.claim){ smClaimCheck(g); return; }
   const real = (g.st.turn+g.rot)%4, ctl = smController(g, real); if(ctl!==null && !smAway(ctl)) return;
   SMH.busy = true;
   const wait = g.pause ? 1600 : 800, n0 = g.st.played.length;
@@ -18066,9 +18127,11 @@ function smGameHTML(g){
   const vs = s => smVul(g, s), us = vs(me), them = vs((me+1)%4), vulTxt = us && them ? 'Allen kwetsbaar' : us ? 'Jullie kwetsbaar' : them ? 'Zij kwetsbaar' : 'Niemand kwetsbaar';
   const LET = ['N','O','Z','W'], inPlay = g.phase!=='bid' && g.contract;
   const badges = s => (!inPlay && s===g.dealer ? '<i class="bd">G</i>' : '')+(inPlay && s===g.decl ? ctrBadge(g.level+(g.trump===4 ? 'SA' : SUITS[g.trump]), g.dbl, 1) : '')+(inPlay && s===g.dummy ? '<i class="bd d">D</i>' : '');
-  const seat = (s, cls) => '<span class="sml'+(vs(s) ? ' vul' : '')+(cls ? ' '+cls : '')+'">'+'<span class="nmx">'+lb(s)+'</span> <span class="smw">('+LET[s]+')</span>'+badges(s)+'</span>';
+  const alV = i => g.al && g.al[i]!=null && (g.phase==='done' || (g.dealer+i)%4===me || ((g.dealer+i)%4)%2!==me%2);
+  const alS = s => g.phase==='bid' && g.calls.some((b,i)=>(g.dealer+i)%4===s && alV(i)) ? '<i class="alc vast smsq-alc" aria-label="Alert">A</i>' : '';
+  const seat = (s, cls) => '<span class="sml'+(vs(s) ? ' vul' : '')+(cls ? ' '+cls : '')+'">'+'<span class="nmx">'+lb(s)+'</span> <span class="smw">('+LET[s]+')</span>'+badges(s)+alS(s)+'</span>';
   const tricks = g.phase==='play' ? ' · slagen: '+(g.decl%2===me%2 ? 'jullie '+g.declTricks+', zij '+g.defTricks : 'jullie '+g.defTricks+', zij '+g.declTricks) : '';
-  const head = '<p class="smleg">'+(inPlay ? '<i class="bd d">D</i> dummy' : '<i class="bd">G</i> gever')+' · '+(us||them ? '<span class="vul">rood</span> = kwetsbaar' : 'niemand kwetsbaar')+'</p>';
+  const head = '<p class="smleg">'+(inPlay ? '<i class="bd d">D</i> dummy' : '<i class="bd">G</i> gever')+' · '+(us||them ? '<span class="vul">rood</span> = kwetsbaar' : 'niemand kwetsbaar')+(g.phase==='play' && g.lastTrick ? ' · tik op de tafel: vorige slag' : '')+'</p>';
   // ---- vierkante tafel: jij onderaan, partner boven, tegenstanders links en rechts
   const pos = s => ['b','l','t','r'][(s-me+4)%4];
   const pcard = (c, how) => { const S = SUITS[gSuit(c)], inner = '<b>'+(RANK[gRank(c)]||gRank(c))+'</b><i>'+SYM[S]+'</i>';
@@ -18094,40 +18157,63 @@ function smGameHTML(g){
     const hand = s => st.hands[(s-g.rot+4)%4];
     const showDummy = st.played.length>0, dummyIsMe = g.dummy===me, dp = pos(g.dummy);
     const legalFor = s => mine && real===s ? gLegal(st, (s-g.rot+4)%4) : null;
-    const showLast = !(g.cur && g.cur.length) && g.lastTrick, tc = showLast ? g.lastTrick.cards : (g.cur||[]);
+    const prevOn = SM.prev!=null && SM.prev===st.played.length && g.lastTrick && !g.claim;
+    const showLast = (prevOn || !(g.cur && g.cur.length)) && g.lastTrick, tc = showLast ? g.lastTrick.cards : (g.cur||[]);
     const ourT = g.decl%2===me%2 ? g.declTricks : g.defTricks, theirT = g.decl%2===me%2 ? g.defTricks : g.declTricks;
     let dum = '';
     if(showDummy && !dummyIsMe) dum = '';
     const dRow = showDummy && !dummyIsMe ? (()=>{ const legal = dp==='t' ? legalFor(g.dummy) : null, L = []; [0,1,2,3].forEach(si=>hand(g.dummy).filter(c=>gSuit(c)===si).sort((a,b)=>gRank(b)-gRank(a)).forEach(c=>{ const ok = legal && legal.includes(c); L.push({s:SUITS[si], t:RANK[gRank(c)]||gRank(c), tag:ok ? 'button' : 'span', cls:legal==null ? '' : ok ? 'on' : 'off', at:ok ? ' data-smcard="'+c+'"' : ''}); })); return handRow(L, dp, smPlan(g.dummy, L, g), (/[SHDC]$/.exec(String(g.contract || '')) || [null])[0]); })() : '';
     const topD = dRow && dp==='t' ? '<p class="dml">Dummy · '+esc(lb(g.dummy))+' ('+LET[g.dummy]+')</p>'+dRow : '';
-    const sq = '<div class="smsq play'+(showLast ? ' last' : '')+'">'+labels(showLast ? -1 : real)
+    const sq = '<div class="smsq play'+(showLast ? ' last' : '')+'"'+(g.lastTrick && !g.claim ? ' data-smprev="1"' : '')+'>'+labels(showLast ? -1 : real)
       + '<span class="cn c2'+(pos(g.decl)==='t' ? ' c2low' : '')+'"><span class="lg">Wij '+ourT+' · Zij '+theirT+'</span><span class="sh">'+ourT+'–'+theirT+'</span></span>'
       + dum + tc.map(x=>'<span class="tcd '+pos(x.seat)+'"><span class="pc '+SUITS[gSuit(x.card)]+'">'+playHTML(SUITS[gSuit(x.card)]+gRank(x.card))+'</span></span>').join('')
       + (SM.showAuc ? '<div class="sqa aucov" data-smauc="1"><p>Biedverloop · tik om te sluiten</p>'+smAucTbl(g, null)+'</div>' : '')
-      + (showLast ? '<span class="sqm">Slag naar '+(g.lastTrick.winner===me ? 'jou' : lb(g.lastTrick.winner))+'</span>' : '') + '</div>';
+      + (prevOn ? '' : showLast ? '<span class="sqm">Slag naar '+(g.lastTrick.winner===me ? 'jou' : lb(g.lastTrick.winner))+'</span>' : '') + '</div>';
     const ct = SM.ctip && SM.ctip.g===g.id && SM.ctip.n===st.played.length ? SM.ctip : null, f1 = x => x.toFixed(1).replace('.', ',');
     const wait = mine ? '<p class="smwait go">'+(ct ? 'Tip: speel '+cardHTML(SUITS[gSuit(ct.card)]+gRank(ct.card))+(ct.ev!=null ? ' (gem. nog '+f1(ct.ev)+' slagen)' : '') : real===g.dummy && !dummyIsMe ? 'Speel een kaart uit de dummy.' : 'Jij bent aan de beurt.')+' '+smHelpBtn(g)+'</p>' : smAskLine(g, pn) || '<p class="smwait">'+(dummyIsMe ? 'Jij bent dummy · ' : '')+(ctrl!==null ? pn(ctrl)+' is aan de beurt…'+((P[SM_KEY[ctrl]]||{}).online ? '' : ' (even weg; na 30 seconden speelt de computer voor '+pn(ctrl)+')') : SM_NM[real]+' speelt…')+'</p>';
-    return head + topD + (dRow && dp!=='t' ? '<div class="sqrow"><div class="sqs l">'+(dp==='l' ? dRow : '')+'</div>'+sq+'<div class="sqs r">'+(dp==='r' ? dRow : '')+'</div></div>' : sq) + mrows(hand(me), dummyIsMe ? null : legalFor(me)) + wait;
+    const R = 13-(st.ns+st.ew), C = g.claim, cHu = C ? smClaimOpp(g, C).filter(i=>hu(i)) : [];
+    const cards = cs => '<div class="cards">'+SROW.map(si=>{ const r = cs.filter(c=>gSuit(c)===si).sort((a,b)=>gRank(b)-gRank(a)); return r.length ? '<span class="'+SUITS[si]+'"><b>'+SYM[SUITS[si]]+'</b> '+r.map(c=>RANK[gRank(c)]||gRank(c)).join(' ')+'</span>' : ''; }).filter(Boolean).join(' &nbsp; ')+'</div>';
+    let claimHTML = '', canClaim = hu(me) && !dummyIsMe && R>=1 && !C;
+    if(C){ const who = C.s===me ? 'Jij claimt' : esc(lb(C.s))+' claimt', ask = cHu.includes(me) && C.ok[me]==null;
+      claimHTML = '<div class="smcl"><h4>'+who+' '+(C.x===R ? 'alle '+R : C.x+' van de laatste '+R)+' slag'+(C.x===1 && C.x!==R ? '' : 'en')+'</h4>'+(C.why ? '<span class="hint">„'+esc(C.why)+'”</span>' : '')
+        + (C.s!==me ? cards(hand(C.s)) : '')
+        + (ask ? '<p>Accepteer je? Bij weigeren wordt er gewoon verder gespeeld.</p><div class="two"><button class="gview alt" data-smclok="0">Weigeren</button><button class="gview" data-smclok="1">Accepteren</button></div>'
+           : '<p class="hint">'+(cHu.length ? 'Wacht op '+cHu.filter(i=>C.ok[i]==null).map(i=>i===me ? 'jou' : esc(lb(i))).join(' en ')+'…' : 'De computer kijkt met open kaarten…')+'</p>')+'</div>'; }
+    else if(SM.claimUI && SM.claimUI.g===g.id && canClaim){ const x = Math.min(SM.claimUI.x==null ? R : SM.claimUI.x, R);
+      claimHTML = '<div class="smcl"><h4>Claimen</h4>Je legt je kaarten open voor de tegenspelers. Hoeveel van de laatste '+R+' slag'+(R===1 ? '' : 'en')+' claim je?'
+        + '<div class="chips">'+Array.from({length:R+1}, (_,i)=>R-i).map(i=>'<button data-smclx="'+i+'" class="'+(i===x ? 'on' : '')+'">'+(i===R && R>1 ? 'Alle '+R : i)+'</button>').join('')+'</div>'
+        + '<input id="smclwhy" maxlength="80" placeholder="Uitleg (mag leeg)" value="'+esc(SM.claimUI.why || '')+'">'
+        + '<div class="two"><button class="gview alt" data-smclc="1">Annuleren</button><button class="gview" data-smclgo="'+x+'">Claim '+x+'</button></div></div>'; }
+    const no = g.claimNo && g.claimNo.n===st.played.length ? '<p class="hint">Claim van '+(g.claimNo.s===me ? 'jou' : esc(lb(g.claimNo.s)))+' geweigerd'+(g.claimNo.by>=0 ? ' door '+(g.claimNo.by===me ? 'jou' : esc(lb(g.claimNo.by))) : ' (met open kaarten haalbaar is minder)')+'. Er wordt verder gespeeld.</p>' : '';
+    const clb = canClaim && !(SM.claimUI && SM.claimUI.g===g.id) ? ' <button data-smclaim="1" class="tipb">Claimen</button>' : '';
+    const prevTxt = prevOn ? '<p class="smwait"><b>Vorige slag ('+(st.ns+st.ew)+')</b> · naar '+(g.lastTrick.winner===me ? 'jou' : esc(lb(g.lastTrick.winner)))+' · tik op de tafel om terug te gaan</p>' : '';
+    const wait2 = C || claimHTML ? claimHTML : prevTxt + no + wait.replace(/<\/p>$/, clb+'</p>');
+    return head + topD + (dRow && dp!=='t' ? '<div class="sqrow"><div class="sqs l">'+(dp==='l' ? dRow : '')+'</div>'+sq+'<div class="sqs r">'+(dp==='r' ? dRow : '')+'</div></div>' : sq) + mrows(hand(me), dummyIsMe || C ? null : legalFor(me)) + wait2;
   }
   // klaar
   const R = g.result || {};
   let res;
   if(R.passed) res = '<p>Iedereen paste: geen spel.</p>';
   else { const need = g.level+6, d = R.tricks-need;
-    res = '<p><b>'+bidHTML(g.contract)+(g.dbl===2 ? 'xx' : g.dbl ? 'x' : '')+' door '+(g.decl===me ? 'jou' : lb(g.decl))+' '+(d===0 ? 'C' : d>0 ? '+'+d : d)+'</b> · '+R.tricks+' slagen · '+(g.decl%2===me%2 ? 'jullie' : 'zij')+' scoren <b>'+scoreTxt(R.score)+'</b></p>'
+    res = '<p><b>'+bidHTML(g.contract)+(g.dbl===2 ? 'xx' : g.dbl ? 'x' : '')+' door '+(g.decl===me ? 'jou' : lb(g.decl))+' '+(d===0 ? 'C' : d>0 ? '+'+d : d)+'</b> · '+R.tricks+' slagen'+(g.claimed ? ' (geclaimd)' : '')+' · '+(g.decl%2===me%2 ? 'jullie' : 'zij')+' scoren <b>'+scoreTxt(R.score)+'</b></p>'
       + (R.dd!=null ? '<p class="hint">Open kaarten: '+R.dd+' slagen voor '+SM_NM[g.decl]+'. '+(R.dd===R.tricks ? 'Precies gehaald.' : R.tricks<R.dd ? (g.decl%2===me%2 ? 'Jullie lieten er '+(R.dd-R.tricks)+' liggen.' : (hu(g.decl) ? 'De leider' : 'De computer')+' liet er '+(R.dd-R.tricks)+' liggen.') : (g.decl%2===me%2 ? 'Jullie haalden er '+(R.tricks-R.dd)+' meer.' : 'Let op jullie tegenspel.'))+'</p>' : ''); }
   const all = '<div class="small4 rot">'+[[ptn,'t'],[(me+1)%4,'l'],[(me+3)%4,'r'],[me,'b']].map(([s,p])=>'<div class="p'+p+'"><p class="smlab">'+seat(s)+'</p>'+smHandRows(g.orig[s], null)+'</div>').join('')+'</div>';
   const H = g.helps || [], hb = {}; H.forEach(h=>{ if(h.kind==='bid') hb[h.n] = 1; });
   const ct = c => cardHTML(SUITS[gSuit(c)]+gRank(c)), played = (g.st && g.st.played) || [];
   const hl = H.map(h=>'<li>'+lb(h.s)+(h.ask ? ' (gevraagd)' : '')+': '+(h.kind==='bid' ? 'bij '+(g.calls[h.n]==null ? 'het bod' : g.calls[h.n]==='pas' ? 'pas' : bidHTML(g.calls[h.n]))+', advies '+(h.sug==='pas' ? 'pas' : bidHTML(h.sug))+(g.calls[h.n]!=null && g.calls[h.n]!==h.sug ? ' — anders geboden' : '')
       : 'slag '+(Math.floor(h.n/4)+1)+', advies '+ct(h.sug)+(played[h.n]!=null ? (played[h.n]===h.sug ? ', gevolgd' : ', gespeeld '+ct(played[h.n])) : ''))+'</li>').join('');
-  const auc = g.calls && g.calls.length ? '<details class="smauc2"><summary>Bieding'+(H.length ? ' en hulp ('+H.length+'×)' : '')+' bekijken</summary>'+smAucTbl(g, null, hb)+(H.length ? '<p class="hint">* met hulp</p>' : '')+(H.length ? '<ul class="smhlist">'+hl+'</ul>' : '')+'</details>' : '';
+  const AL = Object.keys(g.al || {}).map(Number).sort((a,b)=>a-b).map(i=>'<li><i class="alc vast">A</i> '+lb((g.dealer+i)%4)+' '+(g.calls[i]==='pas' ? 'pas' : g.calls[i]==='X' || g.calls[i]==='XX' ? g.calls[i] : bidHTML(g.calls[i]))+': '+esc(g.al[i])+'</li>').join('');
+  const auc = g.calls && g.calls.length ? '<details class="smauc2"><summary>Bieding'+(H.length ? ' en hulp ('+H.length+'×)' : '')+' bekijken</summary>'+smAucTbl(g, null, hb)+(AL ? '<ul class="smhlist">'+AL+'</ul>' : '')+(H.length ? '<p class="hint">* met hulp</p>' : '')+(H.length ? '<ul class="smhlist">'+hl+'</ul>' : '')+'</details>' : '';
   return head + res + all + '<div class="sm-row">'+(R.passed ? '' : '<button class="gview" id="smana">Analyse</button>')+'<button class="gview" id="smnext">Volgend spel</button></div>' + auc;
 }
 // Direct feedback tijdens het bieden (alleen in de oefenstand, en alleen op je eigen telefoon)
 function smSuggest(g, me){ let r = brBid(makeHand(g.hands[me]), g.calls, (g.dealer-me+4)%4) || {bid:'pas', why:''}; if(!bidLegal({dealer:g.dealer, calls:g.calls}, r.bid)) r = {bid:'pas', why:''}; return r; }
 function smBidFeedback(g, me, ptn, nm, hu){
   const out = [], bh = b => b==='pas' ? 'pas' : bidHTML(b);
+  const alV = i => g.al && g.al[i]!=null && ((g.dealer+i)%4===me || ((g.dealer+i)%4)%2!==me%2);
+  const myLast = g.calls.map((b,i)=>(g.dealer+i)%4===me ? i : -1).filter(i=>i>=0).pop();
+  const li = SM.info && SM.info.g===g.id ? SM.info.i : g.calls.map((b,i)=>i).filter(i=>i>(myLast==null ? -1 : myLast) && alV(i) && (g.dealer+i)%4!==me).pop();
+  if(li!=null && li>=0 && alV(li)){ const s = (g.dealer+li)%4; out.push('<i class="alc vast">A</i> '+(s===me ? 'Jouw' : nm(s))+' '+bh(g.calls[li])+': '+esc(g.al[li])); }
   if(SM.info && SM.info.g===g.id && smHelpMe()){ const i = SM.info.i, s = (g.dealer+i)%4, b = g.calls[i];
     if(!hu(s)) out.push(SM_NM[s]+' bood '+bh(b)+(g.why && g.why[i] ? ': '+esc(g.why[i]) : '.'));
     else { const m = brModel(g.calls.slice(0, i+1), (g.dealer-((s+2)%4)+4)%4), L = m.len.map((n,k)=>n>=4 ? n+'+ '+SYM[SUITS[k]] : '').filter(Boolean);
@@ -18151,15 +18237,24 @@ function smBidBox(g, oef){
   const sel = SM.lvl || 0, ok = b => bidLegal({dealer:g.dealer, calls:g.calls}, b);
   const lv = [1,2,3,4,5,6,7].map(l=>'<button data-smlvl="'+l+'"'+(['C','D','H','S','N'].some(d=>ok(l+d)) ? '' : ' disabled')+(sel===l ? ' class="on"' : '')+'>'+l+'</button>').join('');
   const dn = sel ? ['C','D','H','S','N'].map(d=>'<button data-smbid="'+sel+d+'"'+(ok(sel+d) ? '' : ' disabled')+'>'+bidHTML(sel+d)+'</button>').join('') : '<span class="hint">Kies eerst een niveau</span>';
-  return '<div class="smbb"><div class="smbl">'+lv+'</div><div class="smbd">'+dn+'</div><div class="smbx"><button data-smbid="pas">Pas</button><button data-smbid="X"'+(ok('X') ? '' : ' disabled')+'>X</button><button data-smbid="XX"'+(ok('XX') ? '' : ' disabled')+'>XX</button>'+smHelpBtn(g)+'</div></div>';
+  const alt = SM.alOn ? '<div class="smalt"><i class="alc vast">A</i><input id="smaltxt" maxlength="80" placeholder="Uitleg voor de tegenstanders" value="'+esc(SM.alTxt || '')+'"></div>' : '';
+  return '<div class="smbb">'+alt+'<div class="smbl">'+lv+'</div><div class="smbd">'+dn+'</div><div class="smbx"><button data-smbid="pas">Pas</button><button data-smbid="X"'+(ok('X') ? '' : ' disabled')+'>X</button><button data-smbid="XX"'+(ok('XX') ? '' : ' disabled')+'>XX</button><button data-smalt="1" class="'+(SM.alOn ? 'alon' : '')+'" aria-pressed="'+!!SM.alOn+'">Alert</button>'+smHelpBtn(g)+'</div></div>';
 }
 document.addEventListener('click', e=>{
-  const x = e.target.closest && e.target.closest('[data-smauc],[data-smtab],[data-smlvl],[data-smbid],[data-smtip],[data-smask],[data-smook],[data-smcall],[data-smcard],#smnext,#smana'); if(!x || !$('samen').open) return;
+  const x = e.target.closest && e.target.closest('[data-smauc],[data-smtab],[data-smlvl],[data-smbid],[data-smtip],[data-smask],[data-smook],[data-smcall],[data-smcard],[data-smalt],[data-smclaim],[data-smclx],[data-smclc],[data-smclgo],[data-smclok],[data-smprev],#smnext,#smana'); if(!x || !$('samen').open) return;
   const g = SM.game;
+  const keepTxt = () => { const i = $('smaltxt'); if(i) SM.alTxt = i.value; const w = $('smclwhy'); if(w && SM.claimUI) SM.claimUI.why = w.value; };
+  if(x.dataset.smalt){ keepTxt(); SM.alOn = !SM.alOn; samenDraw(); if(SM.alOn && $('smaltxt')) $('smaltxt').focus(); return; }
+  if(x.dataset.smclaim && g){ SM.claimUI = {g:g.id, x:null, why:''}; samenDraw(); return; }
+  if(x.dataset.smclx!=null && SM.claimUI){ keepTxt(); SM.claimUI.x = +x.dataset.smclx; samenDraw(); return; }
+  if(x.dataset.smclc){ SM.claimUI = null; samenDraw(); return; }
+  if(x.dataset.smclgo!=null && g && g.phase==='play'){ keepTxt(); const why = (SM.claimUI && SM.claimUI.why) || ''; SM.claimUI = null; gcEvent('samen-claim'); smAct({type:'claim', x:+x.dataset.smclgo, why, game:g.id, n:g.st.played.length}); x.disabled = true; return; }
+  if(x.dataset.smclok!=null && g && g.claim){ smAct({type:'claimok', v:x.dataset.smclok==='1', cid:g.claim.id, game:g.id}); x.disabled = true; return; }
+  if(x.dataset.smprev && g && g.phase==='play'){ const n = g.st.played.length; SM.prev = SM.prev===n ? null : n; samenDraw(); return; }
   if(x.dataset.smauc){ SM.showAuc = !SM.showAuc; samenDraw(); return; }
   if(x.dataset.smtab){ SM.tab = x.dataset.smtab; samenDraw(); return; }
-  if(x.dataset.smlvl){ SM.lvl = +x.dataset.smlvl; samenDraw(); return; }
-  if(x.dataset.smbid && g){ SM.lvl = 0; const me = SM_SEAT[SM.seat]; if(smHelpMe()){ const s = smSuggest(g, me); SM.fb = {g:g.id, mine:x.dataset.smbid, sug:s.bid, why:s.why}; } SM.tip = null; SM.info = null; gcEvent('samen-bod'); smAct({type:'bid', v:x.dataset.smbid, game:g.id, n:g.calls.length}); x.disabled = true; return; }
+  if(x.dataset.smlvl){ keepTxt(); SM.lvl = +x.dataset.smlvl; samenDraw(); return; }
+  if(x.dataset.smbid && g){ keepTxt(); const al = SM.alOn ? ((SM.alTxt || '').trim() || 'Alert') : null; SM.alOn = false; SM.alTxt = ''; SM.lvl = 0; const me = SM_SEAT[SM.seat]; if(smHelpMe()){ const s = smSuggest(g, me); SM.fb = {g:g.id, mine:x.dataset.smbid, sug:s.bid, why:s.why}; } SM.tip = null; SM.info = null; gcEvent('samen-bod'); smAct(Object.assign({type:'bid', v:x.dataset.smbid, game:g.id, n:g.calls.length}, al ? {al} : {})); x.disabled = true; return; }
   if(x.dataset.smtip && g){ smGiveTip(false); return; }
   if(x.dataset.smask && g){ smAskHelp(); return; }
   if(x.dataset.smook && g){ smOnceAnswer(x.dataset.smook==='1'); return; }
@@ -18168,6 +18263,7 @@ document.addEventListener('click', e=>{
   if(x.id==='smnext'){ smAct({type:'deal', after:g ? g.id : null}); x.disabled = true; return; }
   if(x.id==='smana' && g){ samenAnalyse(g); return; }
 });
+document.addEventListener('input', e=>{ const t = e.target; if(!t || !t.id) return; if(t.id==='smaltxt') SM.alTxt = t.value; if(t.id==='smclwhy' && SM.claimUI) SM.claimUI.why = t.value; });
 // ---------- Analyse van een samen gespeeld spel: hetzelfde scherm als bij een clubspel, alleen zonder andere tafels ----------
 function samenAnalyse(g){
   if(CLUB_OVR) return;
