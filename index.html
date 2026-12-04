@@ -2041,6 +2041,28 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
 .swtabs{display:flex;gap:.3rem} .swnote{font-size:.8rem;margin-left:auto}
 .swr.tr{grid-template-columns:minmax(0,1fr) 4.2rem 2.4rem} .spk{display:block;width:64px;height:18px}
 .swstrip{margin:0 0 .35rem;font-size:.85rem} .pgkn{font-size:1rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v493: bridgecijfer, voortgang per dag en mijlpalen */
+.cjs{display:flex;align-items:center;gap:.5rem;width:100%;font:inherit;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:.3rem .65rem;margin:0 0 .3rem;color:var(--ink);cursor:pointer}
+.cjs > span{font-size:.8rem;color:var(--muted);line-height:1.15} .cjs > b{font-size:1.6rem;line-height:1;white-space:nowrap} .cjs > span{white-space:nowrap} .cjs > b small, .cjof{font-size:.8rem;font-weight:600;color:var(--muted)}
+.cjs svg{flex:none} .cjs > i{margin-left:auto;font-style:normal;font-size:.85rem;text-align:right;white-space:nowrap}
+.dghead{display:flex;align-items:center;gap:.5rem;margin:0 0 .35rem} .dghead .dbback{margin:0} .dghead .dbchips{margin:0 0 0 auto}
+.dgt, .dgc, .msbox{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:.4rem .65rem}
+.dgt h4, .dgc h4, .msbox h4{margin:0 0 .2rem;font-size:.95rem} .dgc h4 b{float:right;font-size:1.25rem;line-height:1}
+.dgk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem} .dgk div{border:1px solid var(--line);border-radius:10px;text-align:center;font-size:.76rem;color:var(--muted);padding:.2rem .1rem;white-space:nowrap}
+.dgk b{display:block;font-size:1.2rem;color:var(--ink);line-height:1.15} .dgt p, .dgc p{margin:.25rem 0 0;font-size:.78rem;color:var(--muted);line-height:1.3}
+.dgcs{display:grid;gap:.4rem;margin-top:.4rem} .dgsv{display:block;width:100%;height:auto;max-height:17vh}
+.msk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;margin:0 0 .4rem} .msk div{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;text-align:center;font-size:.76rem;color:var(--muted);padding:.25rem .1rem}
+.msk b{display:block;font-size:1.2rem;color:var(--ink);line-height:1.2;white-space:nowrap}
+.msn{display:block;width:100%;font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:.35rem .65rem;margin:0 0 .4rem;font-size:.88rem}
+button.msn{cursor:pointer} .msn.top{border:2px solid var(--felt);background:color-mix(in srgb, var(--felt) 7%, var(--surface))} .msn small{color:var(--muted);font-size:.8rem;margin-left:.3rem}
+.msn .mb{display:block;height:8px;border-radius:4px;background:var(--panel);margin-top:.3rem;overflow:hidden} .msn .mb i{display:block;height:100%;background:var(--felt);border-radius:4px}
+.msr{display:flex;align-items:center;gap:.55rem;padding:.3rem 0;border-top:1px solid var(--line);font-size:.9rem;line-height:1.25} .msr:first-of-type{border-top:0}
+.msr > i{font-style:normal;font-size:1.15rem;width:1.5rem;text-align:center;flex:none} .msr > span{flex:1;min-width:0} .msr > small{color:var(--muted);font-size:.76rem;white-space:nowrap}
+.msbox .mut{margin:.2rem 0} .mspg{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:.2rem} .mspg .dblink, .mspg .mut{margin:0}
+@media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ .dgcs{grid-template-columns:repeat(2,minmax(0,1fr))} .dgsv{max-height:34vh!important} .dgk div{font-size:.82rem} }
+@media (max-width:999px), (max-aspect-ratio:5/4){ .msr{padding:.22rem 0;font-size:.86rem} }
+@media (max-height:700px){ .dgc p{display:none} .dgsv{max-height:15vh} }
+@media (max-height:700px) and (max-width:999px){ .dgsv{max-height:13vh} .dgt p{margin-top:.15rem} }
 /* v456: kaart samenstellen met vragen */
 .wzhead{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.1rem 0 .15rem}
 .wzp{font-size:.85rem;color:var(--muted)}
@@ -12349,7 +12371,7 @@ function answer(bid){
   if(!ok && !q.isTest) $('verdict').insertAdjacentHTML('afterbegin', '<button class="bzbtn" id="bzopen" type="button">Niet mee eens?</button>');
   BZ.q = q; BZ.bid = bid;
   try{ pvAfter(ok, bid); }catch(e){}
-  $('why').innerHTML = (pickC && pickC.tip ? '<span class="acetip"><b>Niet meteen je aas.</b> '+pickC.tip+'</span>' : '')+explain(q)+(ok ? '' : varNote(q.conv))+learnMsg+trMsg(q.conv);
+  $('why').innerHTML = (pickC && pickC.tip ? '<span class="acetip"><b>Niet meteen je aas.</b> '+pickC.tip+'</span>' : '')+explain(q)+(ok ? '' : varNote(q.conv))+learnMsg+trMsg(q.conv)+msMsg();
   if(q.partner){
     $('partnerlabel').textContent = 'Hand van partner (Noord), '+q.partner.hcp+' punten';
     $('partnerhand').innerHTML = handHTML(q.partner);
@@ -15122,10 +15144,11 @@ function dbTile(id){ const keys = dbKeys(id), s = dbScore(keys), now = s ? s.pct
   if(id==='spel'){ const p = pg(), m28 = pgAgo(27), now1 = pgTomorrow(), a = pgSum('ga', m28, now1), t = pgSum('gt', m28, now1), per = x => x[0] ? (x[1]/x[0]).toFixed(1).replace('.', ',') : null;
     if(per(a)!=null || per(t)!=null) sub = 'tegen DDS: '+(per(a)!=null ? 'afspelen '+per(a) : '')+(per(a)!=null && per(t)!=null ? ', ' : '')+(per(t)!=null ? 'tegenspel '+per(t) : '')+' slagen gemist per spel'; }
   return '<button class="dbt" data-dbv="'+id+'"><span class="dbtn">'+dbName(id)+'</span><span class="dbtv"><b>'+(now==null ? '–' : dbPc(now))+'</b>'+dbDelta(now, ref)+'</span>'+dbBar(now, ref)+'<small>'+sub+'</small></button>'; }
+let dbTl = 'dag', msPg = 0;
 const dbBack = (to, lab) => '<button class="dbback" data-dbv="'+to+'">‹ '+lab+'</button>';
 function dbOverview(phone){ const D = dbDiag(DB_TILES);
   const anyData = DB_TILES.some(id=>dbScore(dbKeys(id)));
-  return '<div class="dbtop">'+dbBack('', 'Sterk en zwak')+'<button class="dblink" data-dbv="week">Per week ›</button></div>'+dbChips()+'<div class="dbtiles">'+DB_TILES.map(dbTile).join('')+'</div>'
+  return '<div class="dbtop">'+dbBack('', 'Sterk en zwak')+'<button class="dblink" data-dbv="week">Per dag ›</button></div>'+dbChips()+'<div class="dbtiles">'+DB_TILES.map(dbTile).join('')+'</div>'
     + '<div class="dbdiag"><b class="dbh">Waar zit het?</b>'+(!anyData ? '<p class="mut">Vanaf 5 vragen per afspraak zie je hier waar je het meest kunt winnen.</p>' : D.length ? D.slice(0, phone || innerHeight<700 ? 1 : 2).map(x=>'<p>'+x.html+' '+x.btn+'</p>').join('') : '<p>Er springt niets uit: je scoort overal ongeveer even goed. Tik een onderdeel aan om dieper te kijken.</p>')+'</div>'
     + (state.dbCmp==='gem' && !BENCH ? '<p class="mut dbnote">Het gemiddelde van alle spelers is nog niet beschikbaar.</p>' : '');
 }
@@ -15186,24 +15209,99 @@ function dbTrend(phone){ const M = dbMoves(), n = phone || innerHeight<760 ? 3 :
   return '<div class="swcols"><div class="swbox"><h4 class="up">Grootste stijgers</h4>'+(ups.map(x=>row(x, true)).join('') || '<p class="mut">Nog geen duidelijke stijgers. Blijf oefenen!</p>')+'</div>'
     + '<div class="swbox"><h4 class="dn">Gezakt</h4>'+(dns.map(x=>row(x, false)).join('') || '<p class="mut">Niets gezakt. Mooi!</p>')+'</div></div><p class="swtip">Tik op een regel om meteen te oefenen.</p>'; }
 function dbPrik(kpi){ const p = pg(), now = pgTomorrow(), cnt = (a, b) => ['b','s','t'].reduce((t,c)=>t+pgSum(c, a, b)[0], 0);
-  const w1 = cnt(pgAgo(6), now), w0 = cnt(pgAgo(13), pgAgo(6)), ds = pgStreakDays();
+  const w1 = cnt(pgAgo(6), now), ds = pgStreakDays(), t = cjDay(0), cj = Math.round(cjAt(0)), dc = cj-Math.round(cjAt(1));
   const per = x => x[0] ? (x[1]/x[0]).toFixed(1).replace('.', ',') : null, m28 = pgAgo(27), m56 = pgAgo(55);
   let dds = ['ga','Afspelen'].concat([pgSum('ga', m28, now), pgSum('ga', m56, m28)]); if(!dds[2][0]){ const t1 = pgSum('gt', m28, now); if(t1[0]) dds = ['gt','Tegenspel', t1, pgSum('gt', m56, m28)]; }
   const dv = per(dds[2]), dw = per(dds[3]);
-  const keys = [...new Set([].concat(...DB_TILES.map(dbKeys)))], all = dbScore(keys); let best = null, bestLab = 'Je sterkste';
-  if(BENCH && BENCH.c){ keys.forEach(k=>{ const s = dbConv(k), b = BENCH.c[usKey(k)]; if(s && b && b.u>=3){ const d = s.ok/s.n - b.p/100; if(!best || d>best.d) best = {k, d}; } }); if(best) bestLab = 'Beste tegen anderen'; }
-  if(!best && all) keys.forEach(k=>{ const s = dbConv(k); if(s){ const d = s.ok/s.n - all.pct; if(!best || d>best.d) best = {k, d}; } });
   return '<div class="pgkpis">'
-    + kpi('Ervaring deze week|Ervaring', w1+' vragen', w0 || w1 ? (w1>w0 ? '<span class="up">▲ '+(w1-w0)+' meer dan vorige wk</span>' : w1<w0 ? '<span class="mut">vorige week '+w0+'</span>' : '<span class="mut">net als vorige week</span>') : '<span class="mut">begin vandaag</span>')
+    + kpi('Je bridgecijfer|Bridgecijfer', cj+'<small class="cjof"> / 100</small>', dc>0 ? '<span class="up">▲ '+dc+' vandaag</span>' : dc<0 ? '<span class="dn">▼ '+(-dc)+' vandaag</span>' : '<span class="mut">van 0 tot 100</span>')
+    + kpi('Vandaag|Vandaag', t.n+(t.n===1 ? ' vraag' : ' vragen'), t.n ? '<span class="up">'+dbPc(t.ok/t.n)+' goed</span><span class="mut"> · '+w1+' deze week</span>' : '<span class="mut">'+w1+' deze week</span>')
     + kpi('Dagen op rij geoefend|Dagen op rij', ds, '<span class="mut">record '+Math.max(ds, p.bestDays)+'</span>')
     + kpi(dds[1]+' tegen DDS|'+dds[1]+' vs DDS', dv, dv==null ? '<span class="mut">speel een heel spel</span>' : '<span class="mut">gemist per spel</span>'+(dw!=null && dv!==dw ? ' <span class="'+(parseFloat(dv.replace(',','.'))<parseFloat(dw.replace(',','.')) ? 'up">▲ was ' : 'dn">▼ was ')+dw+'</span>' : ''))
-    + kpi(bestLab+'|'+bestLab, best ? '<span class="pgkn">'+pgName(best.k)+'</span>' : null, best ? '<span class="up">+'+Math.round(best.d*100)+' boven gemiddeld</span>' : '<span class="mut">nog te weinig gegevens</span>')
     + '</div>'; }
 function dbEntry(phone){ const tab = state.dbTab==='sw' ? 'sw' : 'trend';
   const tabs = '<div class="swtabs">'+[['trend','Stijgers en dalers','Stijgers'],['sw','Sterk en zwak','Sterk/zwak']].map(([v,l,s])=>'<button class="dbch'+(tab===v ? ' on' : '')+'" data-dbtab="'+v+'"><span class="lg">'+l+'</span><span class="sh">'+s+'</span></button>').join('')+'</div>';
-  let strip = ''; if(phone){ const now = pgTomorrow(), w1 = ['b','s','t'].reduce((t,c)=>t+pgSum(c, pgAgo(6), now)[0], 0), ds = pgStreakDays(); strip = '<p class="swstrip"><b>'+w1+'</b> vragen deze week · <b>'+ds+'</b> '+(ds===1 ? 'dag' : 'dagen')+' op rij</p>'; }
+  let strip = ''; if(phone){ const now = pgTomorrow(), w1 = ['b','s','t'].reduce((t,c)=>t+pgSum(c, pgAgo(6), now)[0], 0), ds = pgStreakDays(), t = cjDay(0);
+    strip = cjStrip()+'<p class="swstrip">'+(t.n ? '<b>'+t.n+'</b> '+(t.n===1 ? 'vraag' : 'vragen')+' vandaag · <b>'+dbPc(t.ok/t.n)+'</b> goed' : '<b>'+w1+'</b> vragen deze week')+' · <b>'+ds+'</b> '+(ds===1 ? 'dag' : 'dagen')+' op rij</p>'; }
   return strip + (tab==='sw' ? dbSW(phone, tabs) : '<div class="swhead">'+tabs+'<span class="mut swnote">tegen vorige week</span></div>'+dbTrend(phone)+dbLinks(phone)); }
-const dbLinks = phone => '<div class="swlinks"><button class="dblink" data-dbv="db">Per onderdeel ›</button><button class="dblink" data-dbv="week">Per week ›</button>'+(phone ? '<button class="dblink" data-dbv="trap">De trap ›</button><button class="dblink" data-pggo="uitd">Uitdaging ›</button>' : '')+'</div>';
+const dbLinks = phone => '<div class="swlinks"><button class="dblink" data-dbv="db">Per onderdeel ›</button><button class="dblink" data-dbv="week">'+(phone ? 'Per dag' : 'Per dag en mijlpalen')+' ›</button>'+(phone ? '<button class="dblink" data-dbv="trap">De trap ›</button><button class="dblink" data-dbv="mijl">Mijlpalen ›</button><button class="dblink" data-pggo="uitd">Uitdaging ›</button>' : '')+'</div>';
+// ===== v493: bridgecijfer (0 tot 100), voortgang per dag en mijlpalen. Bedoeld voor wie een paar dagen oefent: elke dag moet je iets zien bewegen. =====
+// Het cijfer: per afspraak je laatste 10 antwoorden (goed gedeeld door 10), gemiddeld over je systeemkaart en het spelen. Wat je nog niet oefende telt als 0.
+const CJ_N = 10;
+function cjKeys(){ const p = pg(); return [...new Set([].concat(...DB_TILES.map(dbKeys)))].filter(k=>!BIDDABLE.includes(k) || k==='openen' || k==='herhaal' || state.card.includes(k) || (p.k[k] || []).length); }
+function cjAt(i){      // het cijfer aan het eind van de dag van i dagen geleden: de antwoorden van de dagen erna tellen niet mee
+  const keys = cjKeys(), p = pg(); if(!keys.length) return 0; let s = 0;
+  keys.forEach(k=>{ const a = p.k[k] || [], sk = i ? dbToday(k, i) : 0, b = sk ? a.slice(0, Math.max(0, a.length-sk)) : a; s += b.slice(-CJ_N).reduce((x,y)=>x+y,0)/CJ_N; });
+  return 100*s/keys.length; }
+function cjDay(i){ const d = pg().d[pgDay(pgAgo(i))] || {}; let n = 0, ok = 0; ['b','s','t'].forEach(c=>{ if(d[c]){ n += d[c][0]; ok += d[c][1]; } }); return {n, ok}; }
+const cjDn = i => i ? ['zo','ma','di','wo','do','vr','za'][pgAgo(i).getDay()] : 'nu';
+function cjSpark(){ const v = []; for(let i=6;i>=0;i--) v.push(cjAt(i)); const mx = Math.max(5, ...v), W = 84, H = 26;
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><polyline points="'+v.map((x,i)=>(3+i*(W-8)/6).toFixed(1)+','+(H-3-x/mx*(H-7)).toFixed(1)).join(' ')+'" fill="none" stroke="#2E6B4E" stroke-width="2.5" stroke-linejoin="round"/><circle cx="'+(W-5)+'" cy="'+(H-3-v[6]/mx*(H-7)).toFixed(1)+'" r="3" fill="#2E6B4E"/></svg>'; }
+function cjStrip(){ const cj = Math.round(cjAt(0)), d = cj-Math.round(cjAt(1)), w = cj-Math.round(cjAt(7));
+  return '<button class="cjs" data-dbv="week"><span>Bridgecijfer</span><b>'+cj+'<small> / 100</small></b>'+cjSpark()+'<i>'+(d>0 ? '<span class="up">▲ '+d+' vandaag</span>' : w>0 ? '<span class="up">▲ '+w+' deze week</span>' : '<span class="mut">per dag ›</span>')+'</i></button>'; }
+function dbDay(phone, chart){
+  const head = '<div class="dghead">'+dbBack('', 'Sterk en zwak')+'<div class="dbchips">'+[['dag','7 dagen'],['week','8 weken']].map(([v,l])=>'<button class="dbch'+(dbTl===v ? ' on' : '')+'" data-dbtl="'+v+'">'+l+'</button>').join('')+'</div></div>';
+  if(dbTl==='week') return head+chart;
+  const p = pg(), D = [], C = []; for(let i=6;i>=0;i--){ D.push(cjDay(i)); C.push(cjAt(i)); }
+  const t = D[6], cj = Math.round(C[6]), dc = cj-Math.round(C[5]);
+  let pv = 0; for(let i=1;i<=60 && !pv;i++) if(cjDay(i).n>=5) pv = i;
+  const pp = pv ? cjDay(pv) : null, dp = t.n && pp ? Math.round(100*t.ok/t.n)-Math.round(100*pp.ok/pp.n) : 0;
+  const dk = (p.dk || {})[pgDay()] || {}, nw = Object.keys(dk).filter(k=>(p.k[k] || []).length<=dk[k][0]).length;
+  const d0 = pgAgo(0).getTime(), mt = Object.keys(p.ms || {}).filter(id=>p.ms[id]>=d0).length;
+  const notes = [t.n && pp ? 'Vergeleken met '+(pv===1 ? 'gisteren' : 'de vorige keer')+'.' : '', nw ? nw+' nieuwe '+(nw===1 ? 'afspraak' : 'afspraken')+' geoefend.' : '', mt ? mt+' '+(mt===1 ? 'mijlpaal' : 'mijlpalen')+' gehaald.' : ''].filter(Boolean).join(' ');
+  const today = '<div class="dgt"><h4>Vandaag</h4><div class="dgk"><div><b>'+t.n+'</b>'+(t.n===1 ? 'vraag' : 'vragen')+'</div><div><b>'+(t.n ? dbPc(t.ok/t.n) : '–')+'</b>goed'+(dp ? ' <span class="'+(dp>0 ? 'up">▲ ' : 'dn">▼ ')+Math.abs(dp)+'</span>' : '')+'</div><div><b>'+(dc>0 ? '+' : dc<0 ? '−' : '')+Math.abs(dc)+'</b>bridgecijfer</div></div>'
+    + '<p>'+(t.n ? notes : 'Je hebt vandaag nog niet geoefend. Elke vraag telt mee voor je cijfer.')+'</p></div>';
+  const W = 340, H = phone ? 104 : 190, base = H-18, top = 20, st = (W-12)/7, X = i => 6+i*st+st/2, fs = phone ? 10 : 11;
+  const lab = D.map((_, i)=>'<text x="'+X(i).toFixed(0)+'" y="'+(H-4)+'" font-size="'+fs+'" text-anchor="middle" fill="#8A948F">'+(i===6 ? 'vandaag' : cjDn(6-i))+'</text>').join('');
+  const ax = '<line x1="6" x2="'+(W-6)+'" y1="'+base+'" y2="'+base+'" stroke="#E4EAE6"/>';
+  const mx = Math.max(10, Math.ceil(Math.max(...C)/10)*10), Y = v => base-v/mx*(base-top);
+  const line = '<svg class="dgsv" viewBox="0 0 '+W+' '+H+'" aria-label="Je bridgecijfer per dag">'+ax+'<polyline points="'+C.map((v,i)=>X(i).toFixed(0)+','+Y(v).toFixed(1)).join(' ')+'" fill="none" stroke="#2E6B4E" stroke-width="3" stroke-linejoin="round"/>'
+    + C.map((v,i)=>'<circle cx="'+X(i).toFixed(0)+'" cy="'+Y(v).toFixed(1)+'" r="'+(i===6 ? 4.5 : 3.5)+'" fill="#2E6B4E"/><text x="'+X(i).toFixed(0)+'" y="'+(Y(v)-7).toFixed(1)+'" font-size="'+fs+'" text-anchor="middle" font-weight="700" fill="currentColor">'+Math.round(v)+'</text>').join('')+lab+'</svg>';
+  const mn = Math.max(20, ...D.map(d=>d.n)), bw = st*.62;
+  const bars = '<svg class="dgsv" viewBox="0 0 '+W+' '+H+'" aria-label="Vragen per dag">'+ax+D.map((d,i)=>{ const h = d.n/mn*(base-top), x = X(i)-bw/2;
+      return d.n ? '<rect x="'+x.toFixed(0)+'" y="'+(base-h).toFixed(1)+'" width="'+bw.toFixed(0)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+(i===6 ? '#2E6B4E' : '#9DBBAA')+'"/><text x="'+X(i).toFixed(0)+'" y="'+(base-h-4).toFixed(1)+'" font-size="'+fs+'" text-anchor="middle" font-weight="700" fill="currentColor">'+dbPc(d.ok/d.n)+'</text>'
+        : '<text x="'+X(i).toFixed(0)+'" y="'+(base-4)+'" font-size="'+fs+'" text-anchor="middle" fill="#8A948F">–</text>'; }).join('')+lab+'</svg>';
+  return head+today+'<div class="dgcs"><div class="dgc"><h4>Je bridgecijfer, dag voor dag <b>'+cj+'</b></h4>'+line+'<p>Hoeveel van je systeemkaart en het spelen je beheerst, van 0 tot 100. Per afspraak tellen je laatste '+CJ_N+' vragen.</p></div>'
+    + '<div class="dgc"><h4>Vragen per dag <span class="mut">met percentage goed</span></h4>'+bars+'</div></div>'; }
+// mijlpalen: p.ms = {id: tijdstip}; 0 betekent: al gehaald voordat de app mijlpalen bijhield
+const MS_S = {n:[10,25,50,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000], r:[5,10,20,30,50], d:[2,3,5,7,14,21,30], c:[5,10,20,30,40,50,60,70,80,90], a:[3,5,10,20,30]};
+let msNew = [];
+const msFmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+function msTotal(){ const p = pg(), me = pgDev(); let n = 0; Object.keys(state.stats || {}).forEach(k=>{ const x = state.stats[k]; if(k!=='fris' && x) n += x[1] || 0; });
+  Object.keys(p.dv || {}).forEach(id=>{ if(id!==me) Object.values(p.dv[id] || {}).forEach(x=>{ n += (x && x[1]) || 0; }); }); return n; }
+function msVals(){ const p = pg(); return {n:msTotal(), r:Math.max(p.best, state.streak || 0), d:Math.max(pgStreakDays(), p.bestDays), c:Math.floor(cjAt(0)+1e-9), a:Object.keys(p.k).filter(k=>k!=='fris' && p.k[k].length).length}; }
+function msCheck(extra){ const p = pg(), first = !p.ms; if(first) p.ms = {}; const out = [], hit = id => { if(p.ms[id]===undefined){ p.ms[id] = first ? 0 : Date.now()+out.length; out.push(id); } };
+  const v = msVals(); Object.keys(MS_S).forEach(s=>MS_S[s].forEach(T=>{ if(v[s]>=T) hit(s+T); }));
+  Object.keys(p.tr || {}).forEach(k=>{ const lv = (p.tr[k] || {}).lv || 0; if(lv>=1) hit('t1'); [3,6,9].forEach(m=>{ if(lv>=m) hit('t'+m+':'+k); }); });
+  if(Object.keys(p.d).some(day=>p.d[day].ga || p.d[day].gt)) hit('spel');
+  (extra || []).forEach(hit); return first ? [] : out; }
+function msText(id){ const m = /^([nrdca])(\d+)$/.exec(id), t = /^t([369]):(.+)$/.exec(id);
+  if(m){ const N = +m[2]; return m[1]==='n' ? (N===10 ? ['👋','Eerste <b>10 vragen</b>'] : ['🎯','<b>'+msFmt(N)+'</b> vragen beantwoord']) : m[1]==='r' ? ['⭐','<b>'+N+' goed</b> op rij'] : m[1]==='d' ? ['🔥','<b>'+N+' dagen</b> op rij geoefend'] : m[1]==='c' ? ['📈','Bridgecijfer boven <b>'+N+'</b>'] : ['🧩','<b>'+N+' afspraken</b> geoefend']; }
+  if(t) return [trMed(+t[1]), '<b>'+TR_NAME[t[1]][0].toUpperCase()+TR_NAME[t[1]].slice(1)+'</b> in '+pgName(t[2])];
+  return id==='t1' ? ['🪜','Eerste <b>trede</b> op de trap'] : id==='spel' ? ['♠','Eerste <b>hele spel</b> gespeeld'] : id==='fl' ? ['💎','Een heel spel <b>foutloos</b> tegen DDS'] : null; }
+function msWhen(t){ if(!t) return 'eerder'; const d = new Date(t), d0 = pgAgo(0).getTime(); if(t>=d0) return 'vandaag'; if(t>=d0-864e5) return 'gisteren';
+  return ['zo','ma','di','wo','do','vr','za'][d.getDay()]+' '+d.getDate()+' '+['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][d.getMonth()]; }
+function msMsg(){ try{ const L = msNew.filter(id=>!/^t/.test(id)); msNew = []; if(!L.length) return '';      // een trede op de trap meldt de trap zelf al
+  const top = {}; L.forEach(id=>{ const m = /^([nrdca])(\d+)$/.exec(id); top[m ? m[1] : id] = id; }); const ids = Object.values(top), x = msText(ids[0]); if(!x) return '';
+  return '<span class="lmsg trm up"><b>🏅 Mijlpaal</b> · '+x[1].replace(/<\/?b>/g, '')+(ids.length>1 ? ' · en nog '+(ids.length-1) : '')+'</span>'; }catch(e){ return ''; } }
+function msNext(){ const p = pg(), v = msVals(), out = [], step = (s, cur) => { const T = MS_S[s].find(x=>x>cur); if(!T) return null; const P = MS_S[s].filter(x=>x<=cur).pop() || 0; return {T, f:(cur-P)/(T-P), left:T-cur}; };
+  let x = step('n', v.n); if(x) out.push({f:x.f, h:'<b>'+msFmt(x.T)+' vragen</b>', s:'nog '+x.left+' te gaan'});
+  x = step('c', v.c); if(x && v.n>=10) out.push({f:x.f*.95, h:'<b>bridgecijfer '+x.T+'</b>', s:'nog '+Math.max(1, Math.ceil(x.T-cjAt(0)))+' '+(x.T-cjAt(0)>1 ? 'punten' : 'punt')});
+  const ds = pgStreakDays(), T = MS_S.d.find(y=>y>Math.max(ds, p.bestDays)); if(T && ds>=1) out.push({f:ds/T*.9, h:'<b>'+T+' dagen</b> op rij', s:'nog '+(T-ds)+' '+(T-ds===1 ? 'dag' : 'dagen')});
+  let bt = null; Object.keys(p.tr || {}).forEach(k=>{ const t = p.tr[k]; if(!t || t.lv>=TR_N || !(PLAYABLE.includes(k) || BIDDABLE.includes(k)) || !(t.lv || (t.r || []).length)) return; const m = trMile(t.lv+1), f = (t.lv-(m-3)+(t.r || []).reduce((a,b)=>a+b,0)/TR_R/2)/3; if(!bt || f>bt.f) bt = {f, k, m, left:m-t.lv}; });
+  if(bt) out.push({f:bt.f, k:bt.k, h:'<b>'+TR_NAME[bt.m]+'</b> in '+pgName(bt.k), s:'nog '+bt.left+' '+(bt.left===1 ? 'trede' : 'treden')});
+  return out.sort((a,b)=>b.f-a.f); }
+function dbMijl(phone){ const p = pg(), ms = p.ms || {}, lv = Object.values(p.tr || {}).map(t=>(t && t.lv) || 0), cnt = (a, b) => lv.filter(x=>x>=a && x<b).length;
+  const ids = Object.keys(ms).filter(id=>msText(id)), top = {};      // van wat 'eerder' is gehaald alleen het hoogste per soort
+  ids.filter(id=>!ms[id]).forEach(id=>{ const m = /^([nrdca])(\d+)$/.exec(id); if(m && (!top[m[1]] || +m[2]>top[m[1]])) top[m[1]] = +m[2]; });
+  const L = ids.filter(id=>{ const m = /^([nrdca])(\d+)$/.exec(id); return ms[id] || !m || top[m[1]]===+m[2]; }).sort((a,b)=>ms[b]-ms[a]);
+  const small = innerHeight<700, N = msNext().slice(0, small ? 1 : 2), room = phone ? (small ? 5 : innerHeight<800 ? 7 : 8) : (innerHeight<600 ? 4 : small ? 6 : 8), per = L.length>room ? room-1 : room, pages = Math.max(1, Math.ceil(L.length/per)), pgn = Math.min(msPg, pages-1), show = L.slice(pgn*per, pgn*per+per);      // bladeren in plaats van scrollen
+  return (phone ? dbBack('', 'Sterk en zwak') : '')
+    + '<div class="msk"><div><b>'+msFmt(msTotal())+'</b>vragen</div><div><b>🥇 '+cnt(9, 99)+'</b>goud</div><div><b>🥈 '+cnt(6, 9)+'</b>zilver</div><div><b>🥉 '+cnt(3, 6)+'</b>brons</div></div>'
+    + (N.map((x,i)=>{ const inner = (x.f>=.6 ? 'Bijna: ' : 'Volgende: ')+x.h+'<small>'+x.s+(x.k ? ' · oefen ›' : '')+'</small><span class="mb"><i style="width:'+Math.round(100*Math.max(.04, Math.min(1, x.f)))+'%"></i></span>'; return x.k ? '<button class="msn'+(i ? '' : ' top')+'" data-res="'+x.k+'">'+inner+'</button>' : '<div class="msn'+(i ? '' : ' top')+'">'+inner+'</div>'; }).join(''))
+    + '<div class="msbox"><h4>Wat je bereikt hebt</h4>'+(show.map(id=>{ const x = msText(id); return '<div class="msr"><i>'+x[0]+'</i><span>'+x[1]+'</span><small>'+msWhen(ms[id])+'</small></div>'; }).join('') || '<p class="mut">Nog geen mijlpalen. De eerste haal je na 10 vragen.</p>')
+    + (pages>1 ? '<div class="mspg">'+(pgn>0 ? '<button class="dblink" data-mspg="-1">‹ Nieuwer</button>' : '<span></span>')+'<span class="mut">'+(pgn*per+1)+'–'+Math.min(L.length, pgn*per+per)+' van '+L.length+'</span>'+(pgn<pages-1 ? '<button class="dblink" data-mspg="1">Ouder ›</button>' : '<span></span>')+'</div>' : '')+'</div>'; }
+
 function dbLoadBench(){ if(Date.now()-benchAt<600000 || !FB_CONFIG || SAMEN_TEST) return; benchAt = Date.now();
   fetch(FB_CONFIG.databaseURL+'/bench.json', {cache:'no-store'}).then(r=>r.ok ? r.json() : null).then(v=>{ if(v && v.c){ BENCH = v; try{ if($('results').open && resTab==='voortgang') renderResults(); }catch(e){} } }).catch(()=>{}); }
 // de webmaster maakt het gemiddelde van alle spelers: per onderdeel het gemiddelde percentage van spelers met minstens 10 vragen, alleen als er minstens 3 zijn
@@ -15215,7 +15313,9 @@ function dbClick(b){ const d = b.dataset;
   if(d.dbtab){ state.dbTab = d.dbtab; save(); renderResults(); return true; }
   if(d.dbrel){ state.dbRel = d.dbrel; save(); renderResults(); return true; }
   if(d.dbcmp){ state.dbCmp = d.dbcmp; save(); if(d.dbcmp==='gem') dbLoadBench(); renderResults(); return true; }
-  if(d.dbv!==undefined){ dbV = d.dbv || null; renderResults(); $('resbody').scrollTop = 0; return true; }
+  if(d.dbtl){ dbTl = d.dbtl; renderResults(); return true; }
+  if(d.mspg){ msPg = Math.max(0, msPg+(+d.mspg)); renderResults(); return true; }
+  if(d.dbv!==undefined){ dbV = d.dbv || null; msPg = 0; renderResults(); $('resbody').scrollTop = 0; return true; }
   if(d.dbmix){ const ks = d.dbmix.split(',').filter(k=>(pg().k[k] || []).length || PLAYABLE.includes(k));
     if(ks.every(k=>PLAYABLE.includes(k))){ state.playSet = PLAYABLE.filter(k=>ks.includes(k)); PLAY_SET = state.playSet.slice(); state.conv = state.playSet.length===1 ? state.playSet[0] : 'spelmix'; }
     else{ let set = []; ks.filter(k=>!PLAYABLE.includes(k) && k!=='openen').forEach(k=>{ if(!BID_EXCL.some(p=>p.includes(k) && set.some(x=>p.includes(x)))) set.push(k); }); if(!set.length) return true;
@@ -15243,13 +15343,14 @@ function progAnswer(qq, ok){ try{
   trAnswer(k, ok); { const rc = p.rc || (p.rc = []); rc.push(k); while(rc.length>30) rc.shift(); }
   if(!ok && !qq.isHerk){ try{ const c = Object.assign({}, qq); delete c.isRep; delete c.isHerk; p.wrong.push({q:JSON.stringify(c), src:qSrc || k}); while(p.wrong.length>PG_WRONG) p.wrong.shift(); }catch(e){} }
   if(!ok && qq.isHerk){ try{ const c = Object.assign({}, qq); delete c.isHerk; p.wrong.push({q:JSON.stringify(c), src:qSrc || k}); }catch(e){} }
+  try{ msNew = msCheck(); }catch(e){ msNew = []; }
   save(); }catch(e){} }
 function progBids(B){ try{ if(!B || !B.done || B.pgDone || B.daily) return; B.pgDone = true; let n = 0, ok = 0;
   Object.entries(B.adv||{}).forEach(([i, a])=>{ if(!a || !a.bid) return; n++; if(a.bid===B.calls[i]) ok++; });
-  if(n){ pgAdd('b', n, ok); save(); } }catch(e){} }
+  if(n){ pgAdd('b', n, ok); try{ msCheck(); }catch(e){} save(); } }catch(e){} }
 function progGame(g){ try{ if(!g || g.pgDone || !g.log || !ddsOK()) return; g.pgDone = true; const rows = gReview(g), def = g.role==='tegen'; let lost = 0;
   rows.forEach(t=>t.plays.forEach(p=>{ if(p.loss>0 && (def ? p.seat===g.me : p.seat%2===0)) lost += p.loss; }));
-  pgAdd(def ? 'gt' : 'ga', 1, lost); save(); }catch(e){} }
+  pgAdd(def ? 'gt' : 'ga', 1, lost); try{ msCheck(['spel'].concat(lost===0 ? ['fl'] : [])); }catch(e){} save(); }catch(e){} }
 function pgStreakDays(){ const p = state.prog; if(!p || !p.d) return 0; let n = 0; const d = new Date();
   if(!p.d[pgDay(d)]) d.setDate(d.getDate()-1);
   for(;;){ if(!p.d[pgDay(d)]) break; n++; d.setDate(d.getDate()-1); } return n; }
@@ -15297,8 +15398,9 @@ function renderProg(){
   const op = LAPTOP() ? ' open' : '';
   const chart = '<div class="pgcard"><h3>Ontwikkeling per week <span class="mut">percentage goed, vanaf 5 vragen in een week</span></h3><div class="pglg">'+L.map(([c,nm,col])=>'<span><i style="background:'+col+'"></i>'+nm+'</span>').join('')+'</div>'+svg+(any ? '' : '<p class="mut pgempty">Vanaf nu houdt de app per dag bij hoe het gaat. Na een paar dagen oefenen zie je hier je lijn.</p>')+'</div>';
   if(state.dbCmp==='gem') dbLoadBench();
-  const phone = !LAPTOP();
-  if(phone && dbV!=='trap'){ $('resbody').innerHTML = '<div class="dbw">'+(dbV==='week' ? dbBack('', 'Sterk en zwak')+chart : dbV==='db' ? dbOverview(true) : dbV ? dbDetail(dbV, true) : dbEntry(true))+'</div>'; return; }
+  const phone = !LAPTOP(); try{ msCheck(); }catch(e){}
+  if(!phone && (dbV==='week' || dbV==='mijl')){ $('resbody').innerHTML = h+'<div class="dbw">'+dbDay(false, chart)+'</div></div><div class="pgr">'+dbMijl(false)+'</div></div>'; return; }
+  if(phone && dbV!=='trap'){ $('resbody').innerHTML = '<div class="dbw">'+(dbV==='week' ? dbDay(true, chart) : dbV==='mijl' ? dbMijl(true) : dbV==='db' ? dbOverview(true) : dbV ? dbDetail(dbV, true) : dbEntry(true))+'</div>'; return; }
   if(!phone) h += '<div class="dbw">'+(dbV==='week' ? dbBack('', 'Sterk en zwak')+chart : dbV==='db' ? dbOverview() : dbV ? dbDetail(dbV) : dbEntry())+'</div></div>';
   else h += '</div>';
   // v387: de trap — per onderdeel treden van 5 vragen, met brons, zilver en goud als mijlpalen
@@ -15442,6 +15544,7 @@ function pgMerge(Rm){ const p = pg(), me = pgDev();
   const keys = new Set(); Object.keys(p.dv).forEach(id=>{ if(id!==me) Object.keys(p.dv[id]||{}).forEach(k=>keys.add(k)); });
   keys.forEach(k=>{ if(!(PLAYABLE.includes(k) || BIDDABLE.includes(k)) || !pgOther(k)) return; const sd = pgSeedTot(k), t = trGet(k); if(sd>t.lv){ t.lv = sd; t.r = []; } });
   try{ Object.keys(Rm.chr||{}).forEach(w=>{ const l = chRec(w), r = Rm.chr[w]||{}; ['rij','toets','zwak'].forEach(x=>{ if((r[x]||0)>(l[x]||0)) l[x] = r[x]; }); }); }catch(e){}
+  try{ if(Rm.ms && typeof Rm.ms==='object'){ if(!p.ms) p.ms = {}; Object.keys(Rm.ms).forEach(id=>{ const r = Rm.ms[id]; if(!/^[a-z0-9:_]{1,40}$/i.test(id) || typeof r!=='number') return; const l = p.ms[id]; if(l===undefined || (r && (!l || r<l))) p.ms[id] = r; }); } }catch(e){}
   p.best = Math.max(p.best, Rm.best||0); p.bestDays = Math.max(p.bestDays, Rm.bestDays||0); }
 let pgBusy = false, pgLast = 0;
 async function pgSync(){ try{ if(pgBusy || !state.acct || !FB_CONFIG || SAMEN_TEST || !window.firebase || !firebase.apps.length) return false; const u = firebase.auth().currentUser; if(!u || u.isAnonymous) return false;
@@ -15449,7 +15552,7 @@ async function pgSync(){ try{ if(pgBusy || !state.acct || !FB_CONFIG || SAMEN_TE
   try{ const j = (await ref.once('value')).val(); if(typeof j==='string'){ const Rm = JSON.parse(j); if(!(pg().rst && (Rm.t||0)<pg().rst)){ pgMerge(Rm); save(); } } }catch(e){}      // na 'Score wissen' op dit toestel telt een oudere kopie niet meer
   const p = pg(); if(!p.dv) p.dv = {}; p.dv[pgDev()] = pgOwn();
   const ids = Object.keys(p.dv); while(ids.length>8){ const id = ids.find(x=>x!==pgDev()); delete p.dv[id]; ids.splice(ids.indexOf(id), 1); }
-  const out = JSON.stringify({d:p.d, dk:p.dk||{}, k:p.k, tr:p.tr||{}, chr:p.chr||{}, best:p.best, bestDays:p.bestDays, dv:p.dv, t:Date.now()});
+  const out = JSON.stringify({d:p.d, dk:p.dk||{}, k:p.k, tr:p.tr||{}, chr:p.chr||{}, ms:p.ms||{}, best:p.best, bestDays:p.bestDays, dv:p.dv, t:Date.now()});
   if(out.length<300000) await ref.set(out).catch(()=>{});
   pgLast = Date.now(); pgBusy = false; return true; }catch(e){ pgBusy = false; return false; } }
 function pgPush(){ return pgSync(); }
