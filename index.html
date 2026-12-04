@@ -2060,6 +2060,7 @@ button.msn{cursor:pointer} .msn.top{border:2px solid var(--felt);background:colo
 .msr > i{font-style:normal;font-size:1.15rem;width:1.5rem;text-align:center;flex:none} .msr > span{flex:1;min-width:0} .msr > small{color:var(--muted);font-size:.76rem;white-space:nowrap}
 .msbox .mut{margin:.2rem 0} .mspg{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:.2rem} .mspg .dblink, .mspg .mut{margin:0}
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ .dgcs{grid-template-columns:repeat(2,minmax(0,1fr))} .dgsv{max-height:34vh!important} .dgk div{font-size:.82rem} }
+@media (max-width:380px){ .cjs{gap:.35rem;padding:.3rem .5rem} .cjs svg{width:46px} .cjs > i{font-size:.8rem} }
 @media (max-width:999px), (max-aspect-ratio:5/4){ .msr{padding:.22rem 0;font-size:.86rem} }
 @media (max-height:700px){ .dgc p{display:none} .dgsv{max-height:15vh} }
 @media (max-height:700px) and (max-width:999px){ .dgsv{max-height:13vh} .dgt p{margin-top:.15rem} }
@@ -15214,7 +15215,7 @@ function dbPrik(kpi){ const p = pg(), now = pgTomorrow(), cnt = (a, b) => ['b','
   let dds = ['ga','Afspelen'].concat([pgSum('ga', m28, now), pgSum('ga', m56, m28)]); if(!dds[2][0]){ const t1 = pgSum('gt', m28, now); if(t1[0]) dds = ['gt','Tegenspel', t1, pgSum('gt', m56, m28)]; }
   const dv = per(dds[2]), dw = per(dds[3]);
   return '<div class="pgkpis">'
-    + kpi('Je bridgecijfer|Bridgecijfer', cj+'<small class="cjof"> / 100</small>', dc>0 ? '<span class="up">▲ '+dc+' vandaag</span>' : dc<0 ? '<span class="dn">▼ '+(-dc)+' vandaag</span>' : '<span class="mut">van 0 tot 100</span>')
+    + kpi('Je bridgecijfer|Bridgecijfer', cj+'<small class="cjof"> / 100</small>', dc>0 ? '<span class="up">▲ '+dc+' vandaag</span>' : dc<0 ? '<span class="dn">▼ '+(-dc)+' vandaag</span>' : '<span class="mut">'+cjDone()[0]+' van '+cjDone()[1]+' afspraken</span>')
     + kpi('Vandaag|Vandaag', t.n+(t.n===1 ? ' vraag' : ' vragen'), t.n ? '<span class="up">'+dbPc(t.ok/t.n)+' goed</span><span class="mut"> · '+w1+' deze week</span>' : '<span class="mut">'+w1+' deze week</span>')
     + kpi('Dagen op rij geoefend|Dagen op rij', ds, '<span class="mut">record '+Math.max(ds, p.bestDays)+'</span>')
     + kpi(dds[1]+' tegen DDS|'+dds[1]+' vs DDS', dv, dv==null ? '<span class="mut">speel een heel spel</span>' : '<span class="mut">gemist per spel</span>'+(dw!=null && dv!==dw ? ' <span class="'+(parseFloat(dv.replace(',','.'))<parseFloat(dw.replace(',','.')) ? 'up">▲ was ' : 'dn">▼ was ')+dw+'</span>' : ''))
@@ -15226,13 +15227,15 @@ function dbEntry(phone){ const tab = state.dbTab==='sw' ? 'sw' : 'trend';
   return strip + (tab==='sw' ? dbSW(phone, tabs) : '<div class="swhead">'+tabs+'<span class="mut swnote">tegen vorige week</span></div>'+dbTrend(phone)+dbLinks(phone)); }
 const dbLinks = phone => '<div class="swlinks"><button class="dblink" data-dbv="db">Per onderdeel ›</button><button class="dblink" data-dbv="week">'+(phone ? 'Per dag' : 'Per dag en mijlpalen')+' ›</button>'+(phone ? '<button class="dblink" data-dbv="trap">De trap ›</button><button class="dblink" data-dbv="mijl">Mijlpalen ›</button><button class="dblink" data-pggo="uitd">Uitdaging ›</button>' : '')+'</div>';
 // ===== v493: bridgecijfer (0 tot 100), voortgang per dag en mijlpalen. Bedoeld voor wie een paar dagen oefent: elke dag moet je iets zien bewegen. =====
-// Het cijfer: per afspraak je laatste 10 antwoorden (goed gedeeld door 10), gemiddeld over je systeemkaart en het spelen. Wat je nog niet oefende telt als 0.
+// Het cijfer telt alleen wat je al oefende: per afspraak je laatste 10 antwoorden, alles bij elkaar het percentage goed. Onder de 30 antwoorden telt de rest als fout,
+// zodat het cijfer in de eerste dagen rustig groeit; een nieuwe afspraak telt mee naar het aantal antwoorden en trekt het cijfer dus niet in één keer omlaag.
 const CJ_N = 10;
 function cjKeys(){ const p = pg(); return [...new Set([].concat(...DB_TILES.map(dbKeys)))].filter(k=>!BIDDABLE.includes(k) || k==='openen' || k==='herhaal' || state.card.includes(k) || (p.k[k] || []).length); }
 function cjAt(i){      // het cijfer aan het eind van de dag van i dagen geleden: de antwoorden van de dagen erna tellen niet mee
-  const keys = cjKeys(), p = pg(); if(!keys.length) return 0; let s = 0;
-  keys.forEach(k=>{ const a = p.k[k] || [], sk = i ? dbToday(k, i) : 0, b = sk ? a.slice(0, Math.max(0, a.length-sk)) : a; s += b.slice(-CJ_N).reduce((x,y)=>x+y,0)/CJ_N; });
-  return 100*s/keys.length; }
+  const p = pg(); let n = 0, ok = 0;
+  cjKeys().forEach(k=>{ const a = p.k[k] || [], sk = i ? dbToday(k, i) : 0, l = (sk ? a.slice(0, Math.max(0, a.length-sk)) : a).slice(-CJ_N); n += l.length; ok += l.reduce((x,y)=>x+y,0); });
+  return 100*ok/Math.max(n, 30); }
+function cjDone(){ const p = pg(), K = cjKeys(); return [K.filter(k=>(p.k[k] || []).length).length, K.length]; }
 function cjDay(i){ const d = pg().d[pgDay(pgAgo(i))] || {}; let n = 0, ok = 0; ['b','s','t'].forEach(c=>{ if(d[c]){ n += d[c][0]; ok += d[c][1]; } }); return {n, ok}; }
 const cjDn = i => i ? ['zo','ma','di','wo','do','vr','za'][pgAgo(i).getDay()] : 'nu';
 function cjSpark(){ const v = []; for(let i=6;i>=0;i--) v.push(cjAt(i)); const mx = Math.max(5, ...v), W = 84, H = 26;
@@ -15261,10 +15264,10 @@ function dbDay(phone, chart){
   const bars = '<svg class="dgsv" viewBox="0 0 '+W+' '+H+'" aria-label="Vragen per dag">'+ax+D.map((d,i)=>{ const h = d.n/mn*(base-top), x = X(i)-bw/2;
       return d.n ? '<rect x="'+x.toFixed(0)+'" y="'+(base-h).toFixed(1)+'" width="'+bw.toFixed(0)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+(i===6 ? '#2E6B4E' : '#9DBBAA')+'"/><text x="'+X(i).toFixed(0)+'" y="'+(base-h-4).toFixed(1)+'" font-size="'+fs+'" text-anchor="middle" font-weight="700" fill="currentColor">'+dbPc(d.ok/d.n)+'</text>'
         : '<text x="'+X(i).toFixed(0)+'" y="'+(base-4)+'" font-size="'+fs+'" text-anchor="middle" fill="#8A948F">–</text>'; }).join('')+lab+'</svg>';
-  return head+today+'<div class="dgcs"><div class="dgc"><h4>Je bridgecijfer, dag voor dag <b>'+cj+'</b></h4>'+line+'<p>Hoeveel van je systeemkaart en het spelen je beheerst, van 0 tot 100. Per afspraak tellen je laatste '+CJ_N+' vragen.</p></div>'
+  return head+today+'<div class="dgcs"><div class="dgc"><h4>Je bridgecijfer, dag voor dag <b>'+cj+'</b></h4>'+line+'<p>Hoe goed je beheerst wat je al oefende, van 0 tot 100: per afspraak tellen je laatste '+CJ_N+' vragen. Je oefende '+cjDone()[0]+' van de '+cjDone()[1]+' afspraken.</p></div>'
     + '<div class="dgc"><h4>Vragen per dag <span class="mut">met percentage goed</span></h4>'+bars+'</div></div>'; }
 // mijlpalen: p.ms = {id: tijdstip}; 0 betekent: al gehaald voordat de app mijlpalen bijhield
-const MS_S = {n:[10,25,50,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000], r:[5,10,20,30,50], d:[2,3,5,7,14,21,30], c:[5,10,20,30,40,50,60,70,80,90], a:[3,5,10,20,30]};
+const MS_S = {n:[10,25,50,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000], r:[5,10,20,30,50], d:[2,3,5,7,14,21,30], c:[25,50,60,70,80,90], a:[3,5,10,20,30]};
 let msNew = [];
 const msFmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 function msTotal(){ const p = pg(), me = pgDev(); let n = 0; Object.keys(state.stats || {}).forEach(k=>{ const x = state.stats[k]; if(k!=='fris' && x) n += x[1] || 0; });
