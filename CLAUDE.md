@@ -1,0 +1,55 @@
+# Bridge-oefenapp — werkafspraken
+
+Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspraken met Bas, de bouwer van de app.
+
+## De app
+- Eén HTML-bestand (`index.html`) als PWA, met `sw.js` (service worker) en `dds.js` (double dummy solver).
+- Online via GitHub Pages: https://bb73.github.io/bridge-oefenen/
+- Database: Firebase Realtime Database `bridge-oefenen-default-rtdb.europe-west1.firebasedatabase.app`.
+  - `tipopen` is openbaar leesbaar: de tekst en de pagina van elke open tip.
+  - `tips/` (met schermafbeelding en e-mailadres) en `tipreply/` zijn alleen voor de ingelogde webmaster.
+- Voor iedereen bedoeld, niet toegesneden op één systeemkaart. Conventies zoals ze op internet gangbaar zijn; pecona.nl is een goede bron, maar niet de enige.
+
+## Communicatie
+- Altijd in het Nederlands. Kort, de conclusie eerst.
+- Is er een vraag, stel die als meerkeuzevraag. Anders gewoon doorbouwen.
+- Bas werkt overdag niet op zijn laptop, alleen 's avonds; vaak stuurt hij berichten vanaf zijn telefoon.
+
+## Werkwijze
+1. Eerst `git fetch` en terug naar `origin/main`: er werken soms meerdere sessies tegelijk.
+2. Een nieuwe functie of oefening: eerst een mock-up (plaatje) laten zien, dan pas bouwen.
+3. Een fout of een tip oplossen mag direct.
+4. Versienummer ophogen in `sw.js` (`'bridge-vNNN'`) bij elke nieuwe versie.
+5. Pushen naar `main` alleen na een expliciet "ja" van Bas, per versie.
+   Commit met `-c user.name="Claude" -c user.email="noreply@anthropic.com"`; push met `git -c push.negotiate=true push origin HEAD:main`.
+6. Na een push: zeg dat hij een minuut moet wachten en de app twee keer moet herladen.
+
+## Vaste regels voor de app
+- **Niet scrollen** op deze schermmaten: 360×640, 390×844, 428×879, 1229×632, 1280×694, 1320×610, 1536×805, 2560×1341, 1912×1010 en 1280×551.
+  Bekende uitzondering: 14 px op 1280×551 bij Bieden › Mijn systeemkaart › Eigen team opent.
+- **Menu's:** elke rubriek heeft 2 tot 5 opties. Op elke pagina kun je één stap terug en direct naar Home.
+- **Telefoon is niet de laptop:** wordt iets te lang op de telefoon, maak dan iets anders (een extra knop, een uitklapper).
+- **Systeemkaart:** afspraken waar een oefening op leunt, moeten op de systeemkaart of in de theorie staan. Varianten kies je expliciet.
+- **Consistent beeld:** groene vierkante tafel, kaarten en biedkaartjes overal even groot, troef links.
+- **Afwisseling:** vragen binnen een onderdeel afwisselen; een foute soort vraag komt één keer terug, niet vaker.
+- **Kaartkleuren:** rood/zwart is standaard; vier kleuren is een keuze in het profiel.
+
+## Tips van gebruikers
+- Ophalen: `curl -s https://bridge-oefenen-default-rtdb.europe-west1.firebasedatabase.app/tipopen.json`
+- Al opgeloste tips staan in `tips-verwerkt.md`: sla die over, en zet een nieuw opgeloste tip daar bij (met de versie).
+- De schermafbeelding en het afsluiten van een tip kan alleen ingelogd als webmaster (browser op de laptop van Bas, of de M in de app).
+- Een tip afsluiten: `tips/<id>` → `{status:'verwerkt', note}`, `tipreply/<id>` → `{status, note, t}`, `tipopen/<id>` → weg.
+- Het antwoord aan de tipgever: eerst bedanken, dan uitleggen hoe het is opgelost. Antwoordteksten eerst aan Bas laten zien.
+- In een mail aan een gebruiker niet noemen dat hij een oude versie van de app heeft.
+
+## Veiligheid
+- Geen wachtwoorden typen en geen accounts aanmaken.
+- Firebase-regels: alleen de tekst voorleggen, nooit zelf publiceren.
+- Niets in de database schrijven en geen berichten versturen namens Bas zonder zijn akkoord op de tekst.
+- Geen auteursrechtelijk beschermde kaartontwerpen of afbeeldingen namaken.
+
+## Testen
+- Lokale server: `python3 -m http.server 8765` in de repo.
+- Syntax: het grootste `<script>` uit `index.html` apart zetten en `node --check` draaien; controleer ook op dubbele functienamen.
+- Playwright staat klaar (Chromium). Test oefeningen op 390×844, 360×640, 1280×694 en 1280×551, en de menu's op alle tien maten.
+- Samen spelen test je met `?samentest` in de adresbalk: meerdere tabbladen in één browser delen dan een lokale tafel.
