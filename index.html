@@ -2387,6 +2387,10 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
     <p class="lbl">Negatief doublet: tot en met welk bod? <button class="ibtn" data-info="set:ndl" aria-label="Uitleg over deze keuze">i</button></p>
     <nav class="modes" id="ndl" aria-label="Kies tot welk bod het doublet negatief is"></nav>
   </div>
+  <div id="cbvbox">
+    <p class="lbl">Checkback: één of twee vraagbiedingen <button class="ibtn" data-info="set:cbv" aria-label="Uitleg over deze keuze">i</button></p>
+    <nav class="modes" id="cbv" aria-label="Kies gewone of Two-way Checkback"></nav>
+  </div>
   <div id="ntxbox">
     <p class="lbl">Na 1SA – doublet (straf) <button class="ibtn" data-info="set:ntxv" aria-label="Uitleg over deze keuze">i</button></p>
     <nav class="modes" id="ntxv" aria-label="Kies de afspraak na een doublet op jullie 1SA"></nav>
@@ -2990,7 +2994,13 @@ html:not([data-tmv="bergen"]) .tmv-b{display:none}
         <li>Daarna: met fit 3 in de kleur (11–12 punten) of 4 (13 of meer); zonder fit 2SA of 3SA.</li>
         <li>Zonder Checkback: met alleen een vierkaart 2SA (11–12) of 3SA (13 of meer); met een vijfkaart en 6–9 punten 2 in je kleur, om te spelen.</li>
       </ul>
-      <p>Er zijn veel varianten, zoals antwoorden die ook minimum of maximum tonen, en Two-way Checkback. De app gebruikt deze eenvoudige versie; dat de driekaart steun voorgaat op de vierkaart harten is een eigen keuze.</p>
+      <p>Er zijn veel varianten, zoals antwoorden die ook minimum of maximum tonen. De app gebruikt deze eenvoudige versie; dat de driekaart steun voorgaat op de vierkaart harten is een eigen keuze.</p>
+      <p><b>Two-way Checkback</b> (in te stellen) gebruikt twee vraagbiedingen:</p>
+      <ul>
+        <li>2<span class="C">♣︎</span> dwingt partner tot 2<span class="D">♦︎</span>. Daarna pas je met een zwakke hand met ruiten, of je nodigt uit: 2 in je hoge kleur = vijfkaart met 11–12 punten, 2SA = 11–12 punten zonder vijfkaart.</li>
+        <li>2<span class="D">♦︎</span> is mancheforcing en vraagt naar steun. De openaar biedt 2 in jouw kleur met een driekaart, na 1<span class="S">♠︎</span> 2<span class="H">♥︎</span> met een vierkaart harten, en anders 2SA. Niemand hoeft daarna te springen.</li>
+        <li>Meteen 2 in je hoge kleur is zwak, om te spelen.</li>
+      </ul>
       <h3>Controlebiedingen</h3>
       <ul>
         <li>De troefkleur staat vast, er is sleminteresse en er is nog ruimte onder de manche. Een nieuwe kleur is dan een controlebod en geen echte kleur.</li>
@@ -8811,8 +8821,10 @@ function cbAnswer(o, M){
   if(M==='S' && o.len[1]===4) return '2H';               // vierkaart harten
   return '2D';
 }
+function cbV(){ return state.cbv==='twee' ? 'twee' : 'een'; }
 function newCBQ(stepKey, mode){
   const B = bidHTML, step = [1,2,3].includes(+stepKey) ? +stepKey : 1+rnd(3), nmf = mode==='nmf';
+  if(!nmf && cbV()==='twee') return newCB2Q(step);
   const NAME = nmf ? 'New Minor Forcing' : 'Checkback Stayman', key = nmf ? 'nmf' : 'checkback';
   const bal = h => Math.min(...h.len)>=2 && h.len.filter(x=>x===2).length<=1 && Math.max(...h.len)<=5;
   for(;;){
@@ -8867,6 +8879,69 @@ function newCBQ(stepKey, mode){
       why = (ans===none ? 'Partner ontkent met '+B(none)+' een driekaart '+suit+(M==='S' ? ' en een vierkaart harten' : '')+'.' : 'Partner toont met '+B('2H')+' een vierkaart harten en ontkent drie schoppen; jij hebt geen vier harten.')+' Geen fit, dus SA. Met '+pts(p)+' '+(inv ? (answer==='pas' ? 'is 2SA hoog genoeg: pas.' : 'nodig je uit met 2SA.') : 'bied je 3SA.');
     }
     return mkQ(key, 3, {why, kind:'v2-'+(fitSuit ? 'fit' : 'geen')+(inv ? '-inv' : '-gf'), prompt:'Jullie spelen '+NAME+'. Na partners 1SA vroeg je met '+B(ask)+' en partner antwoordt '+B(ans)+'. Wat bied je?'}, R, O, answer, 'std', ans, {start:1, calls:[open,'pas',resp,'pas','1N','pas',ask,'pas',ans,'pas']});
+  }
+}
+// v484: Two-way Checkback. 2♣︎ dwingt partner tot 2♦︎ (daarna pas = zwak met ruiten, of uitnodigen); 2♦︎ = mancheforcing en vraagt naar steun.
+function newCB2Q(step){
+  const B = bidHTML, NAME = 'Two-way Checkback';
+  const bal = h => Math.min(...h.len)>=2 && h.len.filter(x=>x===2).length<=1 && Math.max(...h.len)<=5;
+  for(;;){
+    const M = rnd(2) ? 'S' : 'H', mi = SI[M], suit = SNAME[M], open = rnd(2) ? '1C' : '1D', oi = SI[open[1]], resp = '1'+M;
+    const isO = h => openingBid(h)===open && h.hcp>=12 && h.hcp<=14 && bal(h) && h.len[mi]<=3 && h.len[mi]>=2 && (M==='S' || h.len[0]<=3);
+    const want = step===1 ? ['inv5','inv5','gf5','gf5','inv4','gf4','zwak5','pas'][rnd(8)] : step===2 ? (rnd(4) ? 'gf5' : 'inv5') : ['inv5','inv5','gf5','gf5','inv4'][rnd(5)];
+    const me = drawHand(fullDeck(), h=>{
+      const p = h.hcp, n = h.len[mi], other = h.len[1-mi];
+      if(Math.max(...h.len)>5 || Math.min(...h.len)<1 || n<4 || h.len[oi]>=5) return false;
+      if(M==='H' && other>=4) return false;
+      if(M==='S' && other>4) return false;
+      if(M==='S' && other===4 && n===4) return false;
+      if(want==='inv5') return n===5 && p>=11 && p<=12;
+      if(want==='gf5') return n===5 && p>=13 && p<=16;
+      if(want==='zwak5') return n===5 && p>=6 && p<=9 && other<=3;
+      if(n!==4 || !bal(h)) return false;
+      if(want==='inv4') return p>=11 && p<=12;
+      if(want==='gf4') return p>=13 && p<=16;
+      return p>=6 && p<=9 && h.len[oi]<=3;
+    }, 60000);
+    if(!me) continue;
+    const o = drawHand(me.rest, isO, 60000);
+    if(!o) continue;
+    const R = me.h, O = o.h, p = R.hcp, inv = want==='inv5' || want==='inv4', ask = inv ? '2C' : '2D';
+    const a0 = cbAnswer(O, M), ans = inv ? '2D' : (a0==='2D' ? '2N' : a0);
+    const base = [open,'pas',resp,'pas','1N','pas'];
+    if(step===1){
+      let answer, why = 'Partner heeft met 1SA een evenwichtige hand met 12–14 punten beloofd. Jullie spelen '+NAME+': '+B('2C')+' dwingt partner tot '+B('2D')+' (voor zwakke en uitnodigende handen), '+B('2D')+' is mancheforcing. ';
+      if(want==='inv5'){ answer = '2C'; why += 'Jij hebt een vijfkaart '+suit+' en '+pts(p)+': je wilt uitnodigen. Begin met '+B('2C')+'; na partners '+B('2D')+' bied je '+B('2'+M)+': een vijfkaart, uitnodigend.'; }
+      else if(want==='gf5'){ answer = '2D'; why += 'Jij hebt een vijfkaart '+suit+' en '+pts(p)+': genoeg voor de manche. Vraag met '+B('2D')+' naar een driekaart steun. Dat is mancheforcing, dus niemand hoeft daarna te springen.'; }
+      else if(want==='inv4'){ answer = '2C'; why += 'Jij hebt een vierkaart '+suit+' en '+pts(p)+': je wilt uitnodigen. In '+NAME+' gaan uitnodigingen via '+B('2C')+'; na partners '+B('2D')+' bied je 2SA.'; }
+      else if(want==='gf4'){ answer = '3N'; why += 'Jij hebt maar een vierkaart '+suit+'; partner heeft er geen vier, want dan had hij gesteund. Vragen heeft dus geen zin. Met '+pts(p)+' bied je 3SA.'; }
+      else if(want==='zwak5'){ answer = '2'+M; why += 'Jij hebt een vijfkaart '+suit+', maar met '+pts(p)+' zit er geen manche in. Bied meteen '+B(answer)+': dat is zwak, om te spelen.'; }
+      else { answer = 'pas'; why += 'Met '+pts(p)+' en een vierkaart '+suit+' zit er geen manche in en is er geen betere plek: pas.'; }
+      return mkQ('checkback', 1, {why, kind:'tw-'+want, prompt:'Jullie spelen '+NAME+'. Partner opende '+B(open)+', jij bood '+B(resp)+' en partner herbiedt 1SA. Wat bied je?'}, R, O, answer, 'std', '1N', {start:1, calls:base});
+    }
+    if(step===2){
+      let why;
+      if(inv) why = 'Partners '+B('2C')+' is in '+NAME+' een dwangbod: je moet '+B('2D')+' bieden, wat je hand ook is. Partner heeft een zwakke hand met ruiten (dan past hij) of een uitnodiging (dan biedt hij verder).';
+      else {
+        if(rnd(3) && ans==='2N') continue;
+        const n = O.len[mi];
+        why = 'Partners '+B('2D')+' is in '+NAME+' mancheforcing: hij heeft een vijfkaart '+suit+' en vraagt of jij er drie hebt. '+(ans==='2'+M
+          ? 'Je hebt drie '+suit+': toon de fit met '+B(ans)+'. Het bieden gaat door tot de manche, dus je hoeft niet te springen.'+(M==='S' && O.len[1]===4 ? ' Je vierkaart harten laat je zitten; de driekaart steun gaat voor.' : '')
+          : ans==='2H' ? 'Je hebt maar '+NTAL[n]+' schoppen, maar wel een vierkaart harten: bied '+B('2H')+'.'
+          : 'Je hebt maar '+NTAL[n]+' '+suit+(M==='S' ? ' en geen vierkaart harten' : '')+': bied 2SA.');
+      }
+      return mkQ('checkback', 2, {why, kind:'tw-o-'+(inv ? 'dwang' : ans==='2N' ? 'geen' : ans==='2'+M ? 'steun' : 'harten'), prompt:'Jullie spelen '+NAME+'. Je opende '+B(open)+', partner bood '+B(resp)+', jij 1SA en partner biedt nu '+B(ask)+'. Wat antwoord je?'}, O, R, ans, 'std', ask, {start:3, calls:base.concat([ask,'pas'])});
+    }
+    let answer, why;
+    if(inv){
+      answer = want==='inv5' ? '2'+M : '2N';
+      why = 'Je begon met '+B('2C')+' en partner bood verplicht '+B('2D')+'. Nu nodig je uit: '+(want==='inv5' ? B(answer)+' toont een vijfkaart '+suit+' met 11–12 punten. Partner kiest tussen pas, 2SA, 3 of 4 in je kleur.' : '2SA toont 11–12 punten zonder vijfkaart '+suit+'. Partner past of biedt 3SA.');
+    }else{
+      const fitSuit = ans==='2'+M ? M : (ans==='2H' && R.len[1]===4) ? 'H' : null;
+      if(fitSuit){ answer = '4'+fitSuit; why = (ans==='2'+M ? 'Partner toont met '+B(ans)+' een driekaart '+suit+': samen acht troeven.' : 'Partner toont met '+B('2H')+' een vierkaart harten, en die heb jij ook: fit.')+' Met '+pts(p)+' bied je de manche: '+B(answer)+'.'; }
+      else { answer = '3N'; why = (ans==='2N' ? 'Partner ontkent met 2SA een driekaart '+suit+(M==='S' ? ' en een vierkaart harten' : '')+'.' : 'Partner toont met '+B('2H')+' een vierkaart harten en ontkent drie schoppen; jij hebt geen vier harten.')+' Geen fit, dus 3SA.'; }
+    }
+    return mkQ('checkback', 3, {why, kind:'tw-v2-'+want, prompt:'Jullie spelen '+NAME+'. Na partners 1SA bood je '+B(ask)+' en partner antwoordt '+(ans==='2N' ? '2SA' : B(ans))+'. Wat bied je?'}, R, O, answer, 'std', ans, {start:1, calls:base.concat([ask,'pas',ans,'pas'])});
   }
 }
 NEWCONV.nmf = sk => newCBQ(sk, 'nmf');
@@ -10647,7 +10722,7 @@ const CONV_SUBS = {
 // Het keuzescherm: Home, dan Bieden of Spelen, dan een rubriek, dan (als er meer zijn) een subrubriek, dan de oefeningen.
 const NAV = {bieden:[{id:'convsB1', name:'Eigen team opent'}, {id:'convsB2', name:'Antwoorden'}, {id:'convsB3', name:'Tegenpartij opent'}, {id:'convsB4', name:'Competitief bieden'}, {id:'convsB5', name:'Herbiedingen en slem'}],
              spelen:[{id:'convsL', name:'Als leider'}, {id:'convsT', name:'Als tegenspeler'}, {id:'convsK', name:'Kaarten onthouden'}]};
-const OPTMAP = {'o:1N':['nt1sbox'], 'o:derde':['w2posbox'], 'o:34':['w2posbox'], doublet:['tdlbox'], dopi:['dopvbox'], multi:['muxbox'], 'o:pre':['pre5box'], volgbod:['jovbox'], negatief:['ndlbox'], steundbl:['sdrbox'], ntx:['ntxbox'], 'c2:sterk':['c2pbox'], 'c2:2n':['n2box'], na2sa:['n2box','n4qbox'], puppet1:['pupbox','nt2cbox'], stayman:['stzbox','nt2cbox'], jacoby:['nt2cbox'], uitkomst:['leadbox'], signaal:['sigbox'], antw2:['w2box','c2pbox'], zwak2h:['w2box'], zwak2a:['w2box'], muiderberg:['muidlbox','muidbox'], vierde:['fkfbox'], rubensohl:['rubdbox','rubmbox','ruxbox'], ntnat:['rubdbox'], lebensohl:['rubdbox'], controle:['ctrlbox'], drury:['drurybox'], tegenmulti:['tmvbox'], blackwood:['bwbox'], rkcb:['rkcbox','rkhbox'], twee1:['t1rbox','t1nbox','t1dbox'], exclusion:['exrbox'], acol2:['acolbox'], benji:['benbox'], leaping:['lmbox'], bergen:['bergbox']};
+const OPTMAP = {checkback:['cbvbox'], 'o:1N':['nt1sbox'], 'o:derde':['w2posbox'], 'o:34':['w2posbox'], doublet:['tdlbox'], dopi:['dopvbox'], multi:['muxbox'], 'o:pre':['pre5box'], volgbod:['jovbox'], negatief:['ndlbox'], steundbl:['sdrbox'], ntx:['ntxbox'], 'c2:sterk':['c2pbox'], 'c2:2n':['n2box'], na2sa:['n2box','n4qbox'], puppet1:['pupbox','nt2cbox'], stayman:['stzbox','nt2cbox'], jacoby:['nt2cbox'], uitkomst:['leadbox'], signaal:['sigbox'], antw2:['w2box','c2pbox'], zwak2h:['w2box'], zwak2a:['w2box'], muiderberg:['muidlbox','muidbox'], vierde:['fkfbox'], rubensohl:['rubdbox','rubmbox','ruxbox'], ntnat:['rubdbox'], lebensohl:['rubdbox'], controle:['ctrlbox'], drury:['drurybox'], tegenmulti:['tmvbox'], blackwood:['bwbox'], rkcb:['rkcbox','rkhbox'], twee1:['t1rbox','t1nbox','t1dbox'], exclusion:['exrbox'], acol2:['acolbox'], benji:['benbox'], leaping:['lmbox'], bergen:['bergbox']};
 const oSet = k => k==='o:34' ? ['derde','vierde'] : k==='o:pre' ? ['3x','4x'] : [k.slice(2)];      // welke openingen horen bij een regel in het menu
 let nav = [];                       // waar je in het keuzescherm bent: [] = Home
 const CONV_GROUPS = {};
@@ -10737,7 +10812,7 @@ function presetApply(id){
 }
 // ---------- v456: systeemkaart samenstellen met meerkeuzevragen ----------
 let WZ = null;      // {base, d:{card, o, t2}, s:{card, o}, done:{}, blk, i, hist}
-const WZ_OKEYS = ['ntxv','jsr','ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','m44','nt5','w2','muidl','muid','t1r','t1n','t1d','fkf','rkh','exr','heren','ctrl','drury','nt2c','nt2k','rubd','rubm','rux','lm3','xs','xt','first','smith','base','c2','d2','multi','acold','benr','bens','n2','bergr','pup1','pupnm','tmv','rkc','leadLen','leadSuit','leadAK','att','dis','cnt'];
+const WZ_OKEYS = ['cbv','ntxv','jsr','ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','m44','nt5','w2','muidl','muid','t1r','t1n','t1d','fkf','rkh','exr','heren','ctrl','drury','nt2c','nt2k','rubd','rubm','rux','lm3','xs','xt','first','smith','base','c2','d2','multi','acold','benr','bens','n2','bergr','pup1','pupnm','tmv','rkc','leadLen','leadSuit','leadAK','att','dis','cnt'];
 const WZ_BLOCKS = [
   {id:'open', name:'Openingen', small:'1-niveau, 2♣︎, 2♦︎, 2♥︎/2♠︎ en 2SA'},
   {id:'antw', name:'Antwoorden en slem', small:'2 over 1, Jacoby 2SA, splinters, 4SA'},
@@ -10843,7 +10918,8 @@ const WZ_Q = [
     {l:'Tot de manche', s:'Mancheforcing', set:d=>{ d.o.fkf = 'gf'; }, is:d=>d.o.fkf==='gf'}, {l:'Vanaf een uitnodiging', s:'Daarna mag je stoppen', set:d=>{ d.o.fkf = 'inv'; }, is:d=>d.o.fkf==='inv'}]},
   {b:'antw', n:'Reverse', k:'reverse', q:'Wat betekent 2♥︎ in deze bieding?', ex:['1D','pas','1S','pas','2H'], o:wzYN('reverse', 'Sterk, forcing voor één ronde', 'Reverse', 'Daar hebben we geen afspraak over', '')},
   {b:'antw', n:'Checkback', k:'checkback', q:'Partner herbiedt 1SA. Hoe vraag je naar drie harten of vier schoppen?', ex:['1C','pas','1H','pas','1N','pas'], o:[
-    {l:'Met 2♣︎', s:'Checkback Stayman', set:d=>{ wzDel(d,'nmf'); wzAdd(d,'checkback'); }, is:d=>wzHas(d,'checkback')},
+    {l:'Met 2♣︎', s:'Checkback Stayman', set:d=>{ wzDel(d,'nmf'); wzAdd(d,'checkback'); d.o.cbv = 'een'; }, is:d=>wzHas(d,'checkback') && d.o.cbv!=='twee'},
+    {l:'2♣︎ uitnodigend, 2♦︎ mancheforcing', s:'Two-way Checkback', set:d=>{ wzDel(d,'nmf'); wzAdd(d,'checkback'); d.o.cbv = 'twee'; }, is:d=>wzHas(d,'checkback') && d.o.cbv==='twee'},
     {l:'Met de andere lage kleur', s:'New Minor Forcing', set:d=>{ wzDel(d,'checkback'); wzAdd(d,'nmf'); }, is:d=>wzHas(d,'nmf')},
     {l:'Daar hebben we geen afspraak over', set:d=>wzDel(d,'checkback','nmf'), is:d=>!wzHas(d,'checkback') && !wzHas(d,'nmf')}]},
   {b:'antw', n:'Na 1♠︎ – 1SA – 2♣︎', k:'bart', q:'Wat betekent 2♦︎ na 1♠︎ – 1SA – 2♣︎, of 2♣︎ na 1♥︎ – 1SA?', ex:['1S','pas','1N','pas','2C','pas','2D'], o:[
@@ -11552,7 +11628,9 @@ function alertSet(calls, conv){
   }
   // herbiedingen zonder tussenbod: Checkback, nieuwe lage kleur, vierde kleur
   if(lv(O)===1 && su(O)!=='N' && quiet && at(3)==='pas' && at(5)==='pas' && lv(resp)===1){
-    if(reb==='1N' && ((rr==='2C' && (has('checkback') || has('nmf'))) || (has('nmf') && rr==='2D' && O!=='1D'))) mark(6, 'Checkback: vraagt naar steun of een vijfkaart hoog, forcing');
+    if(reb==='1N' && has('checkback') && state.cbv==='twee' && rr==='2D') mark(6, 'Two-way Checkback: mancheforcing, vraagt naar steun');
+    else if(reb==='1N' && has('checkback') && state.cbv==='twee' && rr==='2C') mark(6, 'Two-way Checkback: partner moet 2♦︎ bieden');
+    else if(reb==='1N' && ((rr==='2C' && (has('checkback') || has('nmf'))) || (has('nmf') && rr==='2D' && O!=='1D'))) mark(6, 'Checkback: vraagt naar steun of een vijfkaart hoog, forcing');
     const seen = [su(O), su(resp), su(reb)];
     if(lv(reb)>=1 && su(reb)!=='N' && new Set(seen).size===3 && 'CDHS'.includes(su(reb)) && lv(rr)>=2 && su(rr)!=='N' && !seen.includes(su(rr)) && has('vierde')) mark(6, 'Vierde kleur: kunstmatig en forcing, vraagt partner zijn hand verder te beschrijven');
   }
@@ -11899,7 +11977,7 @@ function renderModes(){
   $('settitle').textContent = T==='test' ? 'Challenge jezelf' : learnPage ? 'Leerpad voor beginners' : (cardMode || T==='kaart') ? 'Systeemkaart maken' : 'Wat wil je oefenen?';
   $('homeextra').hidden = !!T;
   const showOpt = pk && sel(pk), boxes = (leadsPage && nav[2]!=null) ? [['leadpbox'],['sigbox'],['sig2box']][nav[2]] : sysPage ? ['sysbox','openbox'] : c2Page ? ['c2box'] : d2Page ? ['d2box'] : (showOpt && (cardMode || T==='spelen')) ? (OPTMAP[pk] || []) : [];
-  ['exrbox','ntxbox','leadpbox','leadbox','sigbox','sig2box','openselbox','openbox','sysbox','c2box','n2box','d2box','pupbox','nt2cbox','muidbox','muidlbox','w2box','bwbox','rkhbox','acolbox','benbox','lmbox','bergbox','t1rbox','t1nbox','t1dbox','fkfbox','ruxbox','rubdbox','rubmbox','rkcbox','ctrlbox','drurybox','tmvbox','jovbox','ndlbox','sdrbox','c2pbox','n4qbox','pre5box','tdlbox','dopvbox','muxbox','nt1sbox','w2posbox','stzbox'].forEach(id=>{ $(id).hidden = !boxes.includes(id); });
+  ['cbvbox','exrbox','ntxbox','leadpbox','leadbox','sigbox','sig2box','openselbox','openbox','sysbox','c2box','n2box','d2box','pupbox','nt2cbox','muidbox','muidlbox','w2box','bwbox','rkhbox','acolbox','benbox','lmbox','bergbox','t1rbox','t1nbox','t1dbox','fkfbox','ruxbox','rubdbox','rubmbox','rkcbox','ctrlbox','drurybox','tmvbox','jovbox','ndlbox','sdrbox','c2pbox','n4qbox','pre5box','tdlbox','dopvbox','muxbox','nt1sbox','w2posbox','stzbox'].forEach(id=>{ $(id).hidden = !boxes.includes(id); });
   const pkSteps = (showOpt && !cardMode) ? (STEPS_BY[pk] || STEPS) : steps;      // de onderdelen van de oefening waar je naar kijkt, ook als je een mix oefent
   $('stepsbox').hidden = !(showOpt && !cardMode && Object.keys(pkSteps).length>1);
   renderOpenSel();
@@ -11921,6 +11999,7 @@ function renderModes(){
   chips($('jov'), {zwak:'Zwak (6–10)', inter:'Intermediate (11–15)', sterk:'Sterk (16+)'}, jovV(), 'v');
   chips($('ndl'), {'2S':'t/m 2♠\uFE0E', '3S':'t/m 3♠\uFE0E', '4S':'t/m 4♠\uFE0E'}, ndlV(), 'v');
   chips($('ntxv'), {nat:'Natuurlijk', dont:'DONT-stijl'}, ntxV(), 'v');
+  chips($('cbv'), {een:'Checkback 2♣\uFE0E', twee:'Two-way'}, cbV(), 'v');
   chips($('sdr'), {ja:'Ja', nee:'Nee'}, state.sdr===false ? 'nee' : 'ja', 'v');
   chips($('c2p'), {top2:'Vijfkaart met 2 van A/H/V', any:'Elke vijfkaart'}, state.c2p==='any' ? 'any' : 'top2', 'v');
   chips($('n4q'), {ja:'Kwantitatief', nee:'Geen afspraak'}, state.n4q===false ? 'nee' : 'ja', 'v');
@@ -14147,6 +14226,9 @@ const INFO = {
   smolen:{n:'Gevorderd', g:'Soms', w:'Na 1SA – {2C} – {2D} toon je met 5-4 in de hoge kleuren en manchekracht je vierkaart op 3-niveau: {3H} = vier harten en vijf schoppen, {3S} = vier schoppen en vijf harten.', v:'De openaar kiest tussen de manche in jouw vijfkaart (met een driekaart mee) en 3SA. Omdat jij je vierkaart biedt, speelt de sterke hand het contract. Je hebt er Stayman voor nodig.'},
   drury:{n:'Gemiddeld', g:'Regelmatig', w:'Alleen als gepaste hand: op partners {1H} of {1S} toont {2C} steun (drie of meer) en 10–11 punten. Het zegt niets over klaveren.', v:'In de derde hand wordt vaak licht geopend. Met Drury kom je daar achter zonder te hoog te komen. Bij de opties kies je wat de openaar antwoordt: omgekeerd (kleur herhalen = licht) of oorspronkelijk ({2D} = licht).'},
   ntx:{n:'Basis', g:'Regelmatig', w:'Partner opent 1SA en de tegenstander doubleert voor straf. Met een zwakke hand vlucht je naar een kleur; met 8+ punten blijf je zitten of redoubleer je.', v:'Kies natuurlijk (eenvoudig: 2 in een kleur is om te spelen) of ontsnappen in DONT-stijl (redoublet = één kleur, 2♣︎/2♦︎/2♥︎ = die kleur en de volgende hogere). Zonder afspraak kost dit al gauw 500 of meer.'},
+  'set:cbv':{t:'Checkback: één of twee vraagbiedingen', w:'Na 1 laag – 1 hoog – 1SA: hoe vragen jullie verder?', o:[
+    ['Checkback 2♣︎', 'Gemiddeld', 'Veel', '2♣︎ = vanaf een uitnodiging, vraagt naar een driekaart steun. 2 in je kleur = zwak, om te spelen.'],
+    ['Two-way', 'Gevorderd', 'Regelmatig', '2♣︎ dwingt partner tot 2♦︎: daarna pas je zwak met ruiten, of je nodigt uit. 2♦︎ = mancheforcing en vraagt naar steun. 2 in je kleur meteen = zwak.']]},
   'set:ntxv':{t:'Na 1SA – doublet', w:'Jullie openen 1SA en de tegenstander doubleert voor straf. Wat spreken jullie af?', o:[
     ['Natuurlijk', 'Basis', 'Veel', '2♣︎/2♦︎/2♥︎/2♠︎ = vijfkaart, om te spelen. Redoublet = 8+ punten. Pas = niets bijzonders.'],
     ['DONT-stijl', 'Gemiddeld', 'Veel', 'Redoublet = één lange kleur: partner biedt 2♣︎, jij past of verbetert. 2♣︎/2♦︎/2♥︎ = die kleur + de volgende hogere. 2♠︎ = schoppen. Pas = vlak of sterk.']]},
@@ -14539,7 +14621,7 @@ function cardSheetHTML0(flat){
   sl.push(['&nbsp;', '']);
   const ov = [];
   if(on('drury')) ov.push(['Drury (gepaste hand)', '2♣\uFE0E: steun, 10–11 · openaar: '+(state.drury==='klassiek' ? '2♦\uFE0E = licht' : 'kleur herhalen = licht')]);
-  if(on('checkback')) ov.push(['Checkback Stayman', 'Na de 1SA-herbieding']);
+  if(on('checkback')) ov.push([cbV()==='twee' ? 'Two-way Checkback' : 'Checkback Stayman', cbV()==='twee' ? 'Na de 1SA-herbieding: 2♣\uFE0E → 2♦\uFE0E (zwak of uitnodigend) · 2♦\uFE0E = mancheforcing' : 'Na de 1SA-herbieding']);
   if(on('nmf')) ov.push(['New Minor Forcing', 'Na de 1SA-herbieding']);
   if(on('vierde')) ov.push(['Vierde kleur', (state.fkf==='gf' ? 'Mancheforcing' : 'Forcing vanaf een uitnodiging')+' · openaar: driekaart steun, anders SA met dekking, anders eigen kleur']);
   if(on('reverse')) ov.push(['Reverse', '16+, forcing · antwoord: eigen kleur, 2SA of voorkeur = zwak (6–8), de rest mancheforcing']);
@@ -17132,7 +17214,7 @@ $('heren').addEventListener('click', e=>{
   state.heren = b.dataset.v; HEREN = state.heren; save();
   renderModes(); next(true);
 });
-['stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','ntxv'].forEach(id=>$(id).addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; const v = b.dataset.v;      // v463: afspraken uit de HSC-systeemkaart
+['stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','ntxv','cbv'].forEach(id=>$(id).addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; const v = b.dataset.v;      // v463: afspraken uit de HSC-systeemkaart
   state[id] = (id==='sdr' || id==='n4q' || id==='pre5') ? v==='ja' : v; save(); renderModes(); next(true); }));
 $('tmv').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.tmv = b.dataset.v; try{ document.documentElement.dataset.tmv = state.tmv; }catch(er){} save(); renderModes(); next(true); });
 $('drury').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.drury = b.dataset.v; try{ document.documentElement.dataset.drury = state.drury; }catch(er){} save(); renderModes(); next(true); });
@@ -18091,7 +18173,7 @@ $('welcome').addEventListener('cancel', ()=>{ state.welcomed = 1; save(); });
 $('welagain').addEventListener('click', welOpen);
 // ---------- Systeemkaart delen: de afspraken gaan mee in een link, de voortgang niet ----------
 const APP_URL = 'https://bb73.github.io/bridge-oefenen/';
-const SHARE_KEYS = ['ntxv','jsr','ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','tmv','drury','pupnm','exr','ctrl','m44','first','smith','att','cnt','dis','xs','xt','n2','bens','card','d2','c2','base','leadLen','leadSuit','leadAK','lt','lp','sig','sigChosen','acold','w2','bergr','benr','lm3','rkc','rkh','heren','pup1','nt2c','nt2k','nt2xAsked','nt5','multi','muid','muidl','fkf','rux','rubd','rubm','t1r','t1n','t1d'];
+const SHARE_KEYS = ['cbv','ntxv','jsr','ak5','stz','nt1s','w2pos','tdl','dopv','mux','jov','ndl','sdr','c2p','n4q','pre5','tmv','drury','pupnm','exr','ctrl','m44','first','smith','att','cnt','dis','xs','xt','n2','bens','card','d2','c2','base','leadLen','leadSuit','leadAK','lt','lp','sig','sigChosen','acold','w2','bergr','benr','lm3','rkc','rkh','heren','pup1','nt2c','nt2k','nt2xAsked','nt5','multi','muid','muidl','fkf','rux','rubd','rubm','t1r','t1n','t1d'];
 const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 function shareLink(){ const o = {}; SHARE_KEYS.forEach(k=>{ if(state[k]!==undefined) o[k] = state[k]; }); return APP_URL+'#kaart='+b64e(JSON.stringify(o)); }
