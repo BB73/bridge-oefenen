@@ -16499,6 +16499,7 @@ async function dailyStart(){
       if(typeof v==='string'){ ds.res[t.date] = v; save(); DAILY_BUSY = false; if(typeof openMenu==='function') openMenu(); return; } } }catch(e){}
   DAILY_BUSY = false;
   const th = $('theory'); if(th && th.open) th.close(); if($('settings').open) $('settings').close();
+  if(state.conv!=='spel' || !state.dlyPrev) state.dlyPrev = state.conv;       // v498: na het probleem van de dag staat je oefening van daarvoor weer klaar
   state.conv = 'spel'; save(); renderModes();
   $('game').hidden = false; document.querySelector('main.table').hidden = true; $('feedback').hidden = true;
   gcEvent('probleem-van-de-dag');
@@ -16652,6 +16653,11 @@ let BIDS_LAST_DAILY = {};
       o.innerHTML = v ? dailyBars(v, a=>a[0], {M:'gemaakt', D:'down'}, ok ? 'M' : 'D') : '<p><small>De vergelijking met andere bezoekers is nog niet beschikbaar.</small></p>'; });
   }
   return r; }; }
+// v498: na het probleem van de dag naar het hoofdscherm, en je oefening van daarvoor staat weer klaar (niet stilletjes op Heel spel)
+function dailyHome(){
+  const prev = state.dlyPrev; delete state.dlyPrev;
+  if(prev && CONVS[prev] && prev!=='spel') state.conv = prev;
+  G = null; BIDS = null; save(); renderModes(); next(true); goHome(); }
 // Dubbel-dummyrekenaar (DDS) in een apart bestand: pas ophalen als je een heel spel speelt. Lukt dat niet, dan blijft het oordeel gewoon weg.
 let ddsWait = null;
 function ddsLoad(){
@@ -16862,7 +16868,7 @@ function gStart(){ demoClear();
     $('gtip').hidden = false;
   });
 });
-$('gnew').addEventListener('click', ()=>{ if(G && G.daily){ goHome(); return; } if(G && clubSerActive('speel', G.clubNr)){ clubSerNext(); return; } gStart(); });      // v497 (tip): na het Probleem van de dag terug naar het hoofdscherm
+$('gnew').addEventListener('click', ()=>{ if(G && G.daily){ dailyHome(); return; } if(G && clubSerActive('speel', G.clubNr)){ clubSerNext(); return; } gStart(); });      // v497 (tip): na het Probleem van de dag terug naar het hoofdscherm
 { const gf0 = gFinish; gFinish = function(){ const r = gf0.apply(this, arguments); $('gnew').textContent = G && G.daily ? 'Terug naar het hoofdscherm' : G && clubSerActive('speel', G.clubNr) ? clubSerNextLab() : 'Nieuw spel'; return r; }; }
 setTimeout(()=>{ try{ gDefRender(); }catch(e){} }, 0);
 $('gtipsc').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.gtips = b.dataset.gtips; save(); gDefRender(); });
