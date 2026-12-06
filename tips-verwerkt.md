@@ -23,3 +23,8 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8AAFUijLW5lsveJq15 · v501 · controles-vraag duidelijker: alleen een aas, of ook een heer
 -P8AEeNS4kFWs_eFKPeT · v501 · responsief-doublet-vraag: wie opent, wie doubleert, wie steunt
 -P8AMT1qG4CL36G6NYsI · v502 · uitleg (i) bij de sterktes: kracht van de 2SA-opening en Benjamin
+-P8C45edR_yzHNlWobf4 · v507 · Mijn voortgang: Hele spellen links en standaard
+-P8C4MPj1Elx7Aw9VM0V · v507 · Oefenen in Bieden & Spelen heet nu Spelen
+-P8C4WnvxhNBnBnNv2T0 · v507 · Clubspellen naspelen onder Spelen
+-P8C4qz4DasqGL6CJgKB · v507 · volgorde onder Spelen: samen, heel spel, bieden oefenen, spelen oefenen
+-P8C7wouDCLAceWe48gR · v507 · Mijn voortgang als Performance op Home; Challenge jezelf heet Overig
