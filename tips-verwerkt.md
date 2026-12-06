@@ -28,3 +28,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8C4WnvxhNBnBnNv2T0 · v507 · Clubspellen naspelen onder Spelen
 -P8C4qz4DasqGL6CJgKB · v507 · volgorde onder Spelen: samen, heel spel, bieden oefenen, spelen oefenen
 -P8C7wouDCLAceWe48gR · v507 · Mijn voortgang als Performance op Home; Challenge jezelf heet Overig
+-P8CHBvgmUAY7KYLQ53W · v508 · Mijn voortgang: onder de 24 spellen de echte IMP-som, niet opgeschaald naar 24

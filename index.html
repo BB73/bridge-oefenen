@@ -16118,8 +16118,8 @@ function hsList(){ const L = gl().slice();
   return L; }
 function hsStats(L){
   const P = L.filter(e=>e.p), n = P.length, S = {n};
-  const imps = P.map(hsImp), con = f => n ? 24*P.reduce((a, e, i)=>a+(f(e) ? imps[i] : 0), 0)/n : null;
-  S.imp = n ? 24*imps.reduce((a,b)=>a+b, 0)/n : null;
+  const imps = P.map(hsImp), k = n>24 ? 24/n : 1, con = f => n ? k*P.reduce((a, e, i)=>a+(f(e) ? imps[i] : 0), 0) : null;      // v508 (tip): onder de 24 spellen de echte som, niet opgeschaald
+  S.imp = n ? k*imps.reduce((a,b)=>a+b, 0) : null; S.per = n>24 ? 'per 24 spellen' : n===1 ? 'in 1 spel' : 'in '+n+' spellen';
   S.pct = n ? Math.round(100*P.reduce((a, e)=>a+(e.p.sc>hsRef(e) ? 1 : e.p.sc===hsRef(e) ? .5 : 0), 0)/n) : null;
   S.rol = {l:con(e=>e.p.r==='l'), t:con(e=>e.p.r==='t')}; S.cat = {hoog:con(e=>hsCat(e.p.tr)==='hoog'), laag:con(e=>hsCat(e.p.tr)==='laag'), sa:con(e=>hsCat(e.p.tr)==='sa')};
   S.nRol = {l:P.filter(e=>e.p.r==='l').length, t:P.filter(e=>e.p.r==='t').length};
@@ -16147,7 +16147,7 @@ function hsBar(lab, v, max){ const w = v==null ? 0 : Math.min(50, 50*Math.abs(v)
 const hsHead = (t, sub, go) => '<h3>'+t+(sub ? ' <small>'+sub+'</small>' : '')+(go ? '<b class="go">›</b>' : '')+'</h3>';
 function hsCards(S){
   const max = Math.max(6, ...[S.rol.l, S.rol.t, S.cat.hoog, S.cat.laag, S.cat.sa].map(v=>Math.abs(v||0)));
-  const tot = '<div class="hscard" data-hs="hsT" role="button" tabindex="0">'+hsHead('Totaalbeeld', 'per 24 spellen', 1)
+  const tot = '<div class="hscard" data-hs="hsT" role="button" tabindex="0">'+hsHead('Totaalbeeld', S.per || 'per 24 spellen', 1)
     + '<div class="hsbig"><span class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+' IMP</span><span class="p">'+(S.pct==null ? '–' : S.pct+'%')+'</span><small>tegen par</small></div>'
     + '<div class="hsbars"><div>'+hsBar('Leider', S.rol.l, max)+hsBar('Tegenspel', S.rol.t, max)+'</div><div>'
     + hsBar('Hoog <span class="S">'+SYM.S+'</span><span class="H">'+SYM.H+'</span>', S.cat.hoog, max)+hsBar('Laag <span class="C">'+SYM.C+'</span><span class="D">'+SYM.D+'</span>', S.cat.laag, max)+hsBar('SA', S.cat.sa, max)+'</div></div></div>';
@@ -16190,7 +16190,7 @@ function hsDash(){
 function hsDetail(kind){
   const L = hsList().slice().reverse(), S = hsStats(hsList()); let h = '', rows = [];
   if(kind==='hsT'){ const P = L.filter(e=>e.p);
-    h = '<div class="hsstrip"><span><b class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+'</b> IMP per 24</span><span><b>'+(S.pct==null ? '–' : S.pct+'%')+'</b> tegen par</span><span><b>'+S.n+'</b> gespeeld</span></div>';
+    h = '<div class="hsstrip"><span><b class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+'</b> IMP '+(S.n>24 ? 'per 24' : 'totaal')+'</span><span><b>'+(S.pct==null ? '–' : S.pct+'%')+'</b> tegen par</span><span><b>'+S.n+'</b> gespeeld</span></div>';
     rows = P.map(e=>hsRow(e, hsRole(e)+' · '+(e.b && e.b.pv!=null ? 'par '+scoreTxt(e.b.pv) : 'DDS '+scoreTxt(e.p.rd)), hsI(hsImp(e)), hsCls(hsImp(e)))); }
   if(kind==='hsB'){ const B = L.filter(e=>e.b && e.b.f);
     const why = e => { const f = e.b.f; return f.gm ? 'manche gemist' : f.sm ? 'slem gemist' : f.go ? 'manche te hoog' : f.so ? 'slem te hoog' : f.ok || f.on ? 'onnodig overboden' : f.oc ? 'constructief overboden' : e.b.sd>=e.b.pv ? 'op par' : 'onder par'; };
