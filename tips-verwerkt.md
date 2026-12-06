@@ -19,3 +19,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P87CRoz2N68r4h_yBWh · v497 · kaart op tafel groter op 700–800 px hoge telefoons
 -P87EGZMeEhOsQQhy0Bm · v497 · Exclusion: ook harten als troef, andere wegen in de theorie
 -P89V8XioP6IN7bM_cgZ · v498 · terugkijken: Laat zien waarom (twee lijnen met open kaarten, slag waarin het verschil ontstaat)
+-P8A8jhCqEdNcMCs4bER · v501 · Checkback-vraag: 1♣–1♠–1SA, vraagt naar drie schoppen of vier harten
+-P8AAFUijLW5lsveJq15 · v501 · controles-vraag duidelijker: alleen een aas, of ook een heer
+-P8AEeNS4kFWs_eFKPeT · v501 · responsief-doublet-vraag: wie opent, wie doubleert, wie steunt
