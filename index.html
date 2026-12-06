@@ -684,6 +684,10 @@ dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 #cardview{width:min(100vw - 1rem, 60rem);max-width:none}
 #cvscale{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:#fff}
 #printsheet, #printbook{display:none}
+/* v502: de afdrukkaart even onzichtbaar in de maten van het papier zetten, om de lettergrootte te bepalen */
+#printsheet.skmeasure{display:grid !important;position:fixed;left:-4000px;top:0;visibility:hidden;width:210mm;height:296mm;grid-template-columns:105mm 105mm;grid-template-rows:148.5mm 147.5mm;overflow:hidden;font-size:9.4pt}
+#printsheet.skmeasure .skpn{padding:5mm 7mm 4mm} #printsheet.skmeasure .skpg{right:5mm;bottom:3.5mm;font-size:8.5pt}
+#printsheet.skmeasure h4{font-size:11pt} #printsheet.skmeasure .sknm{font-size:11.5pt} #printsheet.skmeasure .skbs{font-size:12.5pt}
 #cvtabs{margin:0 0 .5rem}
 #cvex{margin:0 0 .5rem}
 .book.noex .bex{display:none}
@@ -14866,7 +14870,7 @@ function cardSheetHTML0(flat){
     + (()=>{ const T2 = ltGet(), kl = {'4':'4e', '24':'2e/4e', '35':'3e/5e', '135':'1e/3e/5e', 'rom':'Romeins', 'rl':'Rom.-Lav.', 'kbp':'laag'};
         return LT_ROWS.map(r=>[r[1], T2[r[0]][0], T2[r[0]][1], ltNote(r[0], T2[r[0]])]).concat([['H x x x (x)', 'x', 'x', state.leadLen===state.leadSuit ? LEADN[state.leadLen] : 'SA: '+LEADN[state.leadLen]+'; troef: '+LEADN[state.leadSuit]]]); })().map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>'
     + '<p class="sknt">Tegen troef nooit klein onder een aas vandaan. Partners kleur: van twee de '+(lpGet().twee==='laag' ? 'laagste' : 'hoogste')+'.</p>'
-    + '<h4>Signaleren</h4>'+tbl([['Op partners uitkomst', ATTN[ATT]], ['Lengte', CNTN[CNT]], ['Bij niet bekennen', DISN[DIS]], ['Eerste signaal', FIRSTN[FIRST]], ['Smith tegen SA', SMITH ? 'Ja' : 'Nee'], ['Uit kleintjes', 'SA: '+XSN[state.xs]+'; troef: '+XSN[state.xt]], ['&nbsp;', '']]);
+    + '<h4>Signaleren</h4>'+tbl([['Op partners uitkomst', ATTN[ATT]], ['Lengte', CNTN[CNT]], ['Bij niet bekennen', DISN[DIS]], ['Eerste signaal', FIRSTN[FIRST]], ['Smith tegen SA', SMITH ? 'Ja' : 'Nee'], ['Uit kleintjes', 'SA: '+XSN[state.xs]+'; troef: '+XSN[state.xt]]]);
   // vlak 2 (rechtsboven, de voorkant): namen, basissysteem, openingen op 1-niveau
   const a1 = [], s1 = b => B(b).slice(1);
   if(on('montreal')) a1.push('Montreal: '+B('1D')+' afwachtbod; '+B('1H')+'/'+s1('1S')+' 5-krt');
@@ -14916,7 +14920,7 @@ function cardSheetHTML0(flat){
   // vlak 3 (linksonder): openingen vanaf 2-niveau, en na tussenbieden
   const c2 = state.d2==='benji' ? (state.benr ? 'Reversed Benjamin: mancheforcing' : 'Benjamin: 8 slagen of '+benSBt()+' SA') : state.c2==='sa' ? 'Sterk, ook 20–21 SA' : state.c2==='ruiten' ? 'Sterk of zwak in '+B('1D').slice(1) : 'Sterk, 23+';
   const d2 = (on('acol2') && state.acold) ? 'Acol-twee: sterk, 6+ krt, forcing' : (state.d2==='zwak' && !on('zwak2a')) ? 'Geen afspraak' : {multib:'Multi: zwak hoog, of 22–23 evenwichtig', multi3:'Multi: zwak hoog, of sterk driekleurenspel', zwak:'Zwakke twee: 6-krt, 6–10', multi:'Multi: zwak in '+B('1H').slice(1)+' of '+B('1S').slice(1), multis:'Multi: zwak hoog, of 20–21 met lange lage kleur', benji:(state.benr ? 'Reversed Benjamin: 8 slagen of 19–20 SA' : 'Benjamin: mancheforcing'), drie:'Romeins: driekleurenspel, 17+', majors:'Ekren: zwak, '+B('1H').slice(1)+' en '+B('1S').slice(1)+' (5-4), 5–10', flan:'Flannery: 4'+B('1S').slice(1)+' + 5'+B('1H').slice(1)+', 11–15'}[state.d2];
-  const d2a = state.d2==='flan' ? B('2H')+'/'+B('2S').slice(1)+': spelen, 3: uitn.<br>2SA vraagt: '+B('3C').slice(1)+'/'+B('3D').slice(1)+' 3-krt, '+B('3H').slice(1)+' min, '+B('3S').slice(1)+' max' : isMultiV(state.d2) ? B('2H')+': pas of corrigeer; 2SA: sterk' : state.d2==='zwak' ? 'Zelfde antwoorden als na '+B('2H')+'/'+B('2S').slice(1) : '&nbsp;';
+  const d2a = state.d2==='flan' ? B('2H')+'/'+B('2S').slice(1)+': spelen, 3: uitn.<br>2SA vraagt: '+B('3C').slice(1)+'/'+B('3D').slice(1)+' 3-krt, '+B('3H').slice(1)+' min, '+B('3S').slice(1)+' max' : isMultiV(state.d2) ? B('2H')+': pas of corrigeer; 2SA: sterk' : state.d2==='zwak' ? 'Zelfde antwoorden als na '+B('2H')+'/'+B('2S').slice(1) : state.d2==='benji' ? B('2H')+': afwachtend<br>Positief: als na '+B('2C') : '&nbsp;';
   const w2 = '2SA vraagt: '+(state.w2==='ogust' ? 'Ogust' : state.w2==='kort' ? 'minimum, of korte kleur' : 'minimum, of bijkleur');
   const mj = on('acol2') ? ['Acol-twee: sterk, 6+ krt, forcing', '2SA: negatief (0–7)'] : on('muiderberg') ? [state.muidl==='55' ? 'Muiderberg: 5-krt + 5-krt laag, 6–10' : state.muidl==='54' ? 'Muiderberg: 5-krt + 4+ lage kleur, 6–10' : 'Muiderberg 6–10: 5-4, kwetsbaar 5-5', '2SA vraagt: '+(state.muid==='lengte' ? 'vier- of vijfkaart' : 'minimum of maximum')]
            : isMultiV(state.d2) ? ['Via Multi '+B('2D'), 'Na X: '+({sys:'alles blijft', pc:'pas = geen voork., XX sterk', xx:'XX = geen voork., pas = spelen'})[muxV()]]
@@ -14944,7 +14948,6 @@ function cardSheetHTML0(flat){
   tus.push(['Nieuwe kleur 2-niveau na hun volgbod', '5-krt, 11+'+(on('negatief') ? '; zwakker: negatief doublet' : '')]);
   if(on('wet')) tus.push(['Verhogen', 'Volgens de Wet van de troeven']);
   if(on('steun')) tus.push(['Steun na hun volgbod', 'Sprong: storend. Hun kleur: steun, 10+']);
-  tus.push(['&nbsp;', '']);
   let p3 = '<h4>Openingen en antwoorden</h4>'+tbl(o3)+'<h4>Na tussenbieden van de tegenpartij</h4>'+tbl(tus);
   // vlak 4 (rechtsonder): tegenbieden, slem, overig
   const vb = [];
@@ -14959,7 +14962,6 @@ function cardSheetHTML0(flat){
   const t1 = on('dont') ? 'DONT' : on('landy') ? 'Landy' : on('mlandy') ? 'Multi-Landy' : on('cappelletti') ? 'Cappelletti' : '';
   if(t1) vb.push(['Tegen hun 1SA', t1]);
   if(on('tegenmulti')) vb.push(['Tegen hun Multi 2♦\uFE0E', state.tmv==='bergen' ? 'Bergen: 2♥\uFE0E kort in ♥\uFE0E · doublet kort in ♠\uFE0E of 18+ · 2♠\uFE0E beide lage · 2SA 16–18' : 'Doublet: 13–15 evenwichtig of 19+ · 2♥\uFE0E/♠\uFE0E: goede 5-krt, 12–15 · 2SA: 16–18']);
-  vb.push(['&nbsp;', '']);
   const sl = [];
   { const B = bidHTML, c = x => B(x).slice(1), s1430 = state.rkc!=='3014';      // v468: met de antwoorden erbij
     if(on('rkcb')){
@@ -14977,15 +14979,13 @@ function cardSheetHTML0(flat){
   if(on('gerber')) sl.push(['4♣︎ na 1SA of 2SA', 'Gerber: azen 0/4, 1, 2, 3; 5♣︎ vraagt heren']);
   if(on('gsf')) sl.push(['5SA (zonder 4SA)', 'Grand Slam Force: 7 in troef met 2 van A-H-V, anders 6']);
   if(on('exclusion')) sl.push(['Sprong naar 5 in een kleur', 'Exclusion: renonce, vraagt sleutelkaarten zonder die aas · '+(EXR()==='stap' ? 'stappen 0 · 1 · 2 · 3 · 4' : EXR()==='1430' ? 'stappen 1/4 · 0/3 · 2 zonder V · 2 met V' : 'stappen 0/3 · 1/4 · 2 zonder V · 2 met V')]);
-  sl.push(['&nbsp;', '']);
   const ov = [];
   if(on('drury')) ov.push(['Drury (gepaste hand)', '2♣\uFE0E: steun, 10–11 · openaar: '+(state.drury==='klassiek' ? '2♦\uFE0E = licht' : 'kleur herhalen = licht')]);
   if(on('checkback')) ov.push([cbV()==='twee' ? 'Two-way Checkback' : 'Checkback Stayman', cbV()==='twee' ? 'Na de 1SA-herbieding: 2♣\uFE0E → 2♦\uFE0E (zwak of uitnodigend) · 2♦\uFE0E = mancheforcing' : 'Na de 1SA-herbieding']);
   if(on('nmf')) ov.push(['New Minor Forcing', 'Na de 1SA-herbieding']);
   if(on('vierde')) ov.push(['Vierde kleur', (state.fkf==='gf' ? 'Mancheforcing' : 'Forcing vanaf een uitnodiging')+' · openaar: driekaart steun, anders SA met dekking, anders eigen kleur']);
   if(on('reverse')) ov.push(['Reverse', '16+, forcing · antwoord: eigen kleur, 2SA of voorkeur = zwak (6–8), de rest mancheforcing']);
-  ov.push(['&nbsp;', '']); ov.push(['&nbsp;', '']);
-  let p4 = '<h4>Volgbiedingen</h4>'+tbl(vb)+'<h4>Slemconventies</h4>'+tbl(sl)+'<h4>Overige conventies</h4>'+tbl(ov);
+  let p4 = (vb.length ? '<h4>Volgbiedingen</h4>'+tbl(vb) : '')+(sl.length ? '<h4>Slemconventies</h4>'+tbl(sl) : '')+(ov.length ? '<h4>Overige conventies</h4>'+tbl(ov) : '');
   // Op het A4: linksboven pagina 1, rechtsboven pagina 4, linksonder pagina 3, rechtsonder pagina 2. De onderste twee staan ondersteboven.
   const pg = n => '<span class="skpg">'+n+'</span>';
   if(flat) return '<div class="skpn">'+p2+pg(1)+'</div><div class="skpn">'+p3+pg(2)+'</div><div class="skpn">'+p4+pg(3)+'</div><div class="skpn">'+p1+pg(4)+'</div>';      // overzicht: rechtop, in leesvolgorde
@@ -15132,7 +15132,8 @@ function renderCardView(){
 function skFit(root){ try{ if(!root) return; const ps = [...root.querySelectorAll('.skpn')]; let zmin = 1;      // v469: overal dezelfde lettergrootte: het voller vak bepaalt de schaal voor alle vakken
   ps.forEach(el=>{ el.style.zoom = ''; let z = 1; while(el.scrollHeight>el.clientHeight+1 && z>.62){ z = Math.round((z-.04)*100)/100; el.style.zoom = z; } zmin = Math.min(zmin, z); });
   ps.forEach(el=>{ el.style.zoom = zmin<1 ? zmin : ''; }); }catch(e){} }
-addEventListener('beforeprint', ()=>{ try{ if(document.body.classList.contains('pr-card')) skFit($('printsheet')); }catch(e){} });
+function skFitPrint(){ const ps = $('printsheet'); if(!ps || ps.classList.contains('ovz')) return; ps.classList.add('skmeasure'); skFit(ps); ps.classList.remove('skmeasure'); }      // v502: meten in de maten van het papier
+addEventListener('beforeprint', ()=>{ try{ if(document.body.classList.contains('pr-card')) skFitPrint(); }catch(e){} });
 $('infobody').addEventListener('click', e=>{
   const b = e.target.closest('#inforules');
   if(!b) return;
@@ -15164,6 +15165,7 @@ function cardPrint(){
   document.title = (cvMode==='boek' ? 'Handboek biedsysteem ' : cvMode==='plat' ? 'Overzicht biedsysteem ' : 'Systeemkaart ')+clean(sk.n1)+' en '+clean(sk.n2);
   document.body.classList.remove('pr-card','pr-book');
   document.body.classList.add(cvMode==='boek' ? 'pr-book' : 'pr-card');
+  if(cvMode==='kaart') skFitPrint();
   gcEvent(cvMode==='boek' ? 'print-handboek' : cvMode==='plat' ? 'print-overzicht' : 'print-kaart');
   window.print();
 }
