@@ -12,7 +12,10 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P824g45nCCfjLqREceZ · v490 · kaarten inprenten opbouwen (3, 5, 8, 13)
 -P829rG40KCU8p1IQmlu · v492 · meerdere vragen over dezelfde hand
 -P82BCO9wDjnBG9rq5du · v492 · na een rondje uitdaging: nog een rondje of terug
-
-## Wacht op de schermafbeelding (niet zelf oplossen zonder overleg)
--P81rJwDiM-JYSu3YBje · tafel te klein na een tip en volgend spel
--P81rubGbdl0Z40kZDzU · grijze blokken bij Challenge jezelf; Kies een uitdaging voegt weinig toe
+-P81rJwDiM-JYSu3YBje · v497 · tafel te klein (tafel opnieuw passen na toetsenbord/venster; 700–800 px hoge telefoons groter)
+-P81rubGbdl0Z40kZDzU · v497 · geen grijze blokken in donker; Kies een uitdaging alleen nog in Mijn voortgang
+-P82IgBKcTCl8xFEAMhC · v497 · biedkaartjes groter op 700–800 px hoge telefoons
+-P82SnSc3miswqapbAIW · v497 · na Probleem van de dag terug naar het hoofdscherm (v498: je oefening van daarvoor staat weer klaar)
+-P87CRoz2N68r4h_yBWh · v497 · kaart op tafel groter op 700–800 px hoge telefoons
+-P87EGZMeEhOsQQhy0Bm · v497 · Exclusion: ook harten als troef, andere wegen in de theorie
+-P89V8XioP6IN7bM_cgZ · v498 · terugkijken: Laat zien waarom (twee lijnen met open kaarten, slag waarin het verschil ontstaat)
