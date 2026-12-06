@@ -22,3 +22,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8A8jhCqEdNcMCs4bER · v501 · Checkback-vraag: 1♣–1♠–1SA, vraagt naar drie schoppen of vier harten
 -P8AAFUijLW5lsveJq15 · v501 · controles-vraag duidelijker: alleen een aas, of ook een heer
 -P8AEeNS4kFWs_eFKPeT · v501 · responsief-doublet-vraag: wie opent, wie doubleert, wie steunt
+-P8AMT1qG4CL36G6NYsI · v502 · uitleg (i) bij de sterktes: kracht van de 2SA-opening en Benjamin
