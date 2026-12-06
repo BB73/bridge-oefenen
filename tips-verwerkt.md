@@ -33,3 +33,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8CP0JYHls0vNEFEA7X · v510 · "Zelf een heel spel spelen" heet "Heel spel spelen"
 -P8CQF-TmWvAPRMEoVZ7 · v510 · donkere modus: tekstvlakken bij Hele spellen leesbaar
 -P8CRe-DaYONMSm9WVkY · v510 · RKC-herenvraag: per keuze welke antwoorden erbij horen
+-P8CWphDVH2KVl1krSNA · v511 · donkere modus: ook de balken en plus/min-getallen bij Hele spellen leesbaar
