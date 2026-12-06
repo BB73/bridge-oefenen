@@ -2652,7 +2652,7 @@ button.msn{cursor:pointer} .msn.top{border:2px solid var(--felt);background:colo
         <li>Een nieuwe kleur op 2-niveau: pas vanaf 11 punten. Voor 2<span class="H">♥︎</span> na 1<span class="S">♠︎</span> heb je een vijfkaart nodig.</li>
         <li>1SA: 6–10 punten, als je niet kunt steunen en geen kleur op 1-niveau kunt bieden. Dat doe je ook met een onevenwichtige hand.</li>
         <li>Partners lage kleur steunen: alleen zonder vierkaart hoog en met vijf kaarten mee, want partner kan er maar drie hebben. Met 6–9 punten naar 2, met 10–12 punten naar 3.</li>
-        <li>Sprong in een nieuwe kleur: 16 of meer punten met een goede vijfkaart of langer (twee van de drie tophonneurs). Mancheforcing, met sleminteresse. Spelen jullie de zwakke sprong (systeemkaart, veel gespeeld bij 2 over 1), dan is de sprong juist zwak: een goede zeskaart en 3–6 punten, om te spelen. Met een sterke hand bied je dan eerst gewoon een nieuwe kleur.</li>
+        <li>Sprong in een nieuwe kleur: 16 of meer punten met een goede vijfkaart of langer (twee van de drie tophonneurs). Mancheforcing, met sleminteresse. Spelen jullie de zwakke sprong (systeemkaart, veel gespeeld bij 2 over 1), dan is de sprong juist zwak: een goede zeskaart en 3–6 punten, om te spelen. Met een sterke hand bied je dan eerst gewoon een nieuwe kleur. Er is ook een variant waarin je alleen met een zevenkaart zwak springt, direct naar 3-niveau; een zeskaart met 0–5 punten past dan.</li>
         <li>16 of meer punten zonder goede eigen kleur: bied gewoon een nieuwe kleur zo laag mogelijk. Die is forcing; daarna bied je door tot minstens de manche.</li>
         <li>Partner opent 1<span class="C">♣︎</span> of 1<span class="D">♦︎</span> en jij hebt een evenwichtige hand zonder vierkaart hoog en zonder vijfkaart steun: 1SA met 6–10 punten, 2SA met 11–12 (uitnodigend) en 3SA met 13–15. Na 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> bied je met 11 of meer punten eerst een eigen kleur; staat Jacoby 2SA op je kaart, dan is 2SA daar een sterke steun.</li>
       </ul>
@@ -4916,6 +4916,11 @@ function explainR(q){
 function distPts(h){ return h.len.reduce((a,n)=>a+(n===0 ? 3 : n===1 ? 2 : n===2 ? 1 : 0), 0); }
 function respAction(h, open){
   const os = open[1], oi = SI[os], p = h.hcp, [S,H,D,C] = h.len;
+  if(state.jsr==='zwak7' && p>=3 && p<=6 && h.len[oi]<=2){      // v504: zwak met een zevenkaart: sprong naar 3-niveau (een zeskaart met 0–5 punten past)
+    const sev = [0,1,2,3].filter(i=>i!==oi && h.len[i]===7 && h.suits[i].filter(r=>r>=11).length>=2);
+    if(sev.length===1){ const su = SUITS[sev[0]];
+      if(!(onCardK('splinter') && (open==='1H' && su==='S'))) return {bid:'3'+su, kind:'sprong', suit:su, n:7, dp:0, tp:p}; }
+  }
   if(p>19 || Math.max(...h.len)>6) return null;
   const fit = oi<=1 && h.len[oi]>=3 && h.len[oi]<=4, dp = fit ? distPts(h) : 0, tp = p+dp;      // met fit tellen distributiepunten mee
   const out = (bid, kind, suit) => ({bid, kind, suit, n: suit ? h.len[SI[suit]] : 0, dp, tp});
@@ -4943,7 +4948,7 @@ function respAction(h, open){
     if(os==='D' && C>=5) return {bid:'2C', suit:'C'};
     return null;
   };
-  if(p>=16 && state.jsr==='zwak'){ const n = natural(); return n ? out(n.bid, 'sterk', n.suit) : null; }      // v470: met de zwakke sprong bied je sterk eerst gewoon een kleur
+  if(p>=16 && (state.jsr==='zwak' || state.jsr==='zwak7')){ const n = natural(); return n ? out(n.bid, 'sterk', n.suit) : null; }      // v470: met de zwakke sprong bied je sterk eerst gewoon een kleur
   if(p>=16){                                   // sprong in een nieuwe kleur: sterk, met een goede eigen kleur
     const good = [0,1,2,3].filter(i=>i!==oi && h.len[i]>=5 && h.suits[i].filter(r=>r>=12).length>=2);
     if(good.length===0){ const n = natural(); return n ? out(n.bid, 'sterk', n.suit) : null; }
@@ -5028,7 +5033,8 @@ function explainB(q){
     case 'steun4': return 'Partner belooft vijf '+SNAME[os]+' en jij hebt er '+N[a.n]+': fit. Met '+tot+' (13–15) is er genoeg voor de manche: bied '+B(a.bid)+'.';
     case 'steunlaag2': return 'Je hebt geen vierkaart hoog, maar wel '+N[a.n]+' '+SNAME[os]+'. Met '+punten+' (6–9) steun je partners kleur naar 2-niveau: '+B(a.bid)+'. In een lage kleur heb je daar een vijfkaart voor nodig, want partner kan er maar drie hebben.';
     case 'steunlaag3': return 'Je hebt geen vierkaart hoog, maar wel '+N[a.n]+' '+SNAME[os]+'. Met '+punten+' (10–12) spring je in partners kleur naar 3-niveau: '+B(a.bid)+'. Dat is uitnodigend.';
-    case 'sprong': if(state.jsr==='zwak') return 'Je hebt maar '+punten+', maar een goede zeskaart '+SNAME[a.suit]+' en weinig '+SNAME[q.d.open ? q.d.open[1] : 'H']+'. Jullie spelen de zwakke sprong in een nieuwe kleur: '+B(a.bid)+'. Om te spelen, zoals een zwakke twee; partner past bijna altijd.';
+    case 'sprong': if(state.jsr==='zwak7') return 'Je hebt maar '+punten+', maar een goede zevenkaart '+SNAME[a.suit]+'. Jullie afspraak: met een zevenkaart en een zwakke hand spring je direct naar 3-niveau, '+B(a.bid)+'. Om te spelen, zoals een opening op 3-niveau; partner past bijna altijd. Met een zeskaart en 0–5 punten pas je.';
+      if(state.jsr==='zwak') return 'Je hebt maar '+punten+', maar een goede zeskaart '+SNAME[a.suit]+' en weinig '+SNAME[q.d.open ? q.d.open[1] : 'H']+'. Jullie spelen de zwakke sprong in een nieuwe kleur: '+B(a.bid)+'. Om te spelen, zoals een zwakke twee; partner past bijna altijd.';
       return 'Je hebt '+punten+' en een goede '+NK[a.n]+' '+SNAME[a.suit]+'. Met 16 of meer punten en een goede eigen kleur spring je in die kleur: '+B(a.bid)+'. Dat is mancheforcing en laat partner weten dat slem mogelijk is.';
     case 'een': {
       let t = 'Je hebt '+punten+' en een '+NK[a.n]+' '+SNAME[a.suit]+'. Die kun je op 1-niveau bieden, en dat mag al vanaf 6 punten: '+B(a.bid)+'.';
@@ -11293,8 +11299,11 @@ const WZ_Q = [
   {b:'antw', n:'Bergen-raises', k:'bergen', q:'Partner opent 1♥︎ en jij antwoordt 3♣︎. Wat belooft dat?', ex:['1H','pas','3C'], o:[
     {l:'Vier harten, 7–9 punten', s:'Bergen', set:d=>{ wzAdd(d,'bergen'); d.o.bergr = false; }, is:d=>wzHas(d,'bergen') && !d.o.bergr},
     {l:'Vier harten, 10–12 punten', s:'Reverse Bergen', set:d=>{ wzAdd(d,'bergen'); d.o.bergr = true; }, is:d=>wzHas(d,'bergen') && !!d.o.bergr},
-    {l:'Sterk, met klaveren', s:'Sprong in een nieuwe kleur: mancheforcing', set:d=>{ wzDel(d,'bergen'); d.o.jsr = 'sterk'; }, is:d=>!wzHas(d,'bergen') && d.o.jsr!=='zwak'},
-    {l:'Zwak, met klaveren (preëmptief)', s:'Zwakke sprong in een nieuwe kleur', set:d=>{ wzDel(d,'bergen'); d.o.jsr = 'zwak'; }, is:d=>!wzHas(d,'bergen') && d.o.jsr==='zwak'}]},
+    {l:'Sterk, met klaveren', s:'Sprong in een nieuwe kleur: mancheforcing', set:d=>{ wzDel(d,'bergen'); d.o.jsr = 'sterk'; }, is:d=>!wzHas(d,'bergen') && d.o.jsr!=='zwak' && d.o.jsr!=='zwak7'},
+    {l:'Zwak, met klaveren (preëmptief)', s:'Zwakke sprong in een nieuwe kleur', set:d=>{ wzDel(d,'bergen'); if(d.o.jsr!=='zwak7') d.o.jsr = 'zwak'; }, is:d=>!wzHas(d,'bergen') && (d.o.jsr==='zwak' || d.o.jsr==='zwak7')}]},
+  {b:'antw', n:'Zwakke sprong: lengte', k:null, q:'Jullie spelen de zwakke sprong in een nieuwe kleur. Wanneer spring je?', ex:['1C','pas','3H'], show:d=>!wzHas(d,'bergen') && (d.o.jsr==='zwak' || d.o.jsr==='zwak7'), o:[
+    {l:'Met een goede zeskaart, 3–6 punten', s:'Sprong naar 2 of 3, zoals een zwakke twee', set:d=>{ d.o.jsr = 'zwak'; }, is:d=>d.o.jsr==='zwak'},
+    {l:'Alleen met een zevenkaart, naar 3', s:'Een zeskaart met 0–5 punten past', set:d=>{ d.o.jsr = 'zwak7'; }, is:d=>d.o.jsr==='zwak7'}]},
   {b:'antw', n:'Inverted minors', k:'inverted', q:'Partner opent 1♦︎ en jij antwoordt 2♦︎. Hoe sterk ben je?', ex:['1D','pas','2D'], o:wzYN('inverted', 'Sterk, 10+ punten', 'Inverted minors', 'Zwak, 6–9 punten', 'Gewone steun')},
   {b:'antw', n:'Vierde kleur forcing', k:'vierde', q:'Wat betekent 2♦︎ in deze bieding?', ex:['1C','pas','1H','pas','1S','pas','2D'], o:wzYN('vierde', 'Forcing, geen belofte in ruiten', 'Vierde kleur forcing', 'Natuurlijk, met ruiten', '')},
   {b:'antw', n:'Vierde kleur: hoe lang', k:'vierde', q:'Hoe lang is de vierde kleur forcing?', ex:['1C','pas','1H','pas','1S','pas','2D'], show:d=>wzHas(d,'vierde'), o:[
@@ -14754,7 +14763,8 @@ const INFO = {
     ['Afgooien', 'Gemiddeld', 'Veel', 'Je eerste afgooier: aan/af, Romeins-Lavinthal of Italiaans.']]},
   'set:jsr':{t:'Sprong in een nieuwe kleur', w:'Partner opent 1 in een kleur en jij springt in een nieuwe kleur, zoals {1H} – {3C}. Wat belooft dat?', o:[
     ['Sterk', 'Basis', 'Veel', '16 of meer punten met een goede eigen kleur: mancheforcing, met sleminteresse.'],
-    ['Zwak (preëmptief)', 'Gemiddeld', 'Regelmatig', 'Een goede zeskaart en 3–6 punten: om te spelen, zoals een zwakke twee. Veel gespeeld bij 2 over 1. Met een sterke hand bied je dan eerst gewoon een nieuwe kleur.']]},
+    ['Zwak (preëmptief)', 'Gemiddeld', 'Regelmatig', 'Een goede zeskaart en 3–6 punten: om te spelen, zoals een zwakke twee. Veel gespeeld bij 2 over 1. Met een sterke hand bied je dan eerst gewoon een nieuwe kleur.'],
+    ['Zwak, met een zevenkaart naar 3', 'Gemiddeld', 'Weinig', 'Alleen met een zevenkaart (twee van A, H, V, B) en 3–6 punten spring je direct naar 3-niveau, zoals {1C} – {3H}. Met een zeskaart en 0–5 punten pas je; vanaf 6 punten bied je je kleur gewoon. Spelen jullie splinters, dan blijft {1H} – {3S} een splinter.']]},
   'set:stz':{t:'Zwak met Stayman', w:'Mag je met een heel zwakke hand (0–7 punten) toch {2C} bieden?', o:[
     ['Nee', 'Basis', 'Veel', 'Stayman vanaf 8 punten. Alleen met 0–5 punten en 5-4 in de hoge kleuren bied je zwak {2C}.'],
     ['Garbage', 'Basis', 'Veel', 'Ook met 4-4-4-1 of 4-4-5-0, kort in klaveren: {2C} en op elk antwoord pas je.'],
@@ -14932,7 +14942,7 @@ function cardSheetHTML0(flat){
     aM.push('Steun: 6–9 naar 2; 10–11 met 4-krt naar 3');
   }else aM.push('Steun: 6–9 naar 2, 10–12 naar 3, 13–15 naar 4');
   if(on('jac2n')) aM.push('2SA: Jacoby, 4-krt steun, mancheforcing');
-  aM.push('Sprong in een nieuwe kleur: '+(state.jsr==='zwak' ? 'zwak, 6-krt, 3–6 pnt' : 'sterk, 16+, mancheforcing'));
+  aM.push('Sprong in een nieuwe kleur: '+(state.jsr==='zwak' ? 'zwak, 6-krt, 3–6 pnt' : state.jsr==='zwak7' ? 'zwak, 7-krt naar 3-niv., 3–6 pnt; 6-krt met 0–5 pnt: pas' : 'sterk, 16+, mancheforcing'));
   if(on('splinter')) aM.push('Dubbele sprong: splinter');
   aM.push(t21 ? '2 over 1: mancheforcing; openaar: nieuwe kleur op 3-niv. = 4-krt, geen extra' : 'Nieuwe kleur op 2-niveau: 11+ pnt');
   aM.push(t21 ? '1SA: 6–11 pnt, '+(state.t1n==='semi' ? 'semi-forcing' : 'forcing') : '1SA: 6–10 pnt');
