@@ -15381,7 +15381,7 @@ function dbMoves(){ const p = pg(), dk = p.dk || {}, out = [];
   return out; }
 function dbTrend(phone){ const M = dbMoves(), n = phone || innerHeight<760 ? 3 : 4;
   const row = (x, up) => '<button class="swr tr" data-res="'+x.k+'"><span class="swn">'+pgName(x.k)+'<small>van '+dbPc(x.was)+' naar '+dbPc(x.now)+x.lab+'</small></span>'+dbSpark(x.a, up ? '#2E9E5B' : '#C62828')+'<b class="'+(up ? 'up' : 'dn')+'">'+(up ? '+' : '−')+Math.round(Math.abs(x.d)*100)+'</b></button>';
-  const ups = M.filter(x=>x.d>=.05).sort((a,b)=>b.d-a.d).slice(0, n), dns = M.filter(x=>x.d<=-.05).sort((a,b)=>a.d-b.d).slice(0, phone ? 2 : n);      // op de telefoon: meer stijgers dan dalers
+  const ups = M.filter(x=>x.d>=.05).sort((a,b)=>b.d-a.d).slice(0, n), dns = M.filter(x=>x.d<=-.05).sort((a,b)=>a.d-b.d).slice(0, phone ? (innerHeight<700 ? 1 : 2) : n);      // op de telefoon: meer stijgers dan dalers; v497: op een klein scherm (360×640) één, sinds het bridgecijfer erboven staat
   if(!M.length) return '<p class="mut swempty">Oefen een onderdeel minstens 20 keer, of een paar dagen achter elkaar: dan zie je hier wat er beter en slechter gaat.</p>';
   return '<div class="swcols"><div class="swbox"><h4 class="up">Grootste stijgers</h4>'+(ups.map(x=>row(x, true)).join('') || '<p class="mut">Nog geen duidelijke stijgers. Blijf oefenen!</p>')+'</div>'
     + '<div class="swbox"><h4 class="dn">Gezakt</h4>'+(dns.map(x=>row(x, false)).join('') || '<p class="mut">Niets gezakt. Mooi!</p>')+'</div></div><p class="swtip">Tik op een regel om meteen te oefenen.</p>'; }
