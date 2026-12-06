@@ -30,3 +30,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8C7wouDCLAceWe48gR · v507 · Mijn voortgang als Performance op Home; Challenge jezelf heet Overig
 -P8CHBvgmUAY7KYLQ53W · v508 · Mijn voortgang: onder de 24 spellen de echte IMP-som, niet opgeschaald naar 24
 -P8CF9HU8ILeIs3YrlXk · v509 · hele spellen samengevoegd: heel spel start meteen, alleen bieden onder Bieden oefenen, leider/tegenspel onder Spelen oefenen
+-P8CP0JYHls0vNEFEA7X · v510 · "Zelf een heel spel spelen" heet "Heel spel spelen"
+-P8CQF-TmWvAPRMEoVZ7 · v510 · donkere modus: tekstvlakken bij Hele spellen leesbaar
+-P8CRe-DaYONMSm9WVkY · v510 · RKC-herenvraag: per keuze welke antwoorden erbij horen
