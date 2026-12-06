@@ -29,3 +29,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8C4qz4DasqGL6CJgKB · v507 · volgorde onder Spelen: samen, heel spel, bieden oefenen, spelen oefenen
 -P8C7wouDCLAceWe48gR · v507 · Mijn voortgang als Performance op Home; Challenge jezelf heet Overig
 -P8CHBvgmUAY7KYLQ53W · v508 · Mijn voortgang: onder de 24 spellen de echte IMP-som, niet opgeschaald naar 24
+-P8CF9HU8ILeIs3YrlXk · v509 · hele spellen samengevoegd: heel spel start meteen, alleen bieden onder Bieden oefenen, leider/tegenspel onder Spelen oefenen

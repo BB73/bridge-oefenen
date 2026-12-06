@@ -12293,7 +12293,7 @@ function renderModes(){
   else if(T==='test'){ cr.push(['Overig', 1]); if(mode) cr.push([mode==='toets' ? 'Test je systeemkaart' : mode==='fris' ? 'Opfrisser butler of paren' : 'Leerpad basisregels', 2]); if(mode==='fris' && nav[2]) cr.push([nav[2]==='butler' ? 'Butler' : 'Paren', 3]); }
   else if(T==='bieden' && cardMode){ cr.push(['Mijn systeemkaart', 'k']); cr.push(['Eigen specifieke systeemkaart', 'e']); cr.push(['Bieden', 2]); }
   else if(T==='doel') cr.push([BSNAME, 1]);
-  else if(T==='heel'){ cr.push([BSNAME, 'o']); cr.push(['Zelf een heel spel spelen', 1]); if(nav[1]==='opp'){ cr.push(['Systeemkaart tegenstanders', 2]); if(PRESET_GROUPS[nav[2]]) cr.push([PRESET_GROUPS[nav[2]].name, 3]); } }
+  else if(T==='heel'){ cr.push([BSNAME, 'o']); cr.push(['Tegenstanders', 1]); if(nav[1]==='opp'){ cr.push(['Systeemkaart tegenstanders', 2]); if(PRESET_GROUPS[nav[2]]) cr.push([PRESET_GROUPS[nav[2]].name, 3]); } }
   else if(T==='regels') cr.push(['De afspraken', 1]);
   else if(T){ cr.push([BSNAME, 'o']); cr.push([(T==='bieden' ? 'Bieden oefenen' : 'Spelen oefenen')+(learnPage ? ': leerpad' : ''), 2]); }
   if(cat) cr.push([cat.name, visSubs.length>1 ? 3 : 4]);
@@ -12329,7 +12329,7 @@ function renderModes(){
         + '<button class="homebtn has" data-go="spelen" data-ic="🃏"><b>Spelen oefenen</b><small>Leerpad: stap '+(state.learn.step.spelen+1)+' van '+LEARN.spelen.length+'</small></button>'+clubHomeBtn()+'</div>'
       : '<div class="homebtns">'
         + (FB_CONFIG || /samentest/.test(location.search) ? '<button class="homebtn" data-samen="1" data-ic="👥"><b>Samen met je partner</b><small>Ieder op je eigen telefoon, met chat</small></button>' : '')
-        + '<button class="homebtn'+(state.conv==='spel' ? ' has' : '')+'" data-go="heel" data-ic="♠️"><b>Zelf een heel spel spelen</b><small>Tegen de computer</small></button>'
+        + '<button class="homebtn'+(state.conv==='spel' ? ' has' : '')+'" data-go="heel" data-heel="beide" data-ic="♠️"><b>Zelf een heel spel spelen</b><small>Bieden en daarna spelen, tegen de computer</small></button>'
         + '<button class="homebtn'+(nPrB ? ' has' : '')+'" data-go="bieden" data-ic="🗣️"><b>Bieden oefenen</b><small>'+(nPrB ? '✓ je oefent nu '+nPrB+(nPrB===1 ? ' onderdeel' : ' onderdelen') : 'Wat op je systeemkaart staat')+'</small></button>'
         + '<button class="homebtn'+(nPrS ? ' has' : '')+'" data-go="spelen" data-ic="🃏"><b>Spelen oefenen</b><small>'+(nPrS ? '✓ je oefent nu '+nPrS+(nPrS===1 ? ' onderdeel' : ' onderdelen') : 'Afspelen en tegenspel')+'</small></button>'
         + clubHomeBtn()+'</div>';
@@ -12340,11 +12340,8 @@ function renderModes(){
   }else if(T==='heel'){
     const cur = state.conv==='spel' ? (state.gonlybid ? 'bied' : state.gbid==='ja' ? 'beide' : state.grole==='tegen' ? 'tegen' : 'leider') : null;
     const row = (k, a, b) => '<button class="navrow'+(cur===k ? ' has' : '')+'" data-heel="'+k+'" data-ic="'+({beide:'🤝', bied:'🗣️', leider:'👑', tegen:'🛡️'}[k]||'')+'"><span>'+a+'</span><small>'+b+'</small></button>';
-    pg = '<p class="hint">Je speelt alleen, tegen de computer. Je partner biedt en speelt volgens je systeemkaart.</p>'
-       + row('beide', 'Bieden en daarna spelen', 'Pas na de bieding weet je of jullie het spel spelen of verdedigen')
-       + row('bied', 'Alleen bieden', 'Je biedt met de computer als partner; daarna zie je wat er met open kaarten in zat')
-       + row('leider', 'Alleen spelen als leider', 'Het contract ligt al vast; jij speelt het af')
-       + row('tegen', 'Alleen tegenspelen', 'Het contract ligt al vast; jij verdedigt samen met de computer')
+    pg = '<p class="hint">Je partner biedt en speelt volgens je systeemkaart. Welke kaart spelen de tegenstanders?</p>'
+       + row('beide', 'Bieden en daarna spelen', 'Een heel spel tegen de computer')
        + '<label class="oppline"><input type="checkbox" id="oppsame"'+(oppSysOf() ? '' : ' checked')+'> Tegenstanders spelen dezelfde systeemkaart</label>'
        + (oppSysOf() ? '<button class="navrow has" data-oppgo="1" data-ic="🆚"><span>Systeemkaart tegenstanders</span><small>'+oppName()+'</small></button>' : '');
   }else if(T==='test' && !mode){
@@ -12448,9 +12445,12 @@ function renderModes(){
                  + (lock ? '' : '<div class="lbtns"><button class="lbtn" data-ltheory="'+i+'">Uitleg lezen</button><button class="lbtn go" data-lstart="'+i+'">'+(done ? 'Herhalen' : 'Oefenen')+'</button></div>')+'</div>'; })()
        + '<div class="navtools">'+(cur<total-1 ? '<button class="navclear all" data-lskip="1">Deze stap overslaan</button>' : '')+'<button class="navclear all" data-lfree="1">Zelf kiezen wat ik oefen</button><button class="navclear" data-lreset="1">Dit leerpad opnieuw beginnen</button></div>';
   }else if(!cat){
+    const hcur = state.conv==='spel' ? (state.gonlybid ? 'bied' : state.gbid==='ja' ? 'beide' : state.grole==='tegen' ? 'tegen' : 'leider') : null;
+    const hrow = (k, a, b2) => '<button class="navrow'+(hcur===k ? ' has' : '')+'" data-heel="'+k+'" data-ic="'+({bied:'🗣️', leider:'👑', tegen:'🛡️'}[k]||'')+'"><span>'+a+'</span><small>'+b2+'</small></button>';      // v509 (tip): hele spellen bij het onderwerp
     pg = cats.map(c=>{ const v = [...new Set(vis(CONV_GROUPS[c.id]))]; return (v.length===1 && !(cardMode && c.id==='convsB1')) ? convRow(v[0]) : navRow('data-cat="'+c.id+'"', c.name, CONV_GROUPS[c.id], (!cardMode && !v.length) ? 'Niet op je systeemkaart' : null); }).join('')
+       + (T==='spelen' && !cardMode ? hrow('leider', 'Hele spellen als leider', 'Contract ligt vast, jij speelt af') + hrow('tegen', 'Hele spellen als tegenspeler', 'Contract ligt vast, jij verdedigt') : '')
        + tools(allOf(T), T==='spelen' ? 'bij spelen' : cardMode ? '' : 'bij bieden', T==='spelen').replace('Alles  van','Alles van');
-    if(T==='bieden' && !cardMode) pg += '<div class="navtools"><button class="navclear all" data-allcard="1">Mijn hele systeemkaart oefenen</button></div>';
+    if(T==='bieden' && !cardMode) pg += '<div class="navtools"><button class="navclear all" data-allcard="1">Mijn hele systeemkaart oefenen</button><button class="navclear all'+(hcur==='bied' ? ' has' : '')+'" data-heel="bied">Hele spellen: alleen bieden</button></div>';
     if(T==='spelen' && extra.length) pg += '<p class="hint">Komt nu vaker aan bod: '+extra.map(k=>CONVS[k]).join(', ')+'.</p>';
   }else if(!sub){
     pg = subsOf.map((s,i)=>{ const v = vis(subKeys(s)); return setPage(cat.id, i) ? navRow('data-subi="'+i+'"', s[0], subKeys(s)) : !v.length ? '' : v.length===1 ? convRow(v[0]) : navRow('data-subi="'+i+'"', s[0], subKeys(s)); }).join('') + tools(CONV_GROUPS[cat.id], 'in deze rubriek', T==='spelen');
