@@ -18,6 +18,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P82SnSc3miswqapbAIW · v497 · na Probleem van de dag terug naar het hoofdscherm (v498: je oefening van daarvoor staat weer klaar)
 -P87CRoz2N68r4h_yBWh · v497 · kaart op tafel groter op 700–800 px hoge telefoons
 -P87EGZMeEhOsQQhy0Bm · v497 · Exclusion: ook harten als troef, andere wegen in de theorie
-
-## Wacht op een keuze van Bas
--P89V8XioP6IN7bM_cgZ · terugkijken: laat zien waarom een kaart een slag kost (mock-up gemaakt)
+-P89V8XioP6IN7bM_cgZ · v498 · terugkijken: Laat zien waarom (twee lijnen met open kaarten, slag waarin het verschil ontstaat)
