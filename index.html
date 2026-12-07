@@ -15095,7 +15095,9 @@ function cardSheetHTML0(flat){
   if(on('twalsh')) a1.push('Transfer Walsh: '+B('1D')+' = '+s1('1H')+', '+B('1H')+' = '+s1('1S')+', '+B('1S')+' = geen hoge kleur');
   if(!on('twalsh')) a1.push('1SA: 6–10 pnt, geen vierkaart hoog');
   if(on('inverted')) a1.push('Inverted minors');
-  a1.push(on('twee1') ? B('1D')+' – '+B('2C')+': '+(state.t1d==='tien' ? '10+ pnt, niet mancheforcing' : 'mancheforcing') : 'Nieuwe kleur op 2-niveau: 11+ pnt');
+  // v518 (Bas): 1♦ – 2♣ hoort bij de 1♦-opening, niet bij 1♣
+  const d1x = on('twee1') ? B('1D')+' – '+B('2C')+': '+(state.t1d==='tien' ? '10+ pnt, niet mancheforcing' : 'mancheforcing') : '';
+  if(!on('twee1')) a1.push('Nieuwe kleur op 2-niveau: 11+ pnt');
   const aM = [], t21 = on('twee1'), berg = on('bergen');
   if(berg){
     aM.push('Steun: 6–9 naar 2 (3-krt)');
@@ -15127,7 +15129,7 @@ function cardSheetHTML0(flat){
     + '<p class="skbs">Basissysteem: '+(five ? '5-kaart hoog' : '4-kaart hoog')+(on('twee1') ? ' &amp; 2/1 MF' : '')+' · <b>!</b> = kunstmatig</p>'
     + '<h4>Openingen en antwoorden</h4>'+tbl([
         [B('1C')+': 12–21, '+cl+'-krt'+(state.m44!=='ruiten' ? '<br>ook met 4-4 lage' : ''), a1.join('<br>')],
-        [B('1D')+': 12–21, '+dl+'-krt'+(state.m44==='ruiten' ? '<br>ook met 4-4 lage' : ''), 'Zelfde antwoorden als na '+B('1C')],
+        [B('1D')+': 12–21, '+dl+'-krt'+(state.m44==='ruiten' ? '<br>ook met 4-4 lage' : ''), 'Zelfde antwoorden als na '+B('1C')+(d1x ? '<br>'+d1x : '')],
         [B('1H')+': 12–21, '+ml+'-krt', aM.join('<br>')],
         [B('1S')+': 12–21, '+ml+'-krt', 'Zelfde antwoorden als na '+B('1H')],
         ['1SA: 15–17'+(state.nt5 ? '<br>ook met 5-krt hoog' : '')+({strikt:'', '5422':'<br>ook 5-4-2-2', single:'<br>ook singleton plaatje', beide:'<br>ook 5-4-2-2, singl. plaatje'})[nt1sV()], aN.join('<br>') || '&nbsp;'],
