@@ -13035,7 +13035,8 @@ function clubSerNext(){
   if(CS.at<CS.list.length-1){ CS.at++; clubSerGo(); return; }
   CS = null; gRun++; BIDS = null; bidRender(); CV.i = null; CV.view = 'oefen'; clubOpen();
 }
-function clubData(){ return state.club && state.club.boards ? state.club : null; }
+// v525: oude open-kaartentabellen konden 13 slagen tonen als de rekenhulp faalde (null telde als 0); eenmalig opnieuw uitrekenen
+function clubData(){ const c = state.club && state.club.boards ? state.club : null; if(c && !c.ddv2){ Object.values(c.boards).forEach(b=>{ delete b.dd; }); c.ddv2 = 1; } return c; }
 function clubPairs(c){ const s = new Set(); Object.values(c.boards).forEach(b=>Object.values(b.res).forEach(rs=>rs.forEach(r=>{ s.add(r.nz); s.add(r.ow); }))); return [...s].sort((a,b)=>a.localeCompare(b, 'nl')); }
 function clubMine(b){ const me = state.clubMe; if(!me) return null; for(const L of Object.keys(b.res)){ const r = b.res[L].find(r=>r.nz===me || r.ow===me); if(r) return {r, L, nz: r.nz===me}; } return null; }
 const clubButler = c => !!c && (c.kind==='butler' || /butler/i.test(c.title||''));
@@ -13293,7 +13294,7 @@ function ddsMain(j){ return ddsLoad().then(()=>new Promise(ok=>setTimeout(()=>ok
 function ddsAsync(j){
   const w = ddsWorker();
   if(!w) return ddsMain(j);
-  return new Promise(ok=>{ const id = ++ddsWid; ddsWQ[id] = r => r===undefined ? ddsMain(j).then(ok) : ok(r); w.postMessage(Object.assign({id}, j)); });
+  return new Promise(ok=>{ const id = ++ddsWid; ddsWQ[id] = r => (r===undefined || r===null) ? ddsMain(j).then(ok, ()=>ok(null)) : ok(r); w.postMessage(Object.assign({id}, j)); });
 }
 const BG = {on:false, n:0, lastDraw:0, pend:new Set(), lanes:0};
 function clubBGNext(c){
@@ -13327,7 +13328,7 @@ function clubBG(){
     if(j.kind==='dd') job = {h:b.hands.map(h=>h.slice()), t:j.tr, l:(j.s+1)%4};
     else { const [tr, decl] = j.k.split('|').map(Number), leader = (decl+1)%4; job = {h:b.hands.map(h=>h.slice()), t:tr, l:leader, all:1, legal:b.hands[leader].slice()}; }
     ddsAsync(job).then(r=>{
-      if(j.kind==='dd'){ if(r>=0) b.dd[j.s][j.tr] = 13-r; else b.dd[j.s][j.tr] = -1; if([0,1,2,3].every(x=>[0,1,2,3,4].every(y=>b.dd[x][y]!=null))) b.dd.done = true; }
+      if(j.kind==='dd'){ if(typeof r==='number' && r>=0 && r<=13) b.dd[j.s][j.tr] = 13-r; else b.dd[j.s][j.tr] = -1; if([0,1,2,3].every(x=>[0,1,2,3,4].every(y=>b.dd[x][y]!=null))) b.dd.done = true; }
       else { const ok = r && job.legal.every(x=>r[x]>=0); if(ok) (b.leads = b.leads || {})[j.k] = Object.fromEntries(job.legal.map(x=>[x, r[x]])); else (b.leadFail = b.leadFail || {})[j.k] = 1; }
       BG.pend.delete(j.key);
       if(++BG.n%6===0) save();
@@ -16171,7 +16172,7 @@ async function glBid(B){ try{
   glPut({id, t:Date.now(), H:glHEnc(H), b, club:B.clubNr || undefined});
   await ddsLoad(); if(!window.DDS || !window.DDS.ok()) return;
   const dd = [[],[],[],[]];
-  for(let tr=0; tr<5; tr++) for(let s=0; s<4; s++){ dd[s][tr] = 13 - window.DDS.solve(H.map(x=>x.slice()), tr, (s+1)%4, []); await glPause(); }
+  for(let tr=0; tr<5; tr++) for(let s=0; s<4; s++){ { const v = window.DDS.solve(H.map(x=>x.slice()), tr, (s+1)%4, []); dd[s][tr] = typeof v==='number' && v>=0 ? 13-v : -1; } await glPause(); }
   const par = clubPar({dd, vul:B.vul, dealer:B.dealer}), pv = par.pass ? 0 : par.v;      // par.v: voor Noord-Zuid, dat zijn jullie
   const T = [0,1].map(side=>[0,1,2,3,4].map(tr=>Math.max(dd[side][tr], dd[side+2][tr])));
   const bestOf = side => { let m = 0; for(let tr=0; tr<5; tr++) for(let l=1; l<=T[side][tr]-6; l++) m = Math.max(m, bridgeScore(l, tr, 0, sideVul(B.vul, side), T[side][tr])); return m; };
@@ -19164,7 +19165,7 @@ function smHist(g){ if(!SM.tr || !g || g.phase!=='done') return; const R = g.res
 async function smParOf(g){
   try{ if(!ddsOK()) await ddsLoad(); }catch(e){ return null; } if(!ddsOK()) return null;
   const H = g.orig, dd = [[],[],[],[]], pause = () => new Promise(r=>setTimeout(r, 0));
-  for(let tr=0; tr<5; tr++) for(let k=0; k<4; k++){ dd[k][tr] = 13 - window.DDS.solve(H.map(x=>x.slice()), tr, (k+1)%4, []); await pause(); }
+  for(let tr=0; tr<5; tr++) for(let k=0; k<4; k++){ { const v = window.DDS.solve(H.map(x=>x.slice()), tr, (k+1)%4, []); dd[k][tr] = typeof v==='number' && v>=0 ? 13-v : -1; } await pause(); }
   const P = clubPar({dd, vul:g.vul, dealer:g.dealer}); return P.pass ? 0 : P.v; }
 function smStandHTML(){
   const rows = Object.values(SM.hist || {}).filter(r=>r && r.b).sort((a,b)=>a.b-b.b); if(!rows.length) return '<p class="hint">Nog geen spellen gespeeld.</p>';
