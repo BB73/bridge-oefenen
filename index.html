@@ -892,6 +892,15 @@ button.pc{cursor:pointer;border:2px solid var(--felt);transform:translateY(-4px)
 .sqd{position:absolute;z-index:1} .sqd.t{top:2.1rem;left:.5rem;right:.5rem;padding:.15rem;border-radius:8px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px #E0B84C} .sqd.t .prow{padding-top:2px} .sqd.t .pc{height:2.5rem;padding-top:.2rem}
 .sqd.l,.sqd.r{top:calc(33% + .9rem);background:rgba(255,255,255,.95);border:2px solid #C9A227;border-radius:7px;padding:.1rem .3rem;color:#14211C;font-size:.78rem;font-weight:800;max-width:30%} .sqd.l{left:.45rem} .sqd.r{right:.45rem}
 .sqd p{margin:0;font-size:.55rem;color:#7A5A00;letter-spacing:.04em;text-transform:uppercase} .pcol div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15} .pcol i{font-style:normal;margin-right:.15rem} .pcol .H{color:var(--kH)} .pcol .D{color:var(--kD)} .pcol .C{color:var(--kC)} .pcol .S{color:var(--kS)}
+.bsch{position:absolute;left:2.15rem;right:2.15rem;top:2.3rem;bottom:2.3rem;display:flex;align-items:center;justify-content:center;z-index:1;--fs:min(1.5rem, calc((var(--w) - 4.6rem) / (var(--r) + 1) * .74), calc((var(--w) - 4.3rem) / 10))}
+.bsch table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:center;font-size:var(--fs);color:#F2F7F4}
+.bsch th{font-size:.7em;font-weight:700;opacity:.8;padding:0 0 .15em}.bsch td{padding:.12em 0;line-height:1.15}
+.bsch .sbk{position:relative;display:inline-block;min-width:2.1em;padding:.04em .22em;border-radius:.28em;background:#fff;color:#14211C;font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.bsch .sbk .S{color:var(--kS)}.bsch .sbk .H{color:var(--kH)}.bsch .sbk .D{color:var(--kD)}.bsch .sbk .C{color:var(--kC)}
+.bsch .sbx{background:#C0392B;color:#fff}.bsch .sbq{background:#FFD54F}
+.bsch .sbp{color:#CFE3D8;font-size:.92em}
+.bsch .new{outline:2.5px solid #FFD54F;outline-offset:1px}.bsch .sbp.new{outline:0;color:#FFD54F;font-weight:800}
+.bsch .alc.mini{position:absolute;top:-.45em;right:-.45em;width:1.05em;height:1.05em;font-size:.55em;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#C0392B;color:#fff;font-style:normal;font-weight:800}
 .bst{position:absolute;display:flex;z-index:1} .bst.t{top:2.15rem;left:50%;transform:translateX(-50%)} .bst.b{bottom:2.15rem;left:50%;transform:translateX(-50%)} .bst.l,.bst.r{flex-direction:column;top:50%;transform:translateY(-50%)} .bst.l{left:25%} .bst.r{right:25%}
 .bc{font:inherit;font-weight:800;font-size:.85rem;width:2.4rem;height:1.65rem;border-radius:4px;background:#FFFFFF;color:#14211C;border:1px solid #8FA39A;box-shadow:0 1px 2px rgba(0,0,0,.35);display:inline-flex;align-items:flex-start;justify-content:center;padding:.15rem 0 0;cursor:pointer;flex-shrink:0;box-sizing:border-box}
 .bst.t .bc + .bc,.bst.b .bc + .bc{margin-left:-.75rem} .bst.l .bc + .bc,.bst.r .bc + .bc{margin-top:-.8rem}
@@ -14490,7 +14499,15 @@ function bidRender(){
     if(!B.done && turn===s && s===2) arr.push('<span class="bc ask">?</span>');
     const h = tblStack(pos, arr); return ctD && s%2===ctD.decl%2 ? h.replace('class="bst ', 'class="bst top ') : h; };
   const pl = s => ({vul:vulOf(s), g:s===B.dealer && !(ctD && s===ctD.decl), turn:!B.done && turn===s, c: ctD && s===ctD.decl ? ctrBadge(ctD.level+(ctD.trump===4 ? 'SA' : SUITS[ctD.trump]), ctD.dbl) : ''});
-  let html = '<div class="smsq sqb">'+tblPills({N:Object.assign({name:seatNm(0)}, pl(0)), O:Object.assign({name:seatNm(1)}, pl(1)), Z:Object.assign({name:seatNm(2)}, pl(2)), W:Object.assign({name:seatNm(3)}, pl(3))})+stk(0,'t')+stk(3,'l')+stk(1,'r')+stk(2,'b')+'</div>';
+  // v513 (tip): de bieding als schema midden op tafel (W N O Z), rechtop en leesbaar, in plaats van waaiers biedkaartjes per speler
+  const sch = () => { const cl = [], c0 = [3,0,1,2].indexOf(B.dealer);
+    for(let k=0;k<c0;k++) cl.push('<td></td>');
+    B.calls.forEach((b,i)=>{ if(i>=lim) return; const cur = stepping ? i===lim-1 : (!B.done && i===nC-1), al = AL.has(i) ? '<i class="alc vast mini" aria-label="Alert">A</i>' : '';
+      cl.push('<td>'+(b==='pas' ? '<span class="sbp'+(cur ? ' new' : '')+'">pas</span>' : '<span class="sbk'+(b==='X' || b==='XX' ? ' sbx' : '')+(cur ? ' new' : '')+'">'+(b==='X' || b==='XX' ? b : bidHTML(b))+al+'</span>')+'</td>'); });
+    if(!B.done) cl.push('<td>'+(turn===2 ? '<span class="sbk sbq">?</span>' : '<span class="sbp">…</span>')+'</td>');
+    const rows = []; for(let k=0;k<cl.length;k+=4) rows.push('<tr>'+cl.slice(k,k+4).join('')+'</tr>');
+    return '<div class="bsch" style="--r:'+Math.max(4, rows.length)+'"><table><tr>'+['W','N','O','Z'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.join('')+'</table></div>'; };
+  let html = '<div class="smsq sqb">'+tblPills({N:Object.assign({name:seatNm(0)}, pl(0)), O:Object.assign({name:seatNm(1)}, pl(1)), Z:Object.assign({name:seatNm(2)}, pl(2)), W:Object.assign({name:seatNm(3)}, pl(3))})+sch()+'</div>';
   // laatste uitleg van partner
   const explain = who => { const ni = B.calls.map((b,i)=>who.includes((B.dealer+i)%4) && b!=='pas' ? i : -1).filter(i=>i>=0).pop(); if(ni===undefined || !B.why[ni]) return ''; const sn = NM[(B.dealer+ni)%4]; return '<p class="abwhy">'+(who.length===1 ? 'Partner' : sn)+': '+bidHTML(B.calls[ni])+' – '+B.why[ni]+'.</p>'; };
   const pw = explain([0]) + explain([1,3]);

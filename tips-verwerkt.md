@@ -35,3 +35,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8CRe-DaYONMSm9WVkY · v510 · RKC-herenvraag: per keuze welke antwoorden erbij horen
 -P8CWphDVH2KVl1krSNA · v511 · donkere modus: ook de balken en plus/min-getallen bij Hele spellen leesbaar
 -P8Cos1_EzFsGfAyhQeg · v512 · na 1♣: partner biedt alleen eerst ruiten met langere ruiten én openingskracht, anders de hoge kleur
+-P8CjTpYqkCYTcTIEC6j · v513 · bieding op tafel als schema W N O Z, rechtop en groter
