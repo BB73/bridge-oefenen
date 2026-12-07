@@ -13682,11 +13682,16 @@ function brRespond(h, open){
     return {bid:'1N', why: t1 ? '1SA forcing: 6–11 punten zonder steun' : '6–10 punten zonder steun'};
   }
   // lage kleur geopend
-  if(L[1]>=4 || L[0]>=4){ const m = L[1]>=4 && L[0]>=4 ? (L[0]>L[1] ? 0 : 1) : L[1]>=4 ? 1 : 0;
-    // na 1♣ met ook (minstens) vier ruiten: ruiten eerst alleen als die langer is én je openingskracht hebt; anders eerst de hoge kleur
-    if(o==='1C' && L[2]>=4 && L[2]>L[m] && p>=12) return {bid:'1D', why:'ruiten is je langste kleur en je hebt openingskracht: die bied je eerst; je '+SNAME[SUITS[m]]+' kun je daarna nog bieden'};      // v512 (tip): anders altijd eerst de hoge kleur, ook met openingskracht
+  if(L[1]>=4 || L[0]>=4){ const m = L[1]>=4 && L[0]>=4 ? (L[0]>L[1] || (L[0]===L[1] && L[0]>=5) ? 0 : 1) : L[1]>=4 ? 1 : 0;      // twee vijfkaarten hoog: de hoogste; twee vierkaarten: de laagste
     const twee = L[1]===4 && L[0]===4 ? ' (met twee vierkaarten hoog bied je de laagste, harten)' : '';
-    return {bid:'1'+SUITS[m], why: o==='1C' && L[2]>=4 && p>=12 ? NKAART[L[m]]+' '+SNAME[SUITS[m]]+': je hoge kleur is minstens zo lang als je ruiten, dus die bied je eerst'+twee : o==='1C' && L[2]>=4 ? NKAART[L[m]]+' '+SNAME[SUITS[m]]+'. Met minder dan een opening sla je ruiten over: bied je eerst 1'+SYM.D+', dan raak je een fit in de hoge kleur kwijt als partner 1SA of 2'+SYM.C+' rebiedt'+twee : 'vierkaart '+SNAME[SUITS[m]]+twee}; }
+    // v512 (tip): na 1♣ met ook (minstens) vier ruiten. Zonder Walsh: langste kleur eerst; gelijk en vijfkaarten: de hoogste; gelijk en vierkaarten: de laagste (ruiten)
+    if(o==='1C' && L[2]>=4 && !onCardK('walsh')){
+      if(L[2]>L[m]) return {bid:'1D', why:'ruiten is je langste kleur: die bied je eerst; je '+SNAME[SUITS[m]]+' kun je daarna nog bieden'};
+      if(L[2]===L[m] && L[2]===4) return {bid:'1D', why:'met alleen vierkaarten bied je de laagste eerst: ruiten; je '+SNAME[SUITS[m]]+' kun je daarna nog bieden'};
+      return {bid:'1'+SUITS[m], why: L[2]===L[m] ? 'twee vijfkaarten: je biedt de hoogste eerst' : SNAME[SUITS[m]]+' is je langste kleur: die bied je eerst'}; }
+    // met Walsh: ruiten eerst alleen als die langer is én je openingskracht hebt; anders eerst de hoge kleur
+    if(o==='1C' && L[2]>=4 && L[2]>L[m] && p>=12) return {bid:'1D', why:'Walsh, maar ruiten is je langste kleur en je hebt openingskracht: die bied je eerst; je '+SNAME[SUITS[m]]+' kun je daarna nog bieden'};
+    return {bid:'1'+SUITS[m], why: o==='1C' && L[2]>=4 && p>=12 ? 'Walsh: je '+SNAME[SUITS[m]]+' is minstens zo lang als je ruiten, dus die bied je eerst'+twee : o==='1C' && L[2]>=4 ? 'Walsh: '+NKAART[L[m]]+' '+SNAME[SUITS[m]]+'. Met minder dan een opening sla je ruiten over: bied je eerst 1'+SYM.D+', dan raak je een fit in de hoge kleur kwijt als partner 1SA of 2'+SYM.C+' rebiedt'+twee : NKAART[L[m]]+' '+SNAME[SUITS[m]]+(L[0]===L[1] && L[0]>=5 ? ': met twee vijfkaarten bied je de hoogste' : twee)}; }
   if(o==='1C' && L[2]>=4) return {bid:'1D', why:'vier of meer ruiten'};
   { const up = [3,2].find(i=>i!==oi && brUpg(h, i) && bidRank('2'+SUITS[i])>bidRank(o)); if(BR.t1() && p>=10 && p<=11 && up!==undefined) return {bid:'2'+SUITS[up], why:'goede zeskaart en een korte kleur: opgewaardeerd tot mancheforcing'}; }
   if(bal || p<=10){ if(p<=10) return {bid:'1N', why:'6–10 punten'}; if(p<=12) return {bid:'2N', why:'11–12 punten'}; return {bid:'3N', why:'13–15 punten'}; }
@@ -14218,6 +14223,26 @@ function brConv(h, all, bids, calls, dealer){
     if((m = /^2:1N 3:pas 0:2C 1:pas 2:2D 3:pas 0:(2H|2S) 1:pas 2:(2S|2N|3H) 3:pas$/.exec(key))){ const ob = m[2];
       if(inv) return {bid:'pas', why:nm+': partner heeft een minimum; met een uitnodiging blijft het hierbij'};
       return ob==='2N' ? {bid:'3N', why:nm+': geen fit, wel manchekracht'} : {bid:'4'+ob[1], why:nm+': de fit is er en je hebt manchekracht'}; }
+  }
+  // --- v514 (tip): Niemeijer (Puppet Stayman) na 2SA. Vragen met een vier- of driekaart hoog: de openaar kan een vijfkaart hebben ---
+  if(onCardK('puppet2') && !onCardK('na2sa')){
+    const nm = 'Niemeijer', s4 = h.len[0]===4, h4 = h.len[1]===4;
+    if(key==='2:2N 3:pas' && p>=4 && h.len[0]<=4 && h.len[1]<=4 && (h.len[0]>=3 || h.len[1]>=3)) return {bid:'3C', why:nm+': met '+(s4 || h4 ? 'een vierkaart hoog' : 'een driekaart hoog')+' vraag je met 3♣ of partner een vijfkaart (of vierkaart) hoog heeft'};
+    if(key==='0:2N 1:pas 2:3C 3:pas'){ const f = [0,1].find(i=>h.len[i]>=5);
+      if(f!==undefined) return {bid:'3'+SUITS[f], why:nm+': een vijfkaart '+SNAME[SUITS[f]]};
+      return (s4 || h4) ? {bid:'3D', why:nm+': geen vijfkaart hoog, wel een vierkaart'} : {bid:'3N', why:nm+': geen vier- of vijfkaart hoog'}; }
+    if((m = /^2:2N 3:pas 0:3C 1:pas 2:(3[DHSN]) 3:pas$/.exec(key))){ const r = m[1];
+      if(r==='3N') return {bid:'pas', why:nm+': partner heeft geen hoge kleur; 3SA is het contract'};
+      if(r==='3D'){ if(s4 && h4) return {bid:'4D', why:nm+': beide vierkaarten hoog; partner kiest'};
+        if(s4) return {bid:'3H', why:nm+': je biedt de hoge kleur die je niet hebt; je hebt vier schoppen'};
+        if(h4) return {bid:'3S', why:nm+': je biedt de hoge kleur die je niet hebt; je hebt vier harten'};
+        return {bid:'3N', why:nm+': geen vierkaart hoog, dus geen fit'}; }
+      const Mj = r[1], k = h.len[SI[Mj]]; return k>=3 ? {bid:'4'+Mj, why:nm+': partners vijfkaart en jouw '+(k===3 ? 'driekaart' : 'steun')+': samen minstens acht troeven'} : {bid:'3N', why:nm+': partner heeft een vijfkaart '+SNAME[Mj]+', jij niet genoeg steun: 3SA'}; }
+    if((m = /^0:2N 1:pas 2:3C 3:pas 0:3D 1:pas 2:(3H|3S|4D|3N) 3:pas$/.exec(key))){ const pb = m[1];
+      if(pb==='3N') return {bid:'pas', why:'3SA is het contract'};
+      if(pb==='4D') return h.len[1]===4 ? {bid:'4H', why:nm+': partner heeft beide hoge kleuren; je kiest je vierkaart harten'} : {bid:'4S', why:nm+': partner heeft beide hoge kleuren; je kiest je vierkaart schoppen'};
+      const ti = pb==='3H' ? 0 : 1; return h.len[ti]===4 ? {bid:'4'+SUITS[ti], why:nm+': partner toont vier '+SNAME[SUITS[ti]]+'; een 4-4 fit'} : {bid:'3N', why:nm+': partner toont vier '+SNAME[SUITS[ti]]+'; geen fit'}; }
+    if(/^0:2N 1:pas 2:3C 3:pas 0:3[HS] 1:pas 2:(4[HS]|3N) 3:pas$/.test(key) || /^2:2N 3:pas 0:3C 1:pas 2:3D 3:pas 0:(3H|3S|4D) 1:pas 2:(4[HS]|3N) 3:pas$/.test(key)) return {bid:'pas', why:'het contract is gekozen'};
   }
   return null;
 }

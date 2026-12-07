@@ -34,5 +34,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8CQF-TmWvAPRMEoVZ7 · v510 · donkere modus: tekstvlakken bij Hele spellen leesbaar
 -P8CRe-DaYONMSm9WVkY · v510 · RKC-herenvraag: per keuze welke antwoorden erbij horen
 -P8CWphDVH2KVl1krSNA · v511 · donkere modus: ook de balken en plus/min-getallen bij Hele spellen leesbaar
--P8Cos1_EzFsGfAyhQeg · v512 · na 1♣: partner biedt alleen eerst ruiten met langere ruiten én openingskracht, anders de hoge kleur
+-P8Cos1_EzFsGfAyhQeg · v514 · na 1♣ (zonder Walsh): langste kleur eerst; twee vijfkaarten de hoogste; alleen vierkaarten de laagste (4♦4♥ → 1♦). Met Walsh eerst de hoge kleur
 -P8CjTpYqkCYTcTIEC6j · v513 · bieding op tafel als schema W N O Z, rechtop en groter
+-P8EA0KoQjS_i-HsOS3l · v514 · Heel spel: robot en advies kennen Niemeijer na 2SA; met een drie- of vierkaart hoog vraag je met 3♣ (5-3 fit)
