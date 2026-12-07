@@ -2741,7 +2741,7 @@ button.msn{cursor:pointer} .msn.top{border:2px solid var(--felt);background:colo
         <li>Niet kwetsbaar kost een downslag 50 punten, kwetsbaar 100; gedoubleerd loopt het veel harder op.</li>
         <li>Vuistregel van 2, 3 en 4: ben jij kwetsbaar en zij niet, bied dan hooguit twee slagen meer dan je zelf maakt. Bij gelijke kwetsbaarheid drie, en ben jij niet kwetsbaar en zij wel, dan vier.</li>
         <li>In de app is dat vertaald naar de kwaliteit van je kleur. Kwetsbaar heb je een goede kleur nodig: twee van de drie hoogste honneurs (aas, heer, vrouw), of drie van de hoogste vijf. Niet kwetsbaar is een kleur met een honneur genoeg.</li>
-        <li>Tweekleurenspelen (Upper cuebid en Unusual 2SA): niet kwetsbaar is in elke kleur twee van de vijf hoogste honneurs genoeg; kwetsbaar moeten beide kleuren goed zijn. Zijn ze dat niet, dan doe je een gewoon volgbod of pas je.</li>
+        <li>Tweekleurenspelen (Upper cuebid en Unusual 2SA): in elke kleur twee van de vijf hoogste honneurs, en genoeg punten in die twee kleuren: niet kwetsbaar tegen wel 6–11, gelijk 8–12, kwetsbaar tegen niet 10–13. Heb je er te weinig, dan doe je een gewoon volgbod of pas je.</li>
         <li>Uitnemen tegen hun manche: daar telt de kwetsbaarheid van beide partijen. Zie de wet van de troeven.</li>
         <li>Muiderberg: je kunt instellen dat je kwetsbaar minstens 5-5 nodig hebt en niet kwetsbaar 5-4 genoeg is.</li>
         <li>Voor gewone volgbiedingen en voor al het opbouwende bieden maakt kwetsbaarheid in de app geen verschil.</li>
@@ -2991,7 +2991,10 @@ button.msn{cursor:pointer} .msn.top{border:2px solid var(--felt);background:colo
         <li>De tegenpartij opent 1 in een kleur en jij hebt een tweekleurenspel, minstens 5-5.</li>
         <li>Upper cuebid: bied 2 in hun kleur. Dat toont de twee hoogste ongeboden kleuren.</li>
         <li>Unusual 2SA: toont de twee laagste ongeboden kleuren.</li>
-        <li>Let op de kwetsbaarheid. Niet kwetsbaar zijn in elke kleur twee van de vijf hoogste honneurs genoeg. Kwetsbaar moeten beide kleuren goed zijn: in elke kleur twee van de drie hoogste honneurs, of drie van de hoogste vijf. Zijn ze dat niet, dan doe je een gewoon volgbod of pas je.</li>
+        <li>In beide kleuren horen twee van de vijf hoogste honneurs. Partner moet straks kiezen, soms op 3-niveau met maar twee kaarten mee.</li>
+        <li>Tel je punten in je twee lange kleuren. Een aas in een korte kleur telt mee, een heer of vrouw daar niet: die werkt vaak niet. Niet kwetsbaar tegen wel heb je 6–11 nodig, bij gelijke kwetsbaarheid 8–12 en kwetsbaar tegen niet 10–13.</li>
+        <li>Met meer dan dat ben je te sterk: partner kan passen met niets. Begin dan met een doublet, of met je hoogste kleur en bied daarna de tweede.</li>
+        <li>In de uitpaspositie (1 in een kleur – pas – pas) heb je 11–15 punten in je lange kleuren.</li>
         <li>Voor de hoogste en de laagste ongeboden kleur samen is er geen bod: doe een gewoon volgbod in je hoogste kleur.</li>
         <li>Partner kiest zijn langste van de twee kleuren, zo laag mogelijk. Bij gelijke lengte het goedkoopste bod. Hij moet kiezen, ook met 0 punten.</li>
       </ul>
@@ -6393,17 +6396,18 @@ function newTSQ(mode, stepKey){
       if(kind==='rest' && os==='S') continue;
       const pr = pairs[kind];
       const learn = typeof state!=='undefined' && state.learn && state.learn.on;
-      const two = kind!=='rest', kwpas = two && !learn && rnd(4)===0;                 // kwetsbaar met kleuren die niet goed genoeg zijn
+      const two = kind!=='rest', kwpas = two && !learn && rnd(4)===0;                 // kwetsbaar met te weinig punten in de lange kleuren
       const kw = (learn || !two) ? null : kwpas ? true : rnd(2)===0;
       const ok2 = (h, i) => h.suits[i].filter(r=>r>=10).length>=2;                    // twee van de vijf hoogste honneurs
       const i0 = SI[pr[0]], i1 = SI[pr[1]], oneLvl = bidRank('1'+pr[0])>bidRank(open);
+      // v516: de punten tellen in de twee lange kleuren; een aas buiten telt mee, een heer of vrouw buiten niet
+      const lang = h => hcpOf(h.suits[i0]) + hcpOf(h.suits[i1]) + [0,1,2,3].filter(i=>i!==i0 && i!==i1 && h.suits[i].includes(14)).length*4;
       const me = drawHand(fullDeck(), h=>{
         if(!(h.len[i0]===5 && h.len[i1]===5 && h.hcp>=8 && h.hcp<=11)) return false;
         if(!two) return true;
         if(!ok2(h, i0) || !ok2(h, i1)) return false;
-        const good = goodSuit(h, i0) && goodSuit(h, i1);
-        if(kwpas) return !good && (oneLvl || h.hcp<=10);
-        return kw ? good : true;
+        if(kwpas) return lang(h)<10 && (oneLvl || h.hcp<=10);
+        return kw ? lang(h)>=10 : true;
       }, 200000);
       if(!me) continue;
       const o = drawHand(me.rest, h=>openingBid(h)===open, 4000);
@@ -6413,12 +6417,12 @@ function newTSQ(mode, stepKey){
       if(kwpas){
         const would = kind==='cue' ? '2'+os : '2N';
         answer = oneLvl ? '1'+pr[0] : 'pas';
-        why += 'Niet kwetsbaar zou je '+B(would)+' bieden. Maar jullie zijn kwetsbaar: partner moet straks kiezen, soms op 3-niveau met maar twee kaarten mee, en down gaan is dan duur. Daarvoor moeten beide kleuren goed zijn (in elke kleur twee van de drie hoogste honneurs, of drie van de hoogste vijf), en dat zijn ze niet. '+(oneLvl ? 'Doe een gewoon volgbod in je hoogste kleur: '+B(answer)+'.' : 'Voor een volgbod op 2-niveau heb je 11 punten nodig. Pas.');
+        why += 'Niet kwetsbaar zou je '+B(would)+' bieden. Maar jullie zijn kwetsbaar: partner moet straks kiezen, soms op 3-niveau met maar twee kaarten mee, en down gaan is dan duur. Kwetsbaar heb je daarom 10 punten in je twee lange kleuren nodig, en je hebt er '+lang(me.h)+'. Punten in je korte kleuren tellen niet mee (een aas wel). '+(oneLvl ? 'Doe een gewoon volgbod in je hoogste kleur: '+B(answer)+'.' : 'Voor een volgbod op 2-niveau heb je 11 punten nodig. Pas.');
         const qk = mkQ(conv, 1, {why, kind:'kwpas', prompt:'Oost opent '+B(open)+'. Let op de kwetsbaarheid. Wat doe je?'}, me.h, partner, answer, 'dbl', open, {start:2, calls:[open]});
         qk.vul = {we:true, they:rnd(2)===0};
         return qk;
       }
-      const kwNote = kw===null ? '' : kw ? ' Jullie zijn kwetsbaar, maar beide kleuren zijn goed genoeg.' : (goodSuit(me.h, i0) && goodSuit(me.h, i1)) ? '' : ' Jullie zijn niet kwetsbaar: dan mag het met deze kleuren. Kwetsbaar zou je dit niet doen.';
+      const kwNote = kw===null ? '' : kw ? ' Jullie zijn kwetsbaar, maar je hebt '+lang(me.h)+' punten in je twee lange kleuren: genoeg.' : lang(me.h)>=10 ? '' : ' Jullie zijn niet kwetsbaar: met '+lang(me.h)+' punten in je lange kleuren mag het. Kwetsbaar heb je er 10 nodig.';
       if(kind==='cue'){ answer = '2'+os; why += 'Dat zijn de twee hoogste ongeboden kleuren. Daarvoor is het Upper cuebid: bied de kleur van de tegenpartij, '+B(answer)+'. Partner kiest de kleur die hem het best past.'+kwNote; }
       else if(kind==='nt'){ answer = '2N'; why += 'Dat zijn de twee laagste ongeboden kleuren. Daarvoor is de Unusual 2SA: bied '+B('2N')+'. Partner kiest de kleur die hem het best past.'+kwNote; }
       else { answer = cheapest(pr[0], open); why += 'Dat zijn de hoogste en de laagste ongeboden kleur. Daar bestaat in dit systeem geen tweekleurenbod voor: het cuebod toont de twee hoogste, 2SA de twee laagste. Doe een gewoon volgbod in je hoogste kleur: '+B(answer)+'.'; }
@@ -13945,7 +13949,20 @@ function brAnsTO(h, open, last){
   if(lvl>=2 && p<=5 && +b[0]>=4) return {bid:'pas', why:'te zwak om zo hoog te bieden: het doublet blijft staan'};
   return {bid:b, why: p<=8 ? 'antwoord op partners doublet: je beste kleur, 0–8 punten' : 'antwoord op partners doublet: je beste kleur'};
 }
-function brOverOpen(h, open){
+// v516: eisen voor een tweekleurenbod (Unusual 2SA, Upper cuebid), naar de richtlijn van Bas.
+// Punten tellen alleen in de twee lange kleuren; een aas buiten telt mee, een heer of vrouw buiten niet.
+const hcpOf = cs => cs.reduce((a, r)=>a + (r>10 ? r-10 : 0), 0);
+function twoSuitOk(h, i0, i1, bal2){
+  const we = BRV ? !!BRV.we : false, they = BRV ? !!BRV.they : false;
+  const pts = [i0, i1].reduce((a, i)=>a + hcpOf(h.suits[i]), 0) + [0,1,2,3].filter(i=>i!==i0 && i!==i1 && h.suits[i].includes(14)).length*4;
+  const lo = bal2 ? 11 : we && !they ? 10 : we===they ? 8 : 6, hi = bal2 ? 15 : we && !they ? 13 : we===they ? 12 : 11;
+  const good = i => h.suits[i].filter(r=>r>=10).length>=2;      // twee van de vijf hoogste honneurs in allebei de kleuren
+  if(pts<lo) return {no:'je hebt maar '+pts+' punten in je twee lange kleuren'+(bal2 ? ' en in de uitpaspositie heb je er '+lo+' nodig' : ', en bij deze kwetsbaarheid heb je er '+lo+' nodig')};
+  if(pts>hi) return {no:'met '+pts+' punten ben je hiervoor te sterk: begin met een doublet of met je hoogste kleur en bied daarna de tweede'};
+  if(!good(i0) || !good(i1)) return {no:'je kleuren zijn niet goed genoeg: in elke kleur horen twee van de vijf hoogste honneurs, want partner moet straks kiezen op 3-niveau'};
+  return {ok:true, pts};
+}
+function brOverOpen(h, open, bal2){
   if(open!=='1N' && +open[0]>=2){
     const p = h.hcp, oi = SI[open[1]], un = [0,1,2,3].filter(i=>i!==oi);
     if(p>=16 && BR.bal(h) && stops(h, open[1])>=1 && bidRank('3N')>bidRank(open)) return {bid:'3N', why:'evenwichtig, 16 of meer, met stop in hun kleur'};
@@ -13956,19 +13973,18 @@ function brOverOpen(h, open){
     return {bid:'pas', why:'geen geschikt bod'};
   }
   if(open==='1N') return {bid:'pas', why:'geen geschikt bod'};
+  let twoNo = null;      // v515/v516: een 5-5 voor het tweekleurenbod, maar de hand voldoet niet aan de eisen
+  { const oi0 = SI[open[1]], U = [0,1,2,3].filter(i=>i!==oi0), nm = (a,b)=>SNAME[SUITS[a]]+' en '+SNAME[SUITS[b]];
+    const two = (a, b, c)=>{ if(!(h.len[a]>=5 && h.len[b]>=5)) return false;
+      const r = twoSuitOk(h, a, b, bal2); if(r.ok) return r;
+      twoNo = c+' zou je vijf-vijf in '+nm(a,b)+' tonen, maar '+r.no+'. Dan doe je een gewoon volgbod of pas je'; return false; };
+    let r;
+    if(onCardK('uppercue') && (r = two(U[0], U[1], 'Met een Upper cuebid'))) return {bid:'2'+open[1], why:'Upper cuebid: vijf-vijf in '+nm(U[0],U[1])+' en '+r.pts+' punten in je lange kleuren'};
+    if(onCardK('unusual') && (r = two(U[1], U[2], 'Met Unusual 2SA'))) return {bid:'2N', why:'Unusual 2SA: vijf-vijf in '+nm(U[1],U[2])+' en '+r.pts+' punten in je lange kleuren'};
+  }
   const a = +open[0]===1 ? dblAction(h, open) : null;
   if(a && a.bid) return {bid:a.bid, why: a.bid==='X' ? 'informatiedoublet: korte '+SNAME[open[1]]+', steun voor de andere kleuren' : a.bid==='pas' ? 'geen volgbod of doublet' : 'volgbod met een goede vijfkaart'};
   const p = h.hcp, os = open[1], oi = SI[os];
-  let twoNo = null;      // v515: een 5-5 voor het tweekleurenbod, maar de kleuren zijn niet goed genoeg
-  if(open[0]==='1' && p>=8 && p<=11){
-    // zoals in de theorie: niet kwetsbaar in elke kleur twee van de vijf hoogste honneurs; kwetsbaar beide kleuren goed
-    const U = [0,1,2,3].filter(i=>i!==oi), ok = i=>h.suits[i].filter(r=>r>=10).length>=2 && (BRV!==true || goodSuit(h, i));
-    const nm = (a,b)=>SNAME[SUITS[a]]+' en '+SNAME[SUITS[b]];
-    const two = (a,b,c)=>{ if(!(h.len[a]>=5 && h.len[b]>=5)) return false; if(ok(a) && ok(b)) return true;
-      twoNo = c+' zou je vijf-vijf in '+nm(a,b)+' tonen, maar je kleuren zijn niet goed genoeg'+(BRV===true ? ': kwetsbaar moeten beide kleuren goed zijn (twee van de drie hoogste honneurs, of drie van de hoogste vijf)' : ': in elke kleur hoort twee van de vijf hoogste honneurs')+'. Dan doe je een gewoon volgbod of pas je'; return false; };
-    if(onCardK('uppercue') && two(U[0],U[1],'Met een Upper cuebid')) return {bid:'2'+os, why:'Upper cuebid: vijf-vijf in '+nm(U[0],U[1])};
-    if(onCardK('unusual') && two(U[1],U[2],'Met Unusual 2SA')) return {bid:'2N', why:'Unusual 2SA: vijf-vijf in '+nm(U[1],U[2])};
-  }
   const v = volgAction(h, open);
   if(v && v.bid && v.bid!=='pas') return {bid:v.bid, why:'volgbod'};
   if(p>=15 && BR.bal(h) && stops(h, os)>=1) return {bid: brCheapest('N', open), why:'evenwichtig, 15 of meer, met stop in hun kleur'};
@@ -14252,7 +14268,7 @@ function brConv(h, all, bids, calls, dealer){
   return null;
 }
 function brOppMulti(){ try{ if(typeof window!=='undefined' && window.__oppMulti!=null) return !!window.__oppMulti; const o = oppSysOf(); return !!(o && o._multi); }catch(e){ return false; } }
-let BRV = null;      // v515: kwetsbaarheid van de bieder (true/false), of null als die onbekend is
+let BRV = null;      // v515: kwetsbaarheid aan de beurt: {we, they}, of null als die onbekend is
 function brBidV(vul, h, calls, dealer){ const o = BRV; BRV = vul; try{ return brBid(h, calls, dealer); } finally{ BRV = o; } }
 function brBid(h, calls, dealer){
   const seat = (dealer+calls.length)%4;
@@ -14295,7 +14311,7 @@ function brBid(h, calls, dealer){
     if(!our.length){
       // Noord zit direct achter hun opening (en zij boden verder niets)
       if(their.length===1 && lastC.seat===3) return legal(brOverOpen(h, open));
-      if(their.length===1 && lastC.seat===1 && h.hcp>=13){ const r = brOverOpen(h, open); return legal(r); }   // heropenen achter twee passen
+      if(their.length===1 && lastC.seat===1 && h.hcp>=11){ const r = brOverOpen(h, open, true); return legal(r); }   // heropenen achter twee passen
       return {bid:'pas', why:'geen bod'};
     }
     if(!N.length && S.length===1){
@@ -14476,7 +14492,7 @@ function bidAdvance(){
   const run = gRun;
   setTimeout(()=>{
     if(run!==gRun || BIDS!==B) return;
-    let r = withSys(seat%2===1, ()=>brBidV(sideVul(B.vul, seat%2), makeHand(B.hands[seat]), B.calls, (B.dealer-seat+4)%4)) || {bid:'pas', why:''};
+    let r = withSys(seat%2===1, ()=>brBidV({we:sideVul(B.vul, seat%2), they:sideVul(B.vul, 1-seat%2)}, makeHand(B.hands[seat]), B.calls, (B.dealer-seat+4)%4)) || {bid:'pas', why:''};
     if(!bidLegal(B, r.bid)) r = {bid:'pas', why:''};
     B.calls.push(r.bid); B.why.push(r.why || '');
     bidAdvance();
@@ -14645,7 +14661,7 @@ document.addEventListener('click', e=>{
     $('game').classList.add('allhands'); const wr = $('bidopenwrap'); if(wr) wr.hidden = false; x.remove(); return; }
   if(x.dataset.abid!==undefined){
     const B = BIDS; if(!B || B.done || (B.dealer+B.calls.length)%4!==2 || !bidLegal(B, x.dataset.abid)) return;
-    let adv = null; try{ adv = brBidV(sideVul(B.vul, 0), makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(err){}
+    let adv = null; try{ adv = brBidV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(err){}
     if(adv && !bidLegal(B, adv.bid)) adv = {bid:'pas', why:adv.why};
     const call = x.dataset.abid, at = B.calls.length, commit = () => { if(BIDS!==B || B.done || B.calls.length!==at) return; (B.adv = B.adv || {})[at] = adv; B.calls.push(call); B.why.push(''); bidAdvance(); };
     // Controle op een bod dat een vergissing kan zijn. Alle drie moeten gelden: het wijkt af van je systeemkaart, het ligt minstens twee niveaus boven dat bod (of op 5-niveau of hoger), en met open kaarten gaat het minstens drie down.
@@ -16147,6 +16163,7 @@ function glGame(g, rows){ try{
   GL_PEND = null;
   e.t = Date.now(); e.p = pl; if(g.clubNr) e.club = g.clubNr;
   glPut(e);
+  try{ gImpShow(); }catch(err){}
 }catch(e){} }
 { const pg0 = progGame; progGame = function(g){ const fresh = g && !g.pgDone; const r = pg0.apply(this, arguments);
   if(fresh && g.pgDone && ddsOK()) try{ glGame(g, gReview(g)); }catch(e){} return r; }; }
@@ -17001,9 +17018,18 @@ function gScoreTxt(){
 }
 function gEndHTML(head, full){
   const sc = v => bridgeScore(gLevel(G), G.trump, G.dbl||0, v, G.ns), def = G.role==='tegen' ? -1 : 1;
-  $('gresult').innerHTML = '<span class="ghead">'+head+' · score <b>'+scoreTxt(def*sc(G.dvul===undefined ? false : G.dvul))+'</b></span><span id="gshort"></span>'
+  $('gresult').innerHTML = '<span class="ghead">'+head+' · score <b>'+scoreTxt(def*sc(G.dvul===undefined ? false : G.dvul))+'</b><span id="gimp"></span></span><span id="gshort"></span>'
     + '<details class="gmore"><summary>Meer uitleg</summary><div id="gmore">'+full+'</div></details>';
+  gImpShow();
 }
+// v516 (vraag van Bas): naast de score ook de IMPen, tegen het par van het spel (of tegen DDS in hetzelfde contract)
+function gImpShow(){ try{
+  const el = $('gimp'); if(!el || !G || !G.start) return;
+  const sig = glSig(G.start), e = gl().slice().reverse().find(x=>x.p && x.H && glSig(glHDec(x.H))===sig);
+  if(!e) return;
+  const v = glImpOf(e.p.sc - hsRef(e)), ref = e.b && e.b.pv!=null ? 'tegen het par' : 'tegen de computer in hetzelfde contract';
+  el.innerHTML = ' · <b class="'+(v>0 ? 'pos' : v<0 ? 'neg' : '')+'">'+hsI(v)+' IMP</b> <small>'+ref+'</small>';
+}catch(err){} }
 // v381: na afloop de vier beginhanden, met vaste tekens: één kolom voor het symbool, elke rang in een vak van vaste breedte
 function dealHide(){ const d = $('gdeal'); if(d) d.hidden = true; $('game').classList.remove('dealon'); }
 function dealRender(){
@@ -17528,7 +17554,7 @@ function gLampText(){
   const B = BIDS;
   if(B && !B.done){
     if((B.dealer+B.calls.length)%4!==2) return 'Een tip krijg je zodra jij aan de beurt bent.';
-    let a = null; try{ a = brBidV(sideVul(B.vul, 0), makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(e){}
+    let a = null; try{ a = brBidV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(e){}
     if(!a) return 'Hier heb ik geen tip voor.';
     if(!bidLegal(B, a.bid)) a = {bid:'pas', why:a.why};
     return 'Bied <b>'+(a.bid==='pas' ? 'pas' : a.bid==='X' || a.bid==='XX' ? a.bid : bidHTML(a.bid))+'</b>. '+(a.why ? a.why.charAt(0).toUpperCase()+a.why.slice(1)+'.' : 'Zo staat het op jullie systeemkaart.');
@@ -19131,7 +19157,7 @@ function smHostStep(){
     const seat = (g.dealer+g.calls.length)%4; if(smHuman(g, seat) && !smAway(seat)) return;
     SMH.busy = true;
     setTimeout(()=>{ SMH.busy = false; if(SMH.g!==g || g.phase!=='bid' || !smIsHost()) return; const n0 = g.calls.length; if((g.dealer+n0)%4!==seat) return;
-      let r = brBidV(smVul(g, seat), makeHand(g.hands[seat]), g.calls, (g.dealer-seat+4)%4) || {bid:'pas'};
+      let r = brBidV({we:smVul(g, seat), they:smVul(g, seat+1)}, makeHand(g.hands[seat]), g.calls, (g.dealer-seat+4)%4) || {bid:'pas'};
       if(!bidLegal({dealer:g.dealer, calls:g.calls}, r.bid)) r = {bid:'pas'};
       (g.why = g.why || [])[g.calls.length] = r.why || '';
       try{ const m = alertSet(g.calls.concat(r.bid), ''); if(m.has(g.calls.length)) (g.al = g.al || {})[g.calls.length] = r.why || m.get(g.calls.length); }catch(e){}
@@ -19245,7 +19271,7 @@ function smGameHTML(g){
   return head + res + all + '<div class="sm-row">'+(R.passed ? '' : '<button class="gview" id="smana">Analyse</button>')+'<button class="gview" id="smnext">Volgend spel</button></div>' + auc;
 }
 // Direct feedback tijdens het bieden (alleen in de oefenstand, en alleen op je eigen telefoon)
-function smSuggest(g, me){ let r = brBidV(smVul(g, me), makeHand(g.hands[me]), g.calls, (g.dealer-me+4)%4) || {bid:'pas', why:''}; if(!bidLegal({dealer:g.dealer, calls:g.calls}, r.bid)) r = {bid:'pas', why:''}; return r; }
+function smSuggest(g, me){ let r = brBidV({we:smVul(g, me), they:smVul(g, me+1)}, makeHand(g.hands[me]), g.calls, (g.dealer-me+4)%4) || {bid:'pas', why:''}; if(!bidLegal({dealer:g.dealer, calls:g.calls}, r.bid)) r = {bid:'pas', why:''}; return r; }
 function smBidFeedback(g, me, ptn, nm, hu){
   const out = [], bh = b => b==='pas' ? 'pas' : bidHTML(b);
   const alV = i => g.al && g.al[i]!=null && ((g.dealer+i)%4===me || ((g.dealer+i)%4)%2!==me%2);
