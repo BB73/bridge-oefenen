@@ -3120,6 +3120,7 @@ button.msn{cursor:pointer} .msn.top{border:2px solid var(--felt);background:colo
         <li>Na het afmaken van je transfer: pas met een zwakke hand, de manche in je zeskaart hoog, of 3SA met een vijfkaart en een stop.</li>
         <li>Ook na de transfer: een nieuwe kleur is echt en mancheforcing (een tweekleurenspel, 5-5). De kleur van de tegenpartij op 4-niveau is een splinter: een zeskaart hoog, sleminteresse en hooguit één kaart in hun kleur.</li>
         <li class="nt2c-g">Na hun 2<span class="C">♣︎</span> (echt) speel je geen Rubensohl: alles blijft gelden. Het doublet neemt de plaats in van jullie 2<span class="C">♣︎</span> (Stayman, of Puppet als jullie die via 2<span class="C">♣︎</span> spelen), 2<span class="D">♦︎</span> en 2<span class="H">♥︎</span> blijven Jacoby en Puppet via 3<span class="C">♣︎</span> blijft Puppet. Rubensohl geldt na 2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> en 2<span class="S">♠︎</span>.</li>
+        <li class="nt2c-v">Vervallen Stayman en Jacoby na hun 2<span class="C">♣︎</span> (echt), dan geldt daar ook Rubensohl: 2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> en 2<span class="S">♠︎</span> zijn om te spelen, en vanaf 2SA is elk bod een transfer. 2SA is dan de transfer naar hún kleur: dat is de Stayman-vraag.</li>
         <li>De openaar met een superfit: is partners transfer naar een hoge kleur zeker manchekracht (zijn kleur is hoger dan die van de tegenpartij) en heb jij een maximum met vier kaarten mee, bied dan meteen de manche.</li>
         <li>De openaar zonder stop na 3<span class="S">♠︎</span>: bied niet 3SA, maar je langste lage kleur op 4-niveau.</li>
         <li>Na een conventioneel volgbod: is één kleur bekend (DONT 2<span class="D">♦︎</span>: ruiten en een hoge kleur), dan geldt Rubensohl alsof die kleur gewoon geboden is. Na Multi 2<span class="D">♦︎</span> zijn 2<span class="H">♥︎</span> en 2<span class="S">♠︎</span> echt en zwak, met transfers vanaf 2SA. Na Landy 2<span class="C">♣︎</span> (beide hoge kleuren) toont een doublet punten, is 2<span class="D">♦︎</span> echt en zwak, 2SA de transfer naar klaveren en 3<span class="C">♣︎</span> de transfer naar ruiten.</li>
@@ -6450,7 +6451,8 @@ function newTSQ(mode, stepKey){
 function newRUQ(opt){
   const B = bidHTML, TR = {C:'2N', D:'3C', H:'3D', S:'3H'};
   for(;;){
-    const X = opt ? opt.X : SUITS[rnd(3)], xi = SI[X], over = '2'+X;            // tussenbod: 2 schoppen, harten of ruiten; na 2 klaveren blijft alles gelden (geen Rubensohl)
+    const c2r = state.nt2c==='vervalt' && ['stayman','jacoby','puppet1'].some(k=>onCardK(k));      // v520: vervallen Stayman en Jacoby na hun echte 2♣, dan ook daar Rubensohl
+    const X = opt ? opt.X : SUITS[rnd(c2r ? 4 : 3)], xi = SI[X], over = '2'+X;            // tussenbod: 2 schoppen, harten of ruiten; na 2 klaveren alleen als Stayman en Jacoby dan vervallen
     const WL = opt ? opt.wants : ['spelen2','spelen2','transfer','transfer','transferzwak','stayman','stayman','pas','straf','sa','sa','nostop','nostop'], want = WL[rnd(WL.length)];
     if(want==='spelen2' && X==='S') continue;
     if(want==='transferzwak' && X==='C') continue;      // na 2 klaveren past elke zwakke kleur nog op 2-niveau
@@ -11821,7 +11823,7 @@ function qVar(x){ try{ const d = x.d || {}; const ans = String(x.answer==null ? 
 { const nq0 = newQuestion; let busy = false;
   newQuestion = function(conv, idx, stepKey){
     if(busy || conv==='fris') return nq0.apply(this, arguments);
-    if((conv==='stayman' || conv==='jacoby' || conv==='puppet1') && (stepKey==='alles' || stepKey==null) && Math.random()<.14){ try{ const x = state.nt2c==='vervalt' ? newNTN('C', conv) : newC2X(conv); if(x) return x; }catch(e){} }
+    if((conv==='stayman' || conv==='jacoby' || conv==='puppet1') && (stepKey==='alles' || stepKey==null) && Math.random()<.14){ try{ const x = state.nt2c==='vervalt' ? (onCardK('rubensohl') ? newRUQ({X:'C', wants:['spelen2','spelen2','transfer','transfer','stayman','stayman','pas','straf','sa','nostop']}) : newNTN('C', conv)) : newC2X(conv); if(x) return x; }catch(e){} }
     busy = true;
     try{ if(!state.vary || typeof state.vary!=='object') state.vary = {};
       const V = state.vary[conv] || (state.vary[conv] = {n:0, s:{}}); let best = null, bs = Infinity;
@@ -15150,11 +15152,17 @@ function cardSheetHTML0(flat){
   const tus = [];
   if(on('negatief')) tus.push(['Negatief doublet', 'Toont de ongeboden hoge kleur(en), 6+; t/m '+B(ndlV())+(ndlV()!=='2S' ? ' (3-niveau 10+, 4-niveau 12+)' : '')]);
   { const ntOn = on('stayman') || on('jacoby') || on('puppet1'), t = v => v==='vervalt' ? 'Stayman en Jacoby vervallen' : 'Alles blijft gelden; doublet = jullie 2♣\uFE0E';
-    // v520 (Bas): betekenen (2♣ conventie) en (2♣ echt) hetzelfde, dan één rij
-    if(ntOn && state.nt2k && state.nt2c && t(state.nt2k)===t(state.nt2c)) tus.push(['Na 1SA – (2♣\uFE0E)', t(state.nt2k)]);
-    else { if(ntOn && state.nt2k) tus.push(['Na 1SA – (2♣\uFE0E conventie)', t(state.nt2k)]); if(ntOn && state.nt2c) tus.push(['Na 1SA – (2♣\uFE0E echt)', t(state.nt2c)]); } }
-  if(on('rubensohl')) tus.push(['Na 1SA – (2♦\uFE0E, 2♥\uFE0E, 2♠\uFE0E)', 'Rubensohl: vanaf 2SA transfers; naar ♥\uFE0E/♠\uFE0E '+(state.rubm==='inv' ? 'minstens uitnodigend' : 'zwak of manche')]);
-  if(on('ntnat')) tus.push(['Na 1SA – (2♦\uFE0E, 2♥\uFE0E, 2♠\uFE0E)', 'Natuurlijk: 2 in een kleur om te spelen, 2SA uitnodigend, 3 in een kleur mancheforcing']);
+    // v520 (Bas): rijen met dezelfde betekenis samen. Vervallen Stayman en Jacoby na hun 2♣, dan geldt daar ook Rubensohl (of natuurlijk)
+    const sys = on('rubensohl') ? 'Rubensohl: vanaf 2SA transfers; naar ♥\uFE0E/♠\uFE0E '+(state.rubm==='inv' ? 'minstens uitnodigend' : 'zwak of manche')+'; de transfer naar hun kleur is Stayman'
+              : on('ntnat') ? 'Natuurlijk: 2 in een kleur om te spelen, 2SA uitnodigend, 3 in een kleur mancheforcing' : null;
+    const inK = ntOn && sys && state.nt2k==='vervalt', inC = ntOn && sys && state.nt2c==='vervalt';
+    const rest = [];      // de 2♣-rijen die niet in het systeem opgaan
+    if(ntOn && state.nt2k && !inK) rest.push(['conventie', t(state.nt2k)]);
+    if(ntOn && state.nt2c && !inC) rest.push(['echt', t(state.nt2c)]);
+    if(rest.length===2 && rest[0][1]===rest[1][1]) tus.push(['Na 1SA – (2♣\uFE0E)', rest[0][1]]);
+    else rest.forEach(r=>tus.push(['Na 1SA – (2♣\uFE0E '+r[0]+')', r[1]]));
+    if(sys){ const c = inK && inC ? '2♣\uFE0E, ' : inC ? '2♣\uFE0E echt, ' : inK ? '2♣\uFE0E conventie, ' : '';
+      tus.push([inK && inC ? 'Na 1SA – (2♣\uFE0E/♦\uFE0E/♥\uFE0E/♠\uFE0E)' : 'Na 1SA – ('+c+'2♦\uFE0E, 2♥\uFE0E, 2♠\uFE0E)', sys]); } }
   if(on('lebensohl')) tus.push(['Na 1SA – (2♦\uFE0E, 2♥\uFE0E, 2♠\uFE0E)', 'Lebensohl: 2SA dwingt 3♣\uFE0E af · direct 3 in een kleur mancheforcing · langzaam toont de dekking']);
   if((on('rubensohl') || on('ntnat') || on('lebensohl')) && state.rubd==='neg') tus.push(['Doublet na 1SA – (2x)', 'Negatief']);
   if(on('rubensohl') && state.rux==='tr') tus.push(['Na doublet op 1SA', 'Transfers vanaf redoublet']);
