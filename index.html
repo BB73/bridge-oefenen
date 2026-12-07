@@ -17516,7 +17516,7 @@ function gVerdict(){
       if(ew<0) return;
       const sl = n => n+' slag'+(n===1 ? '' : 'en'), down = 14-g.need;
       const txt = 'Met open kaarten konden jullie vanaf het begin <b>'+sl(ew)+'</b> maken'+(ew>=down ? ', genoeg om hem down te spelen' : ', niet genoeg om hem down te spelen')+'. Jullie haalden er '+g.ew+'.';
-      ($('gmore') || $('gresult')).insertAdjacentHTML('beforeend', '<span class="gdd"><br>'+txt+'<small> Met open kaarten: alsof je alle vier de handen ziet. Berekend in '+ms1+' ms met DDS (Bo Haglund en Soren Hein, Apache 2.0) via bridge-tools.</small></span>'+(g.log && g.log.length===52 ? '<button class="gview" data-greview="1">Bekijk per slag waar het misging</button>' : ''));
+      ($('gmore') || $('gresult')).insertAdjacentHTML('beforeend', '<span class="gdd"><br>'+txt+'<small> Met open kaarten: alsof je alle vier de handen ziet. Berekend in '+ms1+' ms met DDS (Bo Haglund en Soren Hein, Apache 2.0) via bridge-tools.</small></span>'+(g.log && g.log.length===52 ? '<button class="gview" data-greview="1">'+(g.ew<ew ? 'Bekijk per slag waar het misging' : 'Bekijk het spel per slag')+'</button>' : ''));
       { const gs = $('gshort'), rb = $('gmore') && $('gmore').querySelector('[data-greview]'); if(gs){ gs.innerHTML = '<br>'+'Met open kaarten: <b>'+sl(ew)+'</b> voor jullie.'; if(rb) gs.appendChild(rb); } }
       return;
     }
@@ -17528,7 +17528,7 @@ function gVerdict(){
     const txt = d>0 ? 'Met open kaarten zaten er na deze uitkomst <b>'+sl(max)+'</b> in; jij haalde er '+g.ns+'. Er zat'+(d===1 ? ' er 1' : 'en er '+d)+' meer in.'
       : d===0 ? 'Met open kaarten zaten er na deze uitkomst <b>'+sl(max)+'</b> in, en die heb je allemaal gehaald. Beter kan niet.'
       : 'Met open kaarten zaten er na deze uitkomst tegen perfect tegenspel <b>'+sl(max)+'</b> in; jij haalde er '+g.ns+'. De tegenspelers lieten dus iets liggen.';
-    ($('gmore') || $('gresult')).insertAdjacentHTML('beforeend', '<span class="gdd"><br>'+txt+'<small> Met open kaarten: alsof je alle vier de handen ziet. Berekend in '+ms+' ms met DDS (Bo Haglund en Soren Hein, Apache 2.0) via bridge-tools.</small></span>'+(g.log && g.log.length===52 ? '<button class="gview" data-greview="1">Bekijk per slag waar het misging</button>' : ''));
+    ($('gmore') || $('gresult')).insertAdjacentHTML('beforeend', '<span class="gdd"><br>'+txt+'<small> Met open kaarten: alsof je alle vier de handen ziet. Berekend in '+ms+' ms met DDS (Bo Haglund en Soren Hein, Apache 2.0) via bridge-tools.</small></span>'+(g.log && g.log.length===52 ? '<button class="gview" data-greview="1">'+(d>0 ? 'Bekijk per slag waar het misging' : d===0 ? 'Bekijk het spel per slag' : 'Bekijk per slag wat de tegenspelers lieten liggen')+'</button>' : ''));
     { const gs = $('gshort'), rb = $('gmore') && $('gmore').querySelector('[data-greview]'); if(gs){ gs.innerHTML = '<br>'+'Met open kaarten zaten er na deze uitkomst <b>'+sl(max)+'</b> in.'; if(rb) gs.appendChild(rb); } }
   }).then(()=>{ if(g!==G || !window.DDS || !g.start) return;
     return ddParInfo(g.start, g.dvul, g.ovul, g.role==='tegen' ? 1 : 0, ()=>g===G).then(x=>{ const r = $('gmore') || $('gresult'); if(x && r && g===G && !r.querySelector('.gpar')) { const body = x+(g.dvul===undefined ? '<small> Gerekend met niemand kwetsbaar.</small>' : ''); r.insertAdjacentHTML('beforeend', LAPTOP() ? '<span class="gdd gpar"><br>'+body+'</span>' : '<details class="gdd gpar"><summary>Haalbaar en par met open kaarten</summary><p>'+body+'</p></details>'); } });
