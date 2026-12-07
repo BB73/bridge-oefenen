@@ -13674,10 +13674,10 @@ function brRespond(h, open){
   }
   // lage kleur geopend
   if(L[1]>=4 || L[0]>=4){ const m = L[1]>=4 && L[0]>=4 ? (L[0]>L[1] ? 0 : 1) : L[1]>=4 ? 1 : 0;
-    // na 1♣ met ook (minstens) vier ruiten: ruiten eerst als die langer is, of met openingskracht (dan kun je de hoge kleur later nog bieden)
-    if(o==='1C' && L[2]>=4 && (L[2]>L[m] || p>=12)) return {bid:'1D', why: L[2]>L[m] ? 'ruiten is je langste kleur: die bied je eerst; je '+SNAME[SUITS[m]]+' kun je daarna nog bieden' : 'met openingskracht bied je je kleuren van laag naar hoog: eerst ruiten, je '+SNAME[SUITS[m]]+' volgt'};
+    // na 1♣ met ook (minstens) vier ruiten: ruiten eerst alleen als die langer is én je openingskracht hebt; anders eerst de hoge kleur
+    if(o==='1C' && L[2]>=4 && L[2]>L[m] && p>=12) return {bid:'1D', why:'ruiten is je langste kleur en je hebt openingskracht: die bied je eerst; je '+SNAME[SUITS[m]]+' kun je daarna nog bieden'};      // v512 (tip): anders altijd eerst de hoge kleur, ook met openingskracht
     const twee = L[1]===4 && L[0]===4 ? ' (met twee vierkaarten hoog bied je de laagste, harten)' : '';
-    return {bid:'1'+SUITS[m], why: o==='1C' && L[2]>=4 ? 'vierkaart '+SNAME[SUITS[m]]+'. Met minder dan een opening sla je ruiten over: bied je eerst 1'+SYM.D+', dan raak je een fit in de hoge kleur kwijt als partner 1SA of 2'+SYM.C+' rebiedt'+twee : 'vierkaart '+SNAME[SUITS[m]]+twee}; }
+    return {bid:'1'+SUITS[m], why: o==='1C' && L[2]>=4 && p>=12 ? NKAART[L[m]]+' '+SNAME[SUITS[m]]+': je hoge kleur is minstens zo lang als je ruiten, dus die bied je eerst'+twee : o==='1C' && L[2]>=4 ? NKAART[L[m]]+' '+SNAME[SUITS[m]]+'. Met minder dan een opening sla je ruiten over: bied je eerst 1'+SYM.D+', dan raak je een fit in de hoge kleur kwijt als partner 1SA of 2'+SYM.C+' rebiedt'+twee : 'vierkaart '+SNAME[SUITS[m]]+twee}; }
   if(o==='1C' && L[2]>=4) return {bid:'1D', why:'vier of meer ruiten'};
   { const up = [3,2].find(i=>i!==oi && brUpg(h, i) && bidRank('2'+SUITS[i])>bidRank(o)); if(BR.t1() && p>=10 && p<=11 && up!==undefined) return {bid:'2'+SUITS[up], why:'goede zeskaart en een korte kleur: opgewaardeerd tot mancheforcing'}; }
   if(bal || p<=10){ if(p<=10) return {bid:'1N', why:'6–10 punten'}; if(p<=12) return {bid:'2N', why:'11–12 punten'}; return {bid:'3N', why:'13–15 punten'}; }
