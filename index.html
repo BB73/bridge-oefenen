@@ -13656,6 +13656,10 @@ function brRespond(h, open){
       if(bal) return {bid:'2N', why:'positief antwoord: 8+ en evenwichtig'}; }
     return {bid:'2D', why:'wachtbod op de sterke 2♣'}; }
   if(o[0]==='2' && (os==='H' || os==='S')){
+    // v517 (vraag van Bas): slem onderzoeken tegenover een zwakke twee. Punten plus een korte kleur, met minstens twee eigen sleutelkaarten
+    const kort = L.reduce((a, l, i)=>a + (i===oi ? 0 : l===0 ? 5 : l===1 ? 3 : 0), 0), mijnK = brKeys(h, oi);
+    const ctl = [0,1,2,3].every(i=>i===oi || L[i]<=1 || h.suits[i][0]>=13);      // elke bijkleur gedekt: aas, heer of kort
+    if(L[oi]>=3 && p + kort>=19 && mijnK>=2 && ctl && !L.some(l=>l===0)) return {bid:'4N', why:(brAskConv()==='rkc' ? 'RKC' : 'Blackwood')+': met '+p+' punten, een fit en een korte kleur kan er slem in zitten, ook tegenover een zwakke twee'};
     if(L[oi]>=3 && p>=15) return {bid:'4'+os, why:'fit en genoeg voor de manche'};
     if(L[oi]>=3 && p>=6) return {bid:'3'+os, why:'fit: preëmptief verhogen'};
     if(p>=16 && bal) return {bid:'3N', why:'geen fit, maar genoeg voor 3SA'};
@@ -13899,6 +13903,8 @@ function brTrump(calls, dealer){
   const by = s => new Set(ours.filter(x=>x.s===s).map(x=>x.b[1]));
   const both = [...by(0)].filter(d=>by(2).has(d));
   if(both.length) return SI[both[both.length-1]];
+  // v517: na een opening in een kleur en direct 4SA van partner is die kleur troef
+  if(oursAll.length>=2 && /^[1-3][CDHS]$/.test(oursAll[0].b) && oursAll[1].b==='4N' && oursAll[1].s!==oursAll[0].s) return SI[oursAll[0].b[1]];
   return null;
 }
 function brAnswer4N(h, calls, dealer){
@@ -17060,7 +17066,7 @@ function gFinish(){
   const diff = G.ns-G.need;
   if(G.role==='tegen'){
     const full = (diff<0 ? '<b>Down gespeeld</b>: jullie haalden '+G.ew+' slagen, de leider kwam '+(-diff)+' tekort.' : '<b>Contract gemaakt</b> door de leider: jullie haalden '+G.ew+' slagen, er waren er '+(14-G.need)+' nodig.')+' '+(G.tips ? 'Onderweg kreeg je '+G.tips+' keer een tip.' : 'Onderweg was er geen moment waarop de app een duidelijk betere kaart zag.') + gScoreTxt();
-    gEndHTML((diff<0 ? '<b>'+(-diff)+' down</b> · jullie '+G.ew+' slagen' : '<b>Contract gemaakt</b> · jullie '+G.ew+' slagen, '+(14-G.need)+' nodig'), full);
+    gEndHTML((diff<0 ? '<b>'+(-diff)+' down</b> · jullie '+G.ew+(G.ew===1 ? ' slag' : ' slagen') : '<b>Contract gemaakt</b> · jullie '+G.ew+(G.ew===1 ? ' slag, ' : ' slagen, ')+(14-G.need)+' nodig'), full);
     $('gend').hidden = false; gRender(); gDefRender(); gVerdict(); setTimeout(dealRender, 60); return;
   }
   const full = (diff>=0 ? '<b>Gemaakt</b> met '+G.ns+' slagen'+(diff>0 ? ' ('+diff+' overslag'+(diff>1 ? 'en' : '')+')' : '') : '<b>'+(-diff)+' down</b>: '+G.ns+' slagen, je had er '+G.need+' nodig')+'. '+(G.trump===4 ? 'Je begon met '+G.top+' vaste slagen. ' : 'Je begon met '+G.los+' verliezer'+(G.los===1 ? '' : 's')+' in je hand. ')+(G.tips ? 'Onderweg kreeg je '+G.tips+' keer een tip.' : 'Onderweg was er geen moment waarop de app een duidelijk betere kaart zag.') + gScoreTxt();
