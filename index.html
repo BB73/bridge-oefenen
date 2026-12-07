@@ -15129,29 +15129,30 @@ function cardSheetHTML0(flat){
     + '<h4>Openingen en antwoorden</h4>'+tbl([
         [B('1C')+': 12–21, '+cl+'-krt'+(state.m44!=='ruiten' ? '<br>ook met 4-4 lage' : ''), a1.join('<br>')],
         [B('1D')+': 12–21, '+dl+'-krt'+(state.m44==='ruiten' ? '<br>ook met 4-4 lage' : ''), 'Zelfde antwoorden als na '+B('1C')+(d1x ? '<br>'+d1x : '')],
-        [B('1H')+': 12–21, '+ml+'-krt', aM.join('<br>')],
-        [B('1S')+': 12–21, '+ml+'-krt', 'Zelfde antwoorden als na '+B('1H')],
+        [B('1H')+'/'+B('1S').slice(1)+': 12–21, '+ml+'-krt', aM.join('<br>')],      // v520: 1♥ en 1♠ hebben dezelfde antwoorden: één rij
         ['1SA: 15–17'+(state.nt5 ? '<br>ook met 5-krt hoog' : '')+({strikt:'', '5422':'<br>ook 5-4-2-2', single:'<br>ook singleton plaatje', beide:'<br>ook 5-4-2-2, singl. plaatje'})[nt1sV()], aN.join('<br>') || '&nbsp;'],
         ['Herbod openaar', 'Eigen kleur: 12–15 · sprong: goede 6-krt, 16–18, ook na tussenbod<br>Nieuwe kleur: 12–17 · sprong: 18+, MF'],
         ['Lichte opening', 'Wet van 20 · 4e hand: wet van 15']]);
   // vlak 3 (linksonder): openingen vanaf 2-niveau, en na tussenbieden
   const c2 = state.d2==='benji' ? (state.benr ? 'Reversed Benjamin: mancheforcing' : 'Benjamin: 8 slagen of '+benSBt()+' SA') : state.c2==='sa' ? 'Sterk, ook 20–21 SA' : state.c2==='ruiten' ? 'Sterk of zwak in '+B('1D').slice(1) : 'Sterk, 23+';
   const d2 = (on('acol2') && state.acold) ? 'Acol-twee: sterk, 6+ krt, forcing' : (state.d2==='zwak' && !on('zwak2a')) ? 'Geen afspraak' : {multib:'Multi: zwak hoog, of 22–23 evenwichtig', multi3:'Multi: zwak hoog, of sterk driekleurenspel', zwak:'Zwakke twee: 6-krt, 6–10', multi:'Multi: zwak in '+B('1H').slice(1)+' of '+B('1S').slice(1), multis:'Multi: zwak hoog, of 20–21 met lange lage kleur', benji:(state.benr ? 'Reversed Benjamin: 8 slagen of 19–20 SA' : 'Benjamin: mancheforcing'), drie:'Romeins: driekleurenspel, 17+', majors:'Ekren: zwak, '+B('1H').slice(1)+' en '+B('1S').slice(1)+' (5-4), 5–10', flan:'Flannery: 4'+B('1S').slice(1)+' + 5'+B('1H').slice(1)+', 11–15'}[state.d2];
-  const d2a = state.d2==='flan' ? B('2H')+'/'+B('2S').slice(1)+': spelen, 3: uitn.<br>2SA vraagt: '+B('3C').slice(1)+'/'+B('3D').slice(1)+' 3-krt, '+B('3H').slice(1)+' min, '+B('3S').slice(1)+' max' : isMultiV(state.d2) ? B('2H')+': pas of corrigeer; 2SA: sterk' : state.d2==='zwak' ? 'Zelfde antwoorden als na '+B('2H')+'/'+B('2S').slice(1) : state.d2==='benji' ? B('2H')+': afwachtend<br>Positief: als na '+B('2C') : '&nbsp;';
+  const d2a = state.d2==='flan' ? B('2H')+'/'+B('2S').slice(1)+': spelen, 3: uitn.<br>2SA vraagt: '+B('3C').slice(1)+'/'+B('3D').slice(1)+' 3-krt, '+B('3H').slice(1)+' min, '+B('3S').slice(1)+' max' : isMultiV(state.d2) ? B('2H')+': pas of corrigeer; 2SA: sterk' : state.d2==='zwak' && d2!=='Geen afspraak' ? 'Zelfde antwoorden als na '+B('2H')+'/'+B('2S').slice(1) : state.d2==='benji' ? B('2H')+': afwachtend<br>Positief: als na '+B('2C') : '&nbsp;';
   const w2 = '2SA vraagt: '+(state.w2==='ogust' ? 'Ogust' : state.w2==='kort' ? 'minimum, of korte kleur' : 'minimum, of bijkleur');
   const mj = on('acol2') ? ['Acol-twee: sterk, 6+ krt, forcing', '2SA: negatief (0–7)'] : on('muiderberg') ? [state.muidl==='55' ? 'Muiderberg: 5-krt + 5-krt laag, 6–10' : state.muidl==='54' ? 'Muiderberg: 5-krt + 4+ lage kleur, 6–10' : 'Muiderberg 6–10: 5-4, kwetsbaar 5-5', '2SA vraagt: '+(state.muid==='lengte' ? 'vier- of vijfkaart' : 'minimum of maximum')]
            : isMultiV(state.d2) ? ['Via Multi '+B('2D'), 'Na X: '+({sys:'alles blijft', pc:'pas = geen voork., XX sterk', xx:'XX = geen voork., pas = spelen'})[muxV()]]
            : ['Zwakke twee: 6-krt, 6–10', 'Verhogen volgens de Wet<br>'+w2];
   { const w3 = ({gelijk:'', vijf:'<br>3e hand: ook 5-krt', kleur:'<br>3e hand: ook mindere kleur', beide:'<br>3e hand: 5-krt of mindere kleur'})[w2posV()];
     if(w3 && !on('acol2') && !on('muiderberg')) mj[0] += w3; }
-  const o3 = [[B('2C')+': '+c2, B('2D')+': afwachtend<br>Positief: 8+, '+(state.c2p==='any' ? '5-krt' : '5-krt met 2 van A/H/V')], [B('2D')+': '+d2, d2a], [B('2H')+'/'+B('2S').slice(1)+': '+mj[0], mj[1]],
+  const o3 = [[B('2C')+': '+c2, B('2D')+': afwachtend<br>Positief: 8+, '+(state.c2p==='any' ? '5-krt' : '5-krt met 2 van A/H/V')], ...(state.d2==='zwak' && d2==='Zwakke twee: 6-krt, 6–10' && /^Zwakke twee/.test(mj[0]) ? [[B('2D')+'/'+B('2H').slice(1)+'/'+B('2S').slice(1)+': '+mj[0], mj[1]]] : [[B('2D')+': '+d2, d2a], [B('2H')+'/'+B('2S').slice(1)+': '+mj[0], mj[1]]]),      // v520 (Bas): zwakke twee in alle drie de kleuren: één rij
               [state.c2==='sa' ? '2SA: vervalt' : (state.d2==='multib' ? '2SA: 20–21' : state.d2==='benji' ? '2SA: '+benN2t() : '2SA: '+n2txt()), state.c2==='sa' ? '&nbsp;' : (on('puppet2') ? B('3C')+': Niemeijer (Puppet)<br>'+B('3D')+'/'+B('3H').slice(1)+': Jacoby' : B('3C')+': Stayman<br>'+B('3D')+'/'+B('3H').slice(1)+': Jacoby')+(state.n4q===false ? '' : '<br>4SA: kwantitatief')]];
   if(on('gambling')) o3.push(['3SA: Gambling, dichte 7+ krt '+B('1C').slice(1)+'/'+B('1D').slice(1), B('4C')+': pas of corrigeer']);
   if(on('o:3x') || on('o:4x')) o3.push([(on('o:3x') && on('o:4x')) ? '3 en 4 in een kleur' : on('o:3x') ? '3 in een kleur' : '4 in een kleur', 'Preëmptief: '+((on('o:3x') && on('o:4x')) ? '7- of 8-krt' : on('o:3x') ? '7-krt' : '8-krt')+', 5–9'+(state.pre5 ? '; 5'+B('1C').slice(1)+'/5'+B('1D').slice(1)+' met 8-krt' : '')]);
   const tus = [];
   if(on('negatief')) tus.push(['Negatief doublet', 'Toont de ongeboden hoge kleur(en), 6+; t/m '+B(ndlV())+(ndlV()!=='2S' ? ' (3-niveau 10+, 4-niveau 12+)' : '')]);
-  if(state.nt2k && (on('stayman') || on('jacoby') || on('puppet1'))) tus.push(['Na 1SA – (2♣\uFE0E conventie)', state.nt2k==='vervalt' ? 'Stayman en Jacoby vervallen' : 'Alles blijft gelden; doublet = jullie 2♣\uFE0E']);
-  if(state.nt2c && (on('stayman') || on('jacoby') || on('puppet1'))) tus.push(['Na 1SA – (2♣\uFE0E echt)', state.nt2c==='vervalt' ? 'Stayman en Jacoby vervallen' : 'Alles blijft gelden; doublet = jullie 2♣\uFE0E']);
+  { const ntOn = on('stayman') || on('jacoby') || on('puppet1'), t = v => v==='vervalt' ? 'Stayman en Jacoby vervallen' : 'Alles blijft gelden; doublet = jullie 2♣\uFE0E';
+    // v520 (Bas): betekenen (2♣ conventie) en (2♣ echt) hetzelfde, dan één rij
+    if(ntOn && state.nt2k && state.nt2c && t(state.nt2k)===t(state.nt2c)) tus.push(['Na 1SA – (2♣\uFE0E)', t(state.nt2k)]);
+    else { if(ntOn && state.nt2k) tus.push(['Na 1SA – (2♣\uFE0E conventie)', t(state.nt2k)]); if(ntOn && state.nt2c) tus.push(['Na 1SA – (2♣\uFE0E echt)', t(state.nt2c)]); } }
   if(on('rubensohl')) tus.push(['Na 1SA – (2♦\uFE0E, 2♥\uFE0E, 2♠\uFE0E)', 'Rubensohl: vanaf 2SA transfers; naar ♥\uFE0E/♠\uFE0E '+(state.rubm==='inv' ? 'minstens uitnodigend' : 'zwak of manche')]);
   if(on('ntnat')) tus.push(['Na 1SA – (2♦\uFE0E, 2♥\uFE0E, 2♠\uFE0E)', 'Natuurlijk: 2 in een kleur om te spelen, 2SA uitnodigend, 3 in een kleur mancheforcing']);
   if(on('lebensohl')) tus.push(['Na 1SA – (2♦\uFE0E, 2♥\uFE0E, 2♠\uFE0E)', 'Lebensohl: 2SA dwingt 3♣\uFE0E af · direct 3 in een kleur mancheforcing · langzaam toont de dekking']);
