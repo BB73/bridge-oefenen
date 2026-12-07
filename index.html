@@ -1705,6 +1705,9 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .hsbd > div{border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:color-mix(in srgb, var(--felt) 4%, var(--surface));font-size:.85rem}
 .hsbd small{display:block;color:var(--muted);font-size:.68rem;line-height:1.15}
 .hskv{display:flex;justify-content:space-between;gap:6px;font-size:.78rem;color:var(--muted);margin-top:2px}.hskv b{color:var(--ink)}
+.hsrows{margin-top:3px}.hsrows .hskv{font-size:.82rem;border-top:1px solid var(--line);padding-top:2px}.hsrows .hskv:first-child{border-top:0}.hsrows .hskv > span:last-child{white-space:nowrap;color:var(--ink)}.hsrows .hskv b.neg{color:var(--bad)}
+#results.hsmode #restabs button{white-space:nowrap}
+@media (max-height:700px){ .hsrows{margin-top:1px} .hsrows .hskv{font-size:.76rem;padding-top:0;margin-top:0;line-height:1.3} }
 .hstwo{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .hshalf{border:1px solid var(--line);border-radius:8px;padding:3px 7px;background:color-mix(in srgb, var(--felt) 4%, var(--surface));min-width:0}
 .hshalf small{display:block;color:var(--muted);font-size:.7rem}
@@ -16264,8 +16267,9 @@ function hsCards(S){
   const b = S.b, x = (a, c) => '<b class="'+(a ? 'neg' : '')+'">'+a+'×</b> / <b>'+c+'×</b>';
   const bid = '<div class="hscard" data-hs="hsB" role="button" tabindex="0">'+hsHead('Bieden', 'tegen het DDS-par', 1)
     + (b.n ? '<div class="hsbig"><span>'+Math.round(100*b.par/b.n)+'%</span><small>op par · '+b.par+' van '+b.n+'</small></div>'
-      + '<div class="hsbd"><div><small>Manche gemist / te hoog</small>'+x(b.gm, b.go)+'</div><div><small>Slem gemist / te hoog</small>'+x(b.sm, b.so)+'</div><div><small>Onnodig overboden kw / nkw</small>'+x(b.ok, b.on)+'</div></div>'
-      + '<div class="hskv"><span>Constructief overboden</span><b class="'+(b.oc ? 'pos' : '')+'">'+b.oc+'×</b></div>'
+      // v526 (tip): regels in plaats van drie smalle vakjes, zodat de tekst niet meer over twee regels loopt
+      + '<div class="hsrows"><div class="hskv"><span>Manche gemist / te hoog</span><span>'+x(b.gm, b.go)+'</span></div><div class="hskv"><span>Slem gemist / te hoog</span><span>'+x(b.sm, b.so)+'</span></div><div class="hskv"><span>Onnodig overboden kw / nkw</span><span>'+x(b.ok, b.on)+'</span></div>'
+      + '<div class="hskv"><span>Constructief overboden</span><b class="'+(b.oc ? 'pos' : '')+'">'+b.oc+'×</b></div></div>'
       : '<p class="hsnone">Nog geen spellen die je zelf bood. Kies onder Spelen "Heel spel spelen" of "Hele spellen: alleen bieden".</p>')+'</div>';
   const a = S.a, half = (t, h) => '<div class="hshalf"><small>'+t+' · '+h.n+'</small><span class="hsnum '+hsCls(h.d)+'">'+hsF1(h.d)+'</span><div class="hskv"><span><span class="hslg">gehaald v. maakbaar</span><span class="hssm">gehaald</span></span><b>'+(h.mk ? h.made+'/'+h.mk : '–')+'</b></div></div>';
   const afs = '<div class="hscard" data-hs="hsA" role="button" tabindex="0">'+hsHead('Afspelen', 'Δ slagen na de uitkomst', 1)
@@ -19613,7 +19617,14 @@ const TR = {busy:false, prog:'', sum:null, tab:'kern', sel:'s', det:'s', stop:fa
 const TRM = [['u','Uitkomst'],['a','Afspel'],['t','Tegenspel'],['c','Contract'],['s','Score']];
 const trAll = () => state.clubTrend && typeof state.clubTrend==='object' ? state.clubTrend : (state.clubTrend = {});
 const trKey = (c, pair) => pair+'|'+(clubISO(c.date) || c.date || '')+'|'+(c.title || '');
-const trList = () => Object.values(trAll()).filter(x=>x && x.pair===state.clubMe).sort((a,b)=>(a.iso||'').localeCompare(b.iso||''));
+// v526 (tip): een parenavond waarop de club gemiddeld ver van 50% zit, is niet goed ingelezen: de matchpunten kloppen niet. Die score telt niet mee (de andere cijfers wel)
+const trBadS = x => !!(x && x.kind!=='butler' && x.cl && x.cl.s!=null && Math.abs(x.cl.s-50)>8);
+const trNoS = o => { if(!o || typeof o!=='object') return o; const c = Object.assign({}, o); delete c.s; return c; };
+const trList = () => Object.values(trAll()).filter(x=>x && x.pair===state.clubMe).sort((a,b)=>(a.iso||'').localeCompare(b.iso||''))
+  .map(x=>trBadS(x) ? Object.assign({}, x, {k:trNoS(x.k), cl:trNoS(x.cl), rk:trNoS(x.rk), np:trNoS(x.np), sBad:1}) : x);
+const trBadNote = L => { const B = L.filter(x=>x.sBad); if(!B.length) return '';
+  const kort = x => { const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x.iso||''); return d ? (+d[3])+' '+MAANDEN[+d[2]-1].slice(0,3)+" '"+d[1].slice(2) : '?'; };
+  return ' De score van '+(B.length===1 ? 'de avond van '+kort(B[0])+' telt' : B.length+' avonden ('+B.map(kort).join(', ')+') tellen')+' niet mee: de matchpunten in die uitslag kloppen niet. Lees '+(B.length===1 ? 'die' : 'ze')+' opnieuw in.'; };
 const trEsc = s => String(s==null ? '' : s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function trLeadMap(b, key){
   if(b.leads && b.leads[key]) return b.leads[key]; if(b.leadFail && b.leadFail[key]) return null;
@@ -19755,17 +19766,17 @@ function trUitHTML(L){
   if(!(low && par.length>2 && but.length>2)) h += '<table class="clubsum histt"><tr><th>Avond</th><th>Uitslag</th><th>Contract</th><th>Uitkomst</th></tr>'
      + last.map(x=>'<tr><td>'+kort(x)+'</td><td>'+(x.kind==='butler' ? impTxt(x.imp)+' IMP' : f1(pv(x))+'%')+'</td><td>'+(x.k.c && x.k.c[0] ? Math.round(x.k.c[1]/100)+'/'+x.k.c[0] : '–')+'</td><td>'+(x.k.u && x.k.u[0] ? trFmt('u', x.k.u[1]/x.k.u[0]) : '–')+'</td></tr>').join('')+'</table>';
   const nb = L.filter(x=>x.kind==='butler' && x.imp==null).length;
-  return h+'<p class="rvnote trnote">Uitslag: gemiddelde per spel. Contract: haalbaar en op het goede niveau. Uitkomst: slagen per uitkomst.'+(nb ? ' Van '+nb+' Butler-avond'+(nb===1 ? '' : 'en')+' ontbreekt de uitslag nog: lees die opnieuw in.' : '')+'</p>';
+  return h+'<p class="rvnote trnote">Uitslag: gemiddelde per spel. Contract: haalbaar en op het goede niveau. Uitkomst: slagen per uitkomst.'+trBadNote(L)+(nb ? ' Van '+nb+' Butler-avond'+(nb===1 ? '' : 'en')+' ontbreekt de uitslag nog: lees die opnieuw in.' : '')+'</p>';
 }
 function trKernHTML(L){
   const T = Object.fromEntries(TRM.map(([m])=>[m, trTot(L, m)])), nb = L.reduce((s,x)=>s+(x.n||0), 0);
   const rel = TRM.map(([m, l])=>({m, l, f:T[m].rk && T[m].np>1 ? (T[m].rk-1)/(T[m].np-1) : null})).filter(x=>x.f!=null).sort((a,b)=>a.f-b.f);
-  return '<p class="clubsub"><b>'+trEsc(state.clubMe)+'</b> · '+L.length+' avond'+(L.length===1 ? '' : 'en')+', '+nb+' spellen</p>'
+  return '<p class="clubsub"><b>'+trEsc(state.clubMe)+'</b> · '+L.length+' avond'+(L.length===1 ? '' : 'en')+', '+nb+' spellen · <a href="#" class="trshare" data-trshare="1">Delen</a></p>'
     + (TRI[TR.info] && matchMedia('(max-height:700px)').matches ? '' : '<table class="clubsum trk"><tr><th>Cijfer'+trIbtn('k')+'</th><th>Jullie</th><th>Club</th><th>Plaats</th></tr>'
     + TRM.map(([m, l])=>{ const t = T[m]; return '<tr data-trsel="'+m+'"'+(TR.sel===m ? ' class="sel"' : '')+'><td>'+l+trIbtn(m)+'</td><td class="'+(t.v!=null && t.cl!=null ? (t.v>=t.cl ? 'gd' : 'bd2') : '')+'"><b>'+trFmt(m, t.v)+'</b></td><td>'+trFmt(m, t.cl)+'</td><td>'+(t.rk ? t.rk+' van '+t.np : '–')+'</td></tr>'; }).join('')+'</table>')
     + (TRI[TR.info] && !/^d/.test(TR.info) ? trInfo() : trChart(L, TR.sel)
     + (rel.length>1 ? '<p class="histz">Sterkste punt: <b>'+rel[0].l.toLowerCase()+'</b>. Meeste winst te halen: <b>'+rel[rel.length-1].l.toLowerCase()+'</b>.</p>' : '')
-    + '<p class="rvnote trnote">Tik op een regel voor het verloop, of op de i voor uitleg. Bij alle cijfers is hoger beter.</p>');
+    + '<p class="rvnote trnote">Tik op een regel voor het verloop, of op de i voor uitleg. Bij alle cijfers is hoger beter.'+trBadNote(L)+'</p>');
 }
 function trDetHTML(L){
   const G = {s:[['Als leider','sL'],['Als tegenspeler','sT'],['In SA','sN'],['In een hoge kleur','sM'],['In een lage kleur','sm'],['Deelscore','sD'],['Manche','sG'],['Slem','sS'],['Kwetsbaar','sK'],['Niet kwetsbaar','sO'],['Eerste helft','sH1'],['Tweede helft','sH2']],
@@ -19799,6 +19810,17 @@ function trInHTML(){
     h += '<p class="leadnote">'+(p.join('<br>') || 'Er is niets ingelezen.')+(S.stopped ? '<br>Gestopt voordat alles klaar was.' : '')+(S.err ? '<br>Het rekenen is afgebroken. Probeer het opnieuw.' : '')+'</p>'; }
   return h+'<p class="rvnote">'+(n ? 'In de trend: '+n+' avond'+(n===1 ? '' : 'en')+(state.clubMe ? ' van '+trEsc(state.clubMe) : '')+'. <button class="navclear" data-trclear="1">Alles wissen</button>' : 'Nog geen avonden in de trend.')+' Het rekenen duurt ongeveer een minuut per avond.</p>';
 }
+// v526 (tip): de kerncijfers als tekst naar je partner, via het deelmenu (WhatsApp) of anders WhatsApp zelf
+function trShareTxt(){ const L = trList(), T = Object.fromEntries(TRM.map(([m])=>[m, trTot(L, m)])), nb = L.reduce((s,x)=>s+(x.n||0), 0);
+  const rel = TRM.map(([m, l])=>({l, f:T[m].rk && T[m].np>1 ? (T[m].rk-1)/(T[m].np-1) : null})).filter(x=>x.f!=null).sort((a,b)=>a.f-b.f);
+  return state.clubMe+' · '+L.length+' avonden, '+nb+' spellen\n'
+    + TRM.map(([m, l])=>{ const t = T[m]; return l+': '+trFmt(m, t.v)+' (club '+trFmt(m, t.cl)+(t.rk ? ', plaats '+t.rk+' van '+t.np : '')+')'; }).join('\n')
+    + (rel.length>1 ? '\nSterkste punt: '+rel[0].l.toLowerCase()+'. Meeste winst te halen: '+rel[rel.length-1].l.toLowerCase()+'.' : '')
+    + '\n\nUit de app Bridge oefenen: '+APP_URL; }
+async function trShare(){ const text = trShareTxt(); gcEvent('trend-delen');
+  if(navigator.share){ try{ await navigator.share({title:'Onze clubcijfers', text}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank', 'noopener'); }
+document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-trshare]'); if(x){ e.preventDefault(); trShare(); } });
 function trHTML(){
   const tabs = '<nav class="modes trtabs">'+[['kern','Kerncijfers'],['det','Details'],['uit','Uitslag'],['in','Inlezen']].map(([k,l])=>'<button data-trtab="'+k+'" aria-pressed="'+(TR.tab===k)+'">'+l+'</button>').join('')+'</nav>';
   if(TR.tab==='uit') return tabs+(trList().length ? trUitHTML(trList()) : clubHistHTML());
