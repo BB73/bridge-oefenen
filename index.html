@@ -14084,8 +14084,50 @@ function brConv(h, all, bids, calls, dealer){
       if(n>=5 && p>=13) return {bid:'4'+R2, why:'partners steundoublet toont drie '+SNAME[R2]+': een fit en genoeg voor de manche'};
       return {bid:'2'+R2, why:'partners steundoublet toont drie '+SNAME[R2]+': je biedt de kleur zo laag mogelijk'}; }
   }
+  // --- v527: Rubensohl na hun 2♦/2♥/2♠ op onze 1SA (en na hun echte 2♣ als Stayman en Jacoby daar vervallen) ---
+  if(onCardK('rubensohl')){
+    const RTR = {C:'2N', D:'3C', H:'3D', S:'3H'}, RFR = {'2N':'C', '3C':'D', '3D':'H', '3H':'S'}, okX = X => X!=='C' || (state.nt2c==='vervalt' && ['stayman','jacoby','puppet1'].some(k=>onCardK(k)));
+    const NEG = state.rubd==='neg', INV = state.rubm==='inv', lowBest = xi => [3,2].filter(i=>i!==xi).sort((a,b)=>h.len[b]-h.len[a])[0];
+    if((m = /^2:1N 3:2([CDHS])$/.exec(key)) && okX(m[1])){ const X = m[1], xi = SI[X], long = [0,1,2,3].filter(i=>i!==xi && h.len[i]>=5), um = [1,0].filter(i=>i!==xi && h.len[i]===4);
+      if(!long.length || p<=7 && long.every(i=>!(i<xi) && h.len[i]<6)){
+        if(!NEG && p>=9 && h.len[xi]>=4 && h.suits[xi].filter(r=>r>=10).length>=2) return {bid:'X', why:'Rubensohl: doublet is voor straf, met lengte en kracht in hun kleur'};
+        if(NEG && p>=6 && p<=8 && h.len[xi]<=2 && um.length) return {bid:'X', why:'Rubensohl: negatief doublet, met een vierkaart in de ongeboden hoge kleur'};
+        if(p<=7 || (p===8 && !INV)) return {bid:'pas', why:'Rubensohl: te zwak voor de manche en geen kleur om te spelen'};
+        if(um.length) return {bid:RTR[X], why:'Rubensohl: de transfer naar hun kleur is de Stayman-vraag, met manchekracht en een vierkaart hoog'};
+        return stopIn(h, xi) ? {bid:'3N', why:'Rubensohl: manchekracht en een stop in hun kleur'} : {bid:'3S', why:'Rubensohl: 3♠ is de transfer naar 3SA en ontkent een stop in hun kleur'}; }
+      const si = long[0], su = SUITS[si], above = si<xi;
+      if(p<=7) return above ? {bid:'2'+su, why:'Rubensohl: een kleur op 2-niveau is om te spelen'} : {bid:RTR[su], why:'Rubensohl: een zwakke zeskaart via de transfer, om te spelen'};
+      if(p>=9 || (INV && si<=1)) return {bid:RTR[su], why:'Rubensohl: elk bod vanaf 2SA is een transfer naar de kleur erboven'};
+      return above ? {bid:'2'+su, why:'Rubensohl: een kleur op 2-niveau is om te spelen'} : {bid:'pas', why:'Rubensohl: net te zwak voor de manche'}; }
+    if((m = /^0:1N 1:2([CDHS]) 2:(X|2[DHS]|2N|3[CDHSN]) 3:pas$/.exec(key)) && okX(m[1])){ const X = m[1], xi = SI[X], pb = m[2];
+      if(pb==='3N' || /^2[DHS]$/.test(pb)) return {bid:'pas', why:pb==='3N' ? 'partner heeft gekozen' : 'Rubensohl: partners kleur op 2-niveau is om te spelen'};
+      if(pb==='X'){ if(!NEG || h.len[xi]>=4) return {bid:'pas', why:NEG ? 'negatief doublet, maar jij hebt lengte in hun kleur: pas voor straf' : 'Rubensohl: partners doublet is voor straf'};
+        const um = [1,0].filter(i=>i!==xi && h.len[i]>=4), t = um.length ? um[0] : lowBest(xi); return {bid:brCheapest(SUITS[t], '2'+X), why:'partners negatieve doublet: je biedt je beste kleur'}; }
+      if(pb==='3S'){ return stopIn(h, xi) ? {bid:'3N', why:'Rubensohl: partner heeft geen stop in hun kleur; jij wel'} : {bid:'4'+SUITS[lowBest(xi)], why:'Rubensohl: geen van beiden een stop in hun kleur: je langste lage kleur'}; }
+      const su = RFR[pb]; if(!su) return null;
+      if(su===X){ const a = ruStayAnswer(h, X); if(a) return {bid:a.a, why:'antwoord op de Stayman-vraag van Rubensohl'};
+        if(X==='S' && h.len[1]>=4) return {bid:'4H', why:'antwoord op de Stayman-vraag van Rubensohl: een vierkaart harten'};
+        return stopIn(h, xi) ? {bid:'3N', why:'antwoord op de Stayman-vraag van Rubensohl: geen vierkaart, wel een stop'} : {bid:'4'+SUITS[lowBest(xi)], why:'antwoord op de Stayman-vraag van Rubensohl: geen vierkaart hoog en geen stop'}; }
+      const si = SI[su], sup = h.len[si];
+      if(si<=1 && p===17 && ((INV && sup>=3) || (!INV && si<xi && sup>=4))) return {bid:'4'+su, why:'Rubensohl: maximum en steun voor partners '+SNAME[su]+': meteen de manche'};
+      return {bid:'3'+su, why:'Rubensohl: partner toont '+SNAME[su]+'; je maakt de transfer af'}; }
+    if((m = /^2:1N 3:2([CDHS]) 0:(2N|3[CDH]) 1:pas 2:(3[CDHSN]|4[CDHS]) 3:pas$/.exec(key)) && okX(m[1])){ const X = m[1], xi = SI[X], su = RFR[m[2]], ans = m[3];
+      if(ans[0]==='4' || ans==='3N') return {bid:'pas', why:'partner heeft gekozen'};
+      if(su===X){ if(ans==='3'+X) return stopIn(h, xi) ? {bid:'3N', why:'partner heeft geen vierkaart hoog en geen stop; jij hebt de stop'} : {bid:(p>=11 ? '5' : '4')+SUITS[lowBest(xi)], why:'geen stop in hun kleur: je beste lage kleur'};
+        if(X==='H' && ans==='3H') return {bid:'4S', why:'partner heeft vier schoppen en een stop in harten: de manche in schoppen'};
+        if(X==='S' && ans==='3S') return {bid:'4H', why:'partner heeft vier harten: de manche in harten'};
+        const M2 = ans[1]; return h.len[SI[M2]]>=4 ? {bid:'4'+M2, why:'partner heeft je vierkaart: de manche'} : (stopIn(h, xi) ? {bid:'3N', why:'geen fit: 3SA'} : {bid:'4'+M2, why:'partners vierkaart, zonder stop in hun kleur'}); }
+      const si = SI[su]; if(ans!=='3'+su) return null;
+      const long2 = [0,1,2,3].filter(i=>i!==xi && i!==si && h.len[i]>=5);
+      if(p<=8) return {bid:'pas', why:'Rubensohl: je wilde alleen in je kleur spelen'};
+      if(long2.length) return {bid:'4'+SUITS[long2[0]], why:'Rubensohl: je tweede kleur, mancheforcing'};
+      if(si<=1) return h.len[si]>=6 || !stopIn(h, xi) ? {bid:'4'+su, why:'Rubensohl: de manche in je kleur'} : {bid:'3N', why:'Rubensohl: een vijfkaart en een stop in hun kleur; partner kiest tussen 3SA en de manche in je kleur'};
+      return stopIn(h, xi) ? {bid:'3N', why:'Rubensohl: manchekracht en een stop in hun kleur'} : {bid:'5'+su, why:'Rubensohl: geen stop in hun kleur: de manche in je lage kleur'}; }
+    if(/^2:1N 3:2[CDHS] 0:3S 1:pas 2:(3N|4[CD]) 3:pas$/.test(key)) return {bid:'pas', why:'partner heeft gekozen'};
+    if((m = /^0:1N 1:2([CDHS]) 2:(2N|3[CDH]) 3:pas 0:3([CDHS]) 1:pas 2:3N 3:pas$/.exec(key)) && okX(m[1])){ const su = m[3]; return (SI[su]<=1 && h.len[SI[su]]>=3) ? {bid:'4'+su, why:'partner toont een vijfkaart '+SNAME[su]+' en jij hebt er drie: de manche in die kleur'} : {bid:'pas', why:'3SA is het contract'}; }
+  }
   // --- Lebensohl na hun 2♦/2♥/2♠ op onze 1SA ---
-  if(onCardK('lebensohl')){
+  if(onCardK('lebensohl') && !onCardK('rubensohl')){
     if((m = /^2:1N 3:2([DHS])$/.exec(key))){ const X = m[1], xi = SI[X], r = lbTyp(h, xi);
       if(r){ const su = r.si!=null ? SUITS[r.si] : null;
         if(r.k==='pas') return {bid:'pas', why:'Lebensohl: te zwak en geen vijfkaart'};
