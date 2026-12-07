@@ -597,6 +597,10 @@ dialog[open]{display:flex;flex-direction:column}
 #optbox{margin:.1rem 0 .7rem;padding:.1rem .7rem .7rem;border-radius:10px;background:var(--bg)}
 #optbox .grp{border-top:0;padding-top:0;margin:.6rem 0 .35rem;font-size:.95rem}
 #optbox .lbl{margin:.5rem 0 .25rem}
+#optbox .vfold:not(.vfopen) > nav.modes{display:none}
+#optbox .vfold > p.lbl{cursor:pointer;margin:.4rem 0 .15rem}
+#optbox .accv b{color:var(--ink);font-weight:600}
+#optbox .accp{display:inline-block;margin:0 .25rem}
 dialog::backdrop{background:rgba(0,0,0,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.25rem 0 .6rem}
@@ -11224,7 +11228,7 @@ const CONV_SUBS = {
 // Het keuzescherm: Home, dan Bieden of Spelen, dan een rubriek, dan (als er meer zijn) een subrubriek, dan de oefeningen.
 const NAV = {bieden:[{id:'convsB1', name:'Eigen team opent'}, {id:'convsB2', name:'Antwoorden'}, {id:'convsB3', name:'Tegenpartij opent'}, {id:'convsB4', name:'Competitief bieden'}, {id:'convsB5', name:'Herbiedingen en slem'}],
              spelen:[{id:'convsL', name:'Als leider'}, {id:'convsT', name:'Als tegenspeler'}, {id:'convsK', name:'Kaarten onthouden'}]};
-const OPTMAP = {checkback:['cbvbox'], 'o:1N':['nt1sbox'], 'o:derde':['w2posbox'], 'o:34':['w2posbox'], doublet:['tdlbox'], dopi:['dopvbox'], multi:['muxbox'], 'o:pre':['pre5box'], volgbod:['jovbox'], negatief:['ndlbox'], steundbl:['sdrbox'], ntx:['ntxbox'], 'c2:sterk':['c2pbox'], 'c2:2n':['n2box'], na2sa:['n2box','n4qbox'], puppet1:['pupbox','nt2cbox'], stayman:['stzbox','nt2cbox'], jacoby:['nt2cbox'], uitkomst:['leadbox'], signaal:['sigbox'], antw2:['w2box','c2pbox'], zwak2h:['w2box'], zwak2a:['w2box'], muiderberg:['muidlbox','muidbox'], vierde:['fkfbox'], rubensohl:['rubdbox','rubmbox','ruxbox'], ntnat:['rubdbox'], lebensohl:['rubdbox'], controle:['ctrlbox'], drury:['drurybox'], tegenmulti:['tmvbox'], blackwood:['bwbox'], rkcb:['rkcbox','rkhbox'], twee1:['t1rbox','t1nbox','t1dbox'], bijbod:['jsrbox'], exclusion:['exrbox'], acol2:['acolbox'], benji:['benbox'], leaping:['lmbox'], bergen:['bergbox']};
+const OPTMAP = {checkback:['cbvbox'], 'o:1N':['nt1sbox'], 'o:derde':['w2posbox'], 'o:34':['w2posbox'], doublet:['tdlbox'], dopi:['dopvbox'], multi:['muxbox'], 'o:pre':['pre5box'], volgbod:['jovbox'], negatief:['ndlbox'], steundbl:['sdrbox'], ntx:['ntxbox'], 'c2:sterk':['c2pbox'], 'c2:2n':['n2box'], na2sa:['n2box','n4qbox'], puppet1:['pupbox','nt2cbox'], stayman:['stzbox','nt2cbox'], jacoby:['nt2cbox'], uitkomst:['leadbox'], signaal:['sigbox'], antw2:['w2box','c2pbox'], zwak2h:['w2box'], zwak2a:['w2box'], muiderberg:['muidlbox','muidbox'], vierde:['fkfbox'], rubensohl:['rubdbox','rubmbox','ruxbox'], ntnat:['rubdbox'], lebensohl:['rubdbox'], controle:['ctrlbox'], drury:['drurybox'], tegenmulti:['tmvbox'], blackwood:['bwbox'], rkcb:['rkcbox','rkhbox'], twee1:['t1rbox','t1nbox','t1dbox','jsrbox'], bijbod:['jsrbox'], exclusion:['exrbox'], acol2:['acolbox'], benji:['benbox'], leaping:['lmbox'], bergen:['bergbox']};
 const oSet = k => k==='o:34' ? ['derde','vierde'] : k==='o:pre' ? ['3x','4x'] : [k.slice(2)];      // welke openingen horen bij een regel in het menu
 let nav = [];                       // waar je in het keuzescherm bent: [] = Home
 const CONV_GROUPS = {};
@@ -12548,7 +12552,7 @@ function renderModes(){
   chips($('t1r'), {klassiek:'Uitnodigend (10–11)', wet:'Storend (0–5)'}, state.t1r==='wet' ? 'wet' : 'klassiek', 'v');
   chips($('t1n'), {forcing:'Forcing', semi:'Semi-forcing'}, state.t1n==='semi' ? 'semi' : 'forcing', 'v');
   chips($('t1d'), {gf:'Mancheforcing', tien:'Vanaf 10 punten'}, state.t1d==='tien' ? 'tien' : 'gf', 'v');
-  chips($('jsr'), {sterk:'Sterk', zwak:'Zwak, 6-krt', zwak7:'Zwak, 7-krt'}, (state.jsr==='zwak' || state.jsr==='zwak7') ? state.jsr : 'sterk', 'v');      // v521: ook hier te kiezen (stond alleen in de vragenlijst)
+  chips($('jsr'), {sterk:'Sterk', zwak:'Zwak, 6k', zwak7:'Zwak, 7k'}, (state.jsr==='zwak' || state.jsr==='zwak7') ? state.jsr : 'sterk', 'v');      // v521: ook hier te kiezen (stond alleen in de vragenlijst)
   chips($('bergr'), {std:'Bergen: 3♣\uFE0E 7–9, 3♦\uFE0E 10–12', rev:'Reverse: 3♣\uFE0E 10–12, 3♦\uFE0E 7–9'}, state.bergr ? 'rev' : 'std', 'v');
   chips($('lm3'), {nee:'Alleen na een zwakke twee', ja:'Ook na een 3-opening'}, state.lm3 ? 'ja' : 'nee', 'v');
   chips($('bens'), {acol:'Acol: 2SA 21–22', sef:'Frans (SEF): 2SA 20–21'}, state.bens==='sef' ? 'sef' : 'acol', 'v');
@@ -12594,7 +12598,26 @@ function renderModes(){
   if(frisOn()) $('menu').textContent = 'Opfrisser '+FQ.mode+': vraag '+(FQ.i+1)+' van '+FQ.items.length+' ▾';
   else if(testOn()) $('menu').textContent = 'Toets: vraag '+Math.min(state.test.i+1, state.test.q.length)+' van '+state.test.q.length+' ▾';
   else if(chOn()) $('menu').textContent = chLabel()+' ▾';
+  try{ accFit(); }catch(e){}
 }
+// v521: past een variantpagina niet op het scherm (telefoon), dan klappen de keuzes in: per keuze één regel met wat je gekozen hebt; tik om hem open te klappen
+let ACC_OPEN = null;
+function accFit(){
+  const ob = $('optbox'), d = $('dbody'); if(!ob || !d) return;
+  ob.querySelectorAll('.accv').forEach(x=>x.remove()); ob.classList.remove('accmode');
+  const bx = [...ob.children].filter(b=>b.tagName==='DIV' && !b.hidden && b.querySelector(':scope > nav.modes') && b.querySelector(':scope > p.lbl'));
+  bx.forEach(b=>b.classList.remove('vfold','vfopen'));
+  if(ob.hidden || bx.length<2 || d.scrollHeight<=d.clientHeight+1) return;
+  ob.classList.add('accmode');
+  if(!bx.some(b=>b.id===ACC_OPEN)) ACC_OPEN = null;
+  bx.forEach(b=>{ b.classList.add('vfold'); if(b.id===ACC_OPEN) b.classList.add('vfopen');
+    const m = b.querySelector(':scope > nav.modes'), fresh = ob.classList.contains('varnew') && !m.classList.contains('vdone');
+    const on = fresh ? null : m.querySelector('button[aria-pressed="true"]');
+    const sp = document.createElement('span'); sp.className = 'accv'; sp.innerHTML = (on ? ': <b>'+on.innerHTML+'</b>' : '')+' <span class="accp">'+(b.id===ACC_OPEN ? '▴' : '▾')+'</span> ';
+    const lb = b.querySelector(':scope > p.lbl'), ib = lb.querySelector('.ibtn'); const pv = ib && ib.previousSibling; if(pv && pv.nodeType===3) pv.textContent = pv.textContent.replace(/\s+$/,''); lb.insertBefore(sp, ib); });
+}
+document.addEventListener('click', e=>{ const lb = e.target.closest && e.target.closest('#optbox.accmode .vfold > p.lbl'); if(!lb || e.target.closest('.ibtn')) return;
+  const id = lb.parentElement.id; ACC_OPEN = ACC_OPEN===id ? null : id; accFit(); try{ lb.parentElement.scrollIntoView({block:'nearest'}); }catch(err){} });
 function next(fresh){
   const isGame = state.conv==='spel';
   $('game').hidden = !isGame;
