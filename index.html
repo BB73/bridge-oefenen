@@ -8796,7 +8796,7 @@ function newRQ2(step){
     }
     if(kings>2) continue;
     const answer = ['6C','6D','6H'][kings];
-    const why = 'Partners 5SA zegt: we hebben alle vijf de sleutelkaarten en troefvrouw, en vraagt naar je heren buiten troef. Je antwoordt in stapjes: '+B('6C')+' geen, '+B('6D')+' één, '+B('6H')+' twee. Je hebt er '+NTAL[kings]+': '+B(answer)+'.';
+    const why = 'Partners 5SA zegt: we hebben alle vijf de sleutelkaarten en troefvrouw, en vraagt naar je heren buiten troef. Je antwoordt in stapjes: '+B('6C')+' geen, '+B('6D')+' één, '+B('6H')+' twee, '+B('6S')+' drie. Je hebt er '+NTAL[kings]+': '+B(answer)+'.';
     return {conv:'rkcb', idx:4, d:{why, kind:'heren'+kings, prompt:'Schoppen is troef. Na jouw '+B(ans)+' biedt partner 5SA. Wat antwoord je?'}, me:R, partner:O, answer, box:'slam', last:'5N',
             auction:{start:1, calls:[open,'pas',raise,'pas','4N','pas',ans,'pas','5N','pas']}, hasNext:false};
   }
@@ -11436,7 +11436,7 @@ const WZ_Q = [
     {l:'Vijf azen, 0 of 3 eerst', s:'RKC 3014', set:d=>{ wzDel(d,'blackwood'); wzAdd(d,'rkcb'); d.o.rkc = '3014'; }, is:d=>wzHas(d,'rkcb') && d.o.rkc==='3014'},
     {l:'Vier azen', s:'Gewone Blackwood', set:d=>{ wzDel(d,'rkcb'); wzAdd(d,'blackwood'); }, is:d=>wzHas(d,'blackwood')}]},
   {b:'antw', n:'RKC: heren', k:'rkcb', q:'Na RKC vraag je met 5SA naar heren. Wat antwoordt partner?', ex:['4N','pas','5D','pas','5N'], show:d=>wzHas(d,'rkcb'), o:[
-    {l:'Het aantal heren', s:'Aantal heren', x:'6♣︎ geen, 6♦︎ één, 6♥︎ twee', set:d=>{ d.o.rkh = 'aantal'; }, is:d=>d.o.rkh!=='spec'}, {l:'Welke heer hij heeft', s:'Specifieke heren', x:'De laagste kleur met een heer; zonder heer 6 in troef', set:d=>{ d.o.rkh = 'spec'; }, is:d=>d.o.rkh==='spec'}]},
+    {l:'Het aantal heren', s:'Aantal heren', x:'6♣︎ geen, 6♦︎ één, 6♥︎ twee, 6♠︎ drie', set:d=>{ d.o.rkh = 'aantal'; }, is:d=>d.o.rkh!=='spec'}, {l:'Welke heer hij heeft', s:'Specifieke heren', x:'De laagste kleur met een heer; zonder heer 6 in troef', set:d=>{ d.o.rkh = 'spec'; }, is:d=>d.o.rkh==='spec'}]},
   {b:'antw', n:'Blackwood: heren', k:'blackwood', q:'Na Blackwood: hoe vraag je naar heren?', ex:['4N','pas','5D','pas','5N'], show:d=>wzHas(d,'blackwood'), o:[
     {l:'Met 5SA', set:d=>{ d.o.heren = '5sa'; }, is:d=>d.o.heren!=='stroom'}, {l:'Gestroomlijnd', set:d=>{ d.o.heren = 'stroom'; }, is:d=>d.o.heren==='stroom'}]},
   {b:'antw', n:'Exclusion', k:'exclusion', q:'Met een renonce spring je naar 5 in die kleur om naar azen te vragen. Spelen jullie dat?', show:d=>wzHas(d,'rkcb'), o:wzYN('exclusion', 'Ja', 'Exclusion RKC', 'Nee', '')},
@@ -15193,7 +15193,7 @@ function cardSheetHTML0(flat){
     if(on('rkcb')){
       sl.push(['4SA: azen vragen', 'RKC '+state.rkc+': '+B('5C')+' '+(s1430 ? '1/4' : '0/3')+' · '+c('5D')+' '+(s1430 ? '0/3' : '1/4')+' · '+c('5H')+' 2 zonder V · '+c('5S')+' 2 met V']);
       sl.push(['Troefvrouw vragen', 'Na '+B('5C')+'/'+c('5D')+': eerstvolgende bod (geen troef). Zonder V: 5 in troef · met V: klein slem']);
-      sl.push(['5SA: heren vragen', 'Belooft alle sleutelkaarten + V · '+(state.rkh==='spec' ? 'specifiek: laagste kleur met een heer, geen: 6 in troef' : 'aantal: '+B('6C')+' 0 · '+c('6D')+' 1 · '+c('6H')+' 2')]);
+      sl.push(['5SA: heren vragen', 'Belooft alle sleutelkaarten + V · '+(state.rkh==='spec' ? 'specifiek: laagste kleur met een heer, geen: 6 in troef' : 'aantal heren buiten troef: '+B('6C')+' 0 · '+c('6D')+' 1 · '+c('6H')+' 2 · '+c('6S')+' 3')]);
     }
     if(on('blackwood')){
       sl.push(['4SA: azen vragen', 'Blackwood: '+B('5C')+' 0/4 · '+c('5D')+' 1 · '+c('5H')+' 2 · '+c('5S')+' 3']);
