@@ -2533,6 +2533,10 @@ button.msn{cursor:pointer} .msn.top{border:2px solid var(--felt);background:colo
     <p class="lbl">2 over 1: 2♣︎ na 1♦︎ <button class="ibtn" data-info="set:t1d" aria-label="Uitleg over deze keuze">i</button></p>
     <nav class="modes" id="t1d" aria-label="Kies of 2 klaveren na 1 ruiten mancheforcing is"></nav>
   </div>
+  <div id="jsrbox">
+    <p class="lbl">Sprong in een nieuwe kleur <button class="ibtn" data-info="set:jsr" aria-label="Uitleg over deze keuze">i</button></p>
+    <nav class="modes" id="jsr" aria-label="Kies wat een sprong in een nieuwe kleur belooft"></nav>
+  </div>
   <div id="bergbox">
     <p class="lbl">Bergen-raises: welk bod is de uitnodiging? <button class="ibtn" data-info="set:bergr" aria-label="Uitleg over deze keuze">i</button></p>
     <nav class="modes" id="bergr" aria-label="Kies gewone of Reverse Bergen"></nav>
@@ -11220,7 +11224,7 @@ const CONV_SUBS = {
 // Het keuzescherm: Home, dan Bieden of Spelen, dan een rubriek, dan (als er meer zijn) een subrubriek, dan de oefeningen.
 const NAV = {bieden:[{id:'convsB1', name:'Eigen team opent'}, {id:'convsB2', name:'Antwoorden'}, {id:'convsB3', name:'Tegenpartij opent'}, {id:'convsB4', name:'Competitief bieden'}, {id:'convsB5', name:'Herbiedingen en slem'}],
              spelen:[{id:'convsL', name:'Als leider'}, {id:'convsT', name:'Als tegenspeler'}, {id:'convsK', name:'Kaarten onthouden'}]};
-const OPTMAP = {checkback:['cbvbox'], 'o:1N':['nt1sbox'], 'o:derde':['w2posbox'], 'o:34':['w2posbox'], doublet:['tdlbox'], dopi:['dopvbox'], multi:['muxbox'], 'o:pre':['pre5box'], volgbod:['jovbox'], negatief:['ndlbox'], steundbl:['sdrbox'], ntx:['ntxbox'], 'c2:sterk':['c2pbox'], 'c2:2n':['n2box'], na2sa:['n2box','n4qbox'], puppet1:['pupbox','nt2cbox'], stayman:['stzbox','nt2cbox'], jacoby:['nt2cbox'], uitkomst:['leadbox'], signaal:['sigbox'], antw2:['w2box','c2pbox'], zwak2h:['w2box'], zwak2a:['w2box'], muiderberg:['muidlbox','muidbox'], vierde:['fkfbox'], rubensohl:['rubdbox','rubmbox','ruxbox'], ntnat:['rubdbox'], lebensohl:['rubdbox'], controle:['ctrlbox'], drury:['drurybox'], tegenmulti:['tmvbox'], blackwood:['bwbox'], rkcb:['rkcbox','rkhbox'], twee1:['t1rbox','t1nbox','t1dbox'], exclusion:['exrbox'], acol2:['acolbox'], benji:['benbox'], leaping:['lmbox'], bergen:['bergbox']};
+const OPTMAP = {checkback:['cbvbox'], 'o:1N':['nt1sbox'], 'o:derde':['w2posbox'], 'o:34':['w2posbox'], doublet:['tdlbox'], dopi:['dopvbox'], multi:['muxbox'], 'o:pre':['pre5box'], volgbod:['jovbox'], negatief:['ndlbox'], steundbl:['sdrbox'], ntx:['ntxbox'], 'c2:sterk':['c2pbox'], 'c2:2n':['n2box'], na2sa:['n2box','n4qbox'], puppet1:['pupbox','nt2cbox'], stayman:['stzbox','nt2cbox'], jacoby:['nt2cbox'], uitkomst:['leadbox'], signaal:['sigbox'], antw2:['w2box','c2pbox'], zwak2h:['w2box'], zwak2a:['w2box'], muiderberg:['muidlbox','muidbox'], vierde:['fkfbox'], rubensohl:['rubdbox','rubmbox','ruxbox'], ntnat:['rubdbox'], lebensohl:['rubdbox'], controle:['ctrlbox'], drury:['drurybox'], tegenmulti:['tmvbox'], blackwood:['bwbox'], rkcb:['rkcbox','rkhbox'], twee1:['t1rbox','t1nbox','t1dbox'], bijbod:['jsrbox'], exclusion:['exrbox'], acol2:['acolbox'], benji:['benbox'], leaping:['lmbox'], bergen:['bergbox']};
 const oSet = k => k==='o:34' ? ['derde','vierde'] : k==='o:pre' ? ['3x','4x'] : [k.slice(2)];      // welke openingen horen bij een regel in het menu
 let nav = [];                       // waar je in het keuzescherm bent: [] = Home
 const CONV_GROUPS = {};
@@ -12488,7 +12492,7 @@ function renderModes(){
   $('settitle').textContent = T==='test' ? 'Overig' : learnPage ? 'Leerpad voor beginners' : (cardMode || T==='kaart') ? 'Systeemkaart maken' : 'Wat wil je oefenen?';
   $('homeextra').hidden = !!T;
   const showOpt = pk && sel(pk), boxes = (leadsPage && nav[2]!=null) ? [['leadpbox'],['sigbox'],['sig2box']][nav[2]] : sysPage ? ['sysbox','openbox'] : c2Page ? ['c2box'] : d2Page ? ['d2box'] : (showOpt && (cardMode || T==='spelen')) ? (OPTMAP[pk] || []) : [];
-  ['cbvbox','exrbox','ntxbox','leadpbox','leadbox','sigbox','sig2box','openselbox','openbox','sysbox','c2box','n2box','d2box','pupbox','nt2cbox','muidbox','muidlbox','w2box','bwbox','rkhbox','acolbox','benbox','lmbox','bergbox','t1rbox','t1nbox','t1dbox','fkfbox','ruxbox','rubdbox','rubmbox','rkcbox','ctrlbox','drurybox','tmvbox','jovbox','ndlbox','sdrbox','c2pbox','n4qbox','pre5box','tdlbox','dopvbox','muxbox','nt1sbox','w2posbox','stzbox'].forEach(id=>{ $(id).hidden = !boxes.includes(id); });
+  ['cbvbox','exrbox','ntxbox','leadpbox','leadbox','sigbox','sig2box','openselbox','openbox','sysbox','c2box','n2box','d2box','pupbox','nt2cbox','muidbox','muidlbox','w2box','bwbox','rkhbox','acolbox','benbox','lmbox','bergbox','t1rbox','t1nbox','t1dbox','jsrbox','fkfbox','ruxbox','rubdbox','rubmbox','rkcbox','ctrlbox','drurybox','tmvbox','jovbox','ndlbox','sdrbox','c2pbox','n4qbox','pre5box','tdlbox','dopvbox','muxbox','nt1sbox','w2posbox','stzbox'].forEach(id=>{ $(id).hidden = !boxes.includes(id); });
   const pkSteps = (showOpt && !cardMode) ? (STEPS_BY[pk] || STEPS) : steps;      // de onderdelen van de oefening waar je naar kijkt, ook als je een mix oefent
   $('stepsbox').hidden = !(showOpt && !cardMode && Object.keys(pkSteps).length>1);
   renderOpenSel();
@@ -12544,6 +12548,7 @@ function renderModes(){
   chips($('t1r'), {klassiek:'Uitnodigend (10–11)', wet:'Storend (0–5)'}, state.t1r==='wet' ? 'wet' : 'klassiek', 'v');
   chips($('t1n'), {forcing:'Forcing', semi:'Semi-forcing'}, state.t1n==='semi' ? 'semi' : 'forcing', 'v');
   chips($('t1d'), {gf:'Mancheforcing', tien:'Vanaf 10 punten'}, state.t1d==='tien' ? 'tien' : 'gf', 'v');
+  chips($('jsr'), {sterk:'Sterk', zwak:'Zwak, 6-krt', zwak7:'Zwak, 7-krt'}, (state.jsr==='zwak' || state.jsr==='zwak7') ? state.jsr : 'sterk', 'v');      // v521: ook hier te kiezen (stond alleen in de vragenlijst)
   chips($('bergr'), {std:'Bergen: 3♣\uFE0E 7–9, 3♦\uFE0E 10–12', rev:'Reverse: 3♣\uFE0E 10–12, 3♦\uFE0E 7–9'}, state.bergr ? 'rev' : 'std', 'v');
   chips($('lm3'), {nee:'Alleen na een zwakke twee', ja:'Ook na een 3-opening'}, state.lm3 ? 'ja' : 'nee', 'v');
   chips($('bens'), {acol:'Acol: 2SA 21–22', sef:'Frans (SEF): 2SA 20–21'}, state.bens==='sef' ? 'sef' : 'acol', 'v');
@@ -18298,7 +18303,7 @@ $('fkf').addEventListener('click', e=>{
   state.fkf = b.dataset.v; FKF = state.fkf; save();
   renderModes(); next(true);
 });
-['t1r','t1n','t1d'].forEach(id=>$(id).addEventListener('click', e=>{
+['t1r','t1n','t1d','jsr'].forEach(id=>$(id).addEventListener('click', e=>{
   const b = e.target.closest('button');
   if(!b) return;
   state[id] = b.dataset.v; save();
