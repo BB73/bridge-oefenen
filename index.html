@@ -14460,6 +14460,29 @@ function brConv2(h, all, bids, calls, dealer){
     if(/^2:1[CD] 3:pas 0:1[HS] 1:2[CDHS] 2:2N 3:pas$/.test(key)) return {bid:'3C', why:'Good-Bad 2SA: verplicht 3♣, partner past of biedt zijn kleur'};
     if((m = /^0:1([CD]) 1:pas 2:1[HS] 3:2[CDHS] 0:2N 1:pas 2:3C 3:pas$/.exec(key))) return {bid:m[1]==='C' ? 'pas' : '3D', why:'Good-Bad: toon je kleur om te spelen'};
   }
+  // --- Montreal relay en Walsh na 1♣ (zoals de oefening) ---
+  if(on('montreal') || on('walsh')){
+    const [S,H,D,C] = L, flat = Math.min(...L)>=2 && Math.max(...L)<=5, M4 = Math.max(S,H);
+    if(key==='2:1C 3:pas'){
+      if(on('montreal') && flat && p>=6 && p<=12){
+        if(M4===5 && S!==H) return {bid:S>H ? '1S' : '1H', why:'Montreal relay: 1♥/1♠ belooft een vijfkaart'};
+        if(M4===4 && D<=4 && C<=4) return {bid:'1D', why:'Montreal relay: 1♦ ontkent alleen een vijfkaart hoog'};
+        if(M4<=3 && D<=4 && C<=4 && p<=9) return {bid:'1N', why:'Montreal relay: evenwichtig zonder vierkaart hoog, 6–9'};
+      }
+      if(on('walsh') && C<=4 && Math.min(...L)>=1){
+        if(p>=6 && p<=11 && D>=4 && D<=5 && M4===4 && S!==H) return {bid:S===4 ? '1S' : '1H', why:'Walsh: met 6–11 sla je de ruiten over en bied je je vierkaart hoog'};
+        if(p>=6 && p<=11 && D>=4 && D<=5 && M4<=3) return {bid:'1D', why:'Walsh: ruiten zonder vierkaart hoog'};
+        if(p>=12 && p<=15 && D===5 && M4===4 && S!==H) return {bid:'1D', why:'Walsh: mancheforcing, eerst je langste kleur'};
+      }
+    }
+    if(key==='0:1C 1:pas 2:1D 3:pas'){
+      if(on('montreal') && flat && p>=12 && p<=14 && S<=4 && H<=4) return H===4 ? {bid:'1H', why:'Montreal relay: noem je vierkaart harten'} : S===4 ? {bid:'1S', why:'Montreal relay: noem je vierkaart schoppen'} : {bid:'1N', why:'Montreal relay: evenwichtig zonder vierkaart hoog'};
+      if(on('walsh') && M4===4 && S!==H){
+        if(flat && C<=4 && p>=12 && p<=14) return {bid:'1N', why:'Walsh: partner ontkent een vierkaart hoog, dus 1SA'};
+        if(C>=5 && p>=12 && p<=15) return {bid:S===4 ? '1S' : '1H', why:'Walsh: onevenwichtig, toon je vierkaart naast de klaveren'};
+      }
+    }
+  }
   // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
   if(on('jac2n') && (m = /^2:1([HS]) 3:pas$/.exec(key))){ const mi = SI[m[1]];
     if(L[mi]>=4 && L[mi]<=5 && p>=13 && p<=16 && Math.min(...L)>=2 && Math.max(...L)<=5) return {bid:'2N', why:'Jacoby 2SA: vier of meer troeven en manchekracht'}; }
