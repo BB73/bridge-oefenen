@@ -14058,13 +14058,13 @@ function brAfterAnswer(h, calls, dealer, ans){
     pk = can.length===1 ? can[0] : strong ? opt[1] : opt[0];
     const miss = 5 - mine - pk, den = SUITS[tr];
     if(miss>=2) return {bid: bidRank('5'+den)>bidRank(ans) ? '5'+den : 'pas', why:'er ontbreken twee sleutelkaarten: stoppen op 5'};
-    return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één sleutelkaart: klein slem' : 'alle sleutelkaarten: klein slem', ok: miss===0 ? ['5N'] : undefined};      // v539: met alle sleutelkaarten mag 5SA (heren vragen) ook
+    return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één sleutelkaart: klein slem' : 'alle sleutelkaarten: klein slem', ok: miss===0 && (ans==='5S' || h.suits[tr].includes(12)) ? ['5N'] : undefined};      // v540: met alle sleutelkaarten en troefvrouw mag 5SA (heren vragen) ook
   }
   const opt = {'5C':[0,4], '5D':[1,1], '5H':[2,2], '5S':[3,3]}[ans] || [0,0];
   { const can = opt.filter(k=>k + brKeys(h, null) <= 4); pk = can.length===1 ? can[0] : strong ? opt[1] : opt[0]; }
   const miss = 4 - brKeys(h, null) - pk, den = tr!=null ? SUITS[tr] : 'N';
   if(miss>=2) return {bid: bidRank('5'+den)>bidRank(ans) ? '5'+den : 'pas', why:'er ontbreken twee azen: stoppen'};
-  return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één aas: klein slem' : 'alle azen: klein slem', ok: miss===0 ? ['5N'] : undefined};
+  return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één aas: klein slem' : 'alle azen: klein slem', ok: miss===0 && HEREN==='5sa' ? ['5N'] : undefined};
 }
 // De directe tegenpartij-acties: volgbod of doublet over hun opening
 // Antwoord op partners informatiedoublet als dblAnswer niet past: hun opening op 2- of 3-niveau, of een sterke hand
@@ -14559,13 +14559,19 @@ function brBid(h, calls, dealer){
     return legal(brAnswer4N(h, calls, dealer));
   }
   if(N.length && N[N.length-1].b==='4N' && S.length && S[S.length-1].i>N[N.length-1].i && /^5[CDHS]$/.test(S[S.length-1].b)) return legal(brAfterAnswer(h, calls, dealer, S[S.length-1].b));
-  // v539 (tip): 5SA na 4SA vraagt naar heren; de vrager beslist daarna over groot slem
-  { const kings = tr => [0,1,2,3].filter(i=>i!==tr && h.suits[i].includes(13)).length;
-    if(S.length>=2 && S[S.length-1].b==='5N' && S[S.length-2].b==='4N' && N.length && N[N.length-1].i>S[S.length-2].i && N[N.length-1].i<S[S.length-1].i){
-      const tr = brTrump(calls, dealer), k = kings(tr);
-      return legal({bid:['6C','6D','6H','6S','6N'][k], why:'5SA vraagt naar heren'+(tr!=null ? ' buiten de troefheer' : '')+': '+['geen','één','twee','drie','vier'][k]+(k===1 ? ' heer' : ' heren')}); }
-    if(N.length>=2 && N[N.length-1].b==='5N' && N[N.length-2].b==='4N' && S.length && S[S.length-1].i>N[N.length-1].i && /^6[CDHSN]$/.test(S[S.length-1].b)){
-      const tr = brTrump(calls, dealer), ans = S[S.length-1].b, k = {'6C':0,'6D':1,'6H':2,'6S':3,'6N':4}[ans], den = tr!=null ? SUITS[tr] : 'N', all = k + kings(tr) >= (tr!=null ? 3 : 4);
+  // v540 (Bas): 5SA na 4SA vraagt naar heren zoals de systeemkaart het zegt (RKC: aantal of specifieke heren; Blackwood: alleen bij 'met 5SA')
+  { const rkc = brAskConv()==='rkc', on = rkc || HEREN==='5sa', kingsI = tr => [0,1,2,3].filter(i=>i!==tr && h.suits[i].includes(13));
+    if(on && S.length>=2 && S[S.length-1].b==='5N' && S[S.length-2].b==='4N' && N.length && N[N.length-1].i>S[S.length-2].i && N[N.length-1].i<S[S.length-1].i){
+      const tr = rkc ? brTrump(calls, dealer) : null, K = kingsI(tr);
+      if(rkc && tr!=null && RKH==='spec'){ const lo = [3,2,1,0].find(i=>K.includes(i)), den = SUITS[tr];
+        return legal(lo===undefined ? {bid:'6'+den, why:'5SA vraagt naar specifieke heren: geen heer buiten troef, dus 6 in troef'} : {bid:'6'+SUITS[lo], why:'5SA vraagt naar specifieke heren: je laagste kleur met een heer ('+SNAME[SUITS[lo]]+')'}); }
+      const k = K.length;
+      return legal({bid:['6C','6D','6H','6S','6C'][k], why:'5SA vraagt naar heren'+(rkc ? ' buiten de troefheer' : '')+': '+(k===0 || k===4 ? 'geen of vier' : ['','één','twee','drie'][k])+(k===1 ? ' heer' : ' heren')}); }
+    if(on && N.length>=2 && N[N.length-1].b==='5N' && N[N.length-2].b==='4N' && S.length && S[S.length-1].i>N[N.length-1].i && /^6[CDHSN]$/.test(S[S.length-1].b)){
+      const tr = brTrump(calls, dealer), ans = S[S.length-1].b, den = tr!=null ? SUITS[tr] : 'N', mine = kingsI(rkc ? tr : null);
+      let all;
+      if(rkc && tr!=null && RKH==='spec'){ const sh = SI[ans[1]]; all = ans[1]!==den && [0,1,2,3].filter(i=>i!==tr).every(i=>mine.includes(i) || i===sh); }
+      else { const k = {'6C':0,'6D':1,'6H':2,'6S':3}[ans] || 0; all = k + mine.length >= (rkc && tr!=null ? 3 : 4); }
       if(all) return legal({bid:'7'+den, why:'alle heren: groot slem'});
       if(ans==='6'+den) return {bid:'pas', why:'er ontbreekt een heer: klein slem'};
       return legal(bidRank('6'+den)>bidRank(ans) ? {bid:'6'+den, why:'er ontbreekt een heer: klein slem'} : {bid: bidRank('6N')>bidRank(ans) ? '6N' : '7'+den, why:'er ontbreekt een heer'}); } }
