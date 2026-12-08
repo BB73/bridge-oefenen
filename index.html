@@ -1706,7 +1706,7 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .hsbd small{display:block;color:var(--muted);font-size:.68rem;line-height:1.15}
 .hskv{display:flex;justify-content:space-between;gap:6px;font-size:.78rem;color:var(--muted);margin-top:2px}.hskv b{color:var(--ink)}
 .hscvlink{display:block;margin:4px 0 0 auto;white-space:nowrap;font:inherit;font-size:.84rem;font-weight:700;border:0;background:none;padding:0;color:var(--felt);text-decoration:underline;cursor:pointer}
-.hsstrip .hscvlink{margin:0 0 0 auto;display:inline}#resbody .hsrow.hscv{grid-template-columns:9.2em 2.6em 1fr auto .8em}#resbody .hsrow.hscv .d{color:var(--ink);font-size:.84rem}.hscvnote{margin:.3rem 0}
+.hswk{display:block;width:100%;max-width:36rem;height:auto;max-height:6.2rem;margin:2px 0;border:1px solid var(--line);border-radius:10px}.hswknote{margin:0 0 .2rem;font-size:.74rem;color:var(--muted)}@media (max-height:700px){.hswk{max-height:3.8rem}.hswknote{font-size:.68rem;margin:0}}.hsstrip .hscvlink{margin:0 0 0 auto;display:inline}#resbody .hsrow.hscv{grid-template-columns:9.2em 2.6em 1fr auto .8em}#resbody .hsrow.hscv .d{color:var(--ink);font-size:.84rem}.hscvnote{margin:.3rem 0}
 .hsrows{margin-top:3px}.hsrows .hskv{font-size:.82rem;border-top:1px solid var(--line);padding-top:2px}.hsrows .hskv:first-child{border-top:0}.hsrows .hskv > span:last-child{white-space:nowrap;color:var(--ink)}.hsrows .hskv b.neg{color:var(--bad)}
 #results.hsmode #restabs button{white-space:nowrap}
 @media (max-height:700px){ .hsrows{margin-top:1px} .hsrows .hskv{font-size:.76rem;padding-top:0;margin-top:0;line-height:1.3} }
@@ -16378,6 +16378,29 @@ function hsConvHTML(){ const L = hsList().slice().reverse(), side = hsSub==='z' 
 function hsConvGames(){ const L = hsList().slice().reverse(), side = hsSub==='z' ? 'z' : 'w', G2 = L.filter(e=>{ const cv = hsConvOf(e); return cv && cv[side].includes(hsCk) && hsGood(e)!=null; });
   const rows = G2.map(e=>{ const im = hsImpAny(e), g = hsGood(e), par = e.b && e.b.par ? 'par '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' (zij)' : '') : 'par: rondpas'; return hsRow(e, (g ? 'goed' : 'niet goed')+' · '+par, hsI(im), hsCls(im)); });
   return hsCrumb([['Hele spellen','hs'],['Per conventie','hsC'],[trEsc(hsCk)+(side==='z' ? ' (zij)' : ''),'hsCk']]) + (rows.length ? hsPaged(rows) : '<p class="ressum">Geen spellen in deze periode.</p>'); }
+// ---------- v529: IMP per week, naast het gemiddelde van alle app-spelers (anoniem: per week alleen aantal spellen en IMP-som) ----------
+const hsWk = t => { const d = new Date(t); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return dKey(d); };
+const HSW = {app:{}, busy:false, at:0};
+function hsWeeks(){ const W = {}; gl().forEach(e=>{ if(!e.p || e.p.nc) return; const k = hsWk(e.t), w = W[k] || (W[k] = {n:0, s:0}); w.n++; w.s += hsImp(e); }); return W; }
+async function hsWSync(){ if(HSW.busy || Date.now()-HSW.at<60e3 || !FB_CONFIG || !navigator.onLine) return; HSW.busy = true; HSW.at = Date.now();
+  try{ const {db, uid} = await fbLoad(), W = hsWeeks(), keys = Object.keys(W).sort().slice(-2);
+    if(!state.noStats) for(const k of keys) await db.ref('hsw/'+k+'/'+uid).set({n:W[k].n, s:Math.round(10*W[k].s)/10}).catch(()=>{});
+    const want = []; for(let i=0;i<8;i++){ const d = new Date(); d.setDate(d.getDate()-7*i); want.push(hsWk(d.getTime())); }
+    let any = false;
+    for(const k of want){ const v = (await db.ref('hsw/'+k).once('value').catch(()=>null)); const o = v && v.val(); if(!o) continue; let n = 0, s = 0; Object.values(o).forEach(x=>{ if(x && x.n>0 && isFinite(x.s)){ n += x.n; s += x.s; } }); if(n){ HSW.app[k] = 24*s/n; any = true; } }
+    if(any && $('results').open && resTab==='hsT') renderResults();
+  }catch(e){} finally{ HSW.busy = false; } }
+function hsWeekChart(){ const W = hsWeeks(), ks = Object.keys(W).sort().slice(-8); if(ks.length<2) return '';
+  const me = ks.map(k=>24*W[k].s/W[k].n), ap = ks.map(k=>HSW.app[k]), vals = me.concat(ap.filter(v=>v!=null), [0]);
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi-lo || 1)*.12, Wd = 340, Hh = 88, X = i => 26+i*(Wd-40)/(ks.length-1), Y = v => 8+(hi+pad-v)/(hi-lo+2*pad)*(Hh-24);
+  const kort = k => { const d = k.split('-'); return (+d[2])+' '+MAANDEN[+d[1]-1].slice(0,3); };
+  let s = '<svg class="hswk" viewBox="0 0 '+Wd+' '+Hh+'" aria-label="IMP per 24 spellen per week"><line x1="22" x2="'+Wd+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="#8A948F" stroke-width="1"/><text x="0" y="'+(Y(0)+3).toFixed(1)+'" font-size="10" fill="#8A948F">0</text>';
+  const apP = ks.map((k,i)=>ap[i]!=null ? X(i).toFixed(1)+','+Y(ap[i]).toFixed(1) : null).filter(Boolean);
+  if(apP.length>1) s += '<polyline fill="none" stroke="#8A948F" stroke-width="2" stroke-dasharray="4 3" points="'+apP.join(' ')+'"/>';
+  s += '<polyline fill="none" stroke="#1E6A4E" stroke-width="2.4" points="'+me.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/>'+me.map((v,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="2.8" fill="#1E6A4E"/>').join('');
+  s += '<text x="26" y="'+(Hh-3)+'" font-size="9" fill="#8A948F">'+kort(ks[0])+'</text><text x="'+Wd+'" y="'+(Hh-3)+'" font-size="9" fill="#8A948F" text-anchor="end">'+kort(ks[ks.length-1])+'</text></svg>';
+  const last = ks[ks.length-1], a = HSW.app[last];
+  return s+'<p class="hswknote">Lijn: jij, IMP per 24 spellen per week'+(apP.length>1 || a!=null ? '. Stippellijn: alle app-spelers'+(a!=null ? ' (deze week '+hsF1(a)+')' : '') : '')+'.</p>'; }
 // één regel per spel, voor de lijsten
 function hsRow(e, mid, val, vc){ const p = e.p, c = p ? hsCt(p.lv, p.tr, p.dbl) : e.b && e.b.ct ? hsCt(e.b.ct[0], e.b.ct[1], e.b.ct[3]) : 'pas';
   return '<button class="hsrow" data-hsg="'+e.id+'"><span class="d">'+hsWhen(e.t)+'</span><span class="c">'+c+'</span><span class="m">'+mid+'</span><span class="v '+(vc||'')+'">'+val+'</span><b>›</b></button>'; }
@@ -16402,7 +16425,7 @@ function hsDash(){
 function hsDetail(kind){
   const L = hsList().slice().reverse(), S = hsStats(hsList()); let h = '', rows = [];
   if(kind==='hsT'){ const P = L.filter(e=>e.p);
-    h = '<div class="hsstrip"><span><b class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+'</b> IMP '+(S.n>24 ? 'per 24' : 'totaal')+'</span><span><b>'+(S.pct==null ? '–' : S.pct+'%')+'</b> tegen par</span><span><b>'+S.n+'</b> gespeeld</span></div>';
+    h = '<div class="hsstrip"><span><b class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+'</b> IMP '+(S.n>24 ? 'per 24' : 'totaal')+'</span><span><b>'+(S.pct==null ? '–' : S.pct+'%')+'</b> tegen par</span><span><b>'+S.n+'</b> gespeeld</span></div>' + hsWeekChart(); setTimeout(hsWSync, 300);
     rows = P.map(e=>hsRow(e, hsRole(e)+' · '+(e.b && e.b.pv!=null ? 'par '+scoreTxt(e.b.pv) : 'DDS '+scoreTxt(e.p.rd)), hsI(hsImp(e)), hsCls(hsImp(e)))); }
   if(kind==='hsB'){ const B = L.filter(e=>e.b && e.b.f);
     const why = e => { const f = e.b.f; return f.gm ? 'manche gemist' : f.sm ? 'slem gemist' : f.go ? 'manche te hoog' : f.so ? 'slem te hoog' : f.ok || f.on ? 'onnodig overboden' : f.oc ? 'constructief overboden' : e.b.sd>=e.b.pv ? 'op par' : 'onder par'; };
