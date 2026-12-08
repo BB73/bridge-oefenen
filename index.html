@@ -14238,6 +14238,33 @@ function brConv2(h, all, bids, calls, dealer){
     if(key==='0:1N 1:2C 2:X 3:pas' && BR.hasStay() && !(on('puppet1') && PUP1==='2c')) return L[1]>=4 ? {bid:'2H', why:'partners doublet is Stayman: vier harten'} : L[0]>=4 ? {bid:'2S', why:'partners doublet is Stayman: vier schoppen'} : {bid:'2D', why:'partners doublet is Stayman: geen vierkaart hoog'};
     if((m = /^0:1N 1:2C 2:(2[DH]) 3:pas$/.exec(key)) && BR.hasJac()) return {bid:m[1]==='2D' ? '2H' : '2S', why:'partners Jacoby-transfer afmaken'};
   }
+  // --- Transfer Walsh: na 1♣ is 1♦ = vier+ harten, 1♥ = vier+ schoppen, 1♠ = zwak evenwichtig zonder hoge kleur ---
+  if(on('twalsh')){
+    if(key==='2:1C 3:pas' && p>=6){
+      if(L[1]>=4 && L[1]>=L[0]) return {bid:'1D', why:'Transfer Walsh: 1♦ toont vier of meer harten'};
+      if(L[0]>=4) return {bid:'1H', why:'Transfer Walsh: 1♥ toont vier of meer schoppen'};
+      if(p<=10 && L[2]<=4 && L[3]<=4 && Math.min(...L)>=2) return {bid:'1S', why:'Transfer Walsh: 1♠ toont 6–10 evenwichtig zonder vierkaart hoog'};
+    }
+    if((m = /^0:1C 1:pas 2:(1[DH]) 3:pas$/.exec(key))){ const M = m[1]==='1D' ? 'H' : 'S', mi = SI[M], flat = Math.min(...L)>=2 && Math.max(...L)<=5;
+      if(L[mi]>=4) return p>=18 ? {bid:'4'+M, why:'partners transfer: vier '+SNAME[M]+' mee en 18+, de manche'} : p>=15 ? {bid:'3'+M, why:'partners transfer: vier '+SNAME[M]+' mee en 15–17, uitnodigend'} : {bid:'2'+M, why:'partners transfer: vier '+SNAME[M]+' mee, een echte fit'};
+      if(flat && p>=18) return {bid:'1N', why:'Transfer Walsh: 1SA toont nu de sterke evenwichtige hand (18–19)'};
+      if(flat && L[mi]===3 && p<=14) return {bid:'1'+M, why:'partners transfer afmaken: drie '+SNAME[M]+', evenwichtig minimum'};
+    }
+  }
+  // --- Landy en Multi-Landy tegen hun 1SA ---
+  if((on('landy') || on('mlandy')) && !on('dont') && !on('cappelletti')){
+    const mu = on('mlandy'), NM = mu ? 'Multi-Landy' : 'Landy';
+    if(key==='3:1N' || key==='1:1N 2:pas 3:pas'){ const r = landyShape(h, mu);
+      if(r) return {bid:r.bid, why:NM+': '+({beide:'beide hoge kleuren', zes:mu ? 'een zeskaart hoog (welke, hoort partner later)' : 'een zeskaart', '54':'vijf in de hoge kleur en vier of meer in een lage kleur', ruiten:'zes ruiten'})[r.kind]};
+      if(BR.bal(h) && p<=14) return {bid:'pas', why:'tegen een sterke 1SA zonder geschikte verdeling: pas'}; }
+    if((m = /^1:1N 2:(2[CDHS]) 3:pas$/.exec(key))){ const b = m[1], S = L[0], H = L[1];
+      if(b==='2C') return S===H ? {bid:'2D', why:NM+': even lang in de hoge kleuren, partner kiest'} : p>=11 && Math.max(S,H)>=4 ? {bid:'3'+(S>H ? 'S' : 'H'), why:NM+': fit en uitnodigend'} : {bid:'2'+(S>H ? 'S' : 'H'), why:NM+': kies je langste hoge kleur'};
+      if(mu && b==='2D') return {bid:'2H', why:'Multi-Landy: partner heeft één lange hoge kleur; 2♥ laat hem passen of verbeteren'};
+      if(mu && (b==='2H' || b==='2S')){ const sup = L[SI[b[1]]]; return sup>=2 ? {bid:'pas', why:'Multi-Landy: steun voor partners vijfkaart, pas'} : {bid:'2N', why:'Multi-Landy: geen steun, vraag naar partners lage kleur'}; }
+    }
+    if(mu && /^1:1N 2:2D 3:pas 0:2H 1:pas$/.test(key)) return L[0]>=6 ? {bid:'2S', why:'je zeskaart is schoppen'} : {bid:'pas', why:'je zeskaart is harten'};
+    if(mu && (m = /^1:1N 2:2[HS] 3:pas 0:2N 1:pas$/.exec(key))) return {bid:L[2]>=L[3] ? '3D' : '3C', why:'toon je lage kleur'};
+  }
   // --- Puppet Stayman na 1SA (3♣) en Niemeijer na 2SA ---
   for(const O of ['1N','2N']){
     if(!(O==='2N' ? on('puppet2') : on('puppet1') && PUP1!=='2c')) continue;
@@ -14621,14 +14648,14 @@ function brUnk(h, calls, dealer){
   const R = [
     ['multi', MULTI && t(/^[MP]2D /)],
     ['tegenmulti', on('tegenmulti') && t(/^[LR]2D /)],
-    ['landy', on('landy') && !on('dont') && !on('cappelletti') && (t(/^[LR]1N ([MP]pas [LR]pas )?M\?$/) && p>=8 && L.some(n=>n>=5) || t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CD] /))],
-    ['mlandy', on('mlandy') && !on('dont') && !on('cappelletti') && (t(/^[LR]1N ([MP]pas [LR]pas )?M\?$/) && p>=8 && L.some(n=>n>=5) || t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CD] /))],
+    ['landy', on('landy') && !on('dont') && !on('cappelletti') && t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CDHS] [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v547: volgbod en antwoord kent de robot
+    ['mlandy', on('mlandy') && !on('dont') && !on('cappelletti') && t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CDHS] [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v547: volgbod en antwoord kent de robot
     ['lebensohl', on('lebensohl') && t(/^[MP]1N [LR](2[CDHS]|X) /)],
     ['ntnat', on('ntnat') && t(/^[MP]1N [LR]2[CDHS] /)],
     ['ntx', on('ntx') && t(/^[MP]1N [LR]X /)],
     ['lebzw', on('lebzw') && t(/^[LR]2[DHS] ([LR]pas )?[MP]X /)],
     ['leaping', on('leaping') && (t(/^[LR]2[DHS] ([MP]pas [LR]pas )?[MP]4[CD] /) || t(/^R2[DHS] M\?$/) && p>=13 && L.filter(n=>n>=5).length>=2)],
-    ['twalsh', on('twalsh') && t(/^[MP]1C [LR]pas [MP]/)],
+    ['twalsh', on('twalsh') && t(/^[MP]1C [LR]pas [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ /)],      // v547: antwoord en herbod kent de robot; daarna nog niet
     ['bart', on('bart') && t(/^[MP]1S [LR]pas [MP]1N [LR]pas [MP]2C /)],
     ['gazzilli', on('gazzilli') && (t(/^[MP]1[HS] [LR]pas [MP]1N [LR]pas [MP]2C /) || t(/^M1[HS] Lpas P1N Rpas M\?$/) && p>=16)],
     ['jac2n', on('jac2n') && t(/^[MP]1[HS] [LR]pas [MP]2N /)],
