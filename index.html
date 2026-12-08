@@ -299,6 +299,7 @@ table.clubsum.wzt td.none{text-align:left !important;font-weight:400 !important;
 .gtipbtns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
 .gtipbtns button{font:inherit;font-weight:700;font-size:.95rem;height:2.5rem;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .gtipbtns #gtipback{background:var(--ink);color:var(--bg)}
+.gselfchk{margin:.45rem 0;padding:.45rem .7rem;border-left:4px solid #F2B705;background:rgba(242,183,5,.12);border-radius:8px;font-size:.88rem;text-align:left} .gselfchk summary{font-weight:700;cursor:pointer} .gselfchk p{margin:.25rem 0} .gselfchk .gsmall{color:var(--muted);font-size:.8rem}
 .qwrap{flex:none;display:flex;align-items:center;justify-content:center;gap:.55rem;margin:0 0 .5rem}
 .qside{flex:none;width:4.9rem;display:flex;flex-direction:column;gap:.25rem;font-size:.8rem;line-height:1.2;color:var(--muted)}
 #qL{align-items:flex-end;text-align:right}
@@ -14733,7 +14734,7 @@ function bridgeScore(level, trump, dbl, vul, tricks){
 }
 // Met open kaarten: het hoogst scorende contract dat elke partij maakt, en het par (de uitkomst als beide partijen perfect bieden).
 // H: de vier handen (plaatsen 0 en 2 zijn één partij); us: welke partij 'jullie' is (0 of 1).
-async function ddParInfo(H, vulNS, vulEW, us, alive){
+async function ddParInfo(H, vulNS, vulEW, us, alive, out){
   const T = [[],[]], vul = [!!vulNS, !!vulEW], pause = () => new Promise(r=>setTimeout(r, 0));
   for(let tr=0; tr<5; tr++) for(let side=0; side<2; side++){ let m = 0;
     for(const s of [side, side+2]){ const t = 13 - window.DDS.solve(H.map(x=>x.slice()), tr, (s+1)%4, []); if(t>m && t<=13) m = t; await pause(); if(alive && !alive()) return ''; }
@@ -14745,6 +14746,7 @@ async function ddParInfo(H, vulNS, vulEW, us, alive){
     if(side===0 ? ns>par.ns : ns<par.ns) par = {ns, c:{lvl, tr, side, dbl:!made, t}}; }
   const one = (side, lab) => { const b = best(side); return '<b>'+lab+'</b> '+(b ? cn(b.lvl, b.tr)+' ('+b.t+' slagen, '+scoreTxt(b.sc)+')' : 'niets'); };
   const usSc = us===0 ? par.ns : -par.ns;
+  if(out) out.parNs = par.ns;      // v538: het par (voor NZ) ook als getal, voor de zelfcontrole van tips
   return 'Haalbaar met open kaarten: '+one(us, 'jullie')+'; '+one(1-us, 'zij')+'. <b>Par:</b> '+(par.c ? cn(par.c.lvl, par.c.tr)+(par.c.dbl ? ' gedoubleerd' : '')+' door '+(par.c.side===us ? 'jullie' : 'hen')+', '+scoreTxt(usSc)+' voor jullie.' : 'rondpas.');
 }
 const sideVul = (vul, side) => vul==='Allen' || (side===0 ? vul==='NZ' : vul==='OW');   // side 0 = NZ, 1 = OW
@@ -14938,7 +14940,8 @@ function bidSummary(){
         const wr = $('bidopenwrap'); if(wr) wr.insertBefore(d, wr.firstChild);
       }
     }
-    ddParInfo(H, sideVul(B.vul, 0), sideVul(B.vul, 1), 0, ()=>run===gRun && BIDS===B).then(x=>{ const o2 = $('bidopen'); if(x && o2 && run===gRun && BIDS===B) o2.insertAdjacentHTML('beforeend', ' '+x); }).catch(()=>{});
+    const po = {};
+    ddParInfo(H, sideVul(B.vul, 0), sideVul(B.vul, 1), 0, ()=>run===gRun && BIDS===B, po).then(x=>{ if(B.ign && !play && po.parNs!=null && run===gRun && BIDS===B) selfChkBid(B, ct, po.parNs); const o2 = $('bidopen'); if(x && o2 && run===gRun && BIDS===B) o2.insertAdjacentHTML('beforeend', ' '+x); }).catch(()=>{});
     const o = $('bidopen'); if(o) o.innerHTML = txt;
   }).catch(()=>{ const o = $('bidopen'); if(o) o.textContent = ''; });
 }
@@ -14962,7 +14965,7 @@ document.addEventListener('click', e=>{
       ddsLoad().then(()=>{ if(run!==gRun || BIDS!==B) return;
         const tr = call[1]==='N' ? 4 : SUITS.indexOf(call[1]); let t = 0; [0,2].forEach(sd=>{ const v = 13 - window.DDS.solve(B.hands.map(h=>h.slice()), tr, (sd+1)%4, []); if(v>t && v<=13) t = v; });
         if(lvl+6-t < 3){ commit(); return; }
-        bidPending = {go:()=>{ B.sure = at+'|'+call; commit(); }};
+        bidPending = {go:()=>{ B.sure = at+'|'+call; B.ign = {at, call, adv:adv.bid}; commit(); }};
         $('gtiptext').innerHTML = '<b>Weet je het zeker?</b> '+bidHTML(call)+' wijkt sterk af van je systeemkaart; die zegt hier '+(adv.bid==='pas' ? 'pas' : bidHTML(adv.bid))+'. Het kan een vergissing zijn.';
         gTipMode(false); $('gtipgo').textContent = 'Toch bieden'; $('gtip').hidden = false;
       }).catch(commit);
@@ -14974,6 +14977,7 @@ document.addEventListener('click', e=>{
     const k = (2 - ct.decl + 4) % 4, hands = [[],[],[],[]];
     B.hands.forEach((h, s)=>{ hands[(s+k)%4] = h.slice(); });
     CLUB_PRESET = {clubNr: B.clubNr, hands, trump: ct.trump, level: ct.level, dbl: ct.dbl, dvul: sideVul(B.vul, ct.decl%2), ovul: sideVul(B.vul, 1 - ct.decl%2), label: B.club || '', rk: B.clubNr ? 0 : k, daily: B.daily};
+    IGN_CARRY = B.ign && !B.daily ? B.ign : null;
     BIDS = null; state.grole = ct.decl%2===0 ? 'leider' : 'tegen'; save(); bidRender(); gStart(); return;
   }
   if(x.dataset.clubback!==undefined){
@@ -17256,7 +17260,7 @@ $('theory').addEventListener('cancel', e=>{ if(clubSubBack()) e.preventDefault()
 $('theory').addEventListener('click', e=>{ if(e.target===$('theory') && $('theory').close) $('theory').close(); });
 
 // ---------- Heel spel: scherm ----------
-let G = null, gShown = [null,null,null,null], gBusy = false, gRun = 0, gPending = null;
+let G = null, gShown = [null,null,null,null], gBusy = false, gRun = 0, gPending = null; let IGN_CARRY = null;
 const SEATNAME = ['Noord','Oost','Zuid','West'];
 // Na een bieding draait de app de tafel zo dat de leider onderaan zit; de namen blijven die van de bieding (Noord, Oost, Zuid, West).
 const gOrig = s => (s - ((typeof G!=='undefined' && G && G.rk) || 0) + 4) % 4, gNm = s => SEATNAME[gOrig(s)], gLt = s => 'NOZW'[gOrig(s)];
@@ -17985,6 +17989,90 @@ function gDo(seat, card){
     setTimeout(()=>{ if(run!==gRun || state.conv!=='spel') return; gShown = [null,null,null,null]; gAdvance(); }, 1200);
   }else gAdvance();
 }
+// ===== v538 (wens Bas): de app kijkt kritisch naar zijn eigen tips =====
+// Negeer je een tip ("Toch spelen" / "Toch bieden") en blijkt achteraf dat die tip niet klopte, dan meldt de app dat aan jou
+// en zet hij zelf een tip in de database voor de webmaster. "Klopte niet" = met open kaarten kostte je keus niets én het eindresultaat was goed:
+// - spelen: met open kaarten haalt jouw kaart minstens evenveel slagen als de kaart van de tip (of de beste kaart), en je maakte je contract (als tegenspeler: het ging down);
+// - bieden: het eindcontract scoort met open kaarten minstens het par, en de echte score (na het spelen) ook.
+// Hooguit één melding per spel.
+const selfPlain = h => { const d = document.createElement('div'); d.innerHTML = String(h||''); return d.textContent.replace(/\s+/g, ' ').trim(); };
+const selfCard = c => '♠♥♦♣'[gSuit(c)]+'23456789TJQKA'[gRank(c)-2];
+const selfHands = H => ['N','O','Z','W'].map((n, i)=>n+':'+[0,1,2,3].map(su=>H[i].filter(c=>gSuit(c)===su).sort((a,b)=>b-a).map(c=>'23456789TJQKA'[gRank(c)-2]).join('') || '-').join('.')).join(' ');
+const selfBid = b => b==='pas' || b==='X' || b==='XX' ? b : String(b).replace(/N$/, 'SA').replace(/S$/, '♠').replace(/H$/, '♥').replace(/D$/, '♦').replace(/C$/, '♣');
+async function selfChkGame(g){
+  if(!g || !g.log || g.daily || (!g.ign && !g.bidIgn)) return;
+  try{ await ddsLoad(); }catch(e){ return; }
+  if(!ddsOK()) return;
+  const def = g.role==='tegen', items = [], pause = () => new Promise(r=>setTimeout(r, 0));
+  const good = def ? g.ns<g.need : g.ns>=g.need;
+  if(g.ign && good) for(const x of g.ign){
+    const e = g.log[x.at]; if(!e || e.card!==x.card) continue;
+    const hands = g.start.map(h=>h.slice()); g.log.slice(0, x.at).forEach(y=>{ hands[y.seat].splice(hands[y.seat].indexOf(y.card), 1); });
+    const trick = g.log.slice(x.at - x.at%4, x.at), leader = trick.length ? trick[0].seat : x.seat, h = hands[x.seat];
+    const f = trick.length ? h.filter(c=>gSuit(c)===gSuit(trick[0].card)) : [], legal = f.length ? f : h.slice();
+    if(legal.length<2) continue;
+    let r; try{ r = window.DDS.solveAll(hands, g.trump, leader, trick.map(t=>t.card), legal); }catch(err){ continue; }
+    await pause();
+    let mx = -1; legal.forEach(c=>{ if(r[c]>mx) mx = r[c]; });
+    const ref = x.best!=null && r[x.best]>=0 ? r[x.best] : mx;
+    if(mx<0 || r[x.card]<0 || r[x.card]<ref) continue;
+    items.push({kind:'spel', slag:Math.floor(x.at/4)+1, card:x.card, best:x.best, rule:x.rule, txt:x.txt, dd:[r[x.card], ref]});
+  }
+  if(g.bidIgn){
+    const po = {}; try{ await ddParInfo(g.start, !!g.dvul, !!g.ovul, 0, null, po); }catch(e){}
+    if(po.parNs!=null){
+      const sg = def ? -1 : 1, parUs = sg*po.parNs, lv = gLevel(g);
+      let dt = -1; try{ dt = 13 - window.DDS.solve(g.start.map(h=>h.slice()), g.trump, 3, []); }catch(e){}
+      const ddUs = sg*bridgeScore(lv, g.trump, g.dbl||0, !!g.dvul, dt), realUs = sg*bridgeScore(lv, g.trump, g.dbl||0, !!g.dvul, g.ns);
+      if(dt>=0 && dt<=13 && ddUs>=parUs && realUs>=parUs) items.push({kind:'bied', call:g.bidIgn.call, adv:g.bidIgn.adv, score:realUs, par:parUs});
+    }
+  }
+  if(!items.length) return;
+  const ct = lv => lv+(g.trump===4 ? 'SA' : '♠♥♦♣'[g.trump]);
+  const ctx = 'Contract '+ct(gLevel(g))+(g.dbl ? (g.dbl===2 ? ' XX' : ' X') : '')+' door Z, jij '+(def ? 'tegenspeler' : 'leider')+'; '+g.ns+' slagen voor de leider ('+g.need+' nodig). Handen '+selfHands(g.start)+'. Spel: '+g.log.map(e=>selfCard(e.card)).join(' ');
+  if(g===G) selfShow($('gresult'), items, def);
+  selfSend(items, ctx);
+}
+function selfChkBid(B, ct, parNs){
+  if(!B || !B.ign || B.selfDone || B.daily) return;
+  let us = 0;
+  if(ct){ const t = 13 - window.DDS.solve(B.hands.map(h=>h.slice()), ct.trump, (ct.decl+1)%4, []), sc = bridgeScore(ct.level, ct.trump, ct.dbl||0, sideVul(B.vul, ct.decl%2), t); us = ct.decl%2===0 ? sc : -sc; }
+  if(us<parNs) return;
+  B.selfDone = true;
+  const items = [{kind:'bied', call:B.ign.call, adv:B.ign.adv, score:us, par:parNs, dd:1}];
+  const ctx = 'Alleen bieden. Bieding (gever '+'NOZW'[B.dealer]+'): '+B.calls.map(selfBid).join(' ')+'. Kwetsbaar: '+(B.vul||'-')+'. Handen '+selfHands(B.hands)+'.';
+  const wr = $('bidopenwrap') || $('bidsum'); if(wr) selfShow(wr, items, false, true);
+  selfSend(items, ctx);
+}
+function selfShow(el, items, def, top){
+  if(!el) return;
+  const sp = items.filter(x=>x.kind==='spel'), bd = items.find(x=>x.kind==='bied'), cH = c => cardHTML(SUITS[gSuit(c)]+gRank(c)), bH = b => b==='pas' || b==='X' || b==='XX' ? b : bidHTML(b);
+  const ps = [];
+  if(bd) ps.push('Tijdens het bieden vroeg de app "Weet je het zeker?" bij '+bH(bd.call)+'. Je bood het toch, en '+(bd.dd ? 'met open kaarten' : 'na het spelen')+' was jullie score ('+scoreTxt(bd.score)+') minstens het par ('+scoreTxt(bd.par)+'). Die tip klopte dus niet.');
+  if(sp.length) ps.push((sp.length===1 ? 'Bij slag '+sp[0].slag+' vroeg de app "Weet je het zeker?" bij '+cH(sp[0].card)+'. Je speelde hem toch, en met open kaarten kostte die kaart geen slag'
+      : 'Bij '+sp.map(x=>'slag '+x.slag+' ('+cH(x.card)+')').join(' en ').replace(/ en (?=[^]*? en )/g, ', ')+' vroeg de app "Weet je het zeker?". Je speelde die kaarten toch, en met open kaarten kostten ze geen slag')
+    +'; '+(def ? 'jullie speelden het contract down' : 'je maakte je contract')+'. '+(sp.length===1 ? 'Die tip klopte' : 'Die tips klopten')+' dus niet.');
+  const n = sp.length + (bd ? 1 : 0), head = n===1 ? 'Een tip van de app klopte niet' : n+' tips van de app klopten niet';
+  const old = el.querySelector('.gselfchk'); if(old) old.remove();
+  el.insertAdjacentHTML(top ? 'afterbegin' : 'beforeend', '<details class="gselfchk"'+(LAPTOP() ? '' : ' open')+'><summary>'+head+'</summary>'+ps.map(t=>'<p>'+t+'</p>').join('')
+    +'<p class="gsmall">De app heeft dit zelf doorgegeven aan de appmaster; die bekijkt '+(n===1 ? 'de tip en verbetert hem' : 'de tips en verbetert ze')+'. Excuses voor de onnodige tip'+(n===1 ? '' : 's')+'.</p></details>');
+}
+async function selfSend(items, ctx){
+  try{
+    const lines = items.map(x=>x.kind==='bied' ? 'biedtip bij '+selfBid(x.call)+' (app: '+selfBid(x.adv)+'), score '+x.score+' ≥ par '+x.par
+      : 'speeltip slag '+x.slag+' bij '+selfCard(x.card)+(x.best!=null ? ' (app: '+selfCard(x.best)+')' : '')+' ['+(x.rule||'')+'], open kaarten '+x.dd[0]+' vs '+x.dd[1]+' slagen');
+    const msg = 'Automatisch: tip klopte niet. '+lines.join('; ');
+    const why = (ctx+' | Tips: '+items.filter(x=>x.txt).map(x=>'slag '+x.slag+': '+x.txt).join(' | ')).slice(0, 1500);
+    let ver = ''; try{ const t = await (await fetch('sw.js', {cache:'no-store'})).text(); ver = (/bridge-v\d+/.exec(t)||[''])[0]; }catch(e){}
+    const tip = {kind:'auto', msg, why, where:'Heel spel: zelfcontrole van tips', mail:'', img:'', ver, scr:innerWidth+'x'+innerHeight, ua:navigator.userAgent.slice(0, 160), status:'nieuw', cat:'doel/heel'};
+    let id;
+    if(SAMEN_TEST){ const all = JSON.parse(localStorage.getItem('tipstest')||'[]'); tip.t = Date.now(); all.push(tip); localStorage.setItem('tipstest', JSON.stringify(all)); id = 'a'+Date.now(); }
+    else { const {db} = await fbLoad(); tip.t = firebase.database.ServerValue.TIMESTAMP; id = (await db.ref('tips').push(tip)).key; }
+    state.myTips = (Array.isArray(state.myTips) ? state.myTips : []).concat({id, msg:msg.slice(0, 160), t:Date.now()}).slice(-20); save();
+    tipOpenSet(id, {cat:tip.cat, msg:msg.slice(0, 200), t:Date.now()});
+    gcEvent('tip-automatisch');
+  }catch(e){}
+}
 function gStart(){ demoClear();
   gcEvent('heel-spel');
   if(!CLUB_PRESET && state.gbid==='ja'){ dealHide(); $('gtip').hidden = true; $('gend').hidden = true; bidStartRandom(); return; }      // v457: de uitslag van het vorige spel weg voor je opnieuw biedt
@@ -17993,6 +18081,7 @@ function gStart(){ demoClear();
   gRun++; G = gameNew(); gShown = [null,null,null,null]; gBusy = false; gPending = null;
   G.role = state.grole==='tegen' ? 'tegen' : 'leider'; G.me = G.role==='tegen' ? (G.rk ? (2 + G.rk) % 4 : (rnd(2) ? 3 : 1)) : 2;      // na een bieding verdedig je met je eigen hand
   G.start = G.hands.map(h=>h.slice()); G.log = []; ddsLoad(); dealHide();
+  G.bidIgn = IGN_CARRY; IGN_CARRY = null;      // v538: een genegeerde biedtip uit de bieding vooraf
   $('gtip').hidden = true;
   $('gend').hidden = true;
   gAdvance();
@@ -18003,7 +18092,7 @@ function gStart(){ demoClear();
     if(!b || b.disabled || !G || gBusy || G.over || G.turn!==seat || !gMine(seat)) return;
     const card = +b.dataset.c, pre = (G.pre && G.pre.at===G.played.length && G.pre.seat===seat) ? G.pre.ev : null, tip = (state.gtips==='uit' || dailyQuiet()) ? null : gTip(G, seat, card, pre);
     if(!tip){ gDo(seat, card); return; }
-    gPending = {seat, card};
+    gPending = {seat, card, tip};
     gBusy = true; gRender();
     G.tips = (G.tips||0)+1;
     $('gtiptext').innerHTML = tip.text; gTipMode(false);
@@ -18011,7 +18100,7 @@ function gStart(){ demoClear();
   });
 });
 $('gnew').addEventListener('click', ()=>{ if(G && G.daily){ dailyHome(); return; } if(G && clubSerActive('speel', G.clubNr)){ clubSerNext(); return; } gStart(); });      // v497 (tip): na het Probleem van de dag terug naar het hoofdscherm
-{ const gf0 = gFinish; gFinish = function(){ const r = gf0.apply(this, arguments); $('gnew').textContent = G && G.daily ? 'Terug naar het hoofdscherm' : G && clubSerActive('speel', G.clubNr) ? clubSerNextLab() : 'Nieuw spel'; return r; }; }
+{ const gf0 = gFinish; gFinish = function(){ const r = gf0.apply(this, arguments); try{ selfChkGame(G); }catch(e){} $('gnew').textContent = G && G.daily ? 'Terug naar het hoofdscherm' : G && clubSerActive('speel', G.clubNr) ? clubSerNextLab() : 'Nieuw spel'; return r; }; }
 setTimeout(()=>{ try{ gDefRender(); }catch(e){} }, 0);
 $('gtipsc').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.gtips = b.dataset.gtips; save(); gDefRender(); });
 // Het lampje: een tip vooraf, als jij aan de beurt bent (bieden of spelen). Telt niet als fout.
@@ -18047,7 +18136,7 @@ $('gct').addEventListener('click', e=>{ const b = e.target.closest('button'); if
 $('gdef').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.gdef = b.dataset.gdef; save(); gDefRender(); });
 let bidPending = null;
 $('gtipback').addEventListener('click', ()=>{ $('gtip').hidden = true; if(bidPending){ bidPending = null; $('gtipgo').textContent = 'Toch spelen'; return; } gPending = null; gBusy = false; gRender(); });
-$('gtipgo').addEventListener('click', ()=>{ if(bidPending){ const b = bidPending; bidPending = null; $('gtip').hidden = true; $('gtipgo').textContent = 'Toch spelen'; b.go(); return; } const p = gPending; $('gtip').hidden = true; gPending = null; gBusy = false; if(p) gDo(p.seat, p.card); });
+$('gtipgo').addEventListener('click', ()=>{ if(bidPending){ const b = bidPending; bidPending = null; $('gtip').hidden = true; $('gtipgo').textContent = 'Toch spelen'; b.go(); return; } const p = gPending; $('gtip').hidden = true; gPending = null; gBusy = false; if(p && p.tip && G) (G.ign = G.ign || []).push({at:G.played.length, seat:p.seat, card:p.card, best:p.tip.best, rule:p.tip.rule, txt:selfPlain(p.tip.text)}); if(p) gDo(p.seat, p.card); });
 const dlg = $('settings');
 const openMenu = () => { tipOpenLoad(); ucShow = false; nav = []; renderModes(); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); dlg.scrollTop = 0; };
 $('menu').addEventListener('click', openMenu);
