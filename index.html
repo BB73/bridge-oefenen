@@ -16231,21 +16231,41 @@ async function glBid(B){ try{
   if(down){ const loss = -sd, opp = bestOf(1); if(opp>loss) b.f.oc = 1; else b.f[sideVul(B.vul, 0) ? 'ok' : 'on'] = 1; }
   const cur = gl().find(x=>x.id===id); if(cur){ cur.b = b; glPut(cur); }
 }catch(e){} }
-// na het spelen: slagen tegen DDS, gesplitst naar uitkomst en vervolg
-function glGame(g, rows){ try{
-  if(!g || g.daily || !g.log || g.log.length<52 || !window.DDS || !window.DDS.ok()) return;
-  const def = g.role==='tegen', me = def ? g.me : 2, H = g.start, lv = gLevel(g), tr = g.trump, lead = g.log[0].card;
-  const ddS = 13 - window.DDS.solve(H.map(x=>x.slice()), tr, 3, []);
-  const h1 = H.map(x=>x.slice()); h1[3].splice(h1[3].indexOf(lead), 1); const ddL = window.DDS.solve(h1, tr, 3, [lead]);
+// v528 (tip): slagen tegen DDS. null als de rekenhulp ergens faalt (op telefoons gebeurt dat soms); dan telde het eerder stil als 0
+function glCalc(H, log, tr, def, me){ try{
+  const ok = v => typeof v==='number' && v>=0 && v<=13, lead = log[0].card;
+  const s0 = window.DDS.solve(H.map(x=>x.slice()), tr, 3, []); if(!ok(s0)) return null;
+  const h1 = H.map(x=>x.slice()); h1[3].splice(h1[3].indexOf(lead), 1); const ddL = window.DDS.solve(h1, tr, 3, [lead]); if(!ok(ddL)) return null;
+  const rows = gReview({start:H, log, trump:tr}); if(rows.fail) return null;
   let ll = 0, mi = 0, gi = 0, pa = 0; const er = [];
   rows.forEach(t=>t.plays.forEach((p, k)=>{ if(!(p.loss>0)) return;
     if(t.n===1 && k===0){ ll = p.loss; if(def && me===3) er.push([1, p.seat, p.card, p.loss, p.best[0]]); return; }
     const ourSide = def ? p.seat%2===1 : p.seat%2===0;
     if(def ? p.seat===me : ourSide){ mi += p.loss; er.push([t.n, p.seat, p.card, p.loss, p.best[0]]); }
     else if(ourSide) pa += p.loss; else gi += p.loss; }));
-  const dv = !!g.dvul, sg = def ? -1 : 1, dbl = g.dbl||0;
-  const pl = {H:glHEnc(H), L:glEnc(g.log.map(x=>x.card)), r:def ? 't' : 'l', me, tr, lv, dbl, dv, vk:g.dvul!==undefined ? 1 : 0, ns:g.ns, ddS, ddL, ll, mi, gi, pa, er,
-    sc: sg*bridgeScore(lv, tr, dbl, dv, g.ns), rd: sg*bridgeScore(lv, tr, dbl, dv, ddS)};
+  return {ddS:13-s0, ddL, ll, mi, gi, pa, er};
+}catch(e){ return null; } }
+// spellen die (nog) niet goed berekend zijn, op de achtergrond opnieuw: ook oude spellen waarin alles op 0 stond
+const glLog = (cards, tr) => { let leader = 3, trick = []; return cards.map(card=>{ const x = {seat:(leader+trick.length)%4, card}; trick.push(x); if(trick.length===4){ leader = gWinner(trick, tr).seat; trick = []; } return x; }); };
+const glSusp = p => p && p.H && p.L && !(p.nt>=3) && (p.nc || (!p.ck && (!(p.ddS>=0 && p.ddS<=13) || (!p.ll && !p.mi && !p.gi && !p.pa))));
+let GL_FIX = false;
+async function glFix(){ if(GL_FIX) return; const todo = gl().filter(e=>glSusp(e.p)); if(!todo.length) return; GL_FIX = true;
+  try{ await ddsLoad(); if(!ddsOK()) return; let n = 0;
+    for(const e of todo){ const p = e.p, H = glHDec(p.H), cards = glDec(p.L); if(cards.length!==52) continue;
+      const c = glCalc(H, glLog(cards, p.tr), p.tr, p.r==='t', p.me);
+      if(c){ const sg = p.r==='t' ? -1 : 1; Object.assign(p, c, {rd: sg*bridgeScore(p.lv, p.tr, p.dbl||0, p.dv, c.ddS), ck:1}); delete p.nc; n++; }
+      else { p.nc = 1; p.nt = (p.nt||0)+1; }
+      await new Promise(r=>setTimeout(r, 30)); }
+    save(); if(n) pgPushSoon();
+    if(n && $('results').open && typeof renderResults==='function') renderResults();
+  }catch(e){} finally{ GL_FIX = false; } }
+// na het spelen: slagen tegen DDS, gesplitst naar uitkomst en vervolg
+function glGame(g, rows){ try{
+  if(!g || g.daily || !g.log || g.log.length<52 || !window.DDS || !window.DDS.ok()) return;
+  const def = g.role==='tegen', me = def ? g.me : 2, H = g.start, lv = gLevel(g), tr = g.trump, lead = g.log[0].card;
+  const c = glCalc(H, g.log, tr, def, me), dv = !!g.dvul, sg = def ? -1 : 1, dbl = g.dbl||0;      // v528 (tip): mislukt de rekenhulp, dan telt het spel (nog) niet mee
+  const pl = Object.assign({H:glHEnc(H), L:glEnc(g.log.map(x=>x.card)), r:def ? 't' : 'l', me, tr, lv, dbl, dv, vk:g.dvul!==undefined ? 1 : 0, ns:g.ns, sc: sg*bridgeScore(lv, tr, dbl, dv, g.ns), ck:1},
+    c ? Object.assign(c, {rd: sg*bridgeScore(lv, tr, dbl, dv, c.ddS)}) : {nc:1, ddS:null, ddL:null, ll:0, mi:0, gi:0, pa:0, er:[], rd:null});
   let e = null;
   if(GL_PEND && GL_PEND.sig===glSig(H) && Date.now()-GL_PEND.t<6*3600e3) e = gl().find(x=>x.id===GL_PEND.id);
   if(!e) e = {id:'g'+Date.now().toString(36)+rnd(1296).toString(36), H:pl.H};
@@ -16267,7 +16287,7 @@ const hsRef = e => e.b && e.b.pv!=null ? e.b.pv : e.p.rd;
 const hsImp = e => glImpOf(e.p.sc - hsRef(e));
 const hsCat = tr => tr===4 ? 'sa' : tr<=1 ? 'hoog' : 'laag';
 let hsPer = 'l24';
-function hsList(){ const L = gl().slice();
+function hsList(){ if(gl().some(e=>glSusp(e.p))) setTimeout(glFix, 400); const L = gl().map(e=>e.p && e.p.nc ? Object.assign({}, e, {p:undefined}) : e);
   if(hsPer==='mnd'){ const d = new Date(); d.setDate(1); d.setHours(0,0,0,0); return L.filter(e=>e.t>=d.getTime()); }
   if(hsPer==='l24') return L.slice(-24);
   return L; }
@@ -16370,7 +16390,7 @@ function hsChart(v){      // Δ per spel, oud → nu, de nul-lijn in het midden
 // één spel: handen, bieding, uitslag en per fase wat er gebeurde
 function hsGame(){
   const e = gl().find(x=>x.id===hsG); if(!e) return hsCrumb([['Hele spellen','hs'],['Spel','hsG']])+'<p class="ressum">Dit spel is niet meer bewaard.</p>';
-  const p = e.p, b = e.b, from = hsFrom || 'hs', T = {hs:'Hele spellen', hsT:'Totaalbeeld', hsB:'Bieden', hsA:'Afspelen', hsD:'Tegenspel'};
+  const p = e.p && !e.p.nc ? e.p : null, b = e.b, from = hsFrom || 'hs', T = {hs:'Hele spellen', hsT:'Totaalbeeld', hsB:'Bieden', hsA:'Afspelen', hsD:'Tegenspel'};
   const useB = !!(b && e.H), H = glHDec(useB ? e.H : p.H), meSeat = useB ? 2 : p.me;
   const hand = s => '<div class="hsh h'+s+'"><em>'+NM4[s]+(s===meSeat ? ' (jij)' : '')+(useB && b.dl===s ? ' · gever' : '')+'</em>'+[0,1,2,3].map(su=>'<span><i class="'+SUITS[su]+'">'+SYM[SUITS[su]]+'</i>'+(H[s].filter(c=>gSuit(c)===su).sort((x,y)=>y-x).map(c=>RANK[gRank(c)]||gRank(c)).join(' ') || '–')+'</span>').join('')+'</div>';
   const vulTxt = useB ? ({'-':'niemand kwetsbaar', NZ:'NZ kwetsbaar', OW:'OW kwetsbaar', Allen:'allen kwetsbaar'}[b.vul]||'') : p.vk ? (p.dv ? 'leider kwetsbaar' : 'leider niet kwetsbaar') : '';
@@ -16409,7 +16429,7 @@ function hsGameBid(){ const e = gl().find(x=>x.id===hsG); if(!e || !e.b) return 
     if(f.oc) t.push('Te hoog, maar goed: de tegenpartij had zelf meer kunnen halen.'); if(f.ok || f.on) t.push('Te hoog zonder dat de tegenpartij iets maakte'+(f.ok ? ', en kwetsbaar' : '')+'.');
     h += '<p class="hsnote">'+t.join(' ')+'</p>'; }
   return h; }
-function hsGameTricks(){ const e = gl().find(x=>x.id===hsG); if(!e || !e.p) return hsGame();
+function hsGameTricks(){ const e = gl().find(x=>x.id===hsG); if(!e || !e.p || e.p.nc) return hsGame();
   const p = e.p, H = glHDec(p.H), cards = glDec(p.L), def = p.r==='t';
   let h = hsCrumb([['Hele spellen','hs'],[hsWhen(e.t),'hsG'],['Slagen','hsGs']]);
   const err = new Map(p.er.map(x=>[x[2], x])), rows = []; let leader = 3;
@@ -17460,6 +17480,7 @@ function gReview(g){
       const r = window.DDS.solveAll(hands, g.trump, leader, trick.map(t=>t.card), legal);
       let mx = -1; legal.forEach(c=>{ if(r[c]>mx) mx = r[c]; });
       if(mx>=0 && r[e.card]>=0){ loss = mx-r[e.card]; best = legal.filter(c=>r[c]===mx).sort((a,b)=>gSuit(a)-gSuit(b) || gRank(b)-gRank(a)); }
+      else out.fail = (out.fail||0)+1;
     }
     tr.plays.push({seat:e.seat, card:e.card, loss, best});
     hands[e.seat].splice(hands[e.seat].indexOf(e.card), 1);

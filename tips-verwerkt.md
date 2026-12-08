@@ -40,3 +40,5 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8HofIRc5N1XFBc5yaV · v526 · Mijn voortgang › Hele spellen › Bieden: regels i.p.v. smalle vakjes, tekst loopt niet meer over (per-conventie-cijfers: voorstel aan Bas)
 -P8HoxYd5bZH1koaWWg9 · v526 · Clubavond-trend: knop Delen stuurt de kerncijfers als tekst (WhatsApp); één avond delen kon al
 -P8HpI7xiGK_uu2SQCVn · v526 · club 56%: vier ingelezen avonden (13/20/27 okt, 3 nov '25) hadden foute matchpunten; avonden met clubgemiddelde >8 van 50% tellen niet mee voor Score, met melding
+-P8Hz6qXOjXnLM3QWgth · v528 · Hele spellen › Uitkomen en tegenspel stond op 0: mislukte DDS-berekening (telefoon) telde stil als 0; nu niet meegeteld en op de achtergrond opnieuw berekend, ook oude spellen
+-P8HzE3-VTFVj0pZavjN · v528 · idem (zelfde scherm)
