@@ -14483,6 +14483,28 @@ function brConv2(h, all, bids, calls, dealer){
       }
     }
   }
+  // --- Michaels cuebid (zoals de oefening): 5-5, zwak 8–12 of sterk 16+; 13–15 begint met de hoogste kleur ---
+  if(on('michaels')){
+    if((m = /^3:1([CDHS])$/.exec(key))){
+      const os = m[1], oi = SI[os], low = oi>=2, mi = os==='H' ? 0 : 1;
+      let a = -1; if(low){ if(L[0]===5 && L[1]===5) a = 0; } else { const mn = [2,3].find(i=>L[i]===5); if(L[mi]===5 && mn!=null) a = Math.min(mi, mn); }
+      if(a>=0){
+        if((p>=8 && p<=12) || (p>=16 && p<=19)) return {bid:'2'+os, why:'Michaels: '+(low ? 'vijf-vijf in de hoge kleuren' : 'vijf '+SNAME[SUITS[mi]]+' en vijf in een lage kleur')+', '+(p>=16 ? 'sterk' : 'zwak')};
+        if(p>=13 && p<=15) return {bid:brCheapest(SUITS[a], '1'+os), why:'Michaels is zwak of sterk: met 13–15 begin je met je hoogste kleur'};
+      }
+    }
+    if((m = /^1:1([CDHS]) 2:2\1 3:pas$/.exec(key))){
+      const os = m[1], low = SI[os]>=2;
+      if(low){ const best = L[0]>L[1] ? 'S' : 'H', n = Math.max(L[0], L[1]);
+        if(p>=13 && p<=16 && n>=4) return {bid:'4'+best, why:'Michaels: fit in een hoge kleur en manchekracht'};
+        if(p<=9 && !(n>=4 && p>=8)) return {bid:'2'+best, why:'Michaels: kies je langste hoge kleur'};
+      } else { const oM = os==='H' ? 'S' : 'H', n = L[SI[oM]];
+        if(n>=3 && p<=9) return {bid:brCheapest(oM, '2'+os), why:'Michaels: steun voor partners hoge kleur'};
+        if(n<=2 && p<=11 && L[2]>=2 && L[3]>=2) return {bid:'2N', why:'Michaels: vraag naar partners lage kleur'};
+      }
+    }
+    if(/^3:1[HS] 0:2[HS] 1:pas 2:2N 3:pas$/.test(key)){ const mn = [2,3].find(i=>L[i]>=5); if(mn!=null) return {bid:'3'+SUITS[mn], why:'Michaels: toon je lage kleur'}; }
+  }
   // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
   if(on('jac2n') && (m = /^2:1([HS]) 3:pas$/.exec(key))){ const mi = SI[m[1]];
     if(L[mi]>=4 && L[mi]<=5 && p>=13 && p<=16 && Math.min(...L)>=2 && Math.max(...L)<=5) return {bid:'2N', why:'Jacoby 2SA: vier of meer troeven en manchekracht'}; }
