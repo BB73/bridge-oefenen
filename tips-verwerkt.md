@@ -78,3 +78,5 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8MaUWAaqecQXKPQL0K · v541 · RKC 1430: geen troeffit, dus 4SA kwantitatief; robot biedt 1♠ i.p.v. 2SA met 8 punten na 1♣ 1♦ 1♥
 -P8MalJJ5JppbQdPqZgh · v541 · 5♦ als troefvrouwvraag: zonder troeffit geen RKC (zelfde spel)
 -P8Mbi9IWRVhPFyKGIoT · v541 · bieding terugkijken: knop Bieding tijdens het spelen, blokje Je bieding na afloop
+-P8McgPoguSr0nJstLhx · v542 · na partners zwakke sprongvolgbod (6–10, zeskaart): pas, 3♠ met drie troeven mag ook; manche pas met 16+
+-P8MdJeq2x0l5AQ05nkU · v542 · speeltip noemt "Troef trekken" alleen als de tegenstanders nog troef hebben

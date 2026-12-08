@@ -6954,7 +6954,7 @@ function gWhy(st, seat, c){
         const mode = (sa ? state.xs : state.xt) || 'laag';
         return which+'; uit kleintjes: '+(XSN[mode] || 'de laagste')+' (jullie afspraak).';
       }
-      if(!sa && su===tr && !def) return 'Troef trekken: haal de troeven van de tegenstanders weg.';
+      if(!sa && su===tr && !def && [1,3].some(d=>(st.hands[(seat+d)%4]||[]).some(x=>gSuit(x)===tr))) return 'Troef trekken: haal de troeven van de tegenstanders weg.';
       if(isMaster(c)) return 'Dit is de hoogste kaart die nog in de kleur zit: een vaste slag.';
       if(def && st.defSuit===su) return 'Speel jullie kleur door: zo worden de lage kaarten ook slagen.';
       if(n>=4) return 'Speel je lange kleur: na een paar rondes worden je kleintjes vrij.';
@@ -14616,6 +14616,13 @@ function brBid(h, calls, dealer){
       }
       if(/^[1-3][CDHS]$/.test(sb)){
         const ys = sb[1], yi = SI[ys];
+        const ch = brCheapest(ys, open), jump = ch && +sb[0]>+ch[0] && open[0]==='1' && S[0].i===bids[0].i+1;
+        if(jump && jovV()==='zwak'){      // v542 (tip): partners zwakke sprongvolgbod, 6–10 en een zeskaart
+          const M = ys==='H'||ys==='S', fit = h.len[yi];
+          if(p>=16 && fit>=2) return legal({bid: M ? '4'+ys : '3N', why:'partners zwakke sprong (6–10, zeskaart) en jij hebt '+p+' punten met steun: manche'});
+          const r3 = brCheapest(ys, last), alt = fit>=3 && r3 && +r3[0]<=3 ? [r3] : [];
+          return {bid:'pas', ok:alt, why:'partners sprongvolgbod is zwak (6–10, zeskaart): met '+p+' punten is er geen manche'+(alt.length ? '; '+r3[0]+SYM[r3[1]]+' (verder storen met drie troeven) mag ook' : '')};
+        }
         if(h.len[yi]>=3){
           if(p>=13 && (ys==='H'||ys==='S')) return legal({bid:'4'+ys, why:'steun voor partners volgbod en genoeg voor de manche'});
           if(p>=10){ const cue = brCheapest(os, last); if(cue && +cue[0]<=3) return legal({bid:cue, why:'cuebid: steun met 10 of meer punten'}); }
