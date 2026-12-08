@@ -59,3 +59,14 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8LuZ8frC7XmSDfW2TW · – · robot-partner geeft geen voorkeur terug naar schoppen: spel/bieding nodig
 -P8Lx0qvKX6U0ZyrRtL6 · – · kwaliteit van de tips (toets op systeemkaart, DDS): vraag aan Bas
 -P8Lxh0kBvKPhxtRD60L · – · tip op bieding terwijl de uitslag +10 IMP was: voorstel aan Bas
+-P8K1Lppn-Pkqc0IVg5- · v534 · afgesloten 8 dec 2026
+-P8KMXzwCLa18R4oyeje · v534 · afgesloten 8 dec 2026
+-P8Lpoww87-O0-iqjGCo · v534 · afgesloten 8 dec 2026
+-P8KNtnCv8F39jEpjr7s · – · "2 tips genegeerd": afgesloten met excuses (tekst Bas); zelfcontrole van tips volgt in een eigen thread
+-P8Lx0qvKX6U0ZyrRtL6 · v537 · zwak sprongvolgbod met zevenkaart op 3-niveau (3♠ heette "pas beter"); uitleg over kwaliteit van de tips
+-P8Lxh0kBvKPhxtRD60L · v537 · idem (zelfde spel, +10 IMP)
+-P8LuG_oyEtf0pXkCPau · v537 · na 1♠ pas pas X mag 2♦, 2♠ of pas (a.ok: goede alternatieven tellen niet als fout)
+-P8LuZ8frC7XmSDfW2TW · v537 · robot geeft voorkeur terug naar partners eerste kleur
+-P8LqtrFhXbsF250kWz9 · v537 · geen "steun voor partners nieuwe kleur" als partner zijn kleur herhaalt; 3♥/4♥/pas goed
+-P8Ltph3dbezhkGb7QDr · v537 · par-contract en waarde bij de IMP-score
+-P8LoAMWZyP-dARrnmoJ · v537 · 4-4-4-1 met singleton in partners kleur herbiedt 1SA (was 2♣ "herhaal je vijfkaart")
