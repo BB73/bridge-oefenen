@@ -14478,6 +14478,49 @@ function brConv(h, all, bids, calls, dealer){
 function brOppMulti(){ try{ if(typeof window!=='undefined' && window.__oppMulti!=null) return !!window.__oppMulti; const o = oppSysOf(); return !!(o && o._multi); }catch(e){ return false; } }
 let BRV = null;      // v515: kwetsbaarheid aan de beurt: {we, they}, of null als die onbekend is
 function brBidV(vul, h, calls, dealer){ const o = BRV; BRV = vul; try{ return brBid(h, calls, dealer); } finally{ BRV = o; } }
+// v544 (Bas: tips te weinig tegen de systeemkaart): vangnet. In deze situaties staat een conventie op jullie kaart die de biedrobot nog niet goed kent
+// (gemeten met tools/kruistoets.js). Het advies geeft dan geen biedtip en het bod telt niet mee als afwijking. Geeft de sleutel uit CONVS terug, of null.
+function brUnk(h, calls, dealer){
+  const on = onCardK, L = h.len, p = h.hcp, all = calls.map((b,i)=>({b, r:'MLPR'[(dealer+i)%4]})), f = all.findIndex(x=>x.b!=='pas');
+  if(f<0){      // openen
+    if(MULTI && p>=6 && p<=10 && (L[0]===6 || L[1]===6)) return 'multi';
+    if(on('acol2') && p>=19 && Math.max(...L)>=6) return 'acol2';
+    if(D2==='benji' && p>=19) return 'benji';
+    return null; }
+  const S = all.slice(f).map(x=>x.r+x.b).join(' ')+' M?', t = re => re.test(S), O = '[MP]', T = '[LR]';
+  const R = [
+    ['texas', on('texas') && (t(/^P[12]N Rpas M\?$/) && L.some(n=>n>=6) || t(/^[MP][12]N [LR]pas [MP]4[DH] /) || t(/^[MP]1N [LR]pas [MP](2S|3[CD]) /))],      // Texas en lage transfers
+    ['gerber', on('gerber') && (t(/^[MP][12]N [LR]pas [MP]4C /) || t(/^P1N Rpas M\?$/) && p>=16 || t(/^P2N Rpas M\?$/) && p>=12)],
+    ['gsf', on('gsf') && (/(^| )[MP]5N /.test(S) && !/(^| )[MP]4N /.test(S.split(/[MP]5N /)[0]) || (m=>m && L[SI[m[1]]]>=4 && p>=18)(/^P1([HS]) Rpas M\?$/.exec(S)))],
+    ['exclusion', on('exclusion') && (t(/^[MP]1([HS]) [LR]pas [MP]3\1 [LR]pas [MP]5[CDHS] /) || t(/^P1([HS]) Rpas M3\1 Lpas P\?|^M1([HS]) Lpas P3\2 Rpas M\?$/) && L.includes(0) && p>=15)],
+    ['splinter', on('splinter') && (t(/^[MP]1H [LR]pas [MP](3S|4[CD]) /) || t(/^[MP]1S [LR]pas [MP]4[CDH] /) || (m=>m && L[SI[m[1]]]>=4 && L.some(n=>n<=1) && p>=10 && p<=15)(/^P1([HS]) Rpas M\?$/.exec(S)))],
+    ['multi', MULTI && t(/^[MP]2D /)],
+    ['tegenmulti', on('tegenmulti') && t(/^[LR]2D /)],
+    ['landy', on('landy') && !on('dont') && !on('cappelletti') && (t(/^[LR]1N ([MP]pas [LR]pas )?M\?$/) && p>=8 && L.some(n=>n>=5) || t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CD] /))],
+    ['mlandy', on('mlandy') && !on('dont') && !on('cappelletti') && (t(/^[LR]1N ([MP]pas [LR]pas )?M\?$/) && p>=8 && L.some(n=>n>=5) || t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CD] /))],
+    ['lebensohl', on('lebensohl') && t(/^[MP]1N [LR](2[CDHS]|X) /)],
+    ['ntnat', on('ntnat') && t(/^[MP]1N [LR]2[CDHS] /)],
+    ['ntx', on('ntx') && t(/^[MP]1N [LR]X /)],
+    ['lebzw', on('lebzw') && t(/^[LR]2[DHS] ([LR]pas )?[MP]X /)],
+    ['leaping', on('leaping') && (t(/^[LR]2[DHS] ([MP]pas [LR]pas )?[MP]4[CD] /) || t(/^R2[DHS] M\?$/) && p>=13 && L.filter(n=>n>=5).length>=2)],
+    ['puppet1', on('puppet1') && t(/^[MP]1N [LR]pas [MP]3C /)],
+    ['puppet2', on('puppet2') && t(/^[MP]2N [LR]pas [MP]3C /)],
+    ['inverted', on('inverted') && (t(/^[MP]1([CD]) [LR]pas [MP](2|3)\1 /) || (m=>m && L[SI[m[1]]]>=4 && L[0]<4 && L[1]<4)(/^P1([CD]) Rpas M\?$/.exec(S)))],
+    ['twalsh', on('twalsh') && t(/^[MP]1C [LR]pas [MP]/)],
+    ['bart', on('bart') && t(/^[MP]1S [LR]pas [MP]1N [LR]pas [MP]2C /)],
+    ['gazzilli', on('gazzilli') && (t(/^[MP]1[HS] [LR]pas [MP]1N [LR]pas [MP]2C /) || t(/^M1[HS] Lpas P1N Rpas M\?$/) && p>=16)],
+    ['jac2n', on('jac2n') && t(/^[MP]1[HS] [LR]pas [MP]2N /)],
+    ['checkback', (on('checkback') || on('nmf')) && t(/^[MP]1[CDHS] [LR]pas [MP]1[DHS] [LR]pas [MP]1N [LR]pas [MP]2[CD] /)],
+    ['ballumer', on('ballumer') && t(/^[MP]1N [LR]pas [MP]2C /)],
+    ['muiderberg', on('muiderberg') && t(/^[MP]2[HS] /)],
+    ['acol2', on('acol2') && t(/^[MP]2[CDHS] /)],
+    ['benji', D2==='benji' && t(/^[MP]2[CD] /)],
+    ['antw2', t(/^[MP]2[DHS] [LR]pas [MP]2N /)],      // antwoord op 2SA na een zwakke twee
+  ];
+  const hit = R.find(r=>r[1]);
+  return hit ? hit[0] : null;
+}
+function brUnkTxt(k){ const n = (CONVS[k] || k).replace(/︎/g, ''); return k==='antw2' ? 'het antwoord op 2SA na een zwakke twee' : n; }
 // v532: waarom het gekozen bod niet past, als de systeemkaart pas adviseert. Zo krijgt de tip een reden met getallen in plaats van "geen bod".
 function brWhyNotV(vul, h, calls, dealer, call){ const o = BRV; BRV = vul; try{ return brWhyNot(h, calls, dealer, call); }catch(e){ return ''; } finally{ BRV = o; } }
 function brWhyNot(h, calls, dealer, call){
@@ -14998,6 +15041,7 @@ document.addEventListener('click', e=>{
     const B = BIDS; if(!B || B.done || (B.dealer+B.calls.length)%4!==2 || !bidLegal(B, x.dataset.abid)) return;
     let adv = null; try{ adv = brBidV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(err){}
     if(adv && !bidLegal(B, adv.bid)) adv = {bid:'pas', why:adv.why};
+    try{ if(adv && brUnk(makeHand(B.hands[2]), B.calls, (B.dealer+2)%4)) adv = null; }catch(err){}      // v544: vangnet, geen oordeel waar de robot jullie conventie nog niet kent
     const call = x.dataset.abid, at = B.calls.length, commit = () => { if(BIDS!==B || B.done || B.calls.length!==at) return; if(adv && adv.bid==='pas' && call!=='pas'){ const no = brWhyNotV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4, call); if(no) adv = Object.assign({}, adv, {no}); } (B.adv = B.adv || {})[at] = adv; B.calls.push(call); B.why.push(''); if(B.daily && DAILY[B.daily] && DAILY[B.daily].type==='bieden' && at===DAILY[B.daily].calls.length) dailyBid(B, call); bidAdvance(); };
     // Controle op een bod dat een vergissing kan zijn. Alle drie moeten gelden: het wijkt af van je systeemkaart, het ligt minstens twee niveaus boven dat bod (of op 5-niveau of hoger), en met open kaarten gaat het minstens drie down.
     const lv = b => /^[1-7][SHDCN]$/.test(b) ? +b[0] : 0, lvl = lv(call), ref = adv ? (lv(adv.bid) || Math.max(0, ...B.calls.map(lv))) : 0;
@@ -18297,6 +18341,7 @@ function gLampText(){
     if((B.dealer+B.calls.length)%4!==2) return 'Een tip krijg je zodra jij aan de beurt bent.';
     let a = null; try{ a = brBidV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(e){}
     if(!a) return 'Hier heb ik geen tip voor.';
+    { let u = null; try{ u = brUnk(makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(e){} if(u) return 'Hier geef ik geen tip: bij '+brUnkTxt(u)+' kent het advies jullie afspraak nog niet goed genoeg. Kijk op je systeemkaart.'; }      // v544: vangnet
     if(!bidLegal(B, a.bid)) a = {bid:'pas', why:a.why};
     return 'Bied <b>'+(a.bid==='pas' ? 'pas' : a.bid==='X' || a.bid==='XX' ? a.bid : bidHTML(a.bid))+'</b>. '+(a.why ? a.why.charAt(0).toUpperCase()+a.why.slice(1)+'.' : 'Zo staat het op jullie systeemkaart.');
   }
