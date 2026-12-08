@@ -2825,6 +2825,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
         <li>Goede zeskaart en 6–10 punten: bied met een sprong naar 2-niveau. Dit zwakke sprongvolgbod lijkt op een zwakke twee.</li>
         <li>Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk.</li>
         <li>Zou de sprong op 3-niveau uitkomen, dan heb je daar een zevenkaart voor nodig. Met een zwakke zeskaart pas je dan.</li>
+        <li>Zevenkaart en 5–10 punten: bied direct op 3-niveau, net als een opening op 3-niveau. In de kleur twee van de vijf hoogste honneurs; kwetsbaar twee van de drie hoogste, of drie van de vijf.</li>
         <li>1SA-volgbod: 15–18 punten, een evenwichtige hand en een dekking in hun kleur.</li>
       </ul>
       <h3>Volgbod: partner deed een volgbod</h3>
@@ -13873,6 +13874,7 @@ function brRebid(h, open, resp){
       if(L[oi]>=6) return {bid: p>=16 ? '3'+os : '2'+os, why:'zes kaarten'};
       const sec = [3,2,1,0].filter(i=>i!==oi && i!==ri && L[i]>=4 && (bidRank('2'+SUITS[i])<bidRank('2'+os) || p>=16));
       if(sec.length) return {bid: brCheapest(SUITS[sec[0]], resp), why:'tweede kleur'};
+      if(L[ri]<=1 && L[oi]===4 && p<=15) return {bid:'1N', why:'vier-vier-vier-een met een singleton in partners kleur: 1SA is het minst slechte bod (12–15)', ok:['2'+os]};      // v537 (tip)
       { const hi = [3,2,1,0].find(i=>i!==oi && i!==ri && L[i]>=4 && bidRank('2'+SUITS[i])>bidRank('2'+os));
         return {bid:'2'+os, why:'herhaal je vijfkaart: dat belooft liefst een zeskaart, maar er is geen beter bod. 1SA kan niet met een onevenwichtige hand'+(hi!==undefined ? ', en '+bidHTML('2'+SUITS[hi])+' zou 16+ punten beloven' : '')}; }
     }
@@ -14115,6 +14117,11 @@ function brOverOpen(h, open, bal2){
     if(onCardK('uppercue') && (r = two(U[0], U[1], 'Met een Upper cuebid'))) return {bid:'2'+open[1], why:'Upper cuebid: vijf-vijf in '+nm(U[0],U[1])+' en '+r.pts+' punten in je lange kleuren'};
     if(onCardK('unusual') && (r = two(U[1], U[2], 'Met Unusual 2SA'))) return {bid:'2N', why:'Unusual 2SA: vijf-vijf in '+nm(U[1],U[2])+' en '+r.pts+' punten in je lange kleuren'};
   }
+  { const oi7 = SI[open[1]], sv = [0,1,2,3].filter(i=>i!==oi7 && h.len[i]>=7).sort((a,b)=>h.len[b]-h.len[a])[0];      // v537 (tip): zevenkaart en weinig punten: storend sprongvolgbod op 3-niveau
+    if(+open[0]===1 && sv!==undefined && h.hcp>=5 && h.hcp<=10){
+      const su = SUITS[sv], cs = h.suits[sv], t3 = cs.filter(r=>r>=12).length, t5 = cs.filter(r=>r>=10).length, we = BRV ? !!BRV.we : false;
+      const okq = we ? (t3>=2 || t5>=3) : t5>=2, jb = '3'+su;
+      if(okq && +brCheapest(su, open)[0]<=2 && bidRank(jb)>bidRank(open)) return {bid:jb, why:'storend sprongvolgbod: een zevenkaart '+SNAME[su]+' met een goede kleur en weinig punten, net als een opening op 3-niveau'+(we ? ' (kwetsbaar: twee van de drie hoogste honneurs, of drie van de vijf)' : '')}; } }
   const a = +open[0]===1 ? dblAction(h, open) : null;
   if(a && a.bid) return {bid:a.bid, why: a.bid==='X' ? 'informatiedoublet: korte '+SNAME[open[1]]+', steun voor de andere kleuren' : a.bid==='pas' ? 'geen volgbod of doublet' : 'volgbod met een goede vijfkaart'};
   const p = h.hcp, os = open[1], oi = SI[os];
@@ -14609,6 +14616,11 @@ function brBid(h, calls, dealer){
   const weOpenedS = bids[0].seat===2;
   if(weOpenedS && !N.length){
     const open = bids[0].b, w = all.filter(x=>x.seat===3 && x.i>bids[0].i && x.b!=='pas').pop(), p = h.hcp;
+    if(S.length===2 && their.length && p<=9 && /^1[CDHS]$/.test(open) && /^2[CDHS]$/.test(S[1].b) && S[1].b[1]!==open[1] && S[1].i===calls.length-2){      // v537 (tip): voorkeur na partners tweede kleur
+      const s0 = open[1], s1 = S[1].b[1], i0 = SI[s0], i1 = SI[s1];
+      if(h.len[i0]>h.len[i1]) return legal({bid: brCheapest(s0, last), why:'voorkeur: partner heeft twee kleuren en jij hebt meer '+SNAME[s0]+' ('+h.len[i0]+') dan '+SNAME[s1]+' ('+h.len[i1]+')'});
+      return {bid:'pas', why:'je hebt minstens zoveel '+SNAME[s1]+' als '+SNAME[s0]+': pas'};
+    }
     if(!w) return legal(brRespond(h, open));
     if(w.b==='X'){
       if(p>=10) return legal({bid:'XX', why:'redoublet: 10 of meer punten'});
@@ -14647,6 +14659,17 @@ function brBid(h, calls, dealer){
     if(r.bid==='pas' || !last || bidRank(r.bid)>bidRank(last)) return r;
     return legal(brPlace(h, calls, dealer, last));
   }
+  if(N.length===1 && !S.length && N[0].i===bids[0].i && lastAct && lastAct.b==='X' && (lastAct.seat===1 || lastAct.seat===3) && calls[calls.length-1]==='X' && /^1[CDHS]$/.test(N[0].b)){      // v537 (tip): hun heropenend doublet
+    const os = N[0].b[1], oi = SI[os], p = h.hcp, L = h.len;
+    const sec = [0,1,2,3].filter(i=>i!==oi && L[i]>=4 && (bidRank('2'+SUITS[i])<bidRank('2'+os) || L[oi]>=5)).sort((a,b)=>L[b]-L[a])[0];
+    const six = L[oi]>=6 ? '2'+os : null, two = sec!==undefined ? brCheapest(SUITS[sec], N[0].b) : null;
+    const ok = ['pas', six, two].filter(x=>x==='pas' || (x && +x[0]<=2));
+    if(p>=16) return {bid:'XX', why:'redoublet: 16 of meer, de tegenpartij zit in de problemen', ok};
+    if(six && two) return {bid:six, why:'na hun heropenend doublet: met een zeskaart herhaal je je kleur; je tweede kleur ('+bidHTML(two)+') of pas mag ook', ok};
+    if(six) return {bid:six, why:'na hun heropenend doublet: met een zeskaart herhaal je je kleur; pas mag ook', ok};
+    if(two) return {bid:two, why:'na hun heropenend doublet: je tweede kleur; pas mag ook', ok};
+    return {bid:'pas', why:'na hun heropenend doublet: minimum zonder tweede kleur of zeskaart'};
+  }
   if(N.length===1 && !S.length) return {bid:'pas', why:'partner past'};
   // vierde kleur: drie kleuren geboden door ons, geen fit, mancheforcing kracht, geen stop in de vierde
   if(onCardK('vierde') && !their.length && N.length===1 && S.length===2 && S[0].i<N[0].i){
@@ -14669,7 +14692,9 @@ function brBid(h, calls, dealer){
   const r = brPlace(h, calls, dealer, last);
   if(r.bid==='4N') return r;
   const sLast = S[S.length-1];
-  if(r.bid==='pas' && sLast && sLast.i>(N[N.length-1]||{i:-1}).i && last===sLast.b && +last[0]<=3 && last[1]!=='N' && !N.some(x=>x.b[1]===last[1]) && bidRank(last)<bidRank('3N') && !their.length){
+  if(r.bid==='pas' && !their.length && S.length===2 && N.length===1 && S[0].i<N[0].i && /^1[HS]$/.test(S[0].b) && sLast.b==='2'+S[0].b[1] && last===sLast.b && h.len[SI[S[0].b[1]]]>=3 && h.hcp>=8){      // v537 (tip): partner herhaalt zijn hoge kleur, jij hebt een fit en de bovenkant
+    const M = S[0].b[1]; return {bid:'3'+M, why:'partner herhaalt zijn kleur en jij hebt een fit met de bovenkant: uitnodigen', ok:['pas', '4'+M]}; }
+  if(r.bid==='pas' && sLast && sLast.i>(N[N.length-1]||{i:-1}).i && last===sLast.b && +last[0]<=3 && last[1]!=='N' && !N.some(x=>x.b[1]===last[1]) && !S.slice(0, -1).some(x=>x.b[1]===last[1]) && bidRank(last)<bidRank('3N') && !their.length){
     const fitS = h.len[SI[last[1]]]>=3;
     return legal(fitS ? {bid: brCheapest(last[1], last), why:'steun voor partners nieuwe kleur'} : {bid: brCheapest('N', last) || 'pas', why:'nieuwe kleur van partner is forcing'});
   }
@@ -14867,7 +14892,7 @@ function bidSummary(){
   const chtml = c => c.level+(c.trump===4 ? 'SA' : '<span class="'+SUITS[c.trump]+'">'+SYM[SUITS[c.trump]]+'</span>');
   let h = ct ? '<p class="abres">Contract: <b>'+chtml(ct)+(ct.dbl===2 ? ' XX' : ct.dbl ? ' X' : '')+'</b> door '+NM[ct.decl]+(ct.decl%2 ? ' (jullie verdedigen)' : '')+'.</p>' : '<p class="abres">Iedereen paste: het spel is uitgepast.</p>';
   const tipW = [];      // v532: per tip de reden (alleen als pas beter was); op de laptop achter "Waarom?"
-  const tips = Object.entries(B.adv||{}).filter(([i, a])=>a && a.bid!==B.calls[i]).map(([i, a])=>{ const jb = 'Je bood '+(B.calls[i]==='pas' ? 'pas' : bidHTML(B.calls[i]));
+  const tips = Object.entries(B.adv||{}).filter(([i, a])=>a && a.bid!==B.calls[i] && !(a.ok||[]).includes(B.calls[i])).map(([i, a])=>{ const jb = 'Je bood '+(B.calls[i]==='pas' ? 'pas' : bidHTML(B.calls[i]));
     if(a.no && String(a.why||'').length<40){ tipW.push(a.no); return jb+'; pas was beter. '+a.no; }
     tipW.push(''); return jb+'; volgens je systeemkaart was '+(a.bid==='pas' ? 'pas' : bidHTML(a.bid))+' beter'+(a.why ? ' ('+a.why+')' : '')+'.'; });
   B.tipN = tips.length;
@@ -16156,7 +16181,7 @@ function progAnswer(qq, ok){ try{
   try{ msNew = msCheck(); }catch(e){ msNew = []; }
   save(); }catch(e){} }
 function progBids(B){ try{ if(!B || !B.done || B.pgDone || B.daily) return; B.pgDone = true; let n = 0, ok = 0;
-  Object.entries(B.adv||{}).forEach(([i, a])=>{ if(!a || !a.bid) return; n++; if(a.bid===B.calls[i]) ok++; });
+  Object.entries(B.adv||{}).forEach(([i, a])=>{ if(!a || !a.bid) return; n++; if(a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ok++; });
   if(n){ pgAdd('b', n, ok); try{ msCheck(); }catch(e){} save(); } }catch(e){} }
 function progGame(g){ try{ if(!g || g.pgDone || !g.log || !ddsOK()) return; g.pgDone = true; const rows = gReview(g), def = g.role==='tegen'; let lost = 0;
   rows.forEach(t=>t.plays.forEach(p=>{ if(p.loss>0 && (def ? p.seat===g.me : p.seat%2===0)) lost += p.loss; }));
@@ -16395,7 +16420,7 @@ async function glBid(B){ try{
   if(!B || !B.done || B.daily || B.glId) return;
   const id = B.glId = 'g'+Date.now().toString(36)+rnd(1296).toString(36), H = B.hands.map(h=>h.slice()), ct = brContract(B.calls, B.dealer);
   let n = 0, ok = 0; const dev = [];
-  Object.entries(B.adv||{}).forEach(([i, a])=>{ if(!a || !a.bid) return; n++; if(a.bid===B.calls[i]) ok++; else dev.push([+i, a.bid, String(a.no && String(a.why||'').length<40 ? a.no.replace(/<[^>]+>/g, '') : a.why||'').slice(0, 140)]); });
+  Object.entries(B.adv||{}).forEach(([i, a])=>{ if(!a || !a.bid) return; n++; if(a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ok++; else dev.push([+i, a.bid, String(a.no && String(a.why||'').length<40 ? a.no.replace(/<[^>]+>/g, '') : a.why||'').slice(0, 140)]); });
   const dbl = ct ? glDbl(B.calls) : 0;
   const b = {c:B.calls.join(' '), dl:B.dealer, vul:B.vul, n, ok, dev, ct: ct ? [ct.level, ct.trump, ct.decl, dbl] : null};
   GL_PEND = {id, sig:glSig(H), t:Date.now()};
@@ -17404,7 +17429,7 @@ function gImpShow(){ try{
   const el = $('gimp'); if(!el || !G || !G.start) return;
   const sig = glSig(G.start), e = gl().slice().reverse().find(x=>x.p && x.H && glSig(glHDec(x.H))===sig);
   if(!e) return;
-  const v = glImpOf(e.p.sc - hsRef(e)), ref = e.b && e.b.pv!=null ? 'tegen het par' : 'tegen de computer in hetzelfde contract';
+  const v = glImpOf(e.p.sc - hsRef(e)), ref = e.b && e.b.pv!=null ? 'tegen het par'+(e.b.par ? ' ('+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' zij' : '')+', '+(hsRef(e)>0 ? '+' : hsRef(e)<0 ? '−' : '')+Math.abs(hsRef(e))+')' : ' (rondpas, 0)') : 'tegen de computer in hetzelfde contract';      // v537 (tip): laat zien wat het par was
   el.innerHTML = ' · <b class="'+(v>0 ? 'pos' : v<0 ? 'neg' : '')+'">'+hsI(v)+' IMP</b> <small>'+ref+'</small>';
 }catch(err){} }
 // v381: na afloop de vier beginhanden, met vaste tekens: één kolom voor het symbool, elke rang in een vak van vaste breedte
