@@ -42,3 +42,20 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8HpI7xiGK_uu2SQCVn · v526 · club 56%: vier ingelezen avonden (13/20/27 okt, 3 nov '25) hadden foute matchpunten; avonden met clubgemiddelde >8 van 50% tellen niet mee voor Score, met melding
 -P8Hz6qXOjXnLM3QWgth · v528 · Hele spellen › Uitkomen en tegenspel stond op 0: mislukte DDS-berekening (telefoon) telde stil als 0; nu niet meegeteld en op de achtergrond opnieuw berekend, ook oude spellen
 -P8HzE3-VTFVj0pZavjN · v528 · idem (zelfde scherm)
+-P8Hngm0m37FU6h5AZrv · v531 · Probleem van de dag niet alleen slem/uitkomen: vier soorten (Afspelen, Tegenspel, Bieden, Uitkomen)
+-P8K1Lppn-Pkqc0IVg5- · v534 · na het Probleem van de dag (bieden) stonden de knoppen buiten beeld; knoppen onder de biedsamenvatting blijven nu in beeld, plus Terug naar het hoofdscherm
+-P8KMXzwCLa18R4oyeje · v534 · RKC: bij 0 of 3 met zelf drie sleutelkaarten heeft partner er 0 (advies en robot tellen eerst wat kan)
+-P8Lpoww87-O0-iqjGCo · v534 · biedadvies kent DONT (en Landy/Multi-Landy) tegen hun 1SA; geen "pas was beter" meer bij een goed DONT-bod
+
+## Wacht op de schermafbeelding of op Bas
+-P8KLGEDyT0d-JEJLtqT · v534 · "nog maar 4 harten over": waarschuwing schrijft nu de telling uit (13 − gespeeld − bij jullie); verder schermafbeelding nodig
+-P8KNtnCv8F39jEpjr7s · – · "2 tips die ik heb genegeerd": schermafbeelding nodig
+-P8LoAMWZyP-dARrnmoJ · – · "vreemde tip": schermafbeelding nodig
+-P8LpTBOWtvZiBCC6nFu · – · uitleg als aanklikbare blokjes: ontwerpvraag aan Bas
+-P8LqtrFhXbsF250kWz9 · – · 2 over 1 mancheforcing, "waarom 2♥ beter": schermafbeelding nodig
+-P8LsgHlSrghan0DSUMx · – · meer statistieken (ook afspelen): nieuwe functie, voorstel aan Bas
+-P8Ltph3dbezhkGb7QDr · – · "hoe kan ik hier −7 IMP krijgen": schermafbeelding nodig
+-P8LuG_oyEtf0pXkCPau · – · te vaak "pas was beter": deels opgelost in v534 (DONT/Landy), rest schermafbeelding nodig
+-P8LuZ8frC7XmSDfW2TW · – · robot-partner geeft geen voorkeur terug naar schoppen: spel/bieding nodig
+-P8Lx0qvKX6U0ZyrRtL6 · – · kwaliteit van de tips (toets op systeemkaart, DDS): vraag aan Bas
+-P8Lxh0kBvKPhxtRD60L · – · tip op bieding terwijl de uitslag +10 IMP was: voorstel aan Bas

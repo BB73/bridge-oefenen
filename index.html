@@ -228,6 +228,8 @@ table.clubsum.wzt td.none{text-align:left !important;font-weight:400 !important;
 #game.bidmode:has(#bidsum .abres) #gbid > .abwhy{display:none!important}
 #game.bidmode:has(#bidsum .abres) #bidsum{flex:1 1 0!important;min-height:7rem;overflow-y:auto}
 #game.bidmode:has(#bidsum .abres){overflow:hidden!important}
+/* v534 (tip): de knoppen onder de biedsamenvatting blijven altijd in beeld; de tekst erboven schuift */
+#game.bidmode #bidsum > .clubplay{position:sticky;bottom:0;z-index:2;background:var(--panel, #EDF0F3);padding:.4rem 0 .1rem;box-shadow:0 -6px 8px -6px rgba(0,0,0,.18)}
 #game.bidmode .handlabel{margin-top:.1rem}
 .btab{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto minmax(2rem,auto) auto;grid-template-areas:". n ." "w m e" ". s .";gap:.25rem .35rem;align-items:center;justify-items:center;margin:.2rem auto .35rem;padding:.35rem .4rem;max-width:26rem;border-radius:16px;background:var(--felt);box-shadow:inset 0 0 0 3px color-mix(in srgb, #000 12%, var(--felt))}
 .bseat{display:flex;flex-direction:column;align-items:center;gap:.15rem;min-width:0}
@@ -6846,7 +6848,9 @@ function gTipRule(st, seat, card){
     const out = [];
     for(let x=2;x<=14;x++){ const id = tr*13+x-2; if(!gone(id) && !ours(id)) out.push(id); }
     if(s!==tr && out.length && master(card) && (hand.concat(other)).some(c=>gSuit(c)===tr)){
-      return {rule:'troef', best:null, text:'Weet je het zeker? De tegenspelers hebben nog '+NTAL[out.length]+' troef'+(out.length===1 ? '' : 'en')+'. Speel je nu je hoge '+SNAME[SUITS[s]]+', dan kunnen ze die introeven. Meestal trek je eerst troef. Alleen als de dummy nog moet introeven, wacht je daarmee.'};
+      // v534 (tip): de telling uitschrijven, zodat je ziet waar het getal vandaan komt
+      const trG = st.played.filter(c=>gSuit(c)===tr).length, trO = hand.concat(other).filter(c=>gSuit(c)===tr).length;
+      return {rule:'troef', best:null, text:'Weet je het zeker? De tegenspelers hebben nog '+(NTAL[out.length]||out.length)+' troef'+(out.length===1 ? '' : 'en')+' (13, min '+trG+' gespeeld, min '+trO+' bij jou en de dummy). Speel je nu je hoge '+SNAME[SUITS[s]]+', dan kunnen ze die introeven. Meestal trek je eerst troef. Alleen als de dummy nog moet introeven, wacht je daarmee.'};
     }
   }
   if(!st.trick.length && tr===4){
@@ -14007,13 +14011,16 @@ function brAfterAnswer(h, calls, dealer, ans){
   if(conv==='rkc' && tr!=null){
     const map1430 = {'5C':[1,4], '5D':[0,3], '5H':[2,2], '5S':[2,2]}, map3014 = {'5C':[0,3], '5D':[1,4], '5H':[2,2], '5S':[2,2]};
     const opt = (RKC==='1430' ? map1430 : map3014)[ans] || [0,0];
-    pk = strong ? opt[1] : opt[0];
-    const mine = brKeys(h, tr), miss = 5 - mine - pk, den = SUITS[tr];
+    const mine = brKeys(h, tr);
+    // v534 (tip): bij 0 of 3 met zelf drie sleutelkaarten heeft partner er 0; eerst tellen wat kan, pas dan op de kracht gokken
+    const can = opt.filter(k=>k + mine <= 5);
+    pk = can.length===1 ? can[0] : strong ? opt[1] : opt[0];
+    const miss = 5 - mine - pk, den = SUITS[tr];
     if(miss>=2) return {bid: bidRank('5'+den)>bidRank(ans) ? '5'+den : 'pas', why:'er ontbreken twee sleutelkaarten: stoppen op 5'};
     return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één sleutelkaart: klein slem' : 'alle sleutelkaarten: klein slem'};
   }
   const opt = {'5C':[0,4], '5D':[1,1], '5H':[2,2], '5S':[3,3]}[ans] || [0,0];
-  pk = strong ? opt[1] : opt[0];
+  { const can = opt.filter(k=>k + brKeys(h, null) <= 4); pk = can.length===1 ? can[0] : strong ? opt[1] : opt[0]; }
   const miss = 4 - brKeys(h, null) - pk, den = tr!=null ? SUITS[tr] : 'N';
   if(miss>=2) return {bid: bidRank('5'+den)>bidRank(ans) ? '5'+den : 'pas', why:'er ontbreken twee azen: stoppen'};
   return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één aas: klein slem' : 'alle azen: klein slem'};
@@ -14257,6 +14264,26 @@ function brConv(h, all, bids, calls, dealer){
       if(key==='1:2D 2:pas 3:2H 0:pas 1:2S 2:X 3:pas') return h.len[1]>=4 ? {bid:'3H', why:'partners doublet is informatief op schoppen: je harten'} : {bid:'3'+bestLow(), why:'partners doublet is informatief op schoppen: je beste lage kleur'};
     }
   }
+  // --- v534 (tip): DONT, Landy en Multi-Landy tegen hun 1SA. Zonder dit adviseerde de app pas, ook als je volgens je kaart DONT speelde. ---
+  if(onCardK('dont') && !onCardK('cappelletti')){
+    if(key==='3:1N'){ const r = dontShape(h); if(r) return {bid:r.bid, why: r.kind==='een' ? 'DONT: het doublet toont één lange kleur' : r.kind==='schoppen' ? 'DONT: 2♠ toont een lange schoppenkleur' : 'DONT: '+r.bid[1].replace(/[CDH]/, c=>({C:'2♣ toont klaveren',D:'2♦ toont ruiten',H:'2♥ toont harten'})[c])+' en een hogere kleur'}; }
+    if(key==='1:1N 2:X 3:pas') return {bid:'2C', why:'partners doublet (DONT) toont één lange kleur: je biedt altijd 2♣'};
+    if(key==='1:1N 2:2S 3:pas') return {bid:'pas', why:'partners 2♠ (DONT) is om te spelen'};
+    if(key==='1:1N 2:2H 3:pas') return h.len[0]>h.len[1] ? {bid:'2S', why:'partners 2♥ (DONT) toont harten en schoppen: je hebt meer schoppen'} : {bid:'pas', why:'partners 2♥ (DONT) toont harten en schoppen: harten is goed'};
+    if((m = /^1:1N 2:2([CD]) 3:pas$/.exec(key))){ const si = SI[m[1]]; return h.len[si]>=3 ? {bid:'pas', why:'partners 2'+SYM[m[1]]+' (DONT): met drie of meer mee pas je'} : {bid:m[1]==='C' ? '2D' : '2H', why:'partners 2'+SYM[m[1]]+' (DONT): te weinig steun, je zoekt zijn tweede kleur'}; }
+    if(key==='3:1N 0:X 1:pas 2:2C 3:pas'){ const r = dontShape(h); if(r && r.kind==='een') return r.si===3 ? {bid:'pas', why:'DONT: je lange kleur is klaveren'} : {bid:'2'+SUITS[r.si], why:'DONT: je noemt je lange kleur'}; }
+    if((m = /^3:1N 0:2([CD]) 1:pas 2:2([DH]) 3:pas$/.exec(key))){ const r = dontShape(h); if(r && r.kind==='twee'){ const hi = SUITS[r.hi]; return (hi===m[2] || bidRank('2'+hi)<=bidRank('2'+m[2])) ? {bid:'pas', why:'DONT: partner vond je tweede kleur'} : {bid:'2'+hi, why:'DONT: je tweede kleur is '+SNAME[hi]}; } }
+    if(/^3:1N 0:(2[CDHS]|X) 1:pas 2:\S+ 3:pas 0:\S+ 1:pas 2:pas 3:pas$/.test(key) || /^1:1N 2:(2[CDH]|X) 3:pas 0:\S+ 1:pas 2:\S+ 3:pas$/.test(key)) return {bid:'pas', why:'DONT: de kleur is gevonden'};
+  }
+  if((onCardK('landy') || onCardK('mlandy')) && !onCardK('cappelletti') && !onCardK('dont')){
+    const multi = onCardK('mlandy') && !onCardK('landy'), NM = multi ? 'Multi-Landy' : 'Landy', [S, H] = h.len;
+    if(key==='3:1N'){ const r = landyShape(h, multi); if(r) return {bid:r.bid, why: r.kind==='beide' ? NM+': 2♣ toont beide hoge kleuren' : multi && r.kind==='zes' ? 'Multi-Landy: 2♦ toont één lange hoge kleur' : r.kind==='54' ? 'Multi-Landy: een vijfkaart hoog met een lage kleur' : 'Landy: natuurlijk, een lange kleur'}; }
+    if(key==='1:1N 2:2C 3:pas') return p>=11 && Math.max(S, H)>=4 && S!==H ? {bid:'3'+(S>H ? 'S' : 'H'), why:'partners 2♣ ('+NM+') toont beide hoge kleuren: met fit en 11+ nodig je uit'} : S===H ? {bid:'2D', why:'partners 2♣ ('+NM+'): even lang, 2♦ vraagt zijn langste hoge kleur'} : {bid:'2'+(S>H ? 'S' : 'H'), why:'partners 2♣ ('+NM+'): je kiest je langste hoge kleur'};
+    if(multi && key==='1:1N 2:2D 3:pas') return {bid:'2H', why:'partners 2♦ (Multi-Landy) toont één lange hoge kleur: 2♥, hij past of verbetert'};
+    if(multi && (m = /^1:1N 2:2([HS]) 3:pas$/.exec(key))) return h.len[SI[m[1]]]>=2 ? {bid:'pas', why:'partners Multi-Landy toont een vijfkaart '+SNAME[m[1]]+': genoeg steun'} : {bid:'2N', why:'te weinig steun: 2SA vraagt naar zijn lage kleur'};
+    if(multi && key==='3:1N 0:2D 1:pas 2:2H 3:pas'){ const r = landyShape(h, true); if(r && r.kind==='zes') return r.si===1 ? {bid:'pas', why:'Multi-Landy: je kleur is harten'} : {bid:'2S', why:'Multi-Landy: je kleur is schoppen'}; }
+    if(key==='3:1N 0:2C 1:pas 2:2D 3:pas') return {bid:H>S ? '2H' : '2S', why:NM+': partner vraagt je langste hoge kleur'};
+  }
   // --- v451: Cappelletti tegen hun 1SA ---
   if(onCardK('cappelletti')){
     const [sp, he, di, cl] = h.len, mn = Math.max(di, cl), shp = [...h.len].sort((a,b)=>b-a).join('');
@@ -14423,6 +14450,12 @@ function brWhyNot(h, calls, dealer, call){
   // volgbod: de tegenpartij bood, jullie nog niet
   if(!their.length || our.length) return '';
   const theirS = their.map(x=>x.b[1]).filter(s=>'CDHS'.includes(s)), tsi = theirS.map(s=>SI[s]);
+  // v534 (tip): tegen hun 1SA met DONT of (Multi-)Landy gaat het om verdeling, niet om punten
+  if(their.length===1 && their[0].b==='1N' && (call==='X' || /^2[CDHS]$/.test(call))){
+    const L = [...h.len].sort((a,b)=>b-a).join('-');
+    if(onCardK('dont') && !onCardK('cappelletti')) return 'Bij DONT gaat het om verdeling, niet om punten: een doublet vraagt één zeskaart, '+bidHTML('2C')+', '+bidHTML('2D')+' en '+bidHTML('2H')+' een vijf-vier in die kleur en een hogere, '+bidHTML('2S')+' een zeskaart schoppen (9–14 punten). Jouw hand is '+L+' met '+pt+'.';
+    if(onCardK('landy') || onCardK('mlandy')) return 'Tegen hun 1SA bied je met '+(onCardK('mlandy') && !onCardK('landy') ? 'Multi-Landy' : 'Landy')+' alleen met beide hoge kleuren (samen negen kaarten) of een lange kleur, 8–15 punten. Jouw hand is '+L+' met '+pt+'.';
+  }
   if(call==='X'){
     const short = tsi.every(i=>h.len[i]<=2), steun = [0,1,2,3].filter(i=>!tsi.includes(i)).every(i=>h.len[i]>=3);
     if(p>=16 || (p>=13 && short && steun)) return '';
@@ -14808,7 +14841,9 @@ function bidSummary(){
   if(B.daily){ const NMd = s => seatNm(s)+' ('+'NOZW'[s]+')', ex = B.calls.map((c,i)=>B.why[i] ? '<li>'+NMd((B.dealer+i)%4)+' '+(c==='X' || c==='XX' ? c : bidHTML(c))+': '+B.why[i]+'</li>' : '').join('');
     if(B.dAns){ const c = B.dAns.call, P = DAILY[B.daily]; h = '<p class="dverd"><b>Probleem van de dag:</b> je bood '+(c==='X' || c==='pas' ? c : bidHTML(c))+(B.dAns.ok ? ': goed.' : ': niet het beste bod (goed was '+P.good.map(x=>x==='X' || x==='pas' ? x : bidHTML(x)).join(' of ')+').')+'</p>'+h; }
     if(ex) h += '<details class="dbidex"'+(LAPTOP() ? ' open' : '')+'><summary>De bieding uitgelegd</summary><ul>'+ex+'</ul></details>';
-    if(brContract(B.calls, B.dealer)) h += '<div class="clubplay"><button class="gview prim" data-abplay="1">'+(DAILY[B.daily].type==='uitkomen' ? 'Kies je uitkomst' : DAILY[B.daily].type==='tegenspel' || (brContract(B.calls, B.dealer)||{decl:0}).decl%2 ? 'Verdedig het' : 'Speel het')+'</button></div>'; el.innerHTML = h; return; }
+    // v534 (tip): altijd een knop verder, ook als het spel werd uitgepast of je het niet wilt spelen
+    const dct = brContract(B.calls, B.dealer);
+    h += '<div class="clubplay">'+(dct ? '<button class="gview prim" data-abplay="1">'+(DAILY[B.daily].type==='uitkomen' ? 'Kies je uitkomst' : DAILY[B.daily].type==='tegenspel' || dct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+'<button class="gview'+(dct ? '' : ' prim')+'" data-abnew="1">Terug naar het hoofdscherm</button></div>'; el.innerHTML = h; return; }
   h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1">'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : 'Nieuw spel')+'</button></div>';
   el.innerHTML = h;
   const run = gRun;
@@ -14884,6 +14919,7 @@ document.addEventListener('click', e=>{
     gRun++; BIDS = null; bidRender(); CV.i = nr; gStart(); clubOpen(); return;
   }
   if(x.dataset.abnew!==undefined){
+    if(BIDS && BIDS.daily){ dailyHome(); return; }
     if(BIDS && clubSerActive('bied', BIDS.clubNr)){ clubSerNext(); return; }
     const nr = BIDS && BIDS.clubNr; BIDS = null; bidRender();
     if(nr){ CV.i = nr; gStart(); clubOpen(); } else gStart();
