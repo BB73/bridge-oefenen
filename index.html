@@ -14148,6 +14148,83 @@ function lbTyp(h, xi){ const p = h.hcp; if(Math.max(...h.len)>6 || h.len[xi]>3) 
   if(p<=7) return {k:'pas'}; if(p===8) return null;
   if(oM.length) return {k:st ? 'cuemet' : 'cuezonder', m:oM[0]};
   return Math.min(...h.len)>=2 ? {k:st ? 'samet' : 'sazonder'} : null; }
+// v545 (kruistoets): conventies die de biedrobot nog niet kende, met dezelfde regels als de oefeningen (Texas en lage transfers, Gerber, splinters, Exclusion, Grand Slam Force).
+function brConv2(h, all, bids, calls, dealer){
+  const A = all.slice(bids[0].i), key = A.map(x=>x.seat+':'+x.b).join(' '), p = h.hcp, L = h.len, on = onCardK;
+  const aces = [0,1,2,3].filter(i=>h.suits[i].includes(14)).length, kings = [0,1,2,3].filter(i=>h.suits[i].includes(13)).length;
+  let m;
+  // --- Texas en lage transfers na 1SA ---
+  if(on('texas')){
+    if(key==='2:1N 3:pas'){
+      const mj = L[0]>=6 && L[1]<=3 ? 0 : L[1]>=6 && L[0]<=3 ? 1 : -1;
+      if(mj>=0 && p>=9 && p<=13 && Math.max(...L)<=7 && !(on('gerber') && p>=13 && h.suits[mj].filter(r=>r>=12).length>=2)) return {bid:mj===0 ? '4H' : '4D', why:'Texas: zes '+SNAME[SUITS[mj]]+' en manchekracht, de kleur eronder op 4-niveau'};
+      if(L[3]>=6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && p<=7) return {bid:'2S', why:'lage transfer: zes klaveren en zwak, 2♠ vraagt partner 3♣ te bieden'};
+      if(L[2]>=6 && L[0]<=3 && L[1]<=3 && L[3]<=3 && p<=7) return {bid:'3C', why:'lage transfer: zes ruiten en zwak, 3♣ vraagt partner 3♦ te bieden'};
+      if(BR.bal(h) && L[0]<=3 && L[1]<=3 && p>=16 && p<=17) return {bid:'4N', why:'evenwichtig, 16–17 punten: 4SA nodigt kwantitatief uit voor 6SA'};
+    }
+    if((m = /^0:1N 1:pas 2:(4D|4H|2S|3C) 3:pas$/.exec(key))) return {bid:{'4D':'4H','4H':'4S','2S':'3C','3C':'3D'}[m[1]], why:'partners transfer afmaken'};
+    if(/^2:1N 3:pas 0:(4D|4H|2S|3C) 1:pas 2:(4H|4S|3C|3D) 3:pas$/.test(key)) return {bid:'pas', why:'partner heeft de transfer afgemaakt: dit is het eindcontract'};
+  }
+  // --- Gerber: 4♣ direct na 1SA vraagt naar azen ---
+  if(on('gerber')){
+    const mi = L[0]>=6 ? 0 : L[1]>=6 ? 1 : -1;
+    if(key==='2:1N 3:pas' && mi>=0 && L[mi]<=7 && p>=13 && p<=16 && Math.min(...L)>=1 && [14,13,12].filter(c=>h.suits[mi].includes(c)).length>=2) return {bid:'4C', why:'Gerber: met een goede zeskaart hoog en slemkansen vraag je naar azen'};
+    if(key==='0:1N 1:pas 2:4C 3:pas') return {bid:['4D','4H','4S','4N','4D'][aces], why:'Gerber: '+['geen of vier azen','één aas','twee azen','drie azen','geen of vier azen'][aces]};
+    if((m = /^2:1N 3:pas 0:4C 1:pas 2:(4[DHSN]) 3:pas$/.exec(key)) && mi>=0){
+      const oa0 = {'4D':0,'4H':1,'4S':2,'4N':3}[m[1]], oa = oa0===0 && aces===0 ? 4 : oa0, miss = 4-oa-aces, M = SUITS[mi];
+      if(miss===0) return {bid:'5C', why:'alle azen binnen: met 5♣ vraag je naar de heren'};
+      if(miss===1) return {bid:'6'+M, why:'één aas mist: klein slem'};
+      return {bid:bidRank('4'+M)>bidRank(m[1]) ? '4'+M : '5'+M, why:'er missen twee azen: stop in je kleur'};
+    }
+    if(/^0:1N 1:pas 2:4C 3:pas 0:4[DHSN] 1:pas 2:5C 3:pas$/.test(key)) return {bid:['5D','5H','5S','5N','5D'][kings], why:'Gerber-herenvraag: '+['geen of vier heren','één heer','twee heren','drie heren','geen of vier heren'][kings]};
+    if((m = /^2:1N 3:pas 0:4C 1:pas 2:4[DHSN] 3:pas 0:5C 1:pas 2:(5[DHSN]) 3:pas$/.exec(key)) && mi>=0){ const ok0 = {'5D':0,'5H':1,'5S':2,'5N':3}[m[1]], ok = ok0===0 && kings===0 ? 4 : ok0;
+      return {bid:(ok+kings>=4 ? '7' : '6')+SUITS[mi], why:ok+kings>=4 ? 'alle azen en heren: groot slem' : 'er mist een heer: klein slem'}; }
+  }
+  // --- Splinters na 1♥ of 1♠ ---
+  if(on('splinter') && (m = /^2:1([HS]) 3:pas$/.exec(key))){
+    const M = m[1], mi = SI[M], short = [0,1,2,3].filter(i=>i!==mi && L[i]<=1);
+    if(L[mi]>=4 && L[mi]<=5 && Math.max(...L)<=5 && short.length===1 && !h.suits[short[0]].some(r=>r>=13) && p>=11 && p<=15){
+      const su = SUITS[short[0]]; let b = null; for(let l=1;l<=4;l++) if(bidRank(l+su)>bidRank('1'+M)){ b = (l+2)+su; break; }
+      return {bid:b, why:'splinter: vier '+SNAME[M]+' mee, manchekracht en een korte '+SNAME[su]};
+    }
+  }
+  if(on('splinter') && (m = /^0:1([HS]) 1:pas 2:(3S|4[CDH]) 3:pas$/.exec(key))){
+    const M = m[1], sp = m[2], su = sp[1], spOk = M==='H' ? ['3S','4C','4D'].includes(sp) : ['4C','4D','4H'].includes(sp);
+    if(spOk){ const s = h.suits[SI[su]], waste = (s.includes(13) ? 3 : 0)+(s.includes(12) ? 2 : 0)+(s.includes(11) ? 1 : 0);
+      return p>=15 && waste<=1 ? {bid:'4N', why:'partners splinter: je punten werken mee, vraag naar sleutelkaarten'} : {bid:'4'+M, why:'partners splinter: minimum of punten in de korte kleur, sluit af in de manche'}; }
+  }
+  if(on('splinter') && /^2:1([HS]) 3:pas 0:(3S|4[CDH]) 1:pas 2:4\1 3:pas$/.test(key)) return {bid:'pas', why:'partner sloot af in de manche'};
+  // --- Exclusion: sprong naar 5 in je renoncekleur na de steun ---
+  if(on('exclusion') && (m = /^0:1([HS]) 1:pas 2:(\S+) 3:pas$/.exec(key)) && m[2]===raiseSpec(m[1]).bid){
+    const T = m[1], ti = SI[T], v = [0,1,2,3].filter(i=>i!==ti && L[i]===0);
+    if(L[ti]>=5 && p>=16 && v.length===1 && !(T==='H' && v[0]===0)) return {bid:'5'+SUITS[v[0]], why:'Exclusion: een renonce in '+SNAME[SUITS[v[0]]]+', vraag naar sleutelkaarten buiten die kleur'};
+  }
+  if(on('exclusion') && (m = /^2:1([HS]) 3:pas 0:(\S+) 1:pas 2:5([CDHS]) 3:pas$/.exec(key)) && m[2]===raiseSpec(m[1]).bid && m[3]!==m[1]){
+    const T = m[1], ti = SI[T], V = m[3], vi = SI[V], LAD = ['5C','5D','5H','5S','5N','6C','6D','6H','6S','6N'];
+    const kc = [0,1,2,3].filter(i=>i!==vi && h.suits[i].includes(14)).length + (h.suits[ti].includes(13) ? 1 : 0), qn = h.suits[ti].includes(12);
+    const X = EXR(), st = LAD.slice(LAD.indexOf('5'+V)+1), low = kc===1 || kc===4;
+    const b = X==='stap' ? st[kc] : kc===2 ? st[qn ? 3 : 2] : st[((X==='1430') === low) ? 0 : 1];
+    return {bid:b, why:'Exclusion: sleutelkaarten buiten '+SNAME[V]+' ('+kc+')'};
+  }
+  if(on('exclusion') && (m = /^0:1([HS]) 1:pas 2:(\S+) 3:pas 0:5([CDHS]) 1:pas 2:(\S+) 3:pas$/.exec(key)) && m[2]===raiseSpec(m[1]).bid){
+    const T = m[1], ti = SI[T], vi = SI[m[3]], LAD = ['5C','5D','5H','5S','5N','6C','6D','6H','6S','6N'], k = LAD.indexOf(m[4]) - LAD.indexOf('5'+m[3]) - 1, X = EXR();
+    const mine = [0,1,2,3].filter(i=>i!==vi && h.suits[i].includes(14)).length + (h.suits[ti].includes(13) ? 1 : 0);
+    const one4 = (k===0) === (X==='1430'), his = X==='stap' ? k : k>=2 ? 2 : one4 ? (mine>=1 ? 1 : 4) : (mine>=2 ? 0 : 3);      // 1 of 4 / 0 of 3: wat kan er met je eigen sleutelkaarten
+    const miss = 4 - mine - his;
+    if(miss<=0) return {bid:bidRank('7'+T)>bidRank(m[4]) ? '7'+T : 'pas', why:'Exclusion: alle sleutelkaarten buiten de renonce, groot slem'};
+    if(miss===1) return {bid:bidRank('6'+T)>bidRank(m[4]) ? '6'+T : 'pas', why:'Exclusion: één sleutelkaart mist, klein slem'};
+    return {bid:bidRank('5'+T)>bidRank(m[4]) ? '5'+T : 'pas', why:'Exclusion: twee sleutelkaarten missen, stop op 5-niveau'};
+  }
+  // --- Grand Slam Force: 5SA zonder 4SA ervoor ---
+  if(on('gsf') && (m = /^2:1([HS]) 3:pas$/.exec(key))){
+    const ti = SI[m[1]], side = [0,1,2,3].filter(i=>i!==ti), v = side.filter(i=>L[i]===0);
+    if(L[ti]>=4 && v.length===1 && side.filter(i=>i!==v[0]).every(i=>[14,13,12].every(r=>h.suits[i].includes(r)))) return {bid:'5N', why:'Grand Slam Force: alles is binnen behalve de hoogste troeven'};
+  }
+  if(on('gsf') && (m = /^0:1([HS]) 1:pas 2:5N 3:pas$/.exec(key))){ const T = m[1], n = [14,13,12].filter(r=>h.suits[SI[T]].includes(r)).length;
+    return {bid:(n>=2 ? '7' : '6')+T, why:'Grand Slam Force: '+(n>=2 ? 'twee van de drie hoogste troeven, groot slem' : 'hooguit één van de drie hoogste troeven, klein slem')}; }
+  if(on('gsf') && /^2:1([HS]) 3:pas 0:5N 1:pas 2:[67]\1 3:pas$/.test(key)) return {bid:'pas', why:'partner antwoordde op de Grand Slam Force'};
+  return null;
+}
 function brConv(h, all, bids, calls, dealer){
   const A = all.slice(bids[0].i), key = A.map(x=>x.seat+':'+x.b).join(' '), M = x => x==='H' || x==='S', p = h.hcp;
   let m;
@@ -14489,11 +14566,6 @@ function brUnk(h, calls, dealer){
     return null; }
   const S = all.slice(f).map(x=>x.r+x.b).join(' ')+' M?', t = re => re.test(S), O = '[MP]', T = '[LR]';
   const R = [
-    ['texas', on('texas') && (t(/^P[12]N Rpas M\?$/) && L.some(n=>n>=6) || t(/^[MP][12]N [LR]pas [MP]4[DH] /) || t(/^[MP]1N [LR]pas [MP](2S|3[CD]) /))],      // Texas en lage transfers
-    ['gerber', on('gerber') && (t(/^[MP][12]N [LR]pas [MP]4C /) || t(/^P1N Rpas M\?$/) && p>=16 || t(/^P2N Rpas M\?$/) && p>=12)],
-    ['gsf', on('gsf') && (/(^| )[MP]5N /.test(S) && !/(^| )[MP]4N /.test(S.split(/[MP]5N /)[0]) || (m=>m && L[SI[m[1]]]>=4 && p>=18)(/^P1([HS]) Rpas M\?$/.exec(S)))],
-    ['exclusion', on('exclusion') && (t(/^[MP]1([HS]) [LR]pas [MP]3\1 [LR]pas [MP]5[CDHS] /) || t(/^P1([HS]) Rpas M3\1 Lpas P\?|^M1([HS]) Lpas P3\2 Rpas M\?$/) && L.includes(0) && p>=15)],
-    ['splinter', on('splinter') && (t(/^[MP]1H [LR]pas [MP](3S|4[CD]) /) || t(/^[MP]1S [LR]pas [MP]4[CDH] /) || (m=>m && L[SI[m[1]]]>=4 && L.some(n=>n<=1) && p>=10 && p<=15)(/^P1([HS]) Rpas M\?$/.exec(S)))],
     ['multi', MULTI && t(/^[MP]2D /)],
     ['tegenmulti', on('tegenmulti') && t(/^[LR]2D /)],
     ['landy', on('landy') && !on('dont') && !on('cappelletti') && (t(/^[LR]1N ([MP]pas [LR]pas )?M\?$/) && p>=8 && L.some(n=>n>=5) || t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CD] /))],
@@ -14599,7 +14671,7 @@ function brBid(h, calls, dealer){
   const canXX = lastAct && lastAct.b==='X' && (lastAct.seat===1 || lastAct.seat===3);
   const legal = r => (r.bid==='pas' || (r.bid==='X' && canX) || (r.bid==='XX' && canXX) || (r.bid!=='X' && r.bid!=='XX' && (!last || bidRank(r.bid)>bidRank(last)))) ? r : {bid:'pas', why:r.why};
   if(!bids.length) return brOpen(h, all.length===2, all.length+1);
-  { let cv = null; try{ cv = brConv(h, all, bids, calls, dealer); }catch(e){} if(cv) return legal(cv); }
+  { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer); }catch(e){} if(cv) return legal(cv); }
   // azen vragen en beantwoorden
   if(S.length && S[S.length-1].b==='4N' && (!N.length || N[N.length-1].i<S[S.length-1].i)){
     const myN = N.length ? N[N.length-1].b : '', quant = !brTrump(calls, dealer) && (our.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(myN) && S[S.length-2] && S[S.length-2].i<N[N.length-1].i);      // v541 (tip): ook na jouw natuurlijke SA-bod zonder troeffit
