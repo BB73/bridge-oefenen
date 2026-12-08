@@ -6480,6 +6480,10 @@ function newTSQ(mode, stepKey){
       const learn = typeof state!=='undefined' && state.learn && state.learn.on;
       const two = kind!=='rest', kwpas = two && !learn && rnd(4)===0;                 // kwetsbaar met te weinig punten in de lange kleuren
       const kw = (learn || !two) ? null : kwpas ? true : rnd(2)===0;
+      // v566 (richtlijn Bas): de grens hangt af van beide kwetsbaarheden, net als twoSuitOk
+      const vul = kw===null ? null : {we:kw, they:rnd(2)===0}, we = vul ? vul.we : false, they = vul ? vul.they : false;
+      const lo = we && !they ? 10 : we===they ? 8 : 6, hi = we && !they ? 13 : we===they ? 12 : 11;
+      const vtxt = we && !they ? 'Jullie zijn kwetsbaar en zij niet' : !we && they ? 'Jullie zijn niet kwetsbaar en zij wel' : we ? 'Beide partijen zijn kwetsbaar' : 'Beide partijen zijn niet kwetsbaar';
       const ok2 = (h, i) => h.suits[i].filter(r=>r>=10).length>=2;                    // twee van de vijf hoogste honneurs
       const i0 = SI[pr[0]], i1 = SI[pr[1]], oneLvl = bidRank('1'+pr[0])>bidRank(open);
       // v516: de punten tellen in de twee lange kleuren; een aas buiten telt mee, een heer of vrouw buiten niet
@@ -6488,8 +6492,8 @@ function newTSQ(mode, stepKey){
         if(!(h.len[i0]===5 && h.len[i1]===5 && h.hcp>=8 && h.hcp<=11)) return false;
         if(!two) return true;
         if(!ok2(h, i0) || !ok2(h, i1)) return false;
-        if(kwpas) return lang(h)<10 && (oneLvl || h.hcp<=10);
-        return kw ? lang(h)>=10 : true;
+        if(kwpas) return lang(h)<lo && (oneLvl || h.hcp<=10);
+        return kw===null ? true : (lang(h)>=lo && lang(h)<=hi);
       }, 200000);
       if(!me) continue;
       const o = drawHand(me.rest, h=>openingBid(h)===open, 4000);
@@ -6499,17 +6503,17 @@ function newTSQ(mode, stepKey){
       if(kwpas){
         const would = kind==='cue' ? '2'+os : '2N';
         answer = oneLvl ? '1'+pr[0] : 'pas';
-        why += 'Niet kwetsbaar zou je '+B(would)+' bieden. Maar jullie zijn kwetsbaar: partner moet straks kiezen, soms op 3-niveau met maar twee kaarten mee, en down gaan is dan duur. Kwetsbaar heb je daarom 10 punten in je twee lange kleuren nodig, en je hebt er '+lang(me.h)+'. Punten in je korte kleuren tellen niet mee (een aas wel). '+(oneLvl ? 'Doe een gewoon volgbod in je hoogste kleur: '+B(answer)+'.' : 'Voor een volgbod op 2-niveau heb je 11 punten nodig. Pas.');
+        why += 'Met meer punten zou je '+B(would)+' bieden. Maar '+vtxt[0].toLowerCase()+vtxt.slice(1)+': partner moet straks kiezen, soms op 3-niveau met maar twee kaarten mee, en down gaan is dan duur. Bij deze kwetsbaarheid heb je '+lo+' punten in je twee lange kleuren nodig, en je hebt er '+lang(me.h)+'. Punten in je korte kleuren tellen niet mee (een aas wel). '+(oneLvl ? 'Doe een gewoon volgbod in je hoogste kleur: '+B(answer)+'.' : 'Voor een volgbod op 2-niveau heb je 11 punten nodig. Pas.');
         const qk = mkQ(conv, 1, {why, kind:'kwpas', prompt:'Oost opent '+B(open)+'. Let op de kwetsbaarheid. Wat doe je?'}, me.h, partner, answer, 'dbl', open, {start:2, calls:[open]});
-        qk.vul = {we:true, they:rnd(2)===0};
+        qk.vul = vul;
         return qk;
       }
-      const kwNote = kw===null ? '' : kw ? ' Jullie zijn kwetsbaar, maar je hebt '+lang(me.h)+' punten in je twee lange kleuren: genoeg.' : lang(me.h)>=10 ? '' : ' Jullie zijn niet kwetsbaar: met '+lang(me.h)+' punten in je lange kleuren mag het. Kwetsbaar heb je er 10 nodig.';
+      const kwNote = kw===null ? '' : ' '+vtxt+': dan horen er '+lo+'–'+hi+' punten in je twee lange kleuren te zitten, en je hebt er '+lang(me.h)+'.';
       if(kind==='cue'){ answer = '2'+os; why += 'Dat zijn de twee hoogste ongeboden kleuren. Daarvoor is het Upper cuebid: bied de kleur van de tegenpartij, '+B(answer)+'. Partner kiest de kleur die hem het best past.'+kwNote; }
       else if(kind==='nt'){ answer = '2N'; why += 'Dat zijn de twee laagste ongeboden kleuren. Daarvoor is de Unusual 2SA: bied '+B('2N')+'. Partner kiest de kleur die hem het best past.'+kwNote; }
       else { answer = cheapest(pr[0], open); why += 'Dat zijn de hoogste en de laagste ongeboden kleur. Daar bestaat in dit systeem geen tweekleurenbod voor: het cuebod toont de twee hoogste, 2SA de twee laagste. Doe een gewoon volgbod in je hoogste kleur: '+B(answer)+'.'; }
       const qt = mkQ(conv, 1, {why, kind, prompt:'Oost opent '+B(open)+'.'+(kw!==null ? ' Let op de kwetsbaarheid.' : '')+' Wat doe je?'}, me.h, partner, answer, 'dbl', open, {start:2, calls:[open]});
-      if(kw!==null) qt.vul = {we:kw, they:rnd(2)===0};
+      if(kw!==null) qt.vul = vul;
       return qt;
     }
     const kind = mode==='cue' ? 'cue' : 'nt', pr = pairs[kind], pbid = kind==='cue' ? '2'+os : '2N';
@@ -9457,15 +9461,17 @@ function newSTQ(stepKey){
       const want = T1[rnd(T1.length)];
       if(want==='N3' && !limitOK) continue;
       const me = drawHand(fullDeck(), h=>{ const s = h.len[mi], p = h.hcp; if(Math.max(...h.len)>5 || Math.min(...h.len)<1) return false;
-        return want==='N2' ? ((s===3 || s===4) && p>=6 && p<=9 && (limitOK || s===3)) : want==='N3' ? (s===4 && p>=10 && p<=12) : want==='C2' ? (s===3 && p>=6 && p<=9) : want==='C3' ? (s===4 && p>=5 && p<=9) : want==='C4' ? (s===5 && p>=4 && p<=9) : (s>=3 && s<=4 && p>=10 && p<=14); }, 20000);
+        const tp = p + distPts(h);      // v566 (Bas): zonder tussenbod tellen steunpunten mee, net als bij Bijbod
+        return want==='N2' ? ((s===3 || s===4) && tp>=6 && tp<=9 && p>=5 && (limitOK || s===3)) : want==='N3' ? (s===4 && tp>=10 && tp<=12 && p>=8) : want==='C2' ? (s===3 && p>=6 && p<=9) : want==='C3' ? (s===4 && p>=5 && p<=9) : want==='C4' ? (s===5 && p>=4 && p<=9) : (s>=3 && s<=4 && p>=10 && p<=14); }, 20000);
       if(!me) continue;
       const n = drawHand(me.rest, h=>openingBid(h)===open && h.len[mi]===5, 4000);
       if(!n) continue;
       const s = me.h.len[mi], p = me.h.hcp, punten = pts(p), tr = 5+s;
       if(want[0]==='N'){
+        const dp = distPts(me.h), tpt = p+dp;
         const answer = want==='N2' ? '2'+M : '3'+M;
-        const why = want==='N2' ? 'Partner belooft vijf '+suit+' en jij hebt er '+N[s]+': fit. Met '+punten+' (6–9) steun je naar 2-niveau: '+B(answer)+'.'+(s===4 ? ' De sprong naar '+B('3'+M)+' is zonder tussenbod uitnodigend en belooft 10–12 punten; daarvoor ben je te zwak.' : '')
-          : 'Partner belooft vijf '+suit+' en jij hebt er vier. Met '+punten+' (10–12) nodig je uit met de sprong naar '+B(answer)+'. De tegenpartij biedt niet mee, dus die sprong is uitnodigend.';
+        const why = want==='N2' ? 'Partner belooft vijf '+suit+' en jij hebt er '+N[s]+': fit. '+(dp ? 'Je hebt '+p+' punten plus '+dp+' voor je korte kleuren: '+tpt+' steunpunten. Met 6–9' : 'Met '+punten+' (6–9)')+' steun je naar 2-niveau: '+B(answer)+'.'+(s===4 ? ' De sprong naar '+B('3'+M)+' is zonder tussenbod uitnodigend en belooft 10–12 punten; daarvoor ben je te zwak.' : '')
+          : 'Partner belooft vijf '+suit+' en jij hebt er vier. '+(dp ? 'Je hebt '+p+' punten plus '+dp+' voor je korte kleuren: '+tpt+' steunpunten. Met 10–12' : 'Met '+punten+' (10–12)')+' nodig je uit met de sprong naar '+B(answer)+'. De tegenpartij biedt niet mee, dus die sprong is uitnodigend.';
         return mkQ('steun', 1, {why, kind:'st-'+want, prompt:'Partner opent '+B(open)+' en Oost past. Wat bied je?'}, me.h, n.h, answer, 'open', open, {start:1, calls:[open,'pas']});
       }
       const e = drawHand(n.rest, h=>!!ovOf(h, M), 4000);
@@ -9511,12 +9517,12 @@ function newSTQ(stepKey){
       return mkQ('steun', 2, {why, kind:'st-d', prompt:'Je opende '+B(open)+', West bood '+B(ov.bid)+' en partner springt naar '+B('3'+M)+'. Oost past. Wat doe je?'}, me.h, pa.h, 'pas', 'std', '3'+M, {start:3, calls:[open, ov.bid, '3'+M, 'pas']});
     }
     const hi = rnd(2)===1;                                 // stap 3: partner nodigt uit na jouw enkele steun
-    const me = drawHand(fullDeck(), h=>{ const s = h.len[mi], p = h.hcp; return (s===3 || s===4) && Math.max(...h.len)<=5 && Math.min(...h.len)>=1 && (hi ? (p>=8 && p<=9) : (p>=6 && p<=7)); }, 20000);
+    const me = drawHand(fullDeck(), h=>{ const s = h.len[mi], p = h.hcp + distPts(h); return (s===3 || s===4) && h.hcp>=5 && Math.max(...h.len)<=5 && Math.min(...h.len)>=1 && (hi ? (p>=8 && p<=9) : (p>=6 && p<=7)); }, 20000);
     if(!me) continue;
     const pa = drawHand(me.rest, h=>openingBid(h)===open && h.len[mi]===5 && flat(h) && h.hcp>=16 && h.hcp<=18, 60000);
     if(!pa) continue;
     const answer = hi ? '4'+M : 'pas';
-    const why = 'Partners '+B('3'+M)+' na jouw '+B('2'+M)+' is een uitnodiging: hij heeft 16–18 punten en vraagt of je boven of onder in je 6–9 zit. Je hebt '+pts(me.h.hcp)+': '+(hi ? 'een maximum. Neem aan met '+B(answer)+'.' : 'een minimum. Sla af en pas.');
+    const why = 'Partners '+B('3'+M)+' na jouw '+B('2'+M)+' is een uitnodiging: hij heeft 16–18 punten en vraagt of je boven of onder in je 6–9 zit. Je hebt '+(distPts(me.h) ? (me.h.hcp+distPts(me.h))+' steunpunten' : pts(me.h.hcp))+': '+(hi ? 'een maximum. Neem aan met '+B(answer)+'.' : 'een minimum. Sla af en pas.');
     return mkQ('steun', 3, {why, kind:'st-inv'+(hi ? 1 : 0), prompt:'Partner opende '+B(open)+', jij steunde naar '+B('2'+M)+' en partner biedt '+B('3'+M)+'. Wat doe je?'}, me.h, pa.h, answer, 'std', '3'+M, {start:1, calls:[open,'pas','2'+M,'pas','3'+M,'pas']});
   }
 }
@@ -14554,7 +14560,7 @@ function brConv2(h, all, bids, calls, dealer){
     if((m = /^0:1([HS]) 1:pas 2:3\1 3:pas$/.exec(key)) && limitOK && !on('controle') && L[SI[m[1]]]===5 && flat && p<=17) return p<=13 ? {bid:'pas', why:'minimum: uitnodiging afslaan'} : {bid:'4'+m[1], why:'meer dan een minimum: uitnodiging aannemen'};
     if((m = /^0:1([HS]) 1:([12])([CDHS]) 2:(\d)([CDHS]) 3:pas$/.exec(key)) && m[5]===m[3] && +m[4]===+m[2]+1 && L[SI[m[1]]]===5 && flat && p<=17) return p<=13 ? {bid:brCheapest(m[1], m[4]+m[5]), why:'partners cuebid toont steun; met een minimum zo laag mogelijk je kleur'} : {bid:'4'+m[1], why:'partners cuebid toont steun; met meer dan een minimum de manche'};
     if((m = /^0:1([HS]) 1:[12][CDHS] 2:3\1 3:pas$/.exec(key)) && L[SI[m[1]]]===5 && flat && p<=16) return {bid:'pas', why:'partners sprong na het tussenbod is storend: pas'};
-    if((m = /^2:1([HS]) 3:pas 0:2\1 1:pas 2:3\1 3:pas$/.exec(key)) && L[SI[m[1]]]>=3 && p>=6 && p<=9) return p>=8 ? {bid:'4'+m[1], why:'partner nodigt uit; met 8–9 een maximum: manche'} : {bid:'pas', why:'partner nodigt uit; met 6–7 een minimum: pas'};
+    if((m = /^2:1([HS]) 3:pas 0:2\1 1:pas 2:3\1 3:pas$/.exec(key)) && L[SI[m[1]]]>=3 && p+distPts(h)>=6 && p+distPts(h)<=9) return p+distPts(h)>=8 ? {bid:'4'+m[1], why:'partner nodigt uit; met 8–9 een maximum: manche'} : {bid:'pas', why:'partner nodigt uit; met 6–7 een minimum: pas'};
   }
   // --- Responsief doublet (zoals de oefening) ---
   if(on('responsive')){
