@@ -635,7 +635,7 @@ dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 /* v356: op de laptop is de biedingbox niet breder dan de tafel (tip: biedingbox te groot, tafel te klein) */
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ #game #gbid > .box{max-width:calc(var(--tw) * var(--tz) * 1.15)!important;width:100%!important;grid-template-columns:repeat(5, minmax(0, 1fr))!important} #game #gbid > .box > button{min-width:0!important;width:auto!important;font-size:1.25rem!important;letter-spacing:-.02em} #game #gbid > .box > button *{font-size:inherit!important} } .bst .bc .alc.mini{display:none} .bst .bc:has(.alc.mini){box-shadow:inset 0 0 0 2.5px #2F7BEA, 0 1px 2px rgba(0,0,0,.3)} .bstep{display:flex;align-items:center;gap:.6rem;justify-content:center;margin:.35rem auto .1rem;width:var(--rw, 100%);order:3} .bstep .bsb{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 1.5rem/1 system-ui;display:grid;place-items:center;padding:0} .bstep .bsb:disabled{opacity:.35} .bstx{flex:1;text-align:center;font-size:.95rem;line-height:1.25;min-width:0} .bstx small{display:block;color:var(--muted);font-size:.85rem;min-height:1.1em}
 #game.dailyend #gend .gdef, #game.dailyend #gend .gnote, #game.dailyend #gend .gsets{display:none!important}
-#gend .ghead{display:block} #gend #gshort .gview{display:block;margin:.35rem 0 0} #gend details.gmore > summary, #gend details.gsets > summary{cursor:pointer;color:var(--accent, #1F6B47);font-weight:600;margin:.35rem 0;font-size:.95rem} #gend #gmore{font-size:.92rem} #gend .gchips{flex-wrap:wrap;margin:.5rem 0 .35rem} #gend .gchips button{flex:1 1 30%;min-width:0;font-size:.8rem;padding:.28rem .2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #gend .gchipbox{border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem;font-size:.86rem;line-height:1.35} #gend .gchipbox p{margin:0} #gend .gchipbox small{display:block;color:var(--muted);font-size:.72rem;margin-top:.2rem} #gend .gchipbox details > summary{display:none} #gend .gchipbox .gview{display:none}
+#gend .ghead{display:block} #gend #gshort .gview{display:block;margin:.35rem 0 0} #gend details.gmore > summary, #gend details.gsets > summary{cursor:pointer;color:var(--accent, #1F6B47);font-weight:600;margin:.35rem 0;font-size:.95rem} #gend #gmore{font-size:.92rem} #gend .gchips{flex-wrap:wrap;margin:.5rem 0 .35rem} #gend .gchips button{flex:1 1 30%;min-width:0;font-size:.8rem;padding:.28rem .2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #gend .gchipbox{border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem;font-size:.86rem;line-height:1.35} #gend .gchipbox p{margin:0} .gauc{margin:.3rem 0;max-width:16rem} .gauch,.gaucb{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 6px;text-align:center;font-size:.85rem} .gauch b{font-weight:700;color:var(--muted)} .gaucbtn{font:inherit;font-weight:700;border:0;background:none;padding:0;color:inherit;text-decoration:underline;cursor:pointer} #gaucpop{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;box-shadow:0 8px 30px rgba(0,0,0,.3);min-width:15rem} #gaucpop button{margin-top:.5rem} #gend .gchipbox small{display:block;color:var(--muted);font-size:.72rem;margin-top:.2rem} #gend .gchipbox details > summary{display:none} #gend .gchipbox .gview{display:none}
 .gtip.dok{border-color:var(--felt);background:color-mix(in srgb, var(--felt) 10%, var(--surface))} .dbidex{font-size:.9rem;margin:.2rem 0} .dbidex ul{margin:.2rem 0 .2rem 1.1rem;padding:0} .dbidex li{margin:.1rem 0}
 .dverd p{margin:.25em 0} .dverd .dbar{display:grid;grid-template-columns:auto 1fr auto;gap:.15em .5em;align-items:center;font-size:.92em;margin:.2em 0 .35em} .dverd .dbar i{display:block;height:.6em;border-radius:3px;background:#B9CEC3} .dverd .dbar i.me{background:var(--felt)}
 .homebtn small{font-size:.85rem;color:var(--muted)}
@@ -14554,8 +14554,9 @@ function brBid(h, calls, dealer){
   { let cv = null; try{ cv = brConv(h, all, bids, calls, dealer); }catch(e){} if(cv) return legal(cv); }
   // azen vragen en beantwoorden
   if(S.length && S[S.length-1].b==='4N' && (!N.length || N[N.length-1].i<S[S.length-1].i)){
-    const quant = !brTrump(calls, dealer) && our.every(x=>/N$/.test(x.b));
-    if(quant) return legal(h.hcp>=16 ? {bid:'6N', why:'4SA was een uitnodiging voor 6SA: maximum'} : {bid:'pas', why:'4SA was een uitnodiging voor 6SA: minimum'});
+    const myN = N.length ? N[N.length-1].b : '', quant = !brTrump(calls, dealer) && (our.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(myN) && S[S.length-2] && S[S.length-2].i<N[N.length-1].i);      // v541 (tip): ook na jouw natuurlijke SA-bod zonder troeffit
+    const qMax = N.length && N[0].i===bids[0].i ? (myN==='1N' ? 16 : 20) : (myN==='1N' ? 9 : myN==='2N' ? 12 : 15);
+    if(quant) return legal(h.hcp>=qMax ? {bid:'6N', why:'4SA was een uitnodiging voor 6SA (geen troefkleur afgesproken): maximum'} : {bid:'pas', why:'4SA was een uitnodiging voor 6SA (geen troefkleur afgesproken): minimum'});
     return legal(brAnswer4N(h, calls, dealer));
   }
   if(N.length && N[N.length-1].b==='4N' && S.length && S[S.length-1].i>N[N.length-1].i && /^5[CDHS]$/.test(S[S.length-1].b)) return legal(brAfterAnswer(h, calls, dealer, S[S.length-1].b));
@@ -14688,6 +14689,14 @@ function brBid(h, calls, dealer){
     return {bid:'pas', why:'na hun heropenend doublet: minimum zonder tweede kleur of zeskaart'};
   }
   if(N.length===1 && !S.length) return {bid:'pas', why:'partner past'};
+  // v541 (tip): de antwoorder na een nieuwe kleur van de openaar op 1-niveau (1♣ 1♦ 1♥): steun, 1♠ of 1SA
+  if(!their.length && N.length===1 && S.length===2 && S[0].i<N[0].i && /^1[CDHS]$/.test(N[0].b) && /^1[DHS]$/.test(S[1].b) && S[1].i>N[0].i){
+    const p = h.hcp, s2 = S[1].b[1], i2 = SI[s2];
+    if((s2==='H' || s2==='S') && h.len[i2]>=4) return legal({bid:(p<=9 ? '2' : p<=12 ? '3' : '4')+s2, why:'vier kaarten steun voor partners '+SNAME[s2]+(p<=9 ? ' (6–9)' : p<=12 ? ' (10–12, uitnodigend)' : ' (manche)')});
+    if(s2!=='S' && N[0].b!=='1S' && h.len[0]>=4 && p<=12) return legal({bid:'1S', why:'vier schoppen op 1-niveau'});
+    if(p<=10 && BR.bal(h)) return legal({bid:'1N', why:'6–10 punten, evenwichtig, geen fit'});
+    if(p>=11 && p<=12 && BR.bal(h)) return legal({bid:'2N', why:'11–12 punten, evenwichtig: uitnodiging'});
+  }
   // vierde kleur: drie kleuren geboden door ons, geen fit, mancheforcing kracht, geen stop in de vierde
   if(onCardK('vierde') && !their.length && N.length===1 && S.length===2 && S[0].i<N[0].i){
     const suits = [S[0].b[1], N[0].b[1], S[1].b[1]];
@@ -14994,6 +15003,7 @@ document.addEventListener('click', e=>{
     B.hands.forEach((h, s)=>{ hands[(s+k)%4] = h.slice(); });
     CLUB_PRESET = {clubNr: B.clubNr, hands, trump: ct.trump, level: ct.level, dbl: ct.dbl, dvul: sideVul(B.vul, ct.decl%2), ovul: sideVul(B.vul, 1 - ct.decl%2), label: B.club || '', rk: B.clubNr ? 0 : k, daily: B.daily};
     IGN_CARRY = B.ign && !B.daily ? B.ign : null;
+    GAUC = {calls:B.calls.slice(), dealer:B.dealer, vul:B.vul, fresh:1};      // v541 (tip): de bieding blijft te zien tijdens en na het spelen
     BIDS = null; state.grole = ct.decl%2===0 ? 'leider' : 'tegen'; save(); bidRender(); gStart(); return;
   }
   if(x.dataset.clubback!==undefined){
@@ -17452,7 +17462,7 @@ function gRender(){
       : 'Tel eerst je verliezers: in je hand zijn het er '+G.los+', met de hoge kaarten van de dummy meegeteld. Je mag er '+(13-G.need)+' hebben.'+(G.los>13-G.need ? ' Kun je er '+(G.los-13+G.need)+' introeven in de dummy of wegwerken?' : '')+' Denk aan troef trekken.';
     else who = G.turn===0 ? 'Speel een kaart uit de dummy' : 'Speel een kaart uit je hand';
   }
-  $('gstatus').innerHTML = (def ? 'Jullie '+G.ew+', leider '+G.ns+' · down bij '+(14-G.need) : 'Jij '+G.ns+', zij '+G.ew+' · nodig '+G.need)+(who ? '<br>'+who : '');
+  $('gstatus').innerHTML = (def ? 'Jullie '+G.ew+', leider '+G.ns+' · down bij '+(14-G.need) : 'Jij '+G.ns+', zij '+G.ew+' · nodig '+G.need)+(GAUC ? ' · <button class="gaucbtn" data-gauc="1">Bieding</button>' : '')+(who ? '<br>'+who : '');
   $('gcontract').innerHTML = '';
   { const t = s => !G.over && G.turn===s;
     const O = {N:{name:gSeatNm(0), d:1, turn:t(0)}, O:{name:gSeatNm(1), turn:t(1)}, Z:{name:gSeatNm(2), l:1, turn:t(2), c:ctrBadge(gLevel(G)+(G.trump===4 ? 'SA' : SUITS[G.trump]), G.dbl)}, W:{name:gSeatNm(3), turn:t(3)}};
@@ -17567,7 +17577,7 @@ function gChipsDraw(){ try{
     dd: dd || 'De berekening met open kaarten loopt nog…',
     par: parH || 'Het par wordt nog berekend…',
     los: def ? 'Jullie haalden '+G.ew+' slag'+(G.ew===1 ? '' : 'en')+'; om hem down te spelen waren er '+(14-G.need)+' nodig.' : G.trump===4 ? 'Je begon met '+G.top+' vaste slagen; je had er '+G.need+' nodig.' : 'Je begon met '+G.los+' verliezer'+(G.los===1 ? '' : 's')+' in je hand. In '+gLevel(G)+(G.trump===4 ? 'SA' : SYM[SUITS[G.trump]])+' mag je er '+(13-G.need)+' hebben.',
-    bied: B && B.done && B.calls && B.calls.length ? 'Het contract kwam uit jullie bieding'+(B.tipN ? '; je kreeg '+B.tipN+' tip'+(B.tipN===1 ? '' : 's')+' bij je biedingen.' : ', helemaal volgens je systeemkaart.')+(e && e.b && e.b.par ? ' Par was '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' door de tegenpartij' : '')+'.' : '') : 'Er was geen bieding: het contract werd voor je gekozen.',
+    bied: GAUC ? 'Zo werd er geboden (zoals aan tafel, jij was Zuid):'+gAucHTML(GAUC)+(e && e.b ? (e.b.n - e.b.ok ? 'Je kreeg '+(e.b.n - e.b.ok)+' tip'+(e.b.n - e.b.ok===1 ? '' : 's')+' bij je biedingen.' : 'Je bood steeds zoals je systeemkaart.')+(e.b.par ? ' Par was '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' door de tegenpartij' : '')+'.' : '') : '') : B && B.done && B.calls && B.calls.length ? 'Het contract kwam uit jullie bieding'+(B.tipN ? '; je kreeg '+B.tipN+' tip'+(B.tipN===1 ? '' : 's')+' bij je biedingen.' : ', helemaal volgens je systeemkaart.')+(e && e.b && e.b.par ? ' Par was '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' door de tegenpartij' : '')+'.' : '') : 'Er was geen bieding: het contract werd voor je gekozen.',
     score: gScoreTxt().trim()+(($('gimp')||{}).textContent ? ' '+$('gimp').innerHTML.replace(/^ · /, '') : '')
   };
   if(gChip && !C.some(c=>c[0]===gChip)) gChip = 'uitleg';
@@ -18221,7 +18231,14 @@ async function selfSend(items, ctx){
     gcEvent('tip-automatisch');
   }catch(e){}
 }
-function gStart(){ demoClear();
+let GAUC = null;
+document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-gauc]'); const pop = $('gaucpop');
+  if(pop){ if(!e.target.closest('#gaucpop') || b) pop.remove(); return; }
+  if(!b || !GAUC) return; const d = document.createElement('div'); d.id = 'gaucpop'; d.innerHTML = '<b>De bieding</b> <small>(jij was Zuid)</small>'+gAucHTML(GAUC)+'<button class="gview" data-gauc="x">Sluiten</button>'; document.body.appendChild(d); });
+function gAucHTML(A){ if(!A) return ''; const ord = [3,0,1,2], cells = []; for(let i=0; i<ord.indexOf(A.dealer); i++) cells.push('<span></span>');
+  A.calls.forEach(b=>cells.push('<span>'+(b==='pas' ? 'pas' : b==='X' || b==='XX' ? b : bidHTML(b))+'</span>'));
+  return '<div class="gauc"><div class="gauch"><b>W</b><b>N</b><b>O</b><b>Z</b></div><div class="gaucb">'+cells.join('')+'</div></div>'; }
+function gStart(){ demoClear(); if(GAUC && GAUC.fresh) GAUC.fresh = 0; else GAUC = null;
   gcEvent('heel-spel');
   if(!CLUB_PRESET && state.gbid==='ja'){ dealHide(); $('gtip').hidden = true; $('gend').hidden = true; bidStartRandom(); return; }      // v457: de uitslag van het vorige spel weg voor je opnieuw biedt
   if(BIDS){ BIDS = null; bidRender(); }
