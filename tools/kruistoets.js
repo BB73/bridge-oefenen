@@ -5,7 +5,7 @@ p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1500);
 const r=await p.evaluate(()=>{const out=[];const base=state.card.slice();
  for(const conv of BIDDABLE){ let n=0,ok=0,cG=0,cF=0,miss=0;
-  state.card=Array.from(new Set(base.concat(conv==='antw2'?[conv,'zwak2h']:[conv]))).filter(k=>k===conv||!(['dont','cappelletti','landy','mlandy'].includes(conv)&&['dont','cappelletti','landy','mlandy'].includes(k))); state.d2 = conv==='multi' ? 'multi' : conv==='benji' ? 'benji' : 'zwak'; D2 = state.d2; MULTI = isMultiV(D2); SYS.muiderberg = state.card.includes('muiderberg'); SYS.inverted = state.card.includes('inverted'); SYS.z2h = state.card.includes('zwak2h'); SYS.acol = state.card.includes('acol2');
+  state.card=Array.from(new Set(base.concat(conv==='antw2'?[conv,'zwak2h']:[conv]))).filter(k=>k===conv||!((['dont','cappelletti','landy','mlandy'].includes(conv)&&['dont','cappelletti','landy','mlandy'].includes(k))||(['rkcb','blackwood','gerber'].includes(conv)&&['rkcb','blackwood'].includes(k)))); state.d2 = conv==='multi' ? 'multi' : conv==='benji' ? 'benji' : 'zwak'; D2 = state.d2; MULTI = isMultiV(D2); SYS.muiderberg = state.card.includes('muiderberg'); SYS.inverted = state.card.includes('inverted'); SYS.z2h = state.card.includes('zwak2h'); SYS.acol = state.card.includes('acol2');
   for(let t=0;t<80;t++){ let q; try{q=newQuestion(conv,1+Math.floor(Math.random()*4),'alles');}catch(e){continue;}
    if(!q||!q.auction||!q.me||typeof q.answer!=='string'||!/^([1-7][CDHSN]|pas|X|XX)$/.test(q.answer)) continue;
    const calls=q.auction.calls.slice(); const dealer=((-calls.length)%4+4)%4; let a,u;

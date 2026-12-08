@@ -14290,6 +14290,46 @@ function brConv2(h, all, bids, calls, dealer){
       if(min) return a==='3'+M ? {bid:'pas', why:'partner heeft een minimum: geen manche'} : {bid:'3'+M, why:'partner heeft een minimum: sluit af'};
       return {bid:'4'+M, why:'partner heeft een maximum: de manche'}; }
   }
+  // --- Herbod van de openaar (zoals de oefening Tweede bod openaar): zeskaart herhalen of springen, steun, 1SA, sprong in een nieuwe kleur ---
+  if((m = /^0:1([CDHS]) 1:pas 2:(1[DHSN]|pas) 3:(pas|1[DHS])$/.exec(key)) && !(m[2]==='pas' && m[3]==='pas') && !(on('twalsh') && m[1]==='C') && !(m[2]==='1N' && (on('gazzilli') || on('bart')))){
+    const X = m[1], xi = SI[X], Y = /^1[DHS]$/.test(m[2]) ? m[2][1] : null, yi = Y ? SI[Y] : -1, Z = m[3]!=='pas' ? m[3][1] : null, zi = Z ? SI[Z] : -1;
+    const last = Z ? m[3] : m[2]!=='pas' ? m[2] : '1'+X, others = [0,1,2,3].filter(i=>i!==xi), tops = h.suits[xi].filter(r=>r>=12).length;
+    if(Y && 'HS'.includes(Y) && L[yi]===4 && L[xi]===5 && p>=12 && p<=15 && others.every(i=>i===yi || L[i]<=3) && bidRank('2'+Y)>bidRank(last)) return {bid:'2'+Y, why:'vier kaarten steun voor partners hoge kleur: steun op 2-niveau'};
+    if(!Z && m[2]!=='pas' && p>=12 && p<=14 && L[xi]<=5 && others.every(i=>L[i]<=3) && BR.bal(h)) return {bid:'1N', why:'evenwichtig 12–14 zonder zeskaart: 1SA'};
+    if(L[xi]===6 && others.every(i=>L[i]<=3) && (yi<0 || L[yi]<=2) && p>=12 && p<=18){
+      if(p>=16 && tops>=2) return {bid:'3'+X, why:'16–18 met een goede zeskaart: spring in je kleur'};
+      if(p<=15) return {bid:'2'+X, why:'12–15 met een zeskaart: herhaal je kleur zo laag mogelijk'}; }
+    if(!Z && m[2]!=='pas'){ const T = [0,1,2,3].find(i=>i!==xi && i!==yi && L[i]>=4 && L[i]<=5 && bidRank('2'+SUITS[i])<bidRank('2'+X));
+      if(T!==undefined && L[xi]>=5 && L[xi]<=6 && (yi<0 || L[yi]<=2) && [0,1,2,3].every(i=>i===xi || i===T || L[i]<=3) && !(Math.min(...L)>1 && L[xi]+L[T]<10) && bidRank('2'+SUITS[T])>bidRank(m[2])){
+        if(p>=18 && p<=21) return {bid:'3'+SUITS[T], why:'18 of meer: spring in je tweede kleur, mancheforcing'};
+        if(p>=12 && p<=17) return {bid:'2'+SUITS[T], why:'bied je tweede kleur zo laag mogelijk'}; } }
+  }
+  // --- Stayman: het vervolg van de vrager en de openaar (zoals de oefening Stayman) ---
+  if(BR.hasStay() && !on('puppet1')){
+    // zwak met 5-4 in de hoge kleuren (0–5 punten): Stayman, na 2♦ je vijfkaart op 2-niveau en partner past
+    if(key==='2:1N 3:pas' && L[0]+L[1]===9 && L[0]>=4 && L[1]>=4 && p<=5 && stzV()!=='crawl') return {bid:'2C', why:'zwak met vijf-vier in de hoge kleuren: Stayman, daarna speel je in een hoge kleur'};
+    if(key==='2:1N 3:pas 0:2C 1:pas 2:2D 3:pas' && L[0]+L[1]===9 && L[0]>=4 && L[1]>=4 && p<=5) return {bid:L[0]===5 ? '2S' : '2H', why:'zwak: speel in je vijfkaart hoog'};
+    if(/^2:1N 3:pas 0:2C 1:pas 2:2[HS] 3:pas$/.test(key) && L[0]+L[1]===9 && L[0]>=4 && L[1]>=4 && p<=5) return {bid:'pas', why:'zwak, partner toonde een hoge kleur waar jij er vier of vijf van hebt'};
+    if(/^0:1N 1:pas 2:2C 3:pas 0:2D 1:pas 2:2[HS] 3:pas$/.test(key) && stzV()!=='crawl') return {bid:'pas', why:'partner is zwak met vijf-vier hoog en speelt in zijn vijfkaart'};
+    if((m = /^2:1N 3:pas 0:2C 1:pas 2:(2[DHS]) 3:pas$/.exec(key)) && p>=8){ const a = m[1], M = a[1];
+      if(a!=='2D' && L[SI[M]]>=4) return p<=9 ? {bid:'3'+M, why:'Stayman: fit in '+SNAME[M]+', uitnodigend'} : p<=15 ? {bid:'4'+M, why:'Stayman: fit in '+SNAME[M]+' en genoeg voor de manche'} : null;
+      if(!(on('smolen') && a==='2D' && (L[0]>=5 || L[1]>=5) && p>=10)) return p<=9 ? {bid:'2N', why:'Stayman zonder fit: uitnodigend 2SA'} : p<=15 ? {bid:'3N', why:'Stayman zonder fit: 3SA'} : null; }
+    if((m = /^0:1N 1:pas 2:2C 3:pas 0:2H 1:pas 2:(2N|3N|3H) 3:pas$/.exec(key))){ const r = m[1], max = p>=16;
+      if(r==='3H') return max ? {bid:'4H', why:'partner nodigt uit in harten: maximum'} : {bid:'pas', why:'partner nodigt uit in harten: minimum'};
+      if(L[0]>=4) return r==='3N' ? {bid:'4S', why:'partner zocht een vierkaart hoog en heeft dus schoppen: 4-4 fit'} : max ? {bid:'4S', why:'partner heeft vier schoppen; maximum: de manche'} : {bid:'3S', why:'partner heeft vier schoppen; minimum: 3♠'};
+      if(r==='2N') return max ? {bid:'3N', why:'partners 2SA nodigt uit: maximum'} : {bid:'pas', why:'partners 2SA nodigt uit: minimum'}; }
+    if((m = /^0:1N 1:pas 2:2C 3:pas 0:(2[DS]) 1:pas 2:(2N|3[HS]) 3:pas$/.exec(key))){ const max = p>=16;
+      if(m[2]==='2N') return max ? {bid:'3N', why:'partners 2SA nodigt uit: maximum'} : {bid:'pas', why:'partners 2SA nodigt uit: minimum'};
+      if(m[2]==='3S' && m[1]==='2S') return max ? {bid:'4S', why:'partner nodigt uit in schoppen: maximum'} : {bid:'pas', why:'partner nodigt uit in schoppen: minimum'}; }
+  }
+  // --- Jacoby: het vervolg na de transfer (dezelfde functies als de oefening: jResp2, jOpen3, jOpen3b) ---
+  if(BR.hasJac()){
+    if((m = /^2:1N 3:pas 0:(2D|2H) 1:pas 2:2([HS]) 3:pas$/.exec(key)) && (m[1]==='2D') === (m[2]==='H')){ const M = m[2], k = respKind(h);
+      if(k===M || (k==='55' && M==='S')) return {bid:jResp2(h, M, k), why:'na de transfer: '+(k==='55' ? '5-5 hoog, toon je tweede kleur' : h.hcp<8 ? 'zwak, pas' : 'toon je kracht en lengte')}; }
+    if((m = /^0:1N 1:pas 2:(2D|2H) 3:pas 0:2([HS]) 1:pas 2:(\S+) 3:pas$/.exec(key)) && (m[1]==='2D') === (m[2]==='H')){ const M = m[2], r2 = m[3];
+      const b = ['2N','3N','3'+M,'4'+M].includes(r2) ? jOpen3(h, M, r2) : jOpen3b(h, M, r2, r2==='3H' && M==='S' ? '55' : null);
+      if(b) return {bid:b, why:'na partners Jacoby-transfer: '+(b==='pas' ? 'minimum of geen fit' : b[1]===M ? 'fit met partners hoge kleur' : 'zonder fit')}; }
+  }
   // --- Puppet Stayman na 1SA (3♣) en Niemeijer na 2SA ---
   for(const O of ['1N','2N']){
     if(!(O==='2N' ? on('puppet2') : on('puppet1') && PUP1!=='2c')) continue;
@@ -14328,6 +14368,12 @@ function brConv2(h, all, bids, calls, dealer){
       if(show) return {bid:show.bid, why:'toon je eigen stop, op weg naar 3SA'};
       return p<=11 ? {bid:m3, why:'geen stop om te tonen: minimum'} : null; }
   }
+  return null;
+}
+function brResp1(h, all, bids){
+  const A = all.slice(bids[0].i), key = A.map(x=>x.seat+':'+x.b).join(' '), L = h.len, on = onCardK; let m;
+  // --- Eerste antwoord op partners opening van 1 in een kleur: dezelfde regels als de oefening Bijbod (respAction) ---
+  if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && (on('bergen') || on('jac2n') || on('splinter')))){ let r = null; try{ r = respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak om te antwoorden'})[r.kind] || 'antwoord volgens jullie systeemkaart'}; }
   return null;
 }
 function brConv(h, all, bids, calls, dealer){
@@ -14772,7 +14818,7 @@ function brBid(h, calls, dealer){
   const canXX = lastAct && lastAct.b==='X' && (lastAct.seat===1 || lastAct.seat===3);
   const legal = r => (r.bid==='pas' || (r.bid==='X' && canX) || (r.bid==='XX' && canXX) || (r.bid!=='X' && r.bid!=='XX' && (!last || bidRank(r.bid)>bidRank(last)))) ? r : {bid:'pas', why:r.why};
   if(!bids.length) return brOpen(h, all.length===2, all.length+1);
-  { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer); }catch(e){} if(cv) return legal(cv); }
+  { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer) || brResp1(h, all, bids); }catch(e){} if(cv) return legal(cv); }
   // azen vragen en beantwoorden
   if(S.length && S[S.length-1].b==='4N' && (!N.length || N[N.length-1].i<S[S.length-1].i)){
     const myN = N.length ? N[N.length-1].b : '', quant = !brTrump(calls, dealer) && (our.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(myN) && S[S.length-2] && S[S.length-2].i<N[N.length-1].i);      // v541 (tip): ook na jouw natuurlijke SA-bod zonder troeffit
