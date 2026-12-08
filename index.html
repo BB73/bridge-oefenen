@@ -14062,15 +14062,21 @@ function brAfterAnswer(h, calls, dealer, ans){
     const mine = brKeys(h, tr);
     // v534 (tip): bij 0 of 3 met zelf drie sleutelkaarten heeft partner er 0; eerst tellen wat kan, pas dan op de kracht gokken
     const can = opt.filter(k=>k + mine <= 5);
-    pk = can.length===1 ? can[0] : strong ? opt[1] : opt[0];
+    pk = can.length===1 ? can[0] : (strong || mine+opt[0]<=2) ? opt[1] : opt[0];      // v551: met zelf weinig sleutelkaarten vroeg je niet om te horen dat er twee missen
     const miss = 5 - mine - pk, den = SUITS[tr];
     if(miss>=2) return {bid: bidRank('5'+den)>bidRank(ans) ? '5'+den : 'pas', why:'er ontbreken twee sleutelkaarten: stoppen op 5'};
+    // v551 (kruistoets, zoals de oefening RKC): troefvrouw telt mee. Weet je niet of ze er is (antwoord 5♣/5♦, zelf geen vrouw), vraag dan met de eerstvolgende kleur die geen troef is.
+    const ownQ = h.suits[tr].includes(12), qKnown = ownQ || ans==='5S', noQ = !ownQ && ans==='5H';
+    if(!qKnown && !noQ){ const step = ['5D','5H','5S'].find(b=>bidRank(b)>bidRank(ans) && b[1]!==den); if(step && bidRank(step)<bidRank('5'+den) || (step && den==='S' && step!=='5S')) return {bid:step, why:'sleutelkaarten '+(miss===0 ? 'compleet' : 'op één na')+', maar troefvrouw is onbekend: vraag ernaar'}; }
+    if(miss===0 && qKnown) return {bid:'5N', why:'alle sleutelkaarten en troefvrouw: groot slem is mogelijk, vraag naar de heren'};
+    if(miss===1 && noQ) return {bid: bidRank('5'+den)>bidRank(ans) ? '5'+den : 'pas', why:'één sleutelkaart en troefvrouw ontbreken: stoppen op 5'};
     return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één sleutelkaart: klein slem' : 'alle sleutelkaarten: klein slem', ok: miss===0 && (ans==='5S' || h.suits[tr].includes(12)) ? ['5N'] : undefined};      // v540: met alle sleutelkaarten en troefvrouw mag 5SA (heren vragen) ook
   }
   const opt = {'5C':[0,4], '5D':[1,1], '5H':[2,2], '5S':[3,3]}[ans] || [0,0];
   { const can = opt.filter(k=>k + brKeys(h, null) <= 4); pk = can.length===1 ? can[0] : strong ? opt[1] : opt[0]; }
   const miss = 4 - brKeys(h, null) - pk, den = tr!=null ? SUITS[tr] : 'N';
   if(miss>=2) return {bid: bidRank('5'+den)>bidRank(ans) ? '5'+den : 'pas', why:'er ontbreken twee azen: stoppen'};
+  if(miss===0 && HEREN==='5sa' && tr!=null) return {bid:'5N', why:'alle azen binnen: groot slem is mogelijk, vraag naar de heren'};      // v551 (kruistoets)
   return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één aas: klein slem' : 'alle azen: klein slem', ok: miss===0 && HEREN==='5sa' ? ['5N'] : undefined};
 }
 // De directe tegenpartij-acties: volgbod of doublet over hun opening
@@ -14200,6 +14206,9 @@ function brConv2(h, all, bids, calls, dealer){
       return p>=15 && waste<=1 ? {bid:'4N', why:'partners splinter: je punten werken mee, vraag naar sleutelkaarten'} : {bid:'4'+M, why:'partners splinter: minimum of punten in de korte kleur, sluit af in de manche'}; }
   }
   if(on('splinter') && /^2:1([HS]) 3:pas 0:(3S|4[CDH]) 1:pas 2:4\1 3:pas$/.test(key)) return {bid:'pas', why:'partner sloot af in de manche'};
+  // --- RKC: antwoord op de troefvrouwvraag (de eerstvolgende kleur boven 5♣/5♦ die geen troef is) ---
+  if(brAskConv()==='rkc' && (m = /2:4N 3:pas 0:(5[CD]) 1:pas 2:(5[DHS]) 3:pas$/.exec(key))){ const tr = brTrump(calls, dealer);
+    if(tr!=null && m[2][1]!==SUITS[tr] && bidRank(m[2])>bidRank(m[1])){ const den = SUITS[tr]; return h.suits[tr].includes(12) ? {bid:'6'+den, why:'troefvrouwvraag: je hebt de troefvrouw'} : {bid:bidRank('5'+den)>bidRank(m[2]) ? '5'+den : '6'+den, why:'troefvrouwvraag: geen troefvrouw, zo laag mogelijk in troef'}; } }
   // --- Exclusion: sprong naar 5 in je renoncekleur na de steun ---
   if(on('exclusion') && (m = /^0:1([HS]) 1:pas 2:(\S+) 3:pas$/.exec(key)) && m[2]===raiseSpec(m[1]).bid){
     const T = m[1], ti = SI[T], v = [0,1,2,3].filter(i=>i!==ti && L[i]===0);
@@ -14365,6 +14374,36 @@ function brConv2(h, all, bids, calls, dealer){
     if(third.length) return {bid:'3'+SUITS[third[0]], why:'2 over 1: je tweede kleur, ook op 3-niveau'};
     if(bal) return {bid:'2N', why:'2 over 1: evenwichtig zonder steun'};
     return {bid:'2'+M, why:'2 over 1: niets anders te bieden, herhaal je kleur'}; }
+  // --- Vierde kleur forcing (zoals de oefening): de vrager en het antwoord van de openaar ---
+  if(on('vierde') && (m = /^2:1([CDHS]) 3:pas 0:1([DHS]) 1:pas 2:2([CDHS]) 3:pas$/.exec(key))){ const [X,Y,Z] = [m[1],m[2],m[3]];
+    const F = SUITS.find(s=>![X,Y,Z].includes(s)); if(F && Z!==X && Z!==Y && new Set([X,Y,Z]).size===3){ const xi = SI[X], yi = SI[Y], zi = SI[Z], fi = SI[F], fk = (bidRank('2'+F)>bidRank('2'+Z) ? '2' : '3')+F, lo = FKF==='gf' ? 12 : 11;
+      const stopIn = i => { const s = h.suits[i]; return s.includes(14) || (s.includes(13) && s.length>=2) || (s.includes(12) && s.length>=3); }, st = stopIn(fi);
+      if(Math.max(...L)<=5 && L[xi]<=2 && L[zi]<=3 && L[yi]>=4 && L[yi]===Math.max(...L)){
+        if(!st && L[yi]===5 && p>=lo && p<=16) return {bid:fk, why:'vierde kleur: genoeg kracht, maar geen fit en geen dekking in '+SNAME[F]};
+        if(st && L[fi]>=3 && p>=13 && p<=15) return {bid:'3N', why:'geen fit, wel een dekking in de vierde kleur: 3SA'};
+        if(st && L[fi]>=3 && p>=10 && p<=11) return {bid:'2N', why:'geen fit, wel een dekking in de vierde kleur: uitnodigend 2SA'}; } } }
+  if(on('vierde') && (m = /^0:1([CDHS]) 1:pas 2:1([DHS]) 3:pas 0:2([CDHS]) 1:pas 2:([23][CDHS]) 3:pas$/.exec(key))){ const [X,Y,Z] = [m[1],m[2],m[3]], fk = m[4], F = fk[1];
+    if(new Set([X,Y,Z,F]).size===4 && fk===(bidRank('2'+F)>bidRank('2'+Z) ? '2' : '3')+F){ const xi = SI[X], yi = SI[Y], fi = SI[F];
+      const stopIn = i => { const s = h.suits[i]; return s.includes(14) || (s.includes(13) && s.length>=2) || (s.includes(12) && s.length>=3); };
+      const above = su => { for(let l=2;l<=4;l++) if(bidRank(l+su)>bidRank(fk)) return l+su; return '4'+su; };
+      if(L[yi]===3) return {bid:above(Y), why:'vierde kleur: eerst je driekaart steun voor partners kleur'};
+      if(stopIn(fi)) return {bid:fk[0]==='2' ? '2N' : '3N', why:'vierde kleur: je hebt een dekking in '+SNAME[F]};
+      if(L[xi]>=6) return {bid:above(X), why:'vierde kleur: geen steun en geen dekking, herhaal je zeskaart'}; } }
+  // --- Kwantitatief: na partners 1SA of 2SA met een evenwichtige hand zonder vierkaart hoog (zoals de oefening Kwantitatief 4SA) ---
+  if((m = /^2:([12]N) 3:pas$/.exec(key)) && Math.min(...L)>=2 && Math.max(...L)<=5 && L[0]<=3 && L[1]<=3){ const lo = m[1]==='1N' ? 15 : N2LO, hi = m[1]==='1N' ? 17 : N2HI;
+    if(lo+p>=37) return {bid:'7N', why:'samen minstens 37 punten: groot slem'};
+    if(lo+p>=33) return {bid:'6N', why:'samen minstens 33 punten: klein slem'};
+    if(hi+p>=33) return {bid:'4N', why:'slem als partner maximaal heeft: 4SA nodigt kwantitatief uit'}; }
+  // --- Na 2SA: Stayman en Jacoby op 3-niveau, het tweede bod van de vrager (zoals de oefening Na 2SA) ---
+  if(on('na2sa') && !on('puppet2')){
+    if((m = /^2:2N 3:pas 0:3C 1:pas 2:(3[DHS]) 3:pas$/.exec(key)) && (L[0]===4 || L[1]===4)){ const a = m[1];
+      if(a==='3H' && L[1]===4) return {bid:'4H', why:'fit in harten: de manche'};
+      if(a==='3S' && L[0]===4) return {bid:'4S', why:'fit in schoppen: de manche'};
+      return {bid:'3N', why:'geen fit in een hoge kleur: 3SA'}; }
+    if((m = /^2:2N 3:pas 0:(3D|3H) 1:pas 2:3([HS]) 3:pas$/.exec(key)) && (m[1]==='3D') === (m[2]==='H') && L[SI[m[2]]]>=5){ const M = m[2];
+      if(p<=3) return {bid:'pas', why:'transfer afgemaakt, geen manche'};
+      return L[SI[M]]===5 ? {bid:'3N', why:'precies vijf '+SNAME[M]+' en manchekracht: partner kiest'} : {bid:'4'+M, why:'zes '+SNAME[M]+': de manche'}; }
+  }
   // --- Puppet Stayman na 1SA (3♣) en Niemeijer na 2SA ---
   for(const O of ['1N','2N']){
     if(!(O==='2N' ? on('puppet2') : on('puppet1') && PUP1!=='2c')) continue;
@@ -14857,7 +14896,7 @@ function brBid(h, calls, dealer){
   // azen vragen en beantwoorden
   if(S.length && S[S.length-1].b==='4N' && (!N.length || N[N.length-1].i<S[S.length-1].i)){
     const myN = N.length ? N[N.length-1].b : '', quant = !brTrump(calls, dealer) && (our.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(myN) && S[S.length-2] && S[S.length-2].i<N[N.length-1].i);      // v541 (tip): ook na jouw natuurlijke SA-bod zonder troeffit
-    const qMax = N.length && N[0].i===bids[0].i ? (myN==='1N' ? 16 : 20) : (myN==='1N' ? 9 : myN==='2N' ? 12 : 15);
+    const qMax = N.length && N[0].i===bids[0].i ? (myN==='1N' ? 16 : N2LO+1) : (myN==='1N' ? 9 : myN==='2N' ? 12 : 15);
     if(quant) return legal(h.hcp>=qMax ? {bid:'6N', why:'4SA was een uitnodiging voor 6SA (geen troefkleur afgesproken): maximum'} : {bid:'pas', why:'4SA was een uitnodiging voor 6SA (geen troefkleur afgesproken): minimum'});
     return legal(brAnswer4N(h, calls, dealer));
   }
