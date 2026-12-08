@@ -7,6 +7,7 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 - Online via GitHub Pages: https://bb73.github.io/bridge-oefenen/
 - Database: Firebase Realtime Database `bridge-oefenen-default-rtdb.europe-west1.firebasedatabase.app`.
   - `tipopen` is openbaar leesbaar: de tekst en de pagina van elke open tip.
+  - `tipshot/<id>` is openbaar leesbaar: alleen de schermafbeelding van een open tip (sinds v535), zonder e-mailadres.
   - `tips/` (met schermafbeelding en e-mailadres) en `tipreply/` zijn alleen voor de ingelogde webmaster.
 - Voor iedereen bedoeld, niet toegesneden op één systeemkaart. Conventies zoals ze op internet gangbaar zijn; pecona.nl is een goede bron, maar niet de enige.
 
@@ -36,8 +37,9 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 
 ## Tips van gebruikers
 - Ophalen: `curl -s https://bridge-oefenen-default-rtdb.europe-west1.firebasedatabase.app/tipopen.json`
+- Schermafbeelding bij een open tip: `curl -s .../tipshot/<id>.json` geeft een data-URL (JPEG, base64); opslaan als bestand en bekijken. Geen plaatje: de tip is zonder beeld verstuurd, of van vóór v535 en Bas heeft de tips nog niet geopend via de M.
 - Al opgeloste tips staan in `tips-verwerkt.md`: sla die over, en zet een nieuw opgeloste tip daar bij (met de versie).
-- De schermafbeelding en het afsluiten van een tip kan alleen ingelogd als webmaster (browser op de laptop van Bas, of de M in de app).
+- Het e-mailadres en het afsluiten van een tip kan alleen ingelogd als webmaster (browser op de laptop van Bas, of de M in de app).
 - Een tip afsluiten: `tips/<id>` → `{status:'verwerkt', note}`, `tipreply/<id>` → `{status, note, t}`, `tipopen/<id>` → weg.
 - Het antwoord aan de tipgever: eerst bedanken, dan uitleggen hoe het is opgelost. Antwoordteksten eerst aan Bas laten zien.
 - In een mail aan een gebruiker niet noemen dat hij een oude versie van de app heeft.
