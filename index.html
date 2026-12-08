@@ -14505,6 +14505,38 @@ function brConv2(h, all, bids, calls, dealer){
     }
     if(/^3:1[HS] 0:2[HS] 1:pas 2:2N 3:pas$/.test(key)){ const mn = [2,3].find(i=>L[i]>=5); if(mn!=null) return {bid:'3'+SUITS[mn], why:'Michaels: toon je lage kleur'}; }
   }
+  // --- Checkback Stayman / New Minor Forcing / Two-way Checkback na 1m – 1M – 1SA (zoals de oefening) ---
+  if(on('checkback') || on('nmf')){
+    const nmf = on('nmf'), two = !nmf && cbV()==='twee';
+    const askOf = m0 => nmf ? (m0==='C' ? '2D' : '2C') : '2C', none = nmf ? '2N' : '2D';
+    if((m = /^2:1([CD]) 3:pas 0:1([HS]) 1:pas 2:1N 3:pas$/.exec(key))){
+      const M = m[2], mi = SI[M], oi = SI[m[1]], n = L[mi], other = L[1-mi], bal = Math.min(...L)>=2 && L.filter(x=>x===2).length<=1 && Math.max(...L)<=5;
+      const shapeOk = Math.max(...L)<=5 && Math.min(...L)>=1 && n>=4 && L[oi]<5 && !(M==='H' && other>=4) && !(M==='S' && other>4) && !(M==='S' && other===4 && n===4);
+      if(shapeOk){
+        if(n===5 && p>=6 && p<=9 && other<=3) return {bid:'2'+M, why:'vijfkaart en geen manche: 2 in je kleur, om te spelen'};
+        if(n===5 && p>=11 && p<=16) return two ? (p<=12 ? {bid:'2C', why:'Two-way Checkback: uitnodigen gaat via 2♣ (partner biedt 2♦)'} : {bid:'2D', why:'Two-way Checkback: 2♦ is mancheforcing en vraagt naar steun'}) : {bid:askOf(m[1]), why:(nmf ? 'New Minor Forcing' : 'Checkback Stayman')+': vraagt naar een driekaart steun'};
+        if(n===4 && bal){
+          if(p>=11 && p<=12) return two ? {bid:'2C', why:'Two-way Checkback: uitnodigen gaat via 2♣'} : {bid:'2N', why:'vierkaart en 11–12: uitnodigen met 2SA'};
+          if(p>=13 && p<=16) return {bid:'3N', why:'vierkaart en manchekracht: 3SA (partner heeft geen vier)'};
+          if(p>=6 && p<=9 && L[oi]<=3) return {bid:'pas', why:'geen manche en geen betere plek'};
+        }
+      }
+    }
+    if((m = /^0:1([CD]) 1:pas 2:1([HS]) 3:pas 0:1N 1:pas 2:(2[CD]) 3:pas$/.exec(key))){
+      const M = m[2], ask = m[3];
+      if(two && ask==='2C') return {bid:'2D', why:'Two-way Checkback: 2♣ dwingt 2♦'};
+      if(two || ask===askOf(m[1])){ const a0 = cbAnswer(h, M); return {bid:a0==='2D' ? (two ? '2N' : none) : a0, why:'antwoord op '+(nmf ? 'New Minor Forcing' : 'Checkback')+': '+(a0==='2'+M ? 'driekaart steun' : a0==='2H' ? 'vierkaart harten' : 'geen driekaart steun')}; }
+    }
+    if((m = /^2:1([CD]) 3:pas 0:1([HS]) 1:pas 2:1N 3:pas 0:(2[CD]) 1:pas 2:(2[DHS]|2N) 3:pas$/.exec(key))){
+      const M = m[2], ask = m[3], ans = m[4], n = L[SI[M]], inv = p<=12;
+      if(two && ask==='2C' && ans==='2D') return n>=5 ? {bid:'2'+M, why:'Two-way Checkback: vijfkaart, uitnodigend'} : {bid:'2N', why:'Two-way Checkback: 11–12 zonder vijfkaart, uitnodigend'};
+      if(two || ask===askOf(m[1])){
+        const fit = ans==='2'+M ? M : (ans==='2H' && L[1]===4) ? 'H' : null;
+        if(fit) return {bid:(two || !inv ? '4' : '3')+fit, why:fit===M ? 'partner heeft drie kaarten steun: fit' : 'partner heeft vier harten, jij ook: fit'};
+        return two || !inv ? {bid:'3N', why:'geen fit: 3SA'} : {bid:ans==='2N' ? 'pas' : '2N', why:'geen fit, uitnodigend: '+(ans==='2N' ? '2SA is hoog genoeg' : '2SA')};
+      }
+    }
+  }
   // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
   if(on('jac2n') && (m = /^2:1([HS]) 3:pas$/.exec(key))){ const mi = SI[m[1]];
     if(L[mi]>=4 && L[mi]<=5 && p>=13 && p<=16 && Math.min(...L)>=2 && Math.max(...L)<=5) return {bid:'2N', why:'Jacoby 2SA: vier of meer troeven en manchekracht'}; }
@@ -14997,7 +15029,7 @@ function brUnk(h, calls, dealer){
     ['bart', on('bart') && t(/^[MP]1S [LR]pas [MP]1N [LR]pas [MP]2C /)],
     ['gazzilli', on('gazzilli') && (t(/^[MP]1[HS] [LR]pas [MP]1N [LR]pas [MP]2C /) || t(/^M1[HS] Lpas P1N Rpas M\?$/) && p>=16)],
     ['jac2n', on('jac2n') && t(/^[MP]1[HS] [LR]pas [MP]2N [LR]pas [MP](3[CDHS]|3[HS]) [LR]pas [MP]/)],      // v553: antwoord en korte kleur kent de robot; slemonderzoek daarna nog niet
-    ['checkback', (on('checkback') || on('nmf')) && t(/^[MP]1[CDHS] [LR]pas [MP]1[DHS] [LR]pas [MP]1N [LR]pas [MP]2[CD] /)],
+    ['checkback', (on('checkback') || on('nmf')) && t(/^[MP]1[CDHS] [LR]pas [MP]1[DHS] [LR]pas [MP]1N [LR]pas [MP]2[CD] [LR]pas [MP]\S+ [LR]pas [MP]\S+ /)],      // v560: vraag, antwoord en het bod daarna kent de robot
     ['ballumer', on('ballumer') && t(/^[MP]1N [LR]pas [MP]2C /)],
     ['muiderberg', on('muiderberg') && t(/^[MP]2[HS] [LR]pas [MP]2N [LR]pas [MP]3[CDHS] [LR]pas [MP]/)],      // v555: openen, antwoorden en het antwoord op 2SA kent de robot; daarna nog niet
     ['acol2', on('acol2') && t(/^[MP]2[CDHS] /)],
