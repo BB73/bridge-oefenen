@@ -1706,7 +1706,7 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .hsbd small{display:block;color:var(--muted);font-size:.68rem;line-height:1.15}
 .hskv{display:flex;justify-content:space-between;gap:6px;font-size:.78rem;color:var(--muted);margin-top:2px}.hskv b{color:var(--ink)}
 .hscvlink{display:block;margin:4px 0 0 auto;white-space:nowrap;font:inherit;font-size:.84rem;font-weight:700;border:0;background:none;padding:0;color:var(--felt);text-decoration:underline;cursor:pointer}
-.hswk{display:block;width:100%;max-width:36rem;height:auto;max-height:6.2rem;margin:2px 0;border:1px solid var(--line);border-radius:10px}.hswknote{margin:0 0 .2rem;font-size:.74rem;color:var(--muted)}@media (max-height:700px){.hswk{max-height:3.8rem}.hswknote{font-size:.68rem;margin:0}}.hsstrip .hscvlink{margin:0 0 0 auto;display:inline}#resbody .hsrow.hscv{grid-template-columns:9.2em 2.6em 1fr auto .8em}#resbody .hsrow.hscv .d{color:var(--ink);font-size:.84rem}.hscvnote{margin:.3rem 0}
+.hswk{display:block;width:100%;max-width:36rem;height:auto;max-height:6.2rem;margin:2px 0;border:1px solid var(--line);border-radius:10px}.hswknote{margin:0 0 .2rem;font-size:.74rem;color:var(--muted)}@media (max-height:700px){.hswk{max-height:3.8rem}.hswknote{font-size:.68rem;margin:0}}.hsstrip .hscvlink{margin:0 0 0 auto;display:inline}#resbody .hsrow.hspvd{grid-template-columns:6.2em 4.6em 1fr auto .4em;cursor:default}#resbody .hsrow.hspvd .d{color:var(--ink);font-size:.84rem}#resbody .hsrow.hscv{grid-template-columns:9.2em 2.6em 1fr auto .8em}#resbody .hsrow.hscv .d{color:var(--ink);font-size:.84rem}.hscvnote{margin:.3rem 0}
 .hsrows{margin-top:3px}.hsrows .hskv{font-size:.82rem;border-top:1px solid var(--line);padding-top:2px}.hsrows .hskv:first-child{border-top:0}.hsrows .hskv > span:last-child{white-space:nowrap;color:var(--ink)}.hsrows .hskv b.neg{color:var(--bad)}
 #results.hsmode #restabs button{white-space:nowrap}
 @media (max-height:700px){ .hsrows{margin-top:1px} .hsrows .hskv{font-size:.76rem;padding-top:0;margin-top:0;line-height:1.3} }
@@ -14698,8 +14698,9 @@ function bidSummary(){
   h += '<div id="bidopenwrap"'+(later ? ' hidden' : '')+'><p id="bidopen" class="abwhy">Met open kaarten rekenen…</p></div>';
   if(B.tables) h += '<p class="abwhy">Aan de tafels van jouw lijn: '+B.tables+'</p>';
   if(B.daily){ const NMd = s => seatNm(s)+' ('+'NOZW'[s]+')', ex = B.calls.map((c,i)=>B.why[i] ? '<li>'+NMd((B.dealer+i)%4)+' '+(c==='X' || c==='XX' ? c : bidHTML(c))+': '+B.why[i]+'</li>' : '').join('');
+    if(B.dAns){ const c = B.dAns.call, P = DAILY[B.daily]; h = '<p class="dverd"><b>Probleem van de dag:</b> je bood '+(c==='X' || c==='pas' ? c : bidHTML(c))+(B.dAns.ok ? ': goed.' : ': niet het beste bod (goed was '+P.good.map(x=>x==='X' || x==='pas' ? x : bidHTML(x)).join(' of ')+').')+'</p>'+h; }
     if(ex) h += '<details class="dbidex"'+(LAPTOP() ? ' open' : '')+'><summary>De bieding uitgelegd</summary><ul>'+ex+'</ul></details>';
-    h += '<div class="clubplay"><button class="gview prim" data-abplay="1">'+(DAILY[B.daily].type==='uitkomen' ? 'Kies je uitkomst' : 'Speel het')+'</button></div>'; el.innerHTML = h; return; }
+    if(brContract(B.calls, B.dealer)) h += '<div class="clubplay"><button class="gview prim" data-abplay="1">'+(DAILY[B.daily].type==='uitkomen' ? 'Kies je uitkomst' : DAILY[B.daily].type==='tegenspel' || (brContract(B.calls, B.dealer)||{decl:0}).decl%2 ? 'Verdedig het' : 'Speel het')+'</button></div>'; el.innerHTML = h; return; }
   h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1">'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : 'Nieuw spel')+'</button></div>';
   el.innerHTML = h;
   const run = gRun;
@@ -14747,7 +14748,7 @@ document.addEventListener('click', e=>{
     const B = BIDS; if(!B || B.done || (B.dealer+B.calls.length)%4!==2 || !bidLegal(B, x.dataset.abid)) return;
     let adv = null; try{ adv = brBidV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(err){}
     if(adv && !bidLegal(B, adv.bid)) adv = {bid:'pas', why:adv.why};
-    const call = x.dataset.abid, at = B.calls.length, commit = () => { if(BIDS!==B || B.done || B.calls.length!==at) return; (B.adv = B.adv || {})[at] = adv; B.calls.push(call); B.why.push(''); bidAdvance(); };
+    const call = x.dataset.abid, at = B.calls.length, commit = () => { if(BIDS!==B || B.done || B.calls.length!==at) return; (B.adv = B.adv || {})[at] = adv; B.calls.push(call); B.why.push(''); if(B.daily && DAILY[B.daily] && DAILY[B.daily].type==='bieden' && at===DAILY[B.daily].calls.length) dailyBid(B, call); bidAdvance(); };
     // Controle op een bod dat een vergissing kan zijn. Alle drie moeten gelden: het wijkt af van je systeemkaart, het ligt minstens twee niveaus boven dat bod (of op 5-niveau of hoger), en met open kaarten gaat het minstens drie down.
     const lv = b => /^[1-7][SHDCN]$/.test(b) ? +b[0] : 0, lvl = lv(call), ref = adv ? (lv(adv.bid) || Math.max(0, ...B.calls.map(lv))) : 0;
     if(lvl && adv && adv.bid!==call && (lvl>=ref+2 || lvl>=5) && B.sure!==at+'|'+call){
@@ -16401,6 +16402,19 @@ function hsWeekChart(){ const W = hsWeeks(), ks = Object.keys(W).sort().slice(-8
   s += '<text x="26" y="'+(Hh-3)+'" font-size="9" fill="#8A948F">'+kort(ks[0])+'</text><text x="'+Wd+'" y="'+(Hh-3)+'" font-size="9" fill="#8A948F" text-anchor="end">'+kort(ks[ks.length-1])+'</text></svg>';
   const last = ks[ks.length-1], a = HSW.app[last];
   return s+'<p class="hswknote">Lijn: jij, IMP per 24 spellen per week'+(apP.length>1 || a!=null ? '. Stippellijn: alle app-spelers'+(a!=null ? ' (deze week '+hsF1(a)+')' : '') : '')+'.</p>'; }
+// v531: Probleem van de dag in Totaalbeeld: per soort hoe vaak goed, naast alle bezoekers
+const HSP = {oth:{}, busy:false};
+const dlyOk = a => typeof a==='string' && (a==='M' || /1$/.test(a));
+function hsPvdHTML(){ const s = dailyState(), ids = s.ids || {}, lim = dKey(new Date(Date.now()-28*864e5)), T = {};
+  Object.entries(s.res||{}).forEach(([d, a])=>{ if(d<lim) return; const ty = ids[d] && DAILY[ids[d]] ? DAILY[ids[d]].type : 'overig', t = T[ty] || (T[ty] = {n:0, g:0, on:0, og:0}); t.n++; if(dlyOk(a)) t.g++; const o = HSP.oth[d]; if(o){ t.on += o.n; t.og += o.g; } });
+  setTimeout(hsPvdLoad, 300);
+  const tog = '<div class="vgsw"><button data-hs="hsT" aria-pressed="false">Heel spel</button><button data-hs="hsP" aria-pressed="true">Probleem van de dag</button></div>';
+  const rows = ['afspelen','tegenspel','bieden','uitkomen','overig'].filter(k=>T[k]).map(k=>{ const t = T[k], o = t.on ? Math.round(100*t.og/t.on) : null;
+    return '<div class="hsrow hspvd"><span class="d">'+(DAILY_TYPE[k] || 'Eerder')+'</span><span class="c">'+t.g+' van '+t.n+'</span><span class="m">'+(o==null ? 'bezoekers: –' : 'bezoekers: '+o+'% goed')+'</span><span class="v '+(o==null ? '' : 100*t.g/t.n>=o ? 'pos' : 'neg')+'">'+Math.round(100*t.g/t.n)+'%</span><b></b></div>'; });
+  return hsCrumb([['Hele spellen','hs'],['Totaalbeeld','hsP']]) + tog + (rows.length ? '<div class="hsrecent"><h3>Laatste 4 weken <small>jij tegenover alle bezoekers</small></h3>'+rows.join('')+'</div>' : '<p class="ressum">Je hebt de laatste vier weken nog geen probleem van de dag gedaan.</p>'); }
+async function hsPvdLoad(){ if(HSP.busy || !FB_CONFIG || !navigator.onLine) return; const s = dailyState(), lim = dKey(new Date(Date.now()-28*864e5)), ds = Object.keys(s.res||{}).filter(d=>d>=lim && !HSP.oth[d]); if(!ds.length) return; HSP.busy = true;
+  try{ const {db} = await fbLoad(); for(const d of ds){ const v = (await db.ref('daily/'+d).once('value').catch(()=>null)); const o = v && v.val(); let n = 0, g = 0; Object.values(o||{}).forEach(a=>{ if(typeof a!=='string') return; n++; if(dlyOk(a)) g++; }); HSP.oth[d] = {n, g}; }
+    if($('results').open && resTab==='hsP') renderResults(); }catch(e){} finally{ HSP.busy = false; } }
 // één regel per spel, voor de lijsten
 function hsRow(e, mid, val, vc){ const p = e.p, c = p ? hsCt(p.lv, p.tr, p.dbl) : e.b && e.b.ct ? hsCt(e.b.ct[0], e.b.ct[1], e.b.ct[3]) : 'pas';
   return '<button class="hsrow" data-hsg="'+e.id+'"><span class="d">'+hsWhen(e.t)+'</span><span class="c">'+c+'</span><span class="m">'+mid+'</span><span class="v '+(vc||'')+'">'+val+'</span><b>›</b></button>'; }
@@ -16425,7 +16439,7 @@ function hsDash(){
 function hsDetail(kind){
   const L = hsList().slice().reverse(), S = hsStats(hsList()); let h = '', rows = [];
   if(kind==='hsT'){ const P = L.filter(e=>e.p);
-    h = '<div class="hsstrip"><span><b class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+'</b> IMP '+(S.n>24 ? 'per 24' : 'totaal')+'</span><span><b>'+(S.pct==null ? '–' : S.pct+'%')+'</b> tegen par</span><span><b>'+S.n+'</b> gespeeld</span></div>' + hsWeekChart(); setTimeout(hsWSync, 300);
+    h = '<div class="vgsw"><button data-hs="hsT" aria-pressed="true">Heel spel</button><button data-hs="hsP" aria-pressed="false">Probleem van de dag</button></div>'+'<div class="hsstrip"><span><b class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+'</b> IMP '+(S.n>24 ? 'per 24' : 'totaal')+'</span><span><b>'+(S.pct==null ? '–' : S.pct+'%')+'</b> tegen par</span><span><b>'+S.n+'</b> gespeeld</span></div>' + hsWeekChart(); setTimeout(hsWSync, 300);
     rows = P.map(e=>hsRow(e, hsRole(e)+' · '+(e.b && e.b.pv!=null ? 'par '+scoreTxt(e.b.pv) : 'DDS '+scoreTxt(e.p.rd)), hsI(hsImp(e)), hsCls(hsImp(e)))); }
   if(kind==='hsB'){ const B = L.filter(e=>e.b && e.b.f);
     const why = e => { const f = e.b.f; return f.gm ? 'manche gemist' : f.sm ? 'slem gemist' : f.go ? 'manche te hoog' : f.so ? 'slem te hoog' : f.ok || f.on ? 'onnodig overboden' : f.oc ? 'constructief overboden' : e.b.sd>=e.b.pv ? 'op par' : 'onder par'; };
@@ -16505,6 +16519,7 @@ function hsRender(){
   else if(resTab==='hsGb') h = hsGameBid();
   else if(resTab==='hsGs') h = hsGameTricks();
   else if(resTab==='hsC') h = hsConvHTML();
+  else if(resTab==='hsP') h = hsPvdHTML();
   else if(resTab==='hsCk') h = hsConvGames();
   else h = hsDetail(resTab);
   b.innerHTML = '<div class="hswrap">'+h+'</div>'; b.scrollTop = 0; }
@@ -17265,19 +17280,52 @@ const DAILY = {
     calls:['1H','pas','2C','pas','2H','pas','3H','pas','3S','pas','4C','pas','4N','pas','5D','pas','6H','pas','pas','pas'],
     why:['','','2 over 1: mancheforcing','','zeskaart harten','','steun voor harten','','controle in schoppen','','controle in klaveren','','RKC: vraagt naar de sleutelkaarten','','nul of drie sleutelkaarten','','','','',''],
     alert:[2,8,10,12,14], pointe:'De dummy heeft een lange, vaste klaverkleur: daarop gooit de leider zijn ruitenverliezers weg. Niemand toonde een ruitencontrole. Kom dus nú actief met ruiten uit, ook van je heer af: partner wint met ♦A en speelt ruiten terug. Na ♠B maakt de leider zijn slem.',
-    odds:'Als Noord-Zuid geen ♦A hebben, verslaat ♦ het slem in 47% van de liggingen, ♠ in 5%. In elke ligging waarin het slem te verslaan is, doet ♦ dat.'}
+    odds:'Als Noord-Zuid geen ♦A hebben, verslaat ♦ het slem in 47% van de liggingen, ♠ in 5%. In elke ligging waarin het slem te verslaan is, doet ♦ dat.'},
+  derdehoog: {type:'tegenspel', hands:["AQ54.64.J962.T86", "83.KQJ92.A83.KJ5", "K972.853.T4.A732", "JT6.AT7.KQ75.Q94"], dealer:2, vul:'-',
+    calls:["pas", "1D", "pas", "1H", "pas", "1N", "pas", "3N", "pas", "pas", "pas"],
+    why:["", "", "", "", "", "", "", "", "", "", ""], alert:[], play:["4...", "3..."], good:["K..."], opts:["K...", "9...", "7...", "2..."],
+    pointe:"Derde hand hoog. Partner komt uit met zijn vierde schoppen van boven en de dummy legt klein. Speel je \u26609 of lager, dan wint de leider goedkoop met \u266010 en heeft hij met \u2660B nog een stop. Met \u2660H win jij de slag. Speel daarna schoppen terug, door de \u2660B 10 van de leider heen: partners \u2660A V liggen erachter en jullie halen vijf slagen. 3SA gaat \u00e9\u00e9n down."},
+  dekken: {type:'tegenspel', hands:["KT742.AQT76.43.2", "J.KJ.KQ85.QT7543", "Q983.852.9762.KJ", "A65.943.AJT.A986"], dealer:0, vul:'-',
+    calls:["pas", "1C", "pas", "3N", "pas", "pas", "pas"],
+    why:["", "", "", "", "", "", ""], alert:[], play:["4...", "J..."], good:["Q..."], opts:["Q...", "9...", "8...", "3..."],
+    pointe:"De dummy legt \u2660B. Speel je klein, dan houdt die boer de slag en heeft de leider met \u2660A nog een stop: de schoppens van partner komen nooit meer aan de beurt. Leg je \u2660V op de boer, dan moet de leider meteen zijn aas nemen. Partners \u2660H 10 en jouw \u26609 8 zijn daarna samen goed voor de rest van de kleur. Regel: dek een honneur van de dummy als je daarmee een kaart van partner of van jezelf hoger maakt. 3SA gaat zo twee down."},
+  derdehoog2: {type:'tegenspel', hands:["J94.AJ765.Q962.J", "Q5.94.KJT.AKQ653", "K763.K83.743.872", "AT82.QT2.A85.T94"], dealer:1, vul:'-',
+    calls:["1C", "pas", "1S", "pas", "2C", "pas", "2N", "pas", "3N", "pas", "pas", "pas"],
+    why:["", "", "", "", "", "", "", "", "", "", "", ""], alert:[], play:[".6..", ".4.."], good:[".K.."], opts:[".K..", ".8..", ".3.."],
+    pointe:"Derde hand hoog: speel \u2665H. Speel je klein, dan wint de leider goedkoop met \u266510 en heeft hij met \u2665V nog een stop. Daarna haalt hij negen slagen met de lange klaverkleur van de dummy. Met \u2665H win jij de slag. Speel daarna \u26658 terug, door de \u2665V 10 van de leider heen: partners \u2665A B liggen erachter en jullie maken vijf hartenslagen. 3SA gaat \u00e9\u00e9n down."},
+  dekken2: {type:'tegenspel', hands:["K2.T5.A873.K7642", "985.K8732.T42.AJ", "QJT63.4.J95.QT95", "A74.AQJ96.KQ6.83"], dealer:3, vul:'-',
+    calls:["1H", "pas", "2H", "pas", "3H", "pas", "4H", "pas", "pas", "pas"],
+    why:["", "", "", "", "", "", "", "", "", ""], alert:[], play:["...4", "...J"], good:["...Q"], opts:["...Q", "...T", "...9", "...5"],
+    pointe:"De dummy legt \u2663B: de leider snijdt op partners \u2663H. Leg \u2663V erop: die wint de slag, want de leider heeft zelf geen hogere klaveren. Speel je klein, dan wint \u2663B, en met \u2663A heeft de leider dan twee klaverslagen in plaats van \u00e9\u00e9n. Met \u2663V halen jullie deze slag, \u2666A en nog twee slagen: 4\u2665 gaat \u00e9\u00e9n down."},
+  negdbl: {type:'bieden', hands:["A3.Q962.AK953.84", "KQJ95.873.T4.K65", "76.KJ54.Q2.A9732", "T842.AT.J876.QJT"], dealer:0, vul:'-',
+    calls:["1D", "1S"],
+    why:["", "volgbod: vijf schoppen"], alert:[], good:["X"], opts:["X", "2C", "2H", "1N"], ask:"Partner opent 1\u2666 en Oost biedt 1\u2660. Wat bied je?",
+    pointe:"Het negatief doublet: na hun volgbod toont het de ongeboden hoge kleur, hier een vierkaart harten, met minstens 6 punten. Met 2\u2663 verstop je de harten en met 2\u2665 beloof je er vijf. 1SA kan niet zonder schoppenstop. Met open kaarten maken jullie 4\u2665 (tien slagen); 3SA gaat down, omdat zij de schoppens hebben."},
+  heropen: {type:'bieden', hands:["Q63.QT97.QJ4.AK7", "T852.53.T862.T95", "KJ74.82.A953.Q62", "A9.AKJ64.K7.J843"], dealer:3, vul:'-',
+    calls:["1H", "pas", "pas"],
+    why:["", "", ""], alert:[], good:["X"], opts:["pas", "X", "1S", "1N"], ask:"West opent 1\u2665 en er wordt twee keer gepast. Wat bied je?",
+    pointe:"Je zit in de heropenpositie: als jij past, is het afgelopen. Partner kan sterk zijn en toch gepast hebben, bijvoorbeeld met veel harten achter de openaar. Doubleer: partner past dan voor straf of kiest een kleur. 1SA zou een hartenstop beloven en die heb je niet. Met open kaarten gaat 1\u2665 gedoubleerd twee down (+300) en maken jullie 3SA; passen levert \u221280 op."},
+  wet3: {type:'bieden', hands:["AQ5.KJ754.K63.84", "KJ83.6.AQ94.KJ52", "6.QT83.J8752.T63", "T9742.A92.T.AQ97"], dealer:0, vul:'-',
+    calls:["1H", "X"],
+    why:["", "informatiedoublet"], alert:[], good:["3H"], opts:["pas", "2H", "3H", "4H"], ask:"Partner opent 1\u2665 en Oost doubleert. Wat bied je?",
+    pointe:"Met vier harten en weinig punten spring je naar 3\u2665: een pre\u00ebmptieve verhoging. Na het doublet belooft 3\u2665 geen kracht, alleen lengte (de wet van de totale troeven: met negen troeven samen bied je tot 3-niveau). Zo nemen jullie de tegenpartij ruimte af. Met open kaarten maken Oost en West zelfs 6\u2660; hoe hoger jij nu biedt, hoe moeilijker zij dat vinden."}
 };
 const DAILY_DD = {"lightner": {"par": "Haalbaar met open kaarten: <b>jullie</b> 2<span class=\"C\">♣︎</span> (8 slagen, +90); <b>zij</b> 6SA (12 slagen, +990). <b>Par:</b> 6SA door hen, −990 voor jullie.", "lt": {"4": 1, "14": 1, "15": 1, "19": 1, "28": 2, "29": 2, "32": 2, "33": 2, "36": 2, "41": 1, "43": 1, "44": 1, "48": 1}, "need": 2}, "inspelen": {"par": "Haalbaar met open kaarten: <b>jullie</b> 6SA (12 slagen, +990); <b>zij</b> niets. <b>Par:</b> 6SA door jullie, +990 voor jullie.", "lt": null, "need": 2}, "stayman": {"par": "Haalbaar met open kaarten: <b>jullie</b> niets; <b>zij</b> 4<span class=\"H\">♥︎</span> (10 slagen, +420). <b>Par:</b> 4<span class=\"H\">♥︎</span> door hen, −420 voor jullie.", "lt": {"6": 3, "7": 3, "8": 3, "9": 3, "10": 3, "13": 3, "16": 3, "18": 3, "26": 3, "32": 3, "33": 3, "40": 5, "41": 5}, "need": 5}, "actief": {"par": "Haalbaar met open kaarten: <b>jullie</b> niets; <b>zij</b> 5SA (11 slagen, +460). <b>Par:</b> 3SA door hen, −460 voor jullie.", "lt": {"6": 0, "7": 0, "8": 0, "9": 0, "14": 0, "19": 0, "28": 2, "29": 2, "33": 2, "37": 2, "40": 0, "44": 0, "46": 0}, "need": 2}};
 let DAILY_BUSY = false;
 const DAILY_ORDER = ['lightner','inspelen','stayman','actief'];
 const dKey = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dNum = d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5);
-function dailyToday(){ const d = new Date(), i = ((dNum(d) - 20783) % DAILY_ORDER.length + DAILY_ORDER.length) % DAILY_ORDER.length; return {date:dKey(d), id:DAILY_ORDER[i]}; }
+// v531: elke dag een andere soort, ma t/m zo; binnen een soort om de beurt
+const DAILY_WEEK = ['afspelen','tegenspel','bieden','uitkomen','tegenspel','bieden','uitkomen'];      // v531: afspelen voorlopig één keer per week (er is nog maar één afspeelprobleem)
+const DAILY_TYPE = {uitkomen:'Uitkomen', afspelen:'Afspelen', tegenspel:'Tegenspel', bieden:'Bieden'};
+function dailyToday(){ const d = new Date(), n = dNum(d), wd = (d.getDay()+6)%7, type = DAILY_WEEK[wd], ids = Object.keys(DAILY).filter(k=>DAILY[k].type===type);
+  const per = DAILY_WEEK.filter(x=>x===type).length, slot = DAILY_WEEK.slice(0, wd).filter(x=>x===type).length, wk = Math.floor((n-20783)/7), i = ((wk*per+slot)%ids.length+ids.length)%ids.length;
+  return {date:dKey(d), id:ids.length ? ids[i] : DAILY_ORDER[0]}; }
 function dailyState(){ if(!state.dly || typeof state.dly!=='object') state.dly = {last:'', streak:0, res:{}}; return state.dly; }
 function dailyStreak(){ const s = dailyState(), y = new Date(); y.setDate(y.getDate()-1); return (s.last===dKey(new Date()) || s.last===dKey(y)) ? s.streak : 0; }
 function dailyHomeBtn(){
   const t = dailyToday(), p = DAILY[t.id], s = dailyState(), done = s.res[t.date], n = dailyStreak();
-  return '<button class="homebtn daily'+(done ? ' done' : '')+'" data-daily="1"'+(done ? ' aria-disabled="true"' : '')+'><b>Probleem van de dag</b><small>'+(n>=2 ? '<span class="dstreak">'+n+' dagen op rij</span>' : '')+(done ? '✓ Vandaag gedaan · morgen een nieuw probleem' : (p.type==='uitkomen' ? 'Uitkomen' : 'Afspelen')+' · ± 2 minuten')+'</small></button>';
+  return '<button class="homebtn daily'+(done ? ' done' : '')+'" data-daily="1"'+(done ? ' aria-disabled="true"' : '')+'><b>Probleem van de dag</b><small>'+(n>=2 ? '<span class="dstreak">'+n+' dagen op rij</span>' : '')+(done ? '✓ Vandaag gedaan · morgen een nieuw probleem' : (DAILY_TYPE[p.type] || 'Afspelen')+' · ± 2 minuten')+'</small></button>';
 }
 function dailyQuiet(){ return !!((BIDS && BIDS.daily) || (G && G.daily && !G.dailyDone && state.conv==='spel')); }
 async function dailyStart(){
@@ -17297,14 +17345,14 @@ async function dailyStart(){
   gcEvent('probleem-van-de-dag');
   BIDS_LAST_DAILY[t.id] = t.date;
   bidStart({hands:p.hands.map(DPH), dealer:p.dealer, vul:p.vul, calls:p.calls.slice(), why:p.why.slice(), alerts:p.alert, club:'Probleem van de dag', daily:t.id, ddate:t.date,
-    ask: p.type==='uitkomen' ? 'Jij komt uit. Welke kaart kies je?' : 'Jij speelt '+bidHTML(p.calls.filter(c=>/^[1-7]/.test(c)).pop())+'. Hoe maak je het zeker?'});
+    ask: p.ask || (p.type==='uitkomen' ? 'Jij komt uit. Welke kaart kies je?' : p.type==='bieden' ? 'Wat bied je?' : p.type==='tegenspel' ? 'Jij verdedigt. Partner komt uit; wat speel je in slag 1?' : 'Jij speelt '+bidHTML(p.calls.filter(c=>/^[1-7]/.test(c)).pop())+'. Hoe maak je het zeker?')});
 }
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-daily]'); if(x) dailyStart(); });
 function dailyDone(id, date, ans){
   const s = dailyState(); if(s.res[date]) return;
   const y = new Date(); y.setDate(y.getDate()-1);
   if(date===dKey(new Date())){ s.streak = s.last===dKey(y) ? (s.streak||0)+1 : s.last===date ? s.streak : 1; s.last = date; }
-  s.res[date] = ans; const ks = Object.keys(s.res).sort(); while(ks.length>40) delete s.res[ks.shift()];
+  s.res[date] = ans; (s.ids = s.ids || {})[date] = id; const ks = Object.keys(s.res).sort(); while(ks.length>40){ const k = ks.shift(); delete s.res[k]; delete s.ids[k]; }
   save();
 }
 async function dailyOthers(date, ans){
@@ -17329,6 +17377,23 @@ function dailyLeadTable(id){
   const groups = {}; SUITS.forEach(su=>{ if(by[su]==null) return; const k = res(by[su]); (groups[k] = groups[k] || []).push(su); });
   return '<p><b>Uitkomsten met open kaarten:</b> '+Object.entries(groups).sort((a,b)=>Math.min(...b[1].map(s=>by[s]))-Math.min(...a[1].map(s=>by[s]))).map(([k, ss])=>ss.map(su=>DSYM[su]).join(' ')+' '+k).join(' · ')+'.</p>';
 }
+// v531: Tegenspel en Bieden als probleem van de dag
+function dailyForced(seat){ const P = G && G.daily && DAILY[G.daily]; if(!P || P.type!=='tegenspel' || !P.play) return null;
+  const k = G.log.length, c = P.play[k]; if(c==null || seat===G.me) return null; const C = DPH(c)[0]; return gLegal(G, seat).includes(C) ? C : null; }
+function dailyVerdict(ok, txt, P){ $('gtiptext').innerHTML = '<div class="dverd"><p>'+txt+'</p><p>'+P.pointe+'</p>'+(P.odds ? '<p>'+P.odds+'</p>' : '')+'<div id="dothers"></div></div>';
+  gTipMode(true); $('gtip').classList.toggle('dok', ok); $('gtip').hidden = false; }
+function dailyDef(card){ const g = G, P = DAILY[g.daily], date = (BIDS_LAST_DAILY||{})[g.daily] || dailyToday().date, good = P.good.map(x=>DPH(x)[0]), ok = good.includes(card), code = (RANK[gRank(card)]||gRank(card))+SUITS[gSuit(card)];
+  g.dailyDone = true; g.dailyDef = {card, ok}; dailyDone(g.daily, date, code+(ok ? '1' : '0'));
+  dailyVerdict(ok, ok ? '<b>Goed!</b> '+hsCard(card)+' is de beste kaart.' : '<b>Helaas:</b> '+hsCard(card)+' is niet de beste kaart. Goed was '+good.map(hsCard).join(' of ')+'.', P);
+  const lab = {}; (P.opts || P.good).forEach(x=>{ const c = DPH(x)[0]; lab[(RANK[gRank(c)]||gRank(c))+SUITS[gSuit(c)]] = hsCard(c); }); lab.anders = 'anders';
+  dailyOthers(date, code+(ok ? '1' : '0')).then(v=>{ const o = $('dothers'); if(!o || G!==g) return;
+    o.innerHTML = v ? dailyBars(v, a=>lab[a.slice(0,-1)] ? a.slice(0,-1) : 'anders', lab, code) : '<p><small>De vergelijking met andere bezoekers is nog niet beschikbaar.</small></p>'; }); }
+function dailyBid(B, call){ const P = DAILY[B.daily], date = B.ddate || dailyToday().date, ok = P.good.includes(call);
+  B.dAns = {call, ok}; dailyDone(B.daily, date, call+(ok ? '1' : '0'));
+  dailyVerdict(ok, ok ? '<b>Goed!</b> '+(call==='X' || call==='pas' ? call : bidHTML(call))+' is het beste bod.' : '<b>Helaas:</b> '+(call==='X' || call==='pas' ? call : bidHTML(call))+' is niet het beste bod. Goed was '+P.good.map(c=>c==='X' || c==='pas' ? c : bidHTML(c)).join(' of ')+'.', P);
+  const lab = {}; (P.opts || P.good).forEach(c=>{ lab[c] = c==='X' || c==='pas' ? c : bidHTML(c); }); lab.anders = 'anders';
+  dailyOthers(date, call+(ok ? '1' : '0')).then(v=>{ const o = $('dothers'); if(!o) return;
+    o.innerHTML = v ? dailyBars(v, a=>lab[a.slice(0,-1)] ? a.slice(0,-1) : 'anders', lab, call) : '<p><small>De vergelijking met andere bezoekers is nog niet beschikbaar.</small></p>'; }); }
 function dailyLead(card){
   const g = G, p = DAILY[g.daily], D = DAILY_DD[g.daily], date = (BIDS_LAST_DAILY||{})[g.daily] || dailyToday().date;
   const su = SUITS[Math.floor(card/13)];
@@ -17485,6 +17550,7 @@ document.addEventListener('click', e=>{
   if(DEMO.kind==='rev'){ RV.why = null; RV.i = Math.max(0, Math.min(RV.rows.length-1, RV.i + (+b.dataset.dm))); demoRender(); return; }
   DEMO.i = Math.max(0, Math.min(DEMO.steps.length-1, DEMO.i + (+b.dataset.dm))); demoRender(); });
 let BIDS_LAST_DAILY = {};
+{ const gd1 = gDo; gDo = function(seat, card){ const P = G && G.daily && DAILY[G.daily], first = P && P.type==='tegenspel' && !G.dailyDone && seat===G.me && G.log.length===(P.play||[]).length; const r = gd1.apply(this, arguments); if(first) dailyDef(card); return r; }; }
 { const gd0 = gDo; gDo = function(seat, card){ const first = G && G.daily && DAILY[G.daily].type==='uitkomen' && !G.played.length && seat===G.me; const r = gd0.apply(this, arguments); if(first) dailyLead(card); return r; }; }
 { const gf1 = gFinish; gFinish = function(){ const r = gf1.apply(this, arguments); $('game').classList.toggle('dailyend', !!(G && G.daily));
   if(G && G.daily && DAILY[G.daily].type==='uitkomen' && G.dailyLead){
@@ -17670,6 +17736,7 @@ function gAdvance(){
     gBusy = true; gRender();
     const run = gRun;
     setTimeout(()=>{ if(run!==gRun || state.conv!=='spel') return; const seat = G.turn;
+      { const fc = dailyForced(seat); if(fc!=null){ gDo(seat, fc); return; } }
       gDo(seat, withSys(G.role==='tegen' ? seat%2===0 : seat%2===1, ()=>seat%2===0 ? gDeclAI(G, seat) : state.gdef==='sterk' ? gAIStrong(G, seat) : gAI(G, seat))); }, 600);
   }else{
     gBusy = false; gRender();
