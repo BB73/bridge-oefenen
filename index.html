@@ -14291,11 +14291,11 @@ function brConv2(h, all, bids, calls, dealer){
       return {bid:'4'+M, why:'partner heeft een maximum: de manche'}; }
   }
   // --- Herbod van de openaar (zoals de oefening Tweede bod openaar): zeskaart herhalen of springen, steun, 1SA, sprong in een nieuwe kleur ---
-  if((m = /^0:1([CDHS]) 1:pas 2:(1[DHSN]|pas) 3:(pas|1[DHS])$/.exec(key)) && !(m[2]==='pas' && m[3]==='pas') && !(on('twalsh') && m[1]==='C') && !(m[2]==='1N' && (on('gazzilli') || on('bart')))){
+  if((m = /^0:1([CDHS]) 1:pas 2:(1[DHSN]|pas) 3:(pas|1[DHS])$/.exec(key)) && !(m[2]==='pas' && m[3]==='pas') && !(on('twalsh') && m[1]==='C') && !(m[2]==='1N' && (on('gazzilli') || on('bart') || on('twee1')))){
     const X = m[1], xi = SI[X], Y = /^1[DHS]$/.test(m[2]) ? m[2][1] : null, yi = Y ? SI[Y] : -1, Z = m[3]!=='pas' ? m[3][1] : null, zi = Z ? SI[Z] : -1;
     const last = Z ? m[3] : m[2]!=='pas' ? m[2] : '1'+X, others = [0,1,2,3].filter(i=>i!==xi), tops = h.suits[xi].filter(r=>r>=12).length;
     if(Y && 'HS'.includes(Y) && L[yi]===4 && L[xi]===5 && p>=12 && p<=15 && others.every(i=>i===yi || L[i]<=3) && bidRank('2'+Y)>bidRank(last)) return {bid:'2'+Y, why:'vier kaarten steun voor partners hoge kleur: steun op 2-niveau'};
-    if(!Z && m[2]!=='pas' && p>=12 && p<=14 && L[xi]<=5 && others.every(i=>L[i]<=3) && BR.bal(h)) return {bid:'1N', why:'evenwichtig 12–14 zonder zeskaart: 1SA'};
+    if(!Z && Y && p>=12 && p<=14 && L[xi]<=5 && others.every(i=>L[i]<=3) && BR.bal(h)) return {bid:'1N', why:'evenwichtig 12–14 zonder zeskaart: 1SA'};
     if(L[xi]===6 && others.every(i=>L[i]<=3) && (yi<0 || L[yi]<=2) && p>=12 && p<=18){
       if(p>=16 && tops>=2) return {bid:'3'+X, why:'16–18 met een goede zeskaart: spring in je kleur'};
       if(p<=15) return {bid:'2'+X, why:'12–15 met een zeskaart: herhaal je kleur zo laag mogelijk'}; }
@@ -14330,6 +14330,41 @@ function brConv2(h, all, bids, calls, dealer){
       const b = ['2N','3N','3'+M,'4'+M].includes(r2) ? jOpen3(h, M, r2) : jOpen3b(h, M, r2, r2==='3H' && M==='S' ? '55' : null);
       if(b) return {bid:b, why:'na partners Jacoby-transfer: '+(b==='pas' ? 'minimum of geen fit' : b[1]===M ? 'fit met partners hoge kleur' : 'zonder fit')}; }
   }
+  // --- Volgbod, negatief doublet en hun vervolg (dezelfde regels als de oefeningen: volgAction, negAction) ---
+  if((m = /^3:(1[CDHS])$/.exec(key))){ const oi = SI[m[1][1]], two = [0,1,2,3].filter(i=>i!==oi && L[i]>=5);      // 5-5 zonder geschikt tweekleurenbod (kwetsbaarheid, of hoogste en laagste kleur): de hoogste kleur op 1-niveau, anders pas
+    if(two.length===2 && L[two[0]]===5 && L[two[1]]===5 && p>=8 && p<=11){ const U = [0,1,2,3].filter(i=>i!==oi), cue = two[0]===U[0] && two[1]===U[1] && on('uppercue'), nt = two[0]===U[1] && two[1]===U[2] && on('unusual');
+      let ok = false; try{ ok = (cue || nt) && twoSuitOk(h, two[0], two[1], false).ok; }catch(e){}
+      if(!ok) return bidRank('1'+SUITS[two[0]])>bidRank(m[1]) ? {bid:'1'+SUITS[two[0]], why:'geen geschikt tweekleurenbod: bied je hoogste kleur'} : {bid:'pas', why:'geen geschikt tweekleurenbod en je hoogste kleur kan niet op 1-niveau'}; } }
+  if((m = /^3:(1[CDHS])$/.exec(key)) && on('volgbod')){ let r = null; try{ r = volgAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:'volgbod volgens jullie systeemkaart'}; }
+  if((m = /^2:1([CDHS]) 3:(1[DHS])$/.exec(key)) && on('negatief') && m[2][1]!==m[1]){ let r = null; try{ r = negAction(h, m[2]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.bid==='X' ? 'negatief doublet: de ongeboden hoge kleur' : 'antwoord na hun volgbod'}; }
+  if((m = /^0:1([CD]) 1:(1[DHS]) 2:X 3:pas$/.exec(key)) && on('negatief')){ const os = m[2][1], oi = SI[os], mo = m[1];
+    const shown = os==='H' ? [0] : os==='S' ? [1] : [1,0], fit = shown.filter(i=>L[i]>=4), bal = BR.bal(h);
+    const stopIn = i => { const s = h.suits[i]; return s.includes(14) || (s.includes(13) && s.length>=2) || (s.includes(12) && s.length>=3); };
+    const cheap = i => (bidRank('1'+SUITS[i])>bidRank(m[2]) ? '1' : '2')+SUITS[i];
+    if(fit.length && p>=12 && p<=14) return {bid:cheap(fit[0]), why:'partners negatief doublet: vier kaarten in zijn kleur, minimum'};
+    if(fit.length && p>=15 && p<=17){ const c = cheap(fit[0]); return {bid:(+c[0]+1)+c[1], why:'partners negatief doublet: vier kaarten in zijn kleur en extra kracht, spring'}; }
+    if(!fit.length && bal && p>=12 && p<=14 && stopIn(oi)) return {bid:'1N', why:'partners negatief doublet: evenwichtig met een stop'};
+    if(!fit.length && !bal && L[SI[mo]]>=5 && p>=12 && p<=15 && !stopIn(oi)) return {bid:'2'+mo, why:'partners negatief doublet: herhaal je kleur'}; }
+  if((m = /^1:1([CDH]) 2:1([HS]) 3:pas$/.exec(key)) && m[2]!==m[1] && on('volgbod')){ const M = m[2], mi = SI[M], sup = L[mi], oi = SI[m[1]];
+    const stopIn = i => { const s = h.suits[i]; return s.includes(14) || (s.includes(13) && s.length>=2) || (s.includes(12) && s.length>=3); };
+    if(Math.max(...L)<=6 && p<=15){
+      if(sup>=3 && p>=9 && p<=12) return {bid:'2'+M, why:'partners volgbod: steun en 9–12 punten'};
+      if(sup>=3 && p>=13) return {bid:'3'+M, why:'partners volgbod: steun en 13–15 punten'};
+      if(sup<=2 && p>=9 && p<=12 && stopIn(oi) && Math.min(...L)>=2 && Math.max(...L)<=4) return {bid:'1N', why:'partners volgbod: geen steun, wel een stop'};
+      if(p<=7 && sup<=3) return {bid:'pas', why:'te weinig om mee te doen'}; } }
+  // --- 2 over 1: de openaar na 1SA (forcing) en na het mancheforcing 2-niveaubod (zoals de oefening 2 over 1) ---
+  if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:1N 3:pas$/.exec(key))){ let r = null; try{ r = open21rebid(h, m[1]); }catch(e){} if(r) return {bid:r.bid, why:'2 over 1: partners 1SA is forcing'}; }
+  if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:(2[CDH]) 3:pas$/.exec(key)) && m[2][1]!==m[1] && p>=12 && p<=15){ const M = m[1], mi = SI[M], pb = m[2], ps = pb[1], psi = SI[ps];
+    const bal = Math.min(...L)>=2 && L.filter(x=>x===2).length<=1 && L[mi]===5;
+    const second = [0,1,2,3].filter(i=>i!==mi && i!==psi && L[i]>=4 && bidRank('2'+SUITS[i])>bidRank(pb)).sort((a,b)=>bidRank('2'+SUITS[a])-bidRank('2'+SUITS[b]));
+    const third = [3,2,1,0].filter(i=>i!==mi && i!==psi && L[i]>=4 && !second.includes(i));
+    if(ps==='H' && L[psi]>=3) return {bid:'3H', why:'2 over 1: fit in partners hoge kleur, steun meteen'};
+    if(L[mi]>=6) return {bid:'2'+M, why:'2 over 1: een zeskaart, herhaal je kleur'};
+    if(L[psi]>=4) return {bid:'3'+ps, why:'2 over 1: steun partners kleur'};
+    if(second.length) return {bid:'2'+SUITS[second[0]], why:'2 over 1: je tweede kleur op 2-niveau'};
+    if(third.length) return {bid:'3'+SUITS[third[0]], why:'2 over 1: je tweede kleur, ook op 3-niveau'};
+    if(bal) return {bid:'2N', why:'2 over 1: evenwichtig zonder steun'};
+    return {bid:'2'+M, why:'2 over 1: niets anders te bieden, herhaal je kleur'}; }
   // --- Puppet Stayman na 1SA (3♣) en Niemeijer na 2SA ---
   for(const O of ['1N','2N']){
     if(!(O==='2N' ? on('puppet2') : on('puppet1') && PUP1!=='2c')) continue;
@@ -14373,7 +14408,7 @@ function brConv2(h, all, bids, calls, dealer){
 function brResp1(h, all, bids){
   const A = all.slice(bids[0].i), key = A.map(x=>x.seat+':'+x.b).join(' '), L = h.len, on = onCardK; let m;
   // --- Eerste antwoord op partners opening van 1 in een kleur: dezelfde regels als de oefening Bijbod (respAction) ---
-  if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && (on('bergen') || on('jac2n') || on('splinter')))){ let r = null; try{ r = respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak om te antwoorden'})[r.kind] || 'antwoord volgens jullie systeemkaart'}; }
+  if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && (on('bergen') || on('jac2n') || on('splinter')))){ let r = null; try{ r = on('twee1') ? resp21(h, m[1]) : respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak om te antwoorden'})[r.kind] || 'antwoord volgens jullie systeemkaart'}; }
   return null;
 }
 function brConv(h, all, bids, calls, dealer){
