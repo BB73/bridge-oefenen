@@ -14339,6 +14339,13 @@ function brConv2(h, all, bids, calls, dealer){
       const b = ['2N','3N','3'+M,'4'+M].includes(r2) ? jOpen3(h, M, r2) : jOpen3b(h, M, r2, r2==='3H' && M==='S' ? '55' : null);
       if(b) return {bid:b, why:'na partners Jacoby-transfer: '+(b==='pas' ? 'minimum of geen fit' : b[1]===M ? 'fit met partners hoge kleur' : 'zonder fit')}; }
   }
+  // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
+  if(on('jac2n') && (m = /^2:1([HS]) 3:pas$/.exec(key))){ const mi = SI[m[1]];
+    if(L[mi]>=4 && L[mi]<=5 && p>=13 && p<=16 && Math.min(...L)>=2 && Math.max(...L)<=5) return {bid:'2N', why:'Jacoby 2SA: vier of meer troeven en manchekracht'}; }
+  if(on('jac2n') && (m = /^0:1([HS]) 1:pas 2:2N 3:pas$/.exec(key))){ const M = m[1], mi = SI[M], side = [0,1,2,3].filter(i=>i!==mi), short = side.filter(i=>L[i]<=1);
+    if(short.length===1) return {bid:'3'+SUITS[short[0]], why:'na Jacoby 2SA: toon je korte kleur'};
+    if(!short.length) return p<=14 ? {bid:'4'+M, why:'na Jacoby 2SA: minimum zonder korte kleur, meteen de manche'} : {bid:'3'+M, why:'na Jacoby 2SA: extra kracht zonder korte kleur'}; }
+  if(on('jac2n') && /^2:1([HS]) 3:pas 0:2N 1:pas 2:4\1 3:pas$/.test(key)) return {bid:'pas', why:'partner heeft een minimum: de manche is het eindcontract'};
   // --- Wet van de troeven (zoals de oefening): zwak steunen tot het niveau van het aantal troeven samen ---
   if(on('wet')){
     if((m = /^2:1([HS]) 3:([12][CDHS])$/.exec(key)) && m[2][1]!==m[1] && Math.max(...L)<=6){ const M = m[1], s = L[SI[M]];
@@ -14824,7 +14831,7 @@ function brUnk(h, calls, dealer){
     ['twalsh', on('twalsh') && t(/^[MP]1C [LR]pas [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ /)],      // v547: antwoord en herbod kent de robot; daarna nog niet
     ['bart', on('bart') && t(/^[MP]1S [LR]pas [MP]1N [LR]pas [MP]2C /)],
     ['gazzilli', on('gazzilli') && (t(/^[MP]1[HS] [LR]pas [MP]1N [LR]pas [MP]2C /) || t(/^M1[HS] Lpas P1N Rpas M\?$/) && p>=16)],
-    ['jac2n', on('jac2n') && t(/^[MP]1[HS] [LR]pas [MP]2N /)],
+    ['jac2n', on('jac2n') && t(/^[MP]1[HS] [LR]pas [MP]2N [LR]pas [MP](3[CDHS]|3[HS]) [LR]pas [MP]/)],      // v553: antwoord en korte kleur kent de robot; slemonderzoek daarna nog niet
     ['checkback', (on('checkback') || on('nmf')) && t(/^[MP]1[CDHS] [LR]pas [MP]1[DHS] [LR]pas [MP]1N [LR]pas [MP]2[CD] /)],
     ['ballumer', on('ballumer') && t(/^[MP]1N [LR]pas [MP]2C /)],
     ['muiderberg', on('muiderberg') && t(/^[MP]2[HS] /)],
