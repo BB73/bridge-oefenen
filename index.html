@@ -13732,6 +13732,8 @@ function brOpen(h, third, pos){
   const p = h.hcp, L = h.len, bal = BR.bal(h), five = L[0]>=5 || L[1]>=5;
   if(D2==='flan' && L[0]===4 && L[1]===5 && p>=11 && p<=15) return {bid:'2D', why:'Flannery: vier schoppen, vijf harten, 11–15'};
   if(nt1sKind(h)) return {bid:'1N', why:'15–17 punten; jullie openen 1SA ook met deze verdeling'};
+  if(pos===4 && p>=10 && p<=11 && Math.max(...L)<=6) return p+L[0]>=15 ? {bid:baseOne(h), why:'vierde hand: wet van 15 (punten plus schoppen is 15 of meer)'} : {bid:'pas', why:'vierde hand: wet van 15 niet gehaald, pas'};      // v548 (kruistoets)
+  if(pos===3 && p>=10 && p<=11 && Math.max(...L)===5){ const g = [0,1].filter(i=>L[i]===5 && h.suits[i].filter(r=>r>=12).length>=2 && L[1-i]<=4); if(g.length===1) return {bid:'1'+SUITS[g[0]], why:'derde hand: licht openen met een goede vijfkaart hoog'}; }
   if(third && p>=6 && p<=9 && !onCardK('muiderberg') && (MULTI || BR.weak2())){      // v465: ruimere zwakke twee in de derde hand
     const v = w2posV(), mx = Math.max(...L);
     const g5 = [0,1].find(i=>L[i]===5 && mx===5 && h.suits[i].filter(r=>r>=12).length>=2 && L[1-i]<=3);
@@ -13743,11 +13745,13 @@ function brOpen(h, third, pos){
   if(bal && p>=N2LO && p<=N2HI) return {bid:'2N', why:'evenwichtig met '+n2txt()+' punten'};
   if(bal && p>=15 && p<=17 && (!five || state.nt5)) return {bid:'1N', why:'evenwichtig met 15–17 punten'};
   if(p>=12){
+    { let r = null; try{ r = openKind(h); }catch(e){} if(r && /^1[CD]$/.test(r.bid) && (L[0]>=5 || L[1]>=5)) return {bid:r.bid, why:'je lage kleur is langer dan je vijfkaart hoog: de langste kleur eerst'}; }      // v548 (kruistoets)
     if(L[0]>=5 && L[0]>=L[1]) return {bid:'1S', why:'vijf of meer schoppen'};
     if(L[1]>=5) return {bid:'1H', why:'vijf of meer harten'};
     if(L[2]>L[3] || (L[2]===L[3] && L[2]>=4 && m44D())) return {bid:'1D', why:'geen vijfkaart hoog, ruiten is de langste lage kleur'};
     return {bid:'1C', why:L[2]===L[3] && L[2]>=4 ? 'geen vijfkaart hoog; met 4-4 in de lage kleuren de laagste' : 'geen vijfkaart hoog'};
   }
+  if(p===5 && L.some(n=>n>=7)){ let r = null; try{ r = openKind(h); }catch(e){} if(r && /^[345][CDHS]$/.test(r.bid)) return {bid:r.bid, why:'een lange kleur met een honneur en weinig punten: preëmptief'}; }      // v548 (kruistoets): ook met 5 punten, zoals in de oefening
   if(p>=6 && p<=10){
     if(onCardK('muiderberg')){ const m = [0,1].find(i=>L[i]===5 && (L[2]>=4 || L[3]>=4)); if(m!==undefined) return {bid:'2'+SUITS[m], why:'Muiderberg: vijf '+SNAME[SUITS[m]]+' en een vierkaart lage kleur, 6–10 punten'}; }
     const w2 = [BR.weak2(), BR.weak2(), onCardK('zwak2a') && !MULTI], s6 = [0,1,2].find(i=>L[i]===6);
@@ -13758,9 +13762,11 @@ function brOpen(h, third, pos){
       if(!e.ok) return {bid:'pas', why:'geen zwakke twee: '+e.no};
       return {bid:'2'+SUITS[s6], why:'zwakke twee: zes '+SNAME[SUITS[s6]]+', 6–10 punten'+(pos===3 ? '' : BRV && BRV.we ? ', kwetsbaar met een goede kleur' : ', twee van de vijf hoogste honneurs')}; }
     if(s6===2 && !L.some(n=>n>=7)) return {bid:'pas', why:'een zwakke 2♦ staat niet op jullie systeemkaart'};
-    const s7 = L.findIndex(n=>n>=7); if(s7>=0){ if(L[s7]>=8 && s7>=2 && state.pre5) return {bid:'5'+SUITS[s7], why:'acht kaarten in een lage kleur: preëmptief op 5-niveau'}; if(L[s7]>=8) return {bid:'4'+SUITS[s7], why:'acht kaarten en weinig punten: preëmptief op 4-niveau'}; return {bid:'3'+SUITS[s7], why:'zeven kaarten en weinig punten: preëmptief'}; }
+    const s7 = L.findIndex(n=>n>=7); if(s7>=0){ let r7 = null; try{ r7 = openKind(h); }catch(e){} if(!r7 || !/^[345][CDHS]$/.test(r7.bid)) return {bid:'pas', why:'voor een preëmptieve opening hoort een honneur in je lange kleur en geen tweede lange kleur'};      // v548 (kruistoets): zoals de oefening
+      if(L[s7]>=8 && s7>=2 && state.pre5) return {bid:'5'+SUITS[s7], why:'acht kaarten in een lage kleur: preëmptief op 5-niveau'}; if(L[s7]>=8) return {bid:'4'+SUITS[s7], why:'acht kaarten en weinig punten: preëmptief op 4-niveau'}; return {bid:'3'+SUITS[s7], why:'zeven kaarten en weinig punten: preëmptief'}; }
   }
   if(p===11 && L.some(n=>n>=6) && L[0]+L[1]>=5) return {bid: L[0]>=L[1] && L[0]>=5 ? '1S' : L[1]>=5 ? '1H' : '1'+SUITS[L.indexOf(Math.max(...L))], why:'11 punten met een lange kleur'};
+  { let r = null; try{ r = openKind(h); }catch(e){} if(r && /^1[CDHS]$/.test(r.bid) && p>=10) return {bid:r.bid, why:r.kind==='wet20' ? 'regel van 20: punten plus de lengte van je twee langste kleuren is 20 of meer' : 'genoeg om te openen'}; }      // v548 (kruistoets): zoals de oefening Openen
   return {bid:'pas', why:'te weinig voor een opening'};
 }
 // Antwoord op de opening van partner (Zuid); tegenstanders hebben gepast
@@ -14265,6 +14271,25 @@ function brConv2(h, all, bids, calls, dealer){
     if(mu && /^1:1N 2:2D 3:pas 0:2H 1:pas$/.test(key)) return L[0]>=6 ? {bid:'2S', why:'je zeskaart is schoppen'} : {bid:'pas', why:'je zeskaart is harten'};
     if(mu && (m = /^1:1N 2:2[HS] 3:pas 0:2N 1:pas$/.exec(key))) return {bid:L[2]>=L[3] ? '3D' : '3C', why:'toon je lage kleur'};
   }
+  // --- Sterke 2♣ – 2♦: evenwichtig toon je met 2SA of 3SA ---
+  if(key==='0:2C 1:pas 2:2D 3:pas' && BR.bal(h) && p>=N2HI+1) return {bid:p<=N2HI+2 ? '2N' : '3N', why:'na 2♣–2♦ evenwichtig: '+(p<=N2HI+2 ? '2SA' : '3SA')+' toont je sterkte'};
+  // --- Zwakke twee in een hoge kleur: het antwoord, het 2SA-vraagbod (Ogust of minimum/bijkleur/korte kleur) en het slot ---
+  if(BR.weak2() && !MULTI && !on('acol2')){
+    if((m = /^2:2([DHS]) 3:pas$/.exec(key)) && (m[1]!=='D' || (onCardK('zwak2a') && D2==='zwak'))){ const M = m[1], s = L[SI[M]];
+      if(p<=12) return s>=4 ? {bid:'4'+M, why:'partners zwakke twee en vier troeven: meteen de manche, dat neemt de tegenpartij ruimte af'} : s===3 ? {bid:'3'+M, why:'partners zwakke twee en drie troeven: verhogen om de tegenpartij dwars te zitten'} : {bid:'pas', why:'partners zwakke twee, geen fit en geen manche'};
+      if(p>=18 && s>=2) return {bid:'4'+M, why:'genoeg voor de manche, ook tegenover een minimum'};
+      if(p>=15 && s>=2 && s<=3) return {bid:'2N', why:'2SA vraagt hoe goed partners zwakke twee is'}; }
+    if((m = /^0:2([DHS]) 1:pas 2:2N 3:pas$/.exec(key)) && (m[1]!=='D' || (onCardK('zwak2a') && D2==='zwak'))){ const M = m[1], mi = SI[M], max = p>=9, tops = h.suits[mi].filter(r=>r>=12).length, good = tops>=2, W = state.w2 || 'ogust';
+      if(W==='ogust') return tops===3 ? {bid:'3N', why:'Ogust: aas, heer en vrouw in je kleur'} : {bid:!max ? (good ? '3D' : '3C') : (good ? '3S' : '3H'), why:'Ogust: '+(max ? 'maximum' : 'minimum')+' met een '+(good ? 'goede' : 'slechte')+' kleur'};
+      if(!max) return {bid:'3'+M, why:'minimum: herhaal je kleur'};
+      const side = [3,2,1,0].filter(i=>i!==mi).sort((a,b)=>bidRank('3'+SUITS[a])-bidRank('3'+SUITS[b]));
+      const pick = side.find(i=>W==='kort' ? L[i]<=1 : (h.suits[i].includes(14) || h.suits[i].includes(13)));
+      return pick===undefined ? {bid:'3N', why:'maximum, niets om te tonen'} : {bid:'3'+SUITS[pick], why:'maximum: '+(W==='kort' ? 'korte kleur' : 'aas of heer')+' in '+SNAME[SUITS[pick]]}; }
+    if((m = /^2:2([DHS]) 3:pas 0:2N 1:pas 2:(3[CDHSN]) 3:pas$/.exec(key)) && L[SI[m[1]]]>=2 && (m[1]!=='D' || (onCardK('zwak2a') && D2==='zwak'))){ const M = m[1], a = m[2], W = state.w2 || 'ogust';
+      const min = W==='ogust' ? (a==='3C' || a==='3D') : a==='3'+M;
+      if(min) return a==='3'+M ? {bid:'pas', why:'partner heeft een minimum: geen manche'} : {bid:'3'+M, why:'partner heeft een minimum: sluit af'};
+      return {bid:'4'+M, why:'partner heeft een maximum: de manche'}; }
+  }
   // --- Puppet Stayman na 1SA (3♣) en Niemeijer na 2SA ---
   for(const O of ['1N','2N']){
     if(!(O==='2N' ? on('puppet2') : on('puppet1') && PUP1!=='2c')) continue;
@@ -14664,7 +14689,6 @@ function brUnk(h, calls, dealer){
     ['muiderberg', on('muiderberg') && t(/^[MP]2[HS] /)],
     ['acol2', on('acol2') && t(/^[MP]2[CDHS] /)],
     ['benji', D2==='benji' && t(/^[MP]2[CD] /)],
-    ['antw2', t(/^[MP]2[DHS] [LR]pas [MP]2N /)],      // antwoord op 2SA na een zwakke twee
   ];
   const hit = R.find(r=>r[1]);
   return hit ? hit[0] : null;
