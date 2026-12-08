@@ -635,7 +635,7 @@ dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 /* v356: op de laptop is de biedingbox niet breder dan de tafel (tip: biedingbox te groot, tafel te klein) */
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ #game #gbid > .box{max-width:calc(var(--tw) * var(--tz) * 1.15)!important;width:100%!important;grid-template-columns:repeat(5, minmax(0, 1fr))!important} #game #gbid > .box > button{min-width:0!important;width:auto!important;font-size:1.25rem!important;letter-spacing:-.02em} #game #gbid > .box > button *{font-size:inherit!important} } .bst .bc .alc.mini{display:none} .bst .bc:has(.alc.mini){box-shadow:inset 0 0 0 2.5px #2F7BEA, 0 1px 2px rgba(0,0,0,.3)} .bstep{display:flex;align-items:center;gap:.6rem;justify-content:center;margin:.35rem auto .1rem;width:var(--rw, 100%);order:3} .bstep .bsb{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 1.5rem/1 system-ui;display:grid;place-items:center;padding:0} .bstep .bsb:disabled{opacity:.35} .bstx{flex:1;text-align:center;font-size:.95rem;line-height:1.25;min-width:0} .bstx small{display:block;color:var(--muted);font-size:.85rem;min-height:1.1em}
 #game.dailyend #gend .gdef, #game.dailyend #gend .gnote, #game.dailyend #gend .gsets{display:none!important}
-#gend .ghead{display:block} #gend #gshort .gview{display:block;margin:.35rem 0 0} #gend details.gmore > summary, #gend details.gsets > summary{cursor:pointer;color:var(--accent, #1F6B47);font-weight:600;margin:.35rem 0;font-size:.95rem} #gend #gmore{font-size:.92rem}
+#gend .ghead{display:block} #gend #gshort .gview{display:block;margin:.35rem 0 0} #gend details.gmore > summary, #gend details.gsets > summary{cursor:pointer;color:var(--accent, #1F6B47);font-weight:600;margin:.35rem 0;font-size:.95rem} #gend #gmore{font-size:.92rem} #gend .gchips{flex-wrap:wrap;margin:.5rem 0 .35rem} #gend .gchips button{flex:1 1 30%;min-width:0;font-size:.8rem;padding:.28rem .2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #gend .gchipbox{border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem;font-size:.86rem;line-height:1.35} #gend .gchipbox p{margin:0} #gend .gchipbox small{display:block;color:var(--muted);font-size:.72rem;margin-top:.2rem} #gend .gchipbox details > summary{display:none} #gend .gchipbox .gview{display:none}
 .gtip.dok{border-color:var(--felt);background:color-mix(in srgb, var(--felt) 10%, var(--surface))} .dbidex{font-size:.9rem;margin:.2rem 0} .dbidex ul{margin:.2rem 0 .2rem 1.1rem;padding:0} .dbidex li{margin:.1rem 0}
 .dverd p{margin:.25em 0} .dverd .dbar{display:grid;grid-template-columns:auto 1fr auto;gap:.15em .5em;align-items:center;font-size:.92em;margin:.2em 0 .35em} .dverd .dbar i{display:block;height:.6em;border-radius:3px;background:#B9CEC3} .dverd .dbar i.me{background:var(--felt)}
 .homebtn small{font-size:.85rem;color:var(--muted)}
@@ -13880,7 +13880,7 @@ function brRebid(h, open, resp){
         return {bid:'2'+os, why:'herhaal je vijfkaart: dat belooft liefst een zeskaart, maar er is geen beter bod. 1SA kan niet met een onevenwichtige hand'+(hi!==undefined ? ', en '+bidHTML('2'+SUITS[hi])+' zou 16+ punten beloven' : '')}; }
     }
     // 2-niveau-antwoord
-    if(L[ri]>=4 && !isMaj) return {bid:'3'+rs, why:'steun voor partners kleur'};
+    if(L[ri]>=4 && !isMaj) return {bid:'3'+rs, why:'steun voor partners kleur', ok: L[oi]>=6 ? ['2'+os] : undefined};      // v539 (tip): een zeskaart herhalen mag ook
     if(L[oi]>=6) return {bid:'2'+os, why:'zes kaarten'};
     const sec = [3,2,1,0].filter(i=>i!==oi && i!==ri && L[i]>=4 && bidRank('2'+SUITS[i])>bidRank(resp));
     if(sec.length) return {bid:'2'+SUITS[sec[0]], why:'tweede kleur'};
@@ -13989,7 +13989,7 @@ function brPlace(h, calls, dealer, last){
   // al op of boven het doel en in een redelijke denominatie: passen
   if(!target) return {bid:'pas', why:'samen te weinig voor meer'};
   if(bidRank(ourLast)>=bidRank(target)) {
-    if(ourLast[1]===target[1] || ourLast[1]==='N' || +ourLast[0]>=+target[0]) return {bid:'pas', why: (()=>{ const i = calls.map(b=>b!=='pas').lastIndexOf(true); return i>=0 && (dealer+i)%2===1 && calls[i]===last; })() ? 'samen te weinig om hoger te bieden: je laat de tegenpartij '+last[0]+(last[1]==='N' ? 'SA' : SYM[last[1]])+' spelen' : 'het contract is goed genoeg'};
+    if(ourLast[1]===target[1] || ourLast[1]==='N' || +ourLast[0]>=+target[0]) return {bid:'pas', why: (()=>{ const i = calls.map(b=>b!=='pas').lastIndexOf(true); return i>=0 && (dealer+i)%2===1 && calls[i]===last; })() ? 'samen te weinig om hoger te bieden: je laat de tegenpartij '+last[0]+(last[1]==='N' ? 'SA' : SYM[last[1]])+' spelen' : 'het contract is goed genoeg', ok: h.hcp>=16 && /^4[HS]$/.test(ourLast) && ourLast===last ? ['4N'] : undefined};      // v539 (tip): met 16+ mag een slempoging ook
   }
   const b = bidRank(target)>bidRank(last) ? target : brCheapest(target[1], last);
   if(!b || +b[0]>(tot>=33 ? 6 : tot>=25 ? 5 : 3)) return {bid:'pas', why:'hoger wordt te riskant'};
@@ -14058,13 +14058,13 @@ function brAfterAnswer(h, calls, dealer, ans){
     pk = can.length===1 ? can[0] : strong ? opt[1] : opt[0];
     const miss = 5 - mine - pk, den = SUITS[tr];
     if(miss>=2) return {bid: bidRank('5'+den)>bidRank(ans) ? '5'+den : 'pas', why:'er ontbreken twee sleutelkaarten: stoppen op 5'};
-    return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één sleutelkaart: klein slem' : 'alle sleutelkaarten: klein slem'};
+    return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één sleutelkaart: klein slem' : 'alle sleutelkaarten: klein slem', ok: miss===0 ? ['5N'] : undefined};      // v539: met alle sleutelkaarten mag 5SA (heren vragen) ook
   }
   const opt = {'5C':[0,4], '5D':[1,1], '5H':[2,2], '5S':[3,3]}[ans] || [0,0];
   { const can = opt.filter(k=>k + brKeys(h, null) <= 4); pk = can.length===1 ? can[0] : strong ? opt[1] : opt[0]; }
   const miss = 4 - brKeys(h, null) - pk, den = tr!=null ? SUITS[tr] : 'N';
   if(miss>=2) return {bid: bidRank('5'+den)>bidRank(ans) ? '5'+den : 'pas', why:'er ontbreken twee azen: stoppen'};
-  return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één aas: klein slem' : 'alle azen: klein slem'};
+  return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één aas: klein slem' : 'alle azen: klein slem', ok: miss===0 ? ['5N'] : undefined};
 }
 // De directe tegenpartij-acties: volgbod of doublet over hun opening
 // Antwoord op partners informatiedoublet als dblAnswer niet past: hun opening op 2- of 3-niveau, of een sterke hand
@@ -14559,6 +14559,16 @@ function brBid(h, calls, dealer){
     return legal(brAnswer4N(h, calls, dealer));
   }
   if(N.length && N[N.length-1].b==='4N' && S.length && S[S.length-1].i>N[N.length-1].i && /^5[CDHS]$/.test(S[S.length-1].b)) return legal(brAfterAnswer(h, calls, dealer, S[S.length-1].b));
+  // v539 (tip): 5SA na 4SA vraagt naar heren; de vrager beslist daarna over groot slem
+  { const kings = tr => [0,1,2,3].filter(i=>i!==tr && h.suits[i].includes(13)).length;
+    if(S.length>=2 && S[S.length-1].b==='5N' && S[S.length-2].b==='4N' && N.length && N[N.length-1].i>S[S.length-2].i && N[N.length-1].i<S[S.length-1].i){
+      const tr = brTrump(calls, dealer), k = kings(tr);
+      return legal({bid:['6C','6D','6H','6S','6N'][k], why:'5SA vraagt naar heren'+(tr!=null ? ' buiten de troefheer' : '')+': '+['geen','één','twee','drie','vier'][k]+(k===1 ? ' heer' : ' heren')}); }
+    if(N.length>=2 && N[N.length-1].b==='5N' && N[N.length-2].b==='4N' && S.length && S[S.length-1].i>N[N.length-1].i && /^6[CDHSN]$/.test(S[S.length-1].b)){
+      const tr = brTrump(calls, dealer), ans = S[S.length-1].b, k = {'6C':0,'6D':1,'6H':2,'6S':3,'6N':4}[ans], den = tr!=null ? SUITS[tr] : 'N', all = k + kings(tr) >= (tr!=null ? 3 : 4);
+      if(all) return legal({bid:'7'+den, why:'alle heren: groot slem'});
+      if(ans==='6'+den) return {bid:'pas', why:'er ontbreekt een heer: klein slem'};
+      return legal(bidRank('6'+den)>bidRank(ans) ? {bid:'6'+den, why:'er ontbreekt een heer: klein slem'} : {bid: bidRank('6N')>bidRank(ans) ? '6N' : '7'+den, why:'er ontbreekt een heer'}); } }
   // partner nodigt uit: accepteer met de bovenkant van wat je liet zien
   const inv = brInviteBid(calls, dealer);
   if(inv && N.length){
@@ -14960,7 +14970,7 @@ document.addEventListener('click', e=>{
     const call = x.dataset.abid, at = B.calls.length, commit = () => { if(BIDS!==B || B.done || B.calls.length!==at) return; if(adv && adv.bid==='pas' && call!=='pas'){ const no = brWhyNotV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4, call); if(no) adv = Object.assign({}, adv, {no}); } (B.adv = B.adv || {})[at] = adv; B.calls.push(call); B.why.push(''); if(B.daily && DAILY[B.daily] && DAILY[B.daily].type==='bieden' && at===DAILY[B.daily].calls.length) dailyBid(B, call); bidAdvance(); };
     // Controle op een bod dat een vergissing kan zijn. Alle drie moeten gelden: het wijkt af van je systeemkaart, het ligt minstens twee niveaus boven dat bod (of op 5-niveau of hoger), en met open kaarten gaat het minstens drie down.
     const lv = b => /^[1-7][SHDCN]$/.test(b) ? +b[0] : 0, lvl = lv(call), ref = adv ? (lv(adv.bid) || Math.max(0, ...B.calls.map(lv))) : 0;
-    if(lvl && adv && adv.bid!==call && (lvl>=ref+2 || lvl>=5) && B.sure!==at+'|'+call){
+    if(lvl && adv && adv.bid!==call && !(adv.ok||[]).includes(call) && (lvl>=ref+2 || lvl>=5) && B.sure!==at+'|'+call){
       const run = gRun;
       ddsLoad().then(()=>{ if(run!==gRun || BIDS!==B) return;
         const tr = call[1]==='N' ? 4 : SUITS.indexOf(call[1]); let t = 0; [0,2].forEach(sd=>{ const v = 13 - window.DDS.solve(B.hands.map(h=>h.slice()), tr, (sd+1)%4, []); if(v>t && v<=13) t = v; });
@@ -16654,13 +16664,13 @@ function hsDetail(kind){
     rows = P.map(e=>hsRow(e, hsRole(e)+' · '+(e.b && e.b.pv!=null ? 'par '+scoreTxt(e.b.pv) : 'DDS '+scoreTxt(e.p.rd)), hsI(hsImp(e)), hsCls(hsImp(e)))); }
   if(kind==='hsB'){ const B = L.filter(e=>e.b && e.b.f);
     const why = e => { const f = e.b.f; return f.gm ? 'manche gemist' : f.sm ? 'slem gemist' : f.go ? 'manche te hoog' : f.so ? 'slem te hoog' : f.ok || f.on ? 'onnodig overboden' : f.oc ? 'constructief overboden' : e.b.sd>=e.b.pv ? 'op par' : 'onder par'; };
-    h = '<div class="hsstrip"><span><b>'+(S.b.n ? Math.round(100*S.b.par/S.b.n)+'%' : '–')+'</b> op par</span><span><b>'+(S.b.adv[1] ? Math.round(100*S.b.adv[0]/S.b.adv[1])+'%' : '–')+'</b> biedingen zoals je systeemkaart</span><button class="hscvlink" data-hs="hsC">Per conventie ›</button></div>';
+    h = '<div class="hsstrip"><span><b>'+(S.b.n ? Math.round(100*S.b.par/S.b.n)+'%' : '–')+'</b> op par</span><span><b>'+(S.b.adv[1] ? Math.round(100*S.b.adv[0]/S.b.adv[1])+'%' : '–')+'</b> biedingen zoals je systeemkaart</span><button class="hscvlink" data-hs="hsF">Per biedfase ›</button><button class="hscvlink" data-hs="hsC">Per conventie ›</button></div>';
     rows = B.map(e=>hsRow(e, why(e)+(e.b.par ? ' · par '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' (zij)' : '') : ' · par: rondpas'), e.b.sd>=e.b.pv ? '✓' : hsI(glImpOf(e.b.sd-e.b.pv)), e.b.sd>=e.b.pv ? 'pos' : 'neg')); }
   if(kind==='hsA'){ const A = L.filter(e=>e.p && e.p.r==='l' && (hsSub==='sa' ? e.p.tr===4 : e.p.tr<4));
-    h = '<div class="vgsw"><button data-hssub="tr" aria-pressed="'+(hsSub!=='sa')+'">Troef · '+S.a.tr.n+'</button><button data-hssub="sa" aria-pressed="'+(hsSub==='sa')+'">SA · '+S.a.sa.n+'</button></div>' + hsChart(A.slice().reverse().map(e=>e.p.ns-e.p.ddL));
+    h = '<div class="vgsw"><button data-hssub="tr" aria-pressed="'+(hsSub!=='sa')+'">Troef · '+S.a.tr.n+'</button><button data-hssub="sa" aria-pressed="'+(hsSub==='sa')+'">SA · '+S.a.sa.n+'</button><button data-hs="hsX" data-side="l" class="hsxl">Technieken ›</button></div>' + hsChart(A.slice().reverse().map(e=>e.p.ns-e.p.ddL));
     rows = A.map(e=>{ const d = e.p.ns-e.p.ddL; return hsRow(e, hsErrTxt(e), hsI(d), hsCls(d)); }); }
   if(kind==='hsD'){ const D = L.filter(e=>e.p && e.p.r==='t');
-    h = '<div class="hsstrip"><span>uitkomst <b class="'+hsCls(S.d.u.d)+'">'+hsF1(S.d.u.d)+'</b></span><span>vervolg <b class="'+hsCls(S.d.v.net)+'">'+hsF1(S.d.v.net)+'</b></span><span class="mut">slagen per spel tegen DDS</span></div>' + hsChart(D.slice().reverse().map(e=>(e.p.me===3 ? -e.p.ll : 0)+e.p.gi-e.p.mi));
+    h = '<div class="hsstrip"><span>uitkomst <b class="'+hsCls(S.d.u.d)+'">'+hsF1(S.d.u.d)+'</b></span><span>vervolg <b class="'+hsCls(S.d.v.net)+'">'+hsF1(S.d.v.net)+'</b></span><span class="mut">slagen per spel tegen DDS</span><button class="hscvlink" data-hs="hsX" data-side="t">Technieken ›</button></div>' + hsChart(D.slice().reverse().map(e=>(e.p.me===3 ? -e.p.ll : 0)+e.p.gi-e.p.mi));
     rows = D.map(e=>{ const u = e.p.me===3 ? -e.p.ll : null, v = e.p.gi-e.p.mi; return hsRow(e, (u==null ? 'partner kwam uit' : 'uitkomst '+hsI(u))+' · vervolg '+hsI(v), hsI((u||0)+v), hsCls((u||0)+v)); }); }
   const T = {hsT:'Totaalbeeld', hsB:'Bieden', hsA:'Afspelen', hsD:'Uitkomen en tegenspel'}[kind];
   return hsCrumb([['Hele spellen','hs'],[T, kind]]) + h + (rows.length ? hsPaged(rows) : '<p class="ressum">Nog geen spellen in deze periode.</p>'); }
@@ -16674,7 +16684,7 @@ function hsChart(v){      // Δ per spel, oud → nu, de nul-lijn in het midden
 // één spel: handen, bieding, uitslag en per fase wat er gebeurde
 function hsGame(){
   const e = gl().find(x=>x.id===hsG); if(!e) return hsCrumb([['Hele spellen','hs'],['Spel','hsG']])+'<p class="ressum">Dit spel is niet meer bewaard.</p>';
-  const p = e.p && !e.p.nc ? e.p : null, b = e.b, from = hsFrom || 'hs', T = {hs:'Hele spellen', hsT:'Totaalbeeld', hsB:'Bieden', hsA:'Afspelen', hsD:'Tegenspel', hsC:'Per conventie', hsCk:hsCk || 'Conventie'};
+  const p = e.p && !e.p.nc ? e.p : null, b = e.b, from = hsFrom || 'hs', T = {hs:'Hele spellen', hsT:'Totaalbeeld', hsB:'Bieden', hsA:'Afspelen', hsD:'Tegenspel', hsC:'Per conventie', hsCk:hsCk || 'Conventie', hsF:'Per biedfase', hsFk:'Biedfase', hsX:'Technieken', hsXk:'Techniek'};
   const useB = !!(b && e.H), H = glHDec(useB ? e.H : p.H), meSeat = useB ? 2 : p.me;
   const hand = s => '<div class="hsh h'+s+'"><em>'+NM4[s]+(s===meSeat ? ' (jij)' : '')+(useB && b.dl===s ? ' · gever' : '')+'</em>'+[0,1,2,3].map(su=>'<span><i class="'+SUITS[su]+'">'+SYM[SUITS[su]]+'</i>'+(H[s].filter(c=>gSuit(c)===su).sort((x,y)=>y-x).map(c=>RANK[gRank(c)]||gRank(c)).join(' ') || '–')+'</span>').join('')+'</div>';
   const vulTxt = useB ? ({'-':'niemand kwetsbaar', NZ:'NZ kwetsbaar', OW:'OW kwetsbaar', Allen:'allen kwetsbaar'}[b.vul]||'') : p.vk ? (p.dv ? 'leider kwetsbaar' : 'leider niet kwetsbaar') : '';
@@ -16723,6 +16733,98 @@ function hsGameTricks(){ const e = gl().find(x=>x.id===hsG); if(!e || !e.p || e.
   const notes = p.er.map(x=>'<li>Slag '+x[0]+': '+hsCard(x[2])+' kostte '+x[3]+' slag'+(x[3]>1 ? 'en' : '')+'. Beter: '+hsCard(x[4])+'.</li>').join('');
   h += '<div class="hstricks">'+rows.join('')+'</div>'+(notes ? '<ul class="hsnotes">'+notes+'</ul>' : '<p class="hsnote">Jij speelde dit spel foutloos tegen DDS.</p>');
   return h; }
+// ---------- v539 (tip): biedstatistieken per biedfase en vaakste afwijkingen; afspeeltechnieken als leider en in het tegenspel ----------
+let hsFs = 'f', hsFk = '', hsTs = 'l', hsTk = '';
+const HSFASE = ['Opening','Antwoord','Herbieding','Verder bieden','Volgbod, doublet','Na hun storing','Slem'];
+const hsBidImp = e => e.b && e.b.pv!=null && e.b.sd!=null ? glImpOf(e.b.sd - e.b.pv) : null;
+function hsBidCalls(e){ const b = e.b; if(!b || !b.c) return [];
+  const C = b.c.split(' '), dl = b.dl, out = [], slam = c => /^(4N|5N|6|7)/.test(c||'');
+  C.forEach((c, i)=>{ if((dl+i)%4!==2) return;
+    const pr = C.slice(0, i).map((x, j)=>({b:x, s:(dl+j)%4})).filter(x=>x.b!=='pas'), dv = (b.dev||[]).find(d=>d[0]===i);
+    let ph;
+    if(slam(c) || (dv && slam(dv[1]))) ph = 'Slem';
+    else if(!pr.length) ph = 'Opening';
+    else { const f = pr[0].s, opp = pr.some(x=>x.s%2===1), mine = pr.filter(x=>x.s===2).length, part = pr.some(x=>x.s===0);
+      if(f%2===1) ph = !mine && !part ? 'Volgbod, doublet' : 'Na hun storing';
+      else if(opp) ph = 'Na hun storing';
+      else if(f===0) ph = mine ? 'Verder bieden' : 'Antwoord';
+      else ph = mine===1 ? 'Herbieding' : 'Verder bieden'; }
+    out.push({i, c, ph, dv}); });
+  return out; }
+const hsCallTxt = c => c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c);
+function hsBidFase(){ const L = hsList().slice().reverse().filter(e=>e.b && e.b.c), side = hsFs==='a' ? 'a' : 'f';
+  const M = {}, A = {}; let n = 0, ok = 0, np = 0, pp = 0;
+  L.forEach(e=>{ const im = hsBidImp(e), seen = {}; if(im!=null){ np++; if(e.b.sd>=e.b.pv) pp++; }
+    hsBidCalls(e).forEach(x=>{ n++; if(!x.dv) ok++; const m = M[x.ph] || (M[x.ph] = {n:0, ok:0, g:[], imp:0, ni:0}); m.n++; if(!x.dv) m.ok++;
+      if(!seen[x.ph]){ seen[x.ph] = 1; m.g.push(e.id); if(im!=null){ m.imp += im; m.ni++; } }
+      if(x.dv){ const k = x.c+'>'+x.dv[1], a = A[k] || (A[k] = {k, c:x.c, adv:x.dv[1], why:String(x.dv[2]||''), n:0, imp:0, ni:0, g:[]}); a.n++; if(!a.g.includes(e.id)){ a.g.push(e.id); if(im!=null){ a.imp += im; a.ni++; } } } }); });
+  let h = hsCrumb([['Hele spellen','hs'],['Bieden','hsB'],[side==='a' ? 'Vaakste afwijkingen' : 'Per biedfase','hsF']])
+    + '<div class="vgsw"><button data-hsfs="f" aria-pressed="'+(side==='f')+'">Per biedfase</button><button data-hsfs="a" aria-pressed="'+(side==='a')+'">Vaakste afwijkingen</button></div>';
+  if(!n) return h+'<p class="ressum">Nog geen geboden spellen in deze periode.</p>';
+  if(side==='f'){
+    h += '<div class="hsstrip"><span><b>'+n+'</b> biedingen</span><span><b>'+Math.round(100*ok/n)+'%</b> zoals je kaart</span><span><b>'+(np ? Math.round(100*pp/np)+'%' : '–')+'</b> op par</span></div>';
+    const R = HSFASE.filter(k=>M[k]).map(k=>({k, ...M[k]}));
+    const rows = R.map(m=>{ const im = m.ni ? m.imp/m.ni : null; return '<button class="hsrow hscv" data-hsfk="'+m.k+'"><span class="d">'+m.k+'</span><span class="c">'+m.n+'×</span><span class="m">'+Math.round(100*m.ok/m.n)+'% zoals kaart</span><span class="v '+(im==null ? '' : hsCls(im))+'">'+hsF1(im)+'</span><b>›</b></button>'; });
+    const worst = R.filter(m=>m.n>=3 && m.ok<m.n).sort((a,b)=>a.ok/a.n-b.ok/b.n)[0];
+    return h + hsPaged(rows) + (worst ? '<p class="ressum hscvnote">Meeste winst te halen: <b>'+worst.k.toLowerCase()+'</b>, '+worst.ok+' van de '+worst.n+' keer zoals je kaart. Tik op een regel voor de spellen.</p>' : '<p class="ressum hscvnote">IMP: gemiddeld per spel, je bieding tegen het par.</p>');
+  }
+  const R = Object.values(A).sort((a,b)=>b.n-a.n || a.imp/(a.ni||1)-b.imp/(b.ni||1));
+  h += '<div class="hsstrip"><span><b>'+(n-ok)+'</b> biedingen anders dan je kaart</span><span class="mut">IMP = gemiddeld tegen par</span></div>';
+  if(!R.length) return h+'<p class="ressum">Je bood steeds zoals je systeemkaart.</p>';
+  const rows = R.map(a=>{ const im = a.ni ? a.imp/a.ni : null, w = a.why.replace(/<[^>]+>/g, ''); return '<button class="hsrow hscv" data-hsfk="'+trEsc(a.k)+'"><span class="d">'+hsCallTxt(a.c)+' i.p.v. '+hsCallTxt(a.adv)+'</span><span class="c">'+a.n+'×</span><span class="m">'+trEsc(w.length>34 ? w.slice(0, 33)+'…' : w)+'</span><span class="v '+(im==null ? '' : hsCls(im))+'">'+hsF1(im)+'</span><b>›</b></button>'; });
+  return h + hsPaged(rows) + '<p class="ressum hscvnote">Een afwijking met plus-IMP pakte dus goed uit.</p>'; }
+function hsBidFaseGames(){ const L = hsList().slice().reverse().filter(e=>e.b && e.b.c), dev = hsFk.includes('>');
+  const G2 = L.filter(e=>hsBidCalls(e).some(x=>dev ? x.dv && x.c+'>'+x.dv[1]===hsFk : x.ph===hsFk));
+  const lab = dev ? (c=>hsCallTxt(c[0])+' i.p.v. '+hsCallTxt(c[1]))(hsFk.split('>')) : hsFk;
+  const rows = G2.map(e=>{ const im = hsBidImp(e), xs = hsBidCalls(e).filter(x=>dev ? x.dv && x.c+'>'+x.dv[1]===hsFk : x.ph===hsFk), bad = xs.filter(x=>x.dv).length;
+    return hsRow(e, dev ? (e.b.par ? 'par '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' (zij)' : '') : 'par: rondpas') : (bad ? bad+' van de '+xs.length+' anders dan je kaart' : 'zoals je kaart'), im==null ? '–' : hsI(im), im==null ? '' : hsCls(im)); });
+  return hsCrumb([['Hele spellen','hs'],['Bieden','hsB'],[hsFs==='a' ? 'Afwijkingen' : 'Per biedfase','hsF'],[lab,'hsFk']]) + (rows.length ? hsPaged(rows) : '<p class="ressum">Geen spellen in deze periode.</p>'); }
+// afspeeltechnieken: per spel uit de handen en de gespeelde kaarten afgeleid (een benadering), en bewaard bij het spel
+const HSTECH = {l:[['troef','Troef trekken'],['snit','Snit'],['lang','Lange kleur vrijspelen'],['kort','Troeven aan de korte kant'],['insp','Inspelen']],
+  t:[['uitk','Uitkomst'],['derde','Derde hand hoog'],['dekken','Honneur dekken'],['terug','Partners kleur terug'],['afgooi','Afgooi in het eindspel']]};
+function hsTechOf(e){ const p = e.p; if(!p || p.nc || !p.H || !p.L) return null; if(p.tq && p.tq.v===1) return p.tq.t;
+  try{ const H = glHDec(p.H).map(h=>h.slice()), cards = glDec(p.L); if(cards.length!==52) return null;
+    const log = glLog(cards, p.tr), tr = p.tr, T = {}, add = (k, n)=>{ const a = T[k] || (T[k] = []); if(!a.includes(n)) a.push(n); };
+    const has = (s, su)=>H[s].some(c=>gSuit(c)===su), def = p.r==='t', me = p.me, pa = (me+2)%4;
+    const trN = [0,1,2,3].map(s=>tr<4 ? H[s].filter(c=>gSuit(c)===tr).length : 0);
+    const lang = [0,1,2,3].filter(su=>{ if(su===tr) return false; const a = H[0].filter(c=>gSuit(c)===su).length, b = H[2].filter(c=>gSuit(c)===su).length; return a+b>=7 && Math.max(a,b)>=5; });
+    for(let t=0; t<13; t++){ const tk = log.slice(t*4, t*4+4), n = t+1, ls = gSuit(tk[0].card), ldr = tk[0].seat;
+      if(!def){
+        if(tr<4 && ls===tr && ldr%2===0 && (has(1, tr) || has(3, tr))) add('troef', n);
+        if(ldr%2===0){ const th = tk[2]; if(gSuit(th.card)===ls){ const r = gRank(th.card), hi = H[th.seat].filter(c=>gSuit(c)===ls && gRank(c)>r);
+          if(hi.length){ const top = Math.min(...hi.map(gRank)); if([1,3].some(s=>H[s].some(c=>gSuit(c)===ls && gRank(c)>r && gRank(c)<top))) add('snit', n); } } }
+        if(ldr%2===0 && lang.includes(ls)) add('lang', n);
+        if(tr<4 && ls!==tr) tk.forEach((x, k)=>{ if(k>0 && x.seat%2===0 && gSuit(x.card)===tr && trN[x.seat]<trN[(x.seat+2)%4]) add('kort', n); });
+        if(tr<4 && n>=7 && ldr%2===1 && has(0, tr) && has(2, tr) && [0,1,2,3].some(su=>su!==tr && !has(0, su) && !has(2, su))) add('insp', n);
+      } else {
+        if(n===1 && me===3) add('uitk', 1);
+        if(ldr===pa && tk[2].seat===me && gSuit(tk[1].card)===ls && gRank(tk[1].card)<11 && has(me, ls)) add('derde', n);
+        if(ldr%2===0 && tk[1].seat===me && gRank(tk[0].card)>=10 && H[me].some(c=>gSuit(c)===ls && gRank(c)>gRank(tk[0].card))) add('dekken', n);
+        if(n>1 && ldr===me && log[0].seat===pa) add('terug', n);
+        if(n>=7 && tk.some(x=>x.seat===me && gSuit(x.card)!==ls && gSuit(x.card)!==tr)) add('afgooi', n);
+      }
+      tk.forEach(x=>{ const h = H[x.seat], j = h.indexOf(x.card); if(j>=0) h.splice(j, 1); }); }
+    p.tq = {v:1, t:T}; return T; }catch(err){ return null; } }
+function hsTechRows(L, side){ const M = {};
+  L.forEach(e=>{ if(!e.p || e.p.nc || (side==='t') !== (e.p.r==='t')) return; const T = hsTechOf(e); if(!T) return;
+    Object.entries(T).forEach(([k, ts])=>{ const er = (e.p.er||[]).filter(x=>ts.includes(x[0])), loss = er.reduce((a, x)=>a + (x[3]||0), 0) + (k==='uitk' ? (e.p.ll||0) : 0);
+      const m = M[k] || (M[k] = {k, n:0, g:0, d:0, ids:[]}); m.n++; if(!loss) m.g++; m.d -= loss; m.ids.push(e.id); }); });
+  return HSTECH[side].filter(([k])=>M[k]).map(([k, nm])=>Object.assign(M[k], {nm})); }
+function hsTechHTML(){ const L = hsList().slice().reverse(), side = hsTs==='t' ? 't' : 'l';
+  const nl = L.filter(e=>e.p && !e.p.nc && e.p.r==='l').length, nt = L.filter(e=>e.p && !e.p.nc && e.p.r==='t').length, R = hsTechRows(L, side);
+  const P = L.filter(e=>e.p && !e.p.nc && (side==='t') === (e.p.r==='t')), dl = P.length ? P.reduce((a, e)=>a + (side==='t' ? (e.p.me===3 ? -e.p.ll : 0) + e.p.gi - e.p.mi : e.p.ns - e.p.ddL), 0)/P.length : null;
+  let h = hsCrumb([['Hele spellen','hs'],[side==='t' ? 'Tegenspel' : 'Afspelen', side==='t' ? 'hsD' : 'hsA'],['Technieken','hsX']])
+    + '<div class="vgsw"><button data-hsts="l" aria-pressed="'+(side==='l')+'">Als leider · '+nl+'</button><button data-hsts="t" aria-pressed="'+(side==='t')+'">Tegenspel · '+nt+'</button></div>'
+    + '<div class="hsstrip"><span><b class="'+(dl==null ? '' : hsCls(dl))+'">'+hsF1(dl)+'</b> slag tegen open kaarten</span><span class="mut">goed = geen slag '+(side==='t' ? 'weggegeven' : 'verloren')+'</span></div>';
+  if(!R.length) return h+'<p class="ressum">Nog geen spellen '+(side==='t' ? 'in het tegenspel' : 'als leider')+' in deze periode.</p>';
+  const rows = R.map(m=>{ const d = m.d/m.n; return '<button class="hsrow hscv" data-hstk="'+m.k+'"><span class="d">'+m.nm+'</span><span class="c">'+m.n+'×</span><span class="m">'+Math.round(100*m.g/m.n)+'% goed</span><span class="v '+hsCls(d)+'">'+hsF1(d)+'</span><b>›</b></button>'; });
+  const worst = R.filter(m=>m.n>=3 && m.g<m.n).sort((a,b)=>a.g/a.n-b.g/b.n)[0];
+  return h + hsPaged(rows) + '<p class="ressum hscvnote">'+(worst ? 'Meeste winst te halen: <b>'+worst.nm.toLowerCase()+'</b>, '+worst.g+' van de '+worst.n+' keer goed. ' : '')+'De app herkent de techniek uit de gespeelde kaarten; dat is een benadering.</p>'; }
+function hsTechGames(){ const L = hsList().slice().reverse(), side = hsTs==='t' ? 't' : 'l', nm = (HSTECH[side].find(x=>x[0]===hsTk)||[,''])[1];
+  const G2 = L.filter(e=>e.p && !e.p.nc && (side==='t') === (e.p.r==='t') && (hsTechOf(e)||{})[hsTk]);
+  const rows = G2.map(e=>{ const ts = hsTechOf(e)[hsTk], er = (e.p.er||[]).filter(x=>ts.includes(x[0])), loss = er.reduce((a, x)=>a + (x[3]||0), 0) + (hsTk==='uitk' ? (e.p.ll||0) : 0);
+    return hsRow(e, 'slag '+ts.slice(0, 4).join(', ')+(ts.length>4 ? '…' : '')+(er.length ? ' · '+hsCard(er[0][2])+' i.p.v. '+hsCard(er[0][4]) : loss ? '' : ' · goed'), loss ? hsI(-loss) : '✓', loss ? 'neg' : 'pos'); });
+  return hsCrumb([['Hele spellen','hs'],['Technieken','hsX'],[nm,'hsXk']]) + (rows.length ? hsPaged(rows) : '<p class="ressum">Geen spellen in deze periode.</p>'); }
 function hsRender(){
   const b = $('resbody'); let h = '';
   if(resTab==='hs') h = hsDash();
@@ -16732,6 +16834,10 @@ function hsRender(){
   else if(resTab==='hsC') h = hsConvHTML();
   else if(resTab==='hsP') h = hsPvdHTML();
   else if(resTab==='hsCk') h = hsConvGames();
+  else if(resTab==='hsF') h = hsBidFase();
+  else if(resTab==='hsFk') h = hsBidFaseGames();
+  else if(resTab==='hsX') h = hsTechHTML();
+  else if(resTab==='hsXk') h = hsTechGames();
   else h = hsDetail(resTab);
   b.innerHTML = '<div class="hswrap">'+h+'</div>'; b.scrollTop = 0; }
 function hsDraw(){ const b = $('resbody'); hsK = null; hsRender(); let n = 0;
@@ -16755,7 +16861,12 @@ document.addEventListener('click', e=>{
   const pr = e.target.closest && e.target.closest('[data-hsper]'); if(pr){ e.stopImmediatePropagation(); hsPer = pr.dataset.hsper; hsPage = 0; renderResults(); return; }
 }, true);
 $('resbody').addEventListener('click', e=>{
-  const b = e.target.closest('[data-hs],[data-hsto],[data-hsg],[data-hspg],[data-hssub],[data-hsck]'); if(!b || !/^hs/.test(resTab)) return; e.stopImmediatePropagation();
+  const b = e.target.closest('[data-hs],[data-hsto],[data-hsg],[data-hspg],[data-hssub],[data-hsck],[data-hsfs],[data-hsfk],[data-hsts],[data-hstk]'); if(!b || !/^hs/.test(resTab)) return; e.stopImmediatePropagation();
+  if(b.dataset.hsfs){ hsFs = b.dataset.hsfs; hsPage = 0; renderResults(); return; }
+  if(b.dataset.hsfk){ hsFk = b.dataset.hsfk; hsPage = 0; resTab = 'hsFk'; renderResults(); return; }
+  if(b.dataset.hsts){ hsTs = b.dataset.hsts; hsPage = 0; renderResults(); return; }
+  if(b.dataset.hstk){ hsTk = b.dataset.hstk; hsPage = 0; resTab = 'hsXk'; renderResults(); return; }
+  if(b.dataset.hs==='hsX' && b.dataset.side){ hsTs = b.dataset.side; }
   if(b.dataset.hsck){ hsCk = b.dataset.hsck; hsPage = 0; resTab = 'hsCk'; renderResults(); return; }
   if(b.dataset.hs){ resTab = b.dataset.hs; hsPage = 0; renderResults(); return; }
   if(b.dataset.hsg){ hsFrom = resTab==='hsG' ? hsFrom : resTab; hsG = b.dataset.hsg; resTab = 'hsG'; renderResults(); return; }
@@ -17425,9 +17536,40 @@ function gScoreTxt(){
 function gEndHTML(head, full){
   const sc = v => bridgeScore(gLevel(G), G.trump, G.dbl||0, v, G.ns), def = G.role==='tegen' ? -1 : 1;
   $('gresult').innerHTML = '<span class="ghead">'+head+' · score <b>'+scoreTxt(def*sc(G.dvul===undefined ? false : G.dvul))+'</b><span id="gimp"></span></span><span id="gshort"></span>'
-    + '<details class="gmore"><summary>Meer uitleg</summary><div id="gmore">'+full+'</div></details>';
-  gImpShow();
+    + '<div id="gmore" hidden>'+full+'</div><div class="vgsw gchips" role="tablist"></div><div class="gchipbox" id="gchipbox"></div>';
+  gChip = innerHeight<700 ? null : 'uitleg'; gChipsDraw(); gImpShow();
+  { const m = $('gmore'); if(m && window.MutationObserver) new MutationObserver(()=>gChipsDraw()).observe(m, {childList:true, subtree:true}); }
 }
+// v539 (tip): de uitleg na het spel als blokjes: tik er één aan en je ziet alleen dat stukje
+let gChip = 'uitleg';
+function gChipsDraw(){ try{
+  const bar = document.querySelector('#gresult .gchips'), box = $('gchipbox'), m = $('gmore'); if(!bar || !box || !m || !G) return;
+  const def = G.role==='tegen', diff = G.ns - G.need;
+  const dd = [...m.querySelectorAll('.gdd:not(.gpar)')].map(x=>x.innerHTML.replace(/^<br>/, '')).join(' ');
+  const par = m.querySelector('.gpar'), parH = par ? (par.querySelector('p') || par).innerHTML.replace(/^<br>/, '') : '';
+  const sig = G.start ? glSig(G.start) : null, e = sig ? gl().slice().reverse().find(x=>x.p && x.H && glSig(glHDec(x.H))===sig) : null;
+  const err = e && e.p && e.p.er && e.p.er[0], B = typeof BIDS!=='undefined' ? BIDS : null;
+  const C = [
+    ['uitleg', def ? 'Hoe ging het?' : diff<0 ? 'Waarom down?' : 'Hoe ging het?'],
+    ['dd', 'Wat zat erin?'],
+    ['par', 'Par'],
+    ['los', def ? 'Jullie slagen' : G.trump===4 ? 'Vaste slagen' : 'Je verliezers'],
+    ['bied', 'Je bieding'],
+    ['score', 'Score']];
+  const txt = {
+    uitleg: (m.innerHTML.split('<span class="gdd')[0].split(/ Score: /)[0]).replace(err ? ' Onderweg was er geen moment waarop de app een duidelijk betere kaart zag.' : '\u0000', '')+(err ? ' De eerste kaart die een slag kostte: '+hsErrTxt(e)+'.' : e && e.p && !e.p.nc ? ' Je speelde zonder slagverlies tegen open kaarten.' : ''),
+    dd: dd || 'De berekening met open kaarten loopt nog…',
+    par: parH || 'Het par wordt nog berekend…',
+    los: def ? 'Jullie haalden '+G.ew+' slag'+(G.ew===1 ? '' : 'en')+'; om hem down te spelen waren er '+(14-G.need)+' nodig.' : G.trump===4 ? 'Je begon met '+G.top+' vaste slagen; je had er '+G.need+' nodig.' : 'Je begon met '+G.los+' verliezer'+(G.los===1 ? '' : 's')+' in je hand. In '+gLevel(G)+(G.trump===4 ? 'SA' : SYM[SUITS[G.trump]])+' mag je er '+(13-G.need)+' hebben.',
+    bied: B && B.done && B.calls && B.calls.length ? 'Het contract kwam uit jullie bieding'+(B.tipN ? '; je kreeg '+B.tipN+' tip'+(B.tipN===1 ? '' : 's')+' bij je biedingen.' : ', helemaal volgens je systeemkaart.')+(e && e.b && e.b.par ? ' Par was '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' door de tegenpartij' : '')+'.' : '') : 'Er was geen bieding: het contract werd voor je gekozen.',
+    score: gScoreTxt().trim()+(($('gimp')||{}).textContent ? ' '+$('gimp').innerHTML.replace(/^ · /, '') : '')
+  };
+  if(gChip && !C.some(c=>c[0]===gChip)) gChip = 'uitleg';
+  bar.innerHTML = C.map(c=>'<button role="tab" data-gchip="'+c[0]+'" aria-pressed="'+(c[0]===gChip)+'">'+c[1]+'</button>').join('');
+  const was = box.hidden; box.hidden = !gChip; box.innerHTML = gChip ? '<p>'+txt[gChip]+'</p>' : '';
+  if(was!==box.hidden && $('gdeal') && !$('gdeal').hidden) setTimeout(dealRender, 30);
+}catch(err){} }
+document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-gchip]'); if(!b) return; gChip = gChip===b.dataset.gchip && innerHeight<700 ? null : b.dataset.gchip; gChipsDraw(); if($('gdeal') && !$('gdeal').hidden) setTimeout(dealRender, 30); });
 // v516 (vraag van Bas): naast de score ook de IMPen, tegen het par van het spel (of tegen DDS in hetzelfde contract)
 function gImpShow(){ try{
   const el = $('gimp'); if(!el || !G || !G.start) return;
