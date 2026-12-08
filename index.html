@@ -14339,6 +14339,60 @@ function brConv2(h, all, bids, calls, dealer){
       const b = ['2N','3N','3'+M,'4'+M].includes(r2) ? jOpen3(h, M, r2) : jOpen3b(h, M, r2, r2==='3H' && M==='S' ? '55' : null);
       if(b) return {bid:b, why:'na partners Jacoby-transfer: '+(b==='pas' ? 'minimum of geen fit' : b[1]===M ? 'fit met partners hoge kleur' : 'zonder fit')}; }
   }
+  // --- Reverse (zoals de oefening): openaar 16+ biedt zijn hogere vierkaart op 2-niveau; antwoorder daarna zwak terug of manche ---
+  if(!(on('twalsh') && /^[02]:1C [13]:pas [02]:1[DH] /.test(key+' '))){
+    const RO = 'CDHS';
+    if((m = /^0:1([CDH]) 1:pas 2:1([DHS]) 3:pas$/.exec(key))){
+      const X = m[1], Y = m[2], xi = SI[X], yi = SI[Y];
+      const T = [...RO].reverse().find(c=>RO.indexOf(c)>RO.indexOf(X) && RO.indexOf(c)<RO.indexOf(Y) && L[SI[c]]>=4 && L[SI[c]]<L[xi]);
+      if(T && L[yi]<=2 && L[xi]<=6 && !(T!=='H' && Y==='S' && L[1]>=4)){
+        if(p>=16 && p<=19) return {bid:'2'+T, why:'reverse: 16+ punten, '+SNAME[X]+' langer dan '+SNAME[T]+'; forcing'};
+        if(p<=15 && L[xi]===6) return {bid:'2'+X, why:'te zwak voor een reverse (16+): herhaal je zeskaart'};
+        if(p<=15 && L[xi]===5 && Math.min(...L)===2) return {bid:'1N', why:'te zwak voor een reverse (16+): met 5-4-2-2 herbied je 1SA'};
+      }
+      const lo = [...RO].reverse().find(c=>RO.indexOf(c)<RO.indexOf(X) && L[SI[c]]===4);
+      if(!T && lo && L[xi]===5 && L[yi]<=2 && p>=12 && p<=18 && !(Y==='H' && L[0]>=4)) return {bid:'2'+lo, why:'tweede kleur lager dan je eerste: geen reverse, een gewone opening is genoeg'};
+    }
+    if((m = /^2:1([CDH]) 3:pas 0:1([DHS]) 1:pas 2:2([DH]) 3:pas$/.exec(key)) && RO.indexOf(m[3])>RO.indexOf(m[1]) && RO.indexOf(m[3])<RO.indexOf(m[2])){
+      const X = m[1], Y = m[2], T = m[3], F = [...RO].find(c=>![X,Y,T].includes(c)), xi = SI[X], yi = SI[Y], ti = SI[T], st = stopIn(h, SI[F]);
+      if(L[ti]>=4 && T==='H' && p>=9 && p<=12) return {bid:'4H', why:'na de reverse: vier harten mee en samen manchekracht'};
+      if(L[ti]<4){
+        if(p>=9 && p<=12 && st && L[yi]===4 && L[xi]<=3) return {bid:'3N', why:'na de reverse: 9–12 punten en een dekking in de vierde kleur'};
+        if(p<=8){
+          if(L[yi]>=5) return {bid:'2'+Y, why:'na de reverse: minimum met een vijfkaart, herhaal je kleur (zwak)'};
+          if(st && L[xi]<=2) return {bid:'2N', why:'na de reverse: minimum met een dekking in de vierde kleur'};
+          if(L[xi]>=3) return {bid:'3'+X, why:'na de reverse: minimum, terug naar partners eerste kleur (geen uitnodiging)'};
+        }
+      }
+    }
+  }
+  // --- Informatiedoublet (zoals de oefening): na 1x – pas – 1y de twee ongeboden kleuren; antwoord op een doublet van een opening op 2-/3-niveau ---
+  if(on('doublet')){
+    if((m = /^1:1([CDHS]) 2:pas 3:1([CDHS])$/.exec(key)) && m[1]!==m[2]){
+      const oi = SI[m[1]], ri = SI[m[2]], un = [0,1,2,3].filter(i=>i!==oi && i!==ri);
+      if(Math.max(...L)<=5){
+        if(p>=12 && p<=16 && un.every(i=>L[i]>=4) && L[ri]<=2) return {bid:'X', why:'doublet: vraagt om de twee ongeboden kleuren'};
+        const f = un.filter(i=>i<=1 && L[i]===5);
+        if(p>=9 && p<=15 && f.length===1 && un.some(i=>L[i]<=3) && bidRank('1'+SUITS[f[0]])>bidRank('1'+m[2])) return {bid:'1'+SUITS[f[0]], why:'volgbod: maar één goede ongeboden kleur'};
+      }
+    }
+    if((m = /^1:([23])([CDHS]) 2:X 3:pas$/.exec(key))){
+      const lv = +m[1], os = m[2], oi = SI[os], open = m[1]+os, un = [0,1,2,3].filter(i=>i!==oi), um = [0,1].filter(i=>i!==oi);
+      const cheap = i => { for(let l=lv;l<=5;l++) if(bidRank(l+SUITS[i])>bidRank(open)) return l+SUITS[i]; };
+      if(p<=15 && L[oi]<=4 && Math.max(...L)<=6){
+        const LL = Math.max(...un.map(i=>L[i])), top = un.filter(i=>L[i]===LL), maj = top.filter(i=>i<=1);
+        const best = top.length===1 ? top[0] : (maj.length===1 ? maj[0] : top[0]);
+        const m4 = um.filter(i=>L[i]>=4).sort((a,b)=>L[b]-L[a]);
+        if(p>=10 && !m4.length && stopIn(h,oi) && Math.min(...L)>=2) return {bid:'3N', why:'antwoord op het doublet: geen hoge vierkaart, wel een stop in hun kleur'};
+        if(m4.length && !(m4.length===2 && L[m4[0]]===L[m4[1]])){
+          const M = SUITS[m4[0]], c = cheap(m4[0]);
+          if(lv===2 && p>=10 && p<=12 && c[0]==='2') return {bid:'3'+M, why:'antwoord op het doublet: 10–12 punten, sprong om uit te nodigen'};
+          if((lv===2 ? p>=13 : p>=10) || (p>=10 && c[0]==='3' && lv===2)) return {bid:'4'+M, why:'antwoord op het doublet: genoeg voor de manche'};
+        }
+        if(p<=8 && LL>=4) return {bid:cheap(best), why:'antwoord op het doublet: je langste kleur zo laag mogelijk'};
+      }
+    }
+  }
   // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
   if(on('jac2n') && (m = /^2:1([HS]) 3:pas$/.exec(key))){ const mi = SI[m[1]];
     if(L[mi]>=4 && L[mi]<=5 && p>=13 && p<=16 && Math.min(...L)>=2 && Math.max(...L)<=5) return {bid:'2N', why:'Jacoby 2SA: vier of meer troeven en manchekracht'}; }
