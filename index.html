@@ -2773,7 +2773,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
         <li>Variant vierkaart hoog: je opent je langste kleur, en zonder vijfkaart een vierkaart. Van twee vierkaarten de laagste; met drie vierkaarten de kleur onder de singleton, en harten bij een singleton klaveren. Die keuzeregels zijn de invulling van de app.</li>
         <li>15–17 punten, evenwichtig, geen vijfkaart hoog: 1SA. 20–22 punten, evenwichtig: 2SA.</li>
         <li>Wet van 20: met 10–11 punten tel je de kaarten in je twee langste kleuren erbij. Is de som 20 of meer, dan open je op 1-niveau; anders pas je.</li>
-        <li>Zwakke twee: 2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span> met een zeskaart en 6–10 punten, zonder vierkaart hoog ernaast. De wet van 20 gaat voor.</li>
+        <li>Zwakke twee: 2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span> met een zeskaart en 6–10 punten, zonder vierkaart hoog of twee azen ernaast. In de eerste en tweede hand twee van de vijf hoogste honneurs; kwetsbaar twee van de drie hoogste (of drie van de vijf) en de kracht in de kleur; in de derde hand vrijer. De wet van 20 gaat voor.</li>
         <li>Preëmptief: 3 in een kleur met een zevenkaart, 4 in een kleur met een achtkaart, met 5–9 punten.</li>
         <li>2<span class="C">♣︎</span>: sterk en kunstmatig, vanaf 23 punten (of 22 met een onevenwichtige hand). Partner mag niet passen.</li>
         <li>Varianten van 2<span class="D">♦︎</span>, in te stellen bij De 2<span class="D">♦︎</span>-opening: zwakke twee in ruiten; Multi (zwak in een hoge kleur), eventueel met een sterke hand van 20–21 punten en een lange lage kleur; mancheforcing vanaf 23 punten (Benjamin, met 2<span class="C">♣︎</span> als sterk voor één ronde); een sterk driekleurenspel vanaf 17 punten; of zwak met beide hoge kleuren (5–10 punten, minstens 5-4). De puntengrenzen zijn de invulling van de app.</li>
@@ -3228,13 +3228,17 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
       <p>In de app is manchekracht 5–10 punten na 2SA en 10–14 na 1SA; slempogingen komen niet voor. Na 1SA heeft Puppet vooral zin als jullie 1SA ook met een vijfkaart hoog openen. Na 2SA sluit Puppet de gewone Stayman-oefening "Na 2SA van partner" uit.</p>
       <h3>Zwakke twee</h3>
       <ul>
-        <li>Een zwakke twee belooft een zeskaart met een honneur en 6–10 punten. Je kiest of jullie hem alleen in harten en schoppen spelen, of ook in ruiten.</li>
+        <li>Een zwakke twee belooft een zeskaart met 6–10 punten, en de kracht zit in die kleur. Je kiest of jullie hem alleen in harten en schoppen spelen, of ook in ruiten.</li>
+        <li>De kleur in de eerste en tweede hand: minstens twee van de vijf hoogste honneurs (A, H, V, B, 10), zoals H10xxxx of VB9xxx. Partner moet erop kunnen bouwen en uitkomen.</li>
+        <li>Kwetsbaar strenger: twee van de drie hoogste honneurs (AHxxxx, HVxxxx, AVxxxx) of drie van de hoogste vijf (HB10xxx), en meer punten in de kleur dan ernaast. Een gedoubleerde downslag kost kwetsbaar al snel 500 of 800.</li>
+        <li>In de derde hand mag het vrijer: één honneur is genoeg, kwetsbaar twee van de vijf hoogste. Je wilt vooral de vierde hand storen en partner een uitkomst geven.</li>
+        <li>Geen zwakke twee met twee azen ernaast: dan heb je te veel verdediging.</li>
         <li>In klaveren bestaat hij niet: 2<span class="C">♣︎</span> is de sterke opening.</li>
         <li>Met een vijfkaart of met minder dan 6 punten pas je. Met een zevenkaart open je op 3-niveau.</li>
         <li>Met een vierkaart in de andere hoge kleur open je geen zwakke twee.</li>
         <li>Tegenover een zwakke twee in ruiten zijn de antwoorden pas, 3<span class="D">♦︎</span> met drie kaarten mee, en 2SA met 15–17 punten.</li>
       </ul>
-      <p>Deze twee afspraken sluiten elkaar uit, en ook Muiderberg en Multi 2<span class="D">♦︎</span>. De puntengrenzen en de regel over de vierkaart hoog zijn de invulling van de app.</p>
+      <p>Deze twee afspraken sluiten elkaar uit, en ook Muiderberg en Multi 2<span class="D">♦︎</span>. De puntengrenzen, de eisen aan de kleur en de regels over de vierkaart hoog en de twee azen zijn de invulling van de app.</p>
       <h3>Antwoorden op de zwakke twee</h3>
       <ul>
         <li>Partner heeft een zeskaart en 6–10 punten. Tel jullie troeven en je punten.</li>
@@ -4449,10 +4453,30 @@ let MULTI = false, NT5 = false;
 let KW = null;
 const goodSuit = (h, i) => h.suits[i].filter(r=>r>=12).length>=2 || h.suits[i].filter(r=>r>=10).length>=3;      // twee van de drie hoogste honneurs, of drie van de hoogste vijf
 const PRE_K = ['zwak2','multi','2Czr','3','4','5'];
+// v536: eisen aan de kleur van een zwakke twee, naar de richtlijn van Bas (8 dec 2026).
+// we = jullie kwetsbaar; pos = 1 t/m 4 (eerste tot vierde hand). Geeft {ok:true} of {no:'reden'}.
+function w2Eis(h, i, we, pos){
+  const cs = h.suits[i], top3 = cs.filter(r=>r>=12).length, top5 = cs.filter(r=>r>=10).length;
+  const inK = cs.reduce((a, r)=>a + (r>10 ? r-10 : 0), 0), buiten = h.hcp - inK;
+  const azen = [0,1,2,3].filter(j=>j!==i && h.suits[j].includes(14)).length;
+  if(azen>=2) return {no:'met twee azen ernaast heb je te veel verdediging voor een zwakke twee: partner rekent daar niet op'};
+  if(pos===3){      // derde hand: vrijer, om de vierde hand te storen en een uitkomst aan te geven
+    if(we && top5<2) return {no:'ook in de derde hand wil je kwetsbaar twee van de vijf hoogste honneurs (A, H, V, B, 10) in je kleur'};
+    return {ok:true};
+  }
+  if(we){
+    if(top3<2 && top5<3) return {no:'kwetsbaar hoort je kleur twee van de drie hoogste honneurs te hebben, of drie van de hoogste vijf'};
+    if(buiten>inK) return {no:'kwetsbaar hoort de kracht in je kleur te zitten, en jij hebt meer punten ernaast ('+buiten+') dan erin ('+inK+')'};
+    return {ok:true};
+  }
+  if(top5<2) return {no:'in de '+(pos===2 ? 'tweede' : pos===4 ? 'vierde' : 'eerste')+' hand hoort je kleur twee van de vijf hoogste honneurs (A, H, V, B, 10) te hebben'};
+  return {ok:true};
+}
 const vulTxt = v => '<b class="vul'+(v.we ? ' k' : '')+'">'+(v.we && v.they ? 'Allen kwetsbaar.' : v.we ? 'Jullie kwetsbaar, zij niet.' : v.they ? 'Zij kwetsbaar, jullie niet.' : 'Niemand kwetsbaar.')+'</b>';
 function openKind(h){
   const r = openKind0(h);
-  if(r && KW===true && PRE_K.includes(r.kind) && !goodSuit(h, r.li)) return Object.assign(r, {was:r.bid, bid:'pas', kind:'paskw'});      // kwetsbaar: alleen met een goede kleur
+  if(r && ['zwak2','multi','2Czr'].includes(r.kind)){ const e = w2Eis(h, r.li, KW===true, 1); if(!e.ok) return Object.assign(r, {was:r.bid, bid:'pas', kind:'paskw', no:e.no}); }      // v536: eisen aan de zwakke twee
+  else if(r && KW===true && PRE_K.includes(r.kind) && !goodSuit(h, r.li)) return Object.assign(r, {was:r.bid, bid:'pas', kind:'paskw'});      // kwetsbaar: alleen met een goede kleur
   return r;
 }     // instellingen: 2 ruiten als Multi, en 1SA openen met een vijfkaart hoog
 function openKind0(h){
@@ -4605,6 +4629,9 @@ function newOQ4(which){
 function explainO(q){
   const t = explainO0(q), v = q.vul, o = q.d;
   if(!v || !o || !PRE_K.includes(o.kind)) return t;
+  if(['zwak2','multi','2Czr'].includes(o.kind)) return t+' '+(v.we ? 'Jullie zijn kwetsbaar: down gaan is dan duur. Je kleur heeft twee van de drie hoogste honneurs (of drie van de hoogste vijf) en de kracht zit in je kleur, niet ernaast. Dat is genoeg.'
+    : w2Eis(q.me, o.li, true, 1).ok ? 'Jullie zijn niet kwetsbaar. Met deze goede kleur zou je dit ook kwetsbaar openen.'
+    : 'Jullie zijn niet kwetsbaar: dan mag het met deze kleur. Kwetsbaar zou je passen: '+w2Eis(q.me, o.li, true, 1).no+'.');
   return t+' '+(v.we ? 'Jullie zijn kwetsbaar: down gaan is dan duur, dus je hebt een goede kleur nodig (twee van de drie hoogste honneurs, of drie van de hoogste vijf). Die heb je.'
     : goodSuit(q.me, o.li) ? 'Jullie zijn niet kwetsbaar. Met deze goede kleur zou je dit ook kwetsbaar openen.'
     : 'Jullie zijn niet kwetsbaar: dan mag het ook met een mindere kleur. Kwetsbaar zou je met deze kleur passen.');
@@ -4671,8 +4698,9 @@ function explainO0(q){
     case '1N5422': return 'Je hebt '+punten+' en een 5-4-2-2-verdeling. Jullie spreken af dat je die hand ook 1SA opent: zo vertel je je kracht in één bod, en na een opening in je vijfkaart heb je vaak een lastig vervolg.';
     case '1Nsingle': { const si = me.len.indexOf(1); return 'Je hebt '+punten+' en een singleton plaatje in '+SNAME[SUITS[si]]+'. Jullie spreken af dat je daarmee toch 1SA opent: de honneur is een halve stop, en na een opening in een kleur heb je vaak geen goed vervolg.'; }
     case '1N5': return 'Je hebt '+punten+' en een evenwichtige hand met een vijfkaart '+suit+'. Jullie openen dan 1SA, ook met een vijfkaart hoog: 1SA.';
-    case 'zwak2': return 'Je hebt een zeskaart '+suit+' en '+punten+': te weinig voor '+B('1'+SUITS[o.li])+', maar goed voor een zwakke twee. '+B(o.bid)+' belooft een zeskaart met 6–10 punten en maakt het de tegenpartij lastig.';
-    case 'paskw': return 'Je hebt een '+NK[me.len[o.li]]+' '+suit+' en '+punten+'. Niet kwetsbaar zou je '+B(o.was)+' openen. Maar jullie zijn kwetsbaar en je kleur is niet goed genoeg: je mist twee van de drie hoogste honneurs (of drie van de hoogste vijf). Elke downslag kost kwetsbaar 100 punten, en gedoubleerd veel meer. Pas.';
+    case 'zwak2': return 'Je hebt een zeskaart '+suit+' en '+punten+': te weinig voor '+B('1'+SUITS[o.li])+', maar goed voor een zwakke twee. '+B(o.bid)+' belooft een zeskaart met 6–10 punten en twee van de vijf hoogste honneurs, en maakt het de tegenpartij lastig.';
+    case 'paskw': if(o.no) return 'Je hebt een '+NK[me.len[o.li]]+' '+suit+' en '+punten+'. Toch open je geen '+B(o.was)+': '+o.no+'. Als gever moet je zwakke twee partner precies vertellen wat je hebt. Pas.';
+      return 'Je hebt een '+NK[me.len[o.li]]+' '+suit+' en '+punten+'. Niet kwetsbaar zou je '+B(o.was)+' openen. Maar jullie zijn kwetsbaar en je kleur is niet goed genoeg: je mist twee van de drie hoogste honneurs (of drie van de hoogste vijf). Elke downslag kost kwetsbaar 100 punten, en gedoubleerd veel meer. Pas.';
     case '3': return 'Je hebt een zevenkaart '+suit+' en '+punten+'. Open preëmptief op 3-niveau: '+B(o.bid)+'. Je neemt de tegenpartij veel biedruimte af.';
     case '4': return 'Je hebt een achtkaart '+suit+' en '+punten+'. Met een achtkaart open je preëmptief op 4-niveau: '+B(o.bid)+'.';
     case '5': return 'Je hebt een achtkaart '+suit+' en '+punten+'. Jullie openen preëmptief op 5-niveau met een achtkaart in een lage kleur: '+B(o.bid)+'. De tegenpartij moet dan op 5-niveau beginnen.';
@@ -7314,6 +7342,7 @@ function z2Kind(h, pool){
     if(su==='C') return (p>=6 && !sideMajor) ? {bid:'pas', kind:'klaveren', li} : null;
     if(!pool.includes(su)) return (p>=6 && !sideMajor) ? {bid:'pas', kind:'ruiten', li} : null;
     if(sideMajor) return (p>=6 && li<=1) ? {bid:'pas', kind:'vierhoog', li} : null;
+    if(p>=6 && p<=10 && [0,1,2,3].filter(j=>j!==li && h.suits[j].includes(14)).length>=2) return {bid:'pas', kind:'azen', li};      // v536
     if(p>=6) return {bid:'2'+su, kind:'open', li};
     return p>=3 ? {bid:'pas', kind:'tezwak', li} : null;
   }
@@ -7326,25 +7355,31 @@ function newZ2Q(stepKey, all){
   const wat = all ? 'in ruiten, harten en schoppen' : 'alleen in harten en schoppen';
   const step = [1,2,3,4].includes(+stepKey) ? +stepKey : 1+rnd(4);
   if(step===4) return newOGV(key, 4);
-  const isWeak2 = (h, M) => { const r = z2Kind(h, pool); return !!r && r.kind==='open' && r.bid==='2'+M; };
+  const isWeak2 = (h, M) => { const r = z2Kind(h, pool); return !!r && r.kind==='open' && r.bid==='2'+M && w2Eis(h, r.li, false, 1).ok; };
   for(;;){
     if(step===1){
-      const kinds = ['open','open','open','open','kwets','kwets','tezwak','klaveren','vijf','zeven','vierhoog'].concat(all ? [] : ['ruiten','ruiten']);
-      const want0 = kinds[rnd(kinds.length)], want = want0==='kwets' ? 'open' : want0, wsu = pool[rnd(pool.length)];
-      const kw = want0==='kwets' ? true : rnd(2)===0, vul = {we:kw, they:rnd(2)===0};
-      const me = drawHand(fullDeck(), h=>{ const r = z2Kind(h, pool); if(!(r && r.kind===want && (want!=='open' || r.bid==='2'+wsu))) return null; if(want0==='kwets') return goodSuit(h, r.li) ? null : r; if((want==='open' || want==='zeven') && kw && !goodSuit(h, r.li)) return null; return r; }, 200000);
+      const kinds = ['open','open','open','open','kwets','kwets','matig','tezwak','klaveren','vijf','zeven','vierhoog','azen'].concat(all ? [] : ['ruiten','ruiten']);
+      const want0 = kinds[rnd(kinds.length)], want = (want0==='kwets' || want0==='matig') ? 'open' : want0, wsu = pool[rnd(pool.length)];
+      const kw = want0==='kwets' ? true : want0==='matig' ? false : rnd(2)===0, vul = {we:kw, they:rnd(2)===0};
+      const me = drawHand(fullDeck(), h=>{ const r = z2Kind(h, pool); if(!(r && r.kind===want && (want!=='open' || r.bid==='2'+wsu))) return null;
+        if(want0==='kwets') return (w2Eis(h, r.li, false, 1).ok && !w2Eis(h, r.li, true, 1).ok) ? r : null;      // v536: niet kwetsbaar wel, kwetsbaar niet
+        if(want0==='matig') return w2Eis(h, r.li, false, 1).ok ? null : r;      // ook niet kwetsbaar te matig
+        if(want==='open') return w2Eis(h, r.li, kw, 1).ok ? r : null;
+        if(want==='zeven' && kw && !goodSuit(h, r.li)) return null; return r; }, 200000);
       if(!me) continue;
       const r = me.r, p = me.h.hcp, su = SUITS[r.li], sn = SNAME[su];
       let why;
-      if(want0==='kwets') why = 'Je hebt een zeskaart '+sn+' en '+pts(p)+'. Niet kwetsbaar zou je '+B(r.bid)+' openen. Maar jullie zijn kwetsbaar en je kleur is niet goed genoeg: je mist twee van de drie hoogste honneurs (of drie van de hoogste vijf). Elke downslag kost kwetsbaar 100 punten, en gedoubleerd veel meer. Pas.';
-      else if(want==='open') why = 'Je hebt een zeskaart '+sn+' met een honneur en '+pts(p)+': te weinig voor een opening op 1-niveau, maar precies goed voor een zwakke twee. '+B(r.bid)+' belooft een zeskaart met 6–10 punten en neemt de tegenpartij ruimte af. '+(kw ? 'Jullie zijn kwetsbaar: dan heb je een goede kleur nodig (twee van de drie hoogste honneurs, of drie van de hoogste vijf). Die heb je.' : goodSuit(me.h, r.li) ? 'Met deze goede kleur zou je dit ook kwetsbaar openen.' : 'Jullie zijn niet kwetsbaar: dan mag het met deze kleur. Kwetsbaar zou je passen.');
+      if(want0==='kwets') why = 'Je hebt een zeskaart '+sn+' en '+pts(p)+'. Niet kwetsbaar zou je '+B(r.bid)+' openen. Maar jullie zijn kwetsbaar: '+w2Eis(me.h, r.li, true, 1).no+'. Elke downslag kost kwetsbaar 100 punten, en gedoubleerd veel meer. Pas.';
+      else if(want0==='matig') why = 'Je hebt een zeskaart '+sn+' en '+pts(p)+', maar je kleur is te mager voor een zwakke twee: als gever '+w2Eis(me.h, r.li, false, 1).no.replace(/^in de eerste hand /, '')+'. Partner moet op je kleur kunnen bouwen en uitkomen. Pas. In de derde hand mag het wel.';
+      else if(want==='azen') why = 'Je hebt een zeskaart '+sn+' en '+pts(p)+', maar ook twee azen ernaast. Dan heb je te veel verdediging voor een zwakke twee: partner rekent daar niet op, en misschien spelen jullie hun contract down of hebben jullie zelf een manche. Pas.';
+      else if(want==='open') why = 'Je hebt een zeskaart '+sn+' met een honneur en '+pts(p)+': te weinig voor een opening op 1-niveau, maar precies goed voor een zwakke twee. '+B(r.bid)+' belooft een zeskaart met 6–10 punten en neemt de tegenpartij ruimte af. '+(kw ? 'Jullie zijn kwetsbaar: dan heb je een goede kleur nodig (twee van de drie hoogste honneurs, of drie van de hoogste vijf) en zit de kracht in je kleur, niet ernaast. Dat heb je.' : w2Eis(me.h, r.li, true, 1).ok ? 'Met deze goede kleur zou je dit ook kwetsbaar openen.' : 'Jullie zijn niet kwetsbaar: dan mag het met deze kleur. Kwetsbaar zou je passen: '+w2Eis(me.h, r.li, true, 1).no+'.');
       else if(want==='tezwak') why = 'Je hebt een zeskaart '+sn+', maar met '+pts(p)+' ben je te zwak: een zwakke twee belooft 6–10 punten. Pas.';
       else if(want==='klaveren') why = 'Je hebt een zeskaart klaveren en '+pts(p)+', maar een zwakke twee in klaveren bestaat niet: '+B('2C')+' is de sterke opening. Voor '+B('3C')+' heb je een zevenkaart nodig. Pas.';
       else if(want==='ruiten') why = 'Je hebt een zeskaart ruiten en '+pts(p)+'. Jullie spelen de zwakke twee alleen in harten en schoppen, dus '+B('2D')+' kan niet. Pas.';
       else if(want==='vijf') why = 'Je hebt '+pts(p)+' en een mooie vijfkaart '+sn+', maar een zwakke twee belooft een zeskaart. Partner rekent op zes troeven als hij verhoogt. Pas.';
       else if(want==='zeven') why = 'Je hebt een zevenkaart '+sn+' en '+pts(p)+'. Met een zevenkaart open je een niveau hoger dan de zwakke twee: '+B(r.bid)+'.';
       else why = 'Je hebt een zeskaart '+sn+' en '+pts(p)+', maar ook een vierkaart in de andere hoge kleur. Dan open je geen zwakke twee: partner kan niet meer zien dat jullie daar misschien een fit hebben. Pas.';
-      const q1 = mkQ(key, 1, {why, kind:'z-'+want0, prompt:'Jullie spelen de zwakke twee '+wat+'. Je bent gever. Wat open je?'}, me.h, null, want0==='kwets' ? 'pas' : r.bid, 'open', null, {start:3, calls:[]});
+      const q1 = mkQ(key, 1, {why, kind:'z-'+want0, prompt:'Jullie spelen de zwakke twee '+wat+'. Je bent gever. Wat open je?'}, me.h, null, (want0==='kwets' || want0==='matig') ? 'pas' : r.bid, 'open', null, {start:3, calls:[]});
       q1.vul = vul;
       return q1;
     }
@@ -13690,7 +13725,7 @@ const BR = {
 };
 // Het laagste bod in een kleur boven het huidige bod
 function brCheapest(den, last){ for(let l=1;l<=7;l++){ const b = l+den; if(bidRank(b)>bidRank(last||'pas')) return b; } return null; }
-function brOpen(h, third){
+function brOpen(h, third, pos){
   const p = h.hcp, L = h.len, bal = BR.bal(h), five = L[0]>=5 || L[1]>=5;
   if(D2==='flan' && L[0]===4 && L[1]===5 && p>=11 && p<=15) return {bid:'2D', why:'Flannery: vier schoppen, vijf harten, 11–15'};
   if(nt1sKind(h)) return {bid:'1N', why:'15–17 punten; jullie openen 1SA ook met deze verdeling'};
@@ -13715,7 +13750,10 @@ function brOpen(h, third){
     const w2 = [BR.weak2(), BR.weak2(), onCardK('zwak2a') && !MULTI], s6 = [0,1,2].find(i=>L[i]===6);
     if(s6!==undefined && w2[s6]){
       if([0,1].some(j=>j!==s6 && L[j]>=4)) return {bid:'pas', why:'een zwakke twee open je niet met een vierkaart hoog ernaast'};
-      return {bid:'2'+SUITS[s6], why:'zwakke twee: zes '+SNAME[SUITS[s6]]+', 6–10 punten'}; }
+      if(!h.suits[s6].some(r=>r>=12)) return {bid:'pas', why:'een zwakke twee belooft een honneur (aas, heer of vrouw) in je kleur'};
+      const e = w2Eis(h, s6, !!(BRV && BRV.we), pos||1);      // v536: eisen per kwetsbaarheid en positie
+      if(!e.ok) return {bid:'pas', why:'geen zwakke twee: '+e.no};
+      return {bid:'2'+SUITS[s6], why:'zwakke twee: zes '+SNAME[SUITS[s6]]+', 6–10 punten'+(pos===3 ? '' : BRV && BRV.we ? ', kwetsbaar met een goede kleur' : ', twee van de vijf hoogste honneurs')}; }
     if(s6===2 && !L.some(n=>n>=7)) return {bid:'pas', why:'een zwakke 2♦ staat niet op jullie systeemkaart'};
     const s7 = L.findIndex(n=>n>=7); if(s7>=0){ if(L[s7]>=8 && s7>=2 && state.pre5) return {bid:'5'+SUITS[s7], why:'acht kaarten in een lage kleur: preëmptief op 5-niveau'}; if(L[s7]>=8) return {bid:'4'+SUITS[s7], why:'acht kaarten en weinig punten: preëmptief op 4-niveau'}; return {bid:'3'+SUITS[s7], why:'zeven kaarten en weinig punten: preëmptief'}; }
   }
@@ -14504,7 +14542,7 @@ function brBid(h, calls, dealer){
   const canX = lastAct && lastAct.b!=='X' && lastAct.b!=='XX' && (lastAct.seat===1 || lastAct.seat===3);
   const canXX = lastAct && lastAct.b==='X' && (lastAct.seat===1 || lastAct.seat===3);
   const legal = r => (r.bid==='pas' || (r.bid==='X' && canX) || (r.bid==='XX' && canXX) || (r.bid!=='X' && r.bid!=='XX' && (!last || bidRank(r.bid)>bidRank(last)))) ? r : {bid:'pas', why:r.why};
-  if(!bids.length) return brOpen(h, all.length===2);
+  if(!bids.length) return brOpen(h, all.length===2, all.length+1);
   { let cv = null; try{ cv = brConv(h, all, bids, calls, dealer); }catch(e){} if(cv) return legal(cv); }
   // azen vragen en beantwoorden
   if(S.length && S[S.length-1].b==='4N' && (!N.length || N[N.length-1].i<S[S.length-1].i)){
@@ -14998,8 +15036,8 @@ const INFO = {
   na2sa:{n:'Basis', g:'Veel', w:'Na een 2SA-opening werken Stayman ({3C}) en Jacoby ({3D} en {3H}) net als na 1SA, een niveau hoger.', v:'Het alternatief is Puppet Stayman na 2SA, dat ook een vijfkaart hoog bij de openaar vindt. Gewone Stayman is eenvoudiger. Je speelt één van de twee.'},
   puppet2:{n:'Gemiddeld', g:'Regelmatig', w:'In Nederland bekend als Niemeijer. Na 2SA vraagt {3C} of de openaar een vijfkaart harten of schoppen heeft. Zonder vijfkaart toont hij met {3D} dat hij wel een vierkaart hoog heeft.', v:'Een 2SA-opening bevat vaak een vijfkaart hoog, dus Puppet vindt fits die gewone Stayman mist. Het vervolg na {3D}, waarbij je de kleur biedt die je níet hebt, vraagt oefening. Onder wedstrijdspelers gangbaar.'},
   antw2:{n:'Basis', g:'Veel', w:'Wat je biedt op partners zwakke twee (pas, storend verhogen, 2SA vragen, de manche) en op de sterke {2C}.', v:'Dit zijn de gewone antwoorden. De variant zit in het 2SA-vraagbod: Ogust, of het tonen van een bijkleur. Die kies je bij de zwakke twee zelf.'},
-  zwak2h:{n:'Basis', g:'Veel', w:'{2H} en {2S} tonen een zeskaart met 6–10 punten. {2D} blijft vrij voor iets anders.', v:'De alternatieven zijn de zwakke twee ook in ruiten, of Muiderberg (een vijfkaart hoog met een lage kleur). Een zwakke twee komt minder vaak voor dan Muiderberg, maar is eenvoudiger en beschrijft je hand nauwkeuriger.'},
-  zwak2a:{n:'Basis', g:'Veel', w:'{2D}, {2H} en {2S} tonen alle drie een zeskaart met 6–10 punten.', v:'Je kunt vaker storend openen, maar je houdt alleen {2C} over voor sterke handen. Wie {2D} voor Multi of iets anders wil gebruiken, kiest de zwakke twee alleen in harten en schoppen.'},
+  zwak2h:{n:'Basis', g:'Veel', w:'{2H} en {2S} tonen een zeskaart met 6–10 punten en een redelijke kleur; kwetsbaar een goede kleur. {2D} blijft vrij voor iets anders.', v:'De alternatieven zijn de zwakke twee ook in ruiten, of Muiderberg (een vijfkaart hoog met een lage kleur). Een zwakke twee komt minder vaak voor dan Muiderberg, maar is eenvoudiger en beschrijft je hand nauwkeuriger.'},
+  zwak2a:{n:'Basis', g:'Veel', w:'{2D}, {2H} en {2S} tonen alle drie een zeskaart met 6–10 punten en een redelijke kleur; kwetsbaar een goede kleur.', v:'Je kunt vaker storend openen, maar je houdt alleen {2C} over voor sterke handen. Wie {2D} voor Multi of iets anders wil gebruiken, kiest de zwakke twee alleen in harten en schoppen.'},
   muiderberg:{n:'Gemiddeld', g:'Veel', w:'{2H} en {2S} tonen precies een vijfkaart in die kleur met een vierkaart of langer in een lage kleur, 6–10 punten.', v:'Komt vaker voor dan een zwakke twee, want je hebt maar een vijfkaart nodig. Typisch Nederlands en hier veel gespeeld, vaak samen met Multi {2D}. Het is minder veilig dan een zeskaart, en je moet het alerteren.'},
   multi:{n:'Gevorderd', g:'Regelmatig', w:'{2D} toont een zwakke twee in harten óf schoppen (zeskaart, 6–10 punten); partner weet nog niet welke. Dit is de variant zonder sterke hand, ook wel mini-Multi genoemd.', v:'Maakt {2H} en {2S} vrij voor Muiderberg of voor Acol-tweeën. De tegenpartij weet je kleur nog niet, maar je partner ook niet. Vraagt meer afspraken dan gewone zwakke tweeën.'},
   gambling:{n:'Gemiddeld', g:'Regelmatig', w:'Een opening van 3SA toont een dichte zevenkaart in klaveren of ruiten, zonder aas of heer ernaast.', v:'Zonder deze afspraak zou 3SA een zeer sterke evenwichtige hand zijn, maar die open je al met {2C}. Gambling komt zelden voor, maar het kost niets om af te spreken.'},
@@ -15363,7 +15401,7 @@ function cardSheetHTML0(flat){
   const w2 = '2SA vraagt: '+(state.w2==='ogust' ? 'Ogust' : state.w2==='kort' ? 'minimum, of korte kleur' : 'minimum, of bijkleur');
   const mj = on('acol2') ? ['Acol-twee: sterk, 6k+, forcing', '2SA: negatief (0–7)'] : on('muiderberg') ? [state.muidl==='55' ? 'Muiderberg: 5k + 5k laag, 6–10' : state.muidl==='54' ? 'Muiderberg: 5k + 4+ lage kleur, 6–10' : 'Muiderberg 6–10: 5-4, kwetsbaar 5-5', '2SA vraagt: '+(state.muid==='lengte' ? 'vier- of vijfkaart' : 'minimum of maximum')]
            : isMultiV(state.d2) ? ['Via Multi '+B('2D'), 'Na X: '+({sys:'alles blijft', pc:'pas = geen voork., XX sterk', xx:'XX = geen voork., pas = spelen'})[muxV()]]
-           : ['Zwakke twee: 6k, 6–10', 'Verhogen volgens de Wet<br>'+w2];
+           : ['Zwakke twee: 6k, 6–10<br>2 van AHVB10; kw. 2 van AHV', 'Verhogen volgens de Wet<br>'+w2];      // v536
   { const w3 = ({gelijk:'', vijf:'<br>3e hand: ook 5k', kleur:'<br>3e hand: ook mindere kleur', beide:'<br>3e hand: 5k of mindere kleur'})[w2posV()];
     if(w3 && !on('acol2') && !on('muiderberg')) mj[0] += w3; }
   const o3 = [[B('2C')+': '+c2, B('2D')+': afwachtend<br>Positief: 8+, '+(state.c2p==='any' ? '5k' : '5k met 2 van A/H/V')], ...(state.d2==='zwak' && d2==='Zwakke twee: 6k, 6–10' && /^Zwakke twee/.test(mj[0]) ? [[B('2D')+'/'+B('2H').slice(1)+'/'+B('2S').slice(1)+': '+mj[0], mj[1]]] : [[B('2D')+': '+d2, d2a], [B('2H')+'/'+B('2S').slice(1)+': '+mj[0], mj[1]]]),      // v520 (Bas): zwakke twee in alle drie de kleuren: één rij
