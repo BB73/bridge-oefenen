@@ -13732,6 +13732,7 @@ function brOpen(h, third, pos){
   const p = h.hcp, L = h.len, bal = BR.bal(h), five = L[0]>=5 || L[1]>=5;
   if(D2==='flan' && L[0]===4 && L[1]===5 && p>=11 && p<=15) return {bid:'2D', why:'Flannery: vier schoppen, vijf harten, 11–15'};
   if(nt1sKind(h)) return {bid:'1N', why:'15–17 punten; jullie openen 1SA ook met deze verdeling'};
+  if(onCardK('gambling')){ const gi = [2,3].find(i=>L[i]>=7 && [14,13,12].every(r=>h.suits[i].includes(r))); if(gi!==undefined && [0,1,2,3].every(i=>i===gi || (!h.suits[i].includes(14) && !h.suits[i].includes(13) && L[i]<=4))) return {bid:'3N', why:'Gambling 3SA: een dichte zevenkaart lage kleur en geen aas of heer ernaast'}; }      // v557 (kruistoets)
   if(pos===4 && p>=10 && p<=11 && Math.max(...L)<=6) return p+L[0]>=15 ? {bid:baseOne(h), why:'vierde hand: wet van 15 (punten plus schoppen is 15 of meer)'} : {bid:'pas', why:'vierde hand: wet van 15 niet gehaald, pas'};      // v548 (kruistoets)
   if(pos===3 && p>=10 && p<=11 && Math.max(...L)===5){ const g = [0,1].filter(i=>L[i]===5 && h.suits[i].filter(r=>r>=12).length>=2 && L[1-i]<=4); if(g.length===1) return {bid:'1'+SUITS[g[0]], why:'derde hand: licht openen met een goede vijfkaart hoog'}; }
   if(third && p>=6 && p<=9 && !onCardK('muiderberg') && (MULTI || BR.weak2())){      // v465: ruimere zwakke twee in de derde hand
@@ -14436,6 +14437,28 @@ function brConv2(h, all, bids, calls, dealer){
         return {bid:ms==='S' ? 'pas' : '3H', why:ms==='S' ? 'Multi: partner bood je kleur, pas' : 'Multi: corrigeer naar je kleur'};
       }
     }
+  }
+  // --- Gambling 3SA (zoals de oefening): pas of vluchten, en de openaar na 4♣ ---
+  if(on('gambling')){
+    if(key==='2:3N 3:pas'){
+      const cands = [2,3].filter(i=>![14,13,12].some(r=>h.suits[i].includes(r)));
+      const pm = cands.length===1 ? cands[0] : -1;
+      if(pm>=0 && [0,1,2,3].filter(i=>i!==pm).every(i=>stopIn(h,i))) return {bid:'pas', why:'Gambling 3SA: stops in alle andere kleuren, speel 3SA'};
+      if(p<=19) return {bid:'4C', why:'Gambling 3SA: niet overal een stop, vlucht met 4♣ (pas of verbeter)'};
+    }
+    if(key==='0:3N 1:pas 2:4C 3:pas') return {bid:L[3]>=7 ? 'pas' : '4D', why:L[3]>=7 ? 'Gambling: klaveren is je kleur, pas' : 'Gambling: verbeter naar je kleur'};
+  }
+  // --- Good-Bad 2SA (zoals de oefening): 2SA = zwak meedingen, 3 in je kleur = goed ---
+  if(on('goodbad')){
+    if((m = /^0:1([CD]) 1:pas 2:1([HS]) 3:2([CDHS])$/.exec(key)) && m[3]!==m[1] && m[3]!==m[2]){
+      const oi = SI[m[1]], ri = SI[m[2]], xi = SI[m[3]];
+      if(L[oi]===6 && L[ri]<=2 && L[xi]<=3){
+        if(p>=12 && p<=14) return {bid:'2N', why:'Good-Bad 2SA: zwakke hand die wil meedingen, partner moet 3♣ bieden'};
+        if(p>=15 && p<=17) return {bid:'3'+m[1], why:'Good-Bad: meteen 3 in je kleur is een goede hand, uitnodigend'};
+      }
+    }
+    if(/^2:1[CD] 3:pas 0:1[HS] 1:2[CDHS] 2:2N 3:pas$/.test(key)) return {bid:'3C', why:'Good-Bad 2SA: verplicht 3♣, partner past of biedt zijn kleur'};
+    if((m = /^0:1([CD]) 1:pas 2:1[HS] 3:2[CDHS] 0:2N 1:pas 2:3C 3:pas$/.exec(key))) return {bid:m[1]==='C' ? 'pas' : '3D', why:'Good-Bad: toon je kleur om te spelen'};
   }
   // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
   if(on('jac2n') && (m = /^2:1([HS]) 3:pas$/.exec(key))){ const mi = SI[m[1]];
