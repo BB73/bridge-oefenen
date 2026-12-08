@@ -70,3 +70,8 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8LqtrFhXbsF250kWz9 · v537 · geen "steun voor partners nieuwe kleur" als partner zijn kleur herhaalt; 3♥/4♥/pas goed
 -P8Ltph3dbezhkGb7QDr · v537 · par-contract en waarde bij de IMP-score
 -P8LoAMWZyP-dARrnmoJ · v537 · 4-4-4-1 met singleton in partners kleur herbiedt 1SA (was 2♣ "herhaal je vijfkaart")
+-P8KLGEDyT0d-JEJLtqT · v534 · "nog maar 4 harten": afgesloten 8 dec 2026
+-P8LpTBOWtvZiBCC6nFu · v539 · uitleg na het spel als blokjes
+-P8LsgHlSrghan0DSUMx · v539 · Bieden per biedfase/afwijkingen; afspeeltechnieken leider en tegenspel
+-P8MRc-z5lShOZlMXKbc · v539 · robot antwoordt op 5SA (heren); 4SA-slempoging en 5SA tellen als goed
+-P8MSv35qDbyrNVFEtoO · – · doublet op hun DONT hoeft niet gealerteerd (NBB-alerteerregeling)
