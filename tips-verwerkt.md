@@ -83,3 +83,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8Mi8RRvMKLShx8TCJS · v543 · blokje Je bieding noemt de gebruikte conventies (jullie / tegenpartij); links Per biedfase en Technieken op het overzicht
 -P8MjOzgYVEl-Uof0AOa · v543 · na partners heropening geen nieuwe kleur op 4-niveau; 3-niveau alleen met twee van A-H-V
 -P8MknlHbT6OCsGfa0bp · v543 · volgbod/heropening op 3-niveau over een zwakke twee: zeskaart, of vijfkaart met twee van A-H-V en 12+ (ook op de systeemkaart)
+-P8MlqSEqID3eVMT_qPE · v543 · auto-tip: geen 'voorspelen'-tip als jullie de kaart boven de honneur hebben (♣V naar ♣H)
