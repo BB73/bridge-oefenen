@@ -1692,6 +1692,7 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .hscard:hover{border-color:var(--felt)}
 .hscard h3,.hsrecent h3{margin:0 0 3px;font-size:.92rem;display:flex;align-items:baseline;gap:6px}
 .hscard h3 small,.hsrecent h3 small{font-weight:400;font-size:.74rem;color:var(--muted)}
+.gconv{margin:.3rem 0 0}@media (max-height:700px){.hslinks .hscvlink{margin-top:0;font-size:.78rem;line-height:1.1}}.hslinks{display:flex;justify-content:flex-end;gap:1.2em}.hslinks .hscvlink{margin:4px 0 0}.hscard h3 .hshl{margin:0 0 0 auto;font-size:.8rem}.hscard h3.hl .go{margin-left:6px}@media (max-width:420px){.hscard h3.hl small{display:none}}
 .hscard h3 .go{margin-left:auto;color:var(--felt);font-size:1.1rem;line-height:.8}
 .hsbig{display:flex;align-items:baseline;gap:9px;line-height:1.05}
 .hsbig span{font-size:1.45rem;font-weight:700}.hsbig .p{font-size:1.15rem}.hsbig small{font-size:.78rem;color:var(--muted)}
@@ -1774,7 +1775,7 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
   .hsdeal .hsh{grid-area:auto!important;justify-self:start!important;flex-direction:row;flex-wrap:wrap;gap:0 9px}
   .hsdeal .hsh em{width:5.6em} .hsmid{grid-area:auto;width:auto;aspect-ratio:auto;justify-self:start;background:none;color:var(--muted);padding:0;font-size:.7rem;order:-1}
 }
-@media (max-height:700px){ .hsbar{margin-top:0} .hskv{margin-top:1px} .hsbd{margin-top:3px;gap:4px} .hsbd > div{line-height:1.2} .hshalf{padding:2px 6px} .hscard{padding:5px 9px} .hsbig span{font-size:1.25rem} .hsbar{font-size:.76rem;margin-top:1px} .hsbd > div{font-size:.78rem;padding:2px 5px} .hswrap,.hsgrid{gap:5px} .hsnum{font-size:1.05rem} .hscard h3{font-size:.85rem;margin-bottom:1px} .resmode button{padding:.28rem .8rem;font-size:.85rem} }
+@media (max-height:700px){ .hsbar{margin-top:0} .hskv{margin-top:0} .hsbd{margin-top:3px;gap:4px} .hsbd > div{line-height:1.2} .hshalf{padding:2px 6px} .hscard{padding:5px 9px} .hsbig span{font-size:1.25rem} .hsbar{font-size:.76rem;margin-top:1px} .hsbd > div{font-size:.78rem;padding:2px 5px} .hswrap,.hsgrid{gap:5px} .hsnum{font-size:1.05rem} .hscard h3{font-size:.85rem;margin-bottom:1px} .resmode button{padding:.28rem .8rem;font-size:.85rem} }
 /* v372: Mijn voortgang */
 #results.vg{width:min(1120px, 96vw)!important;max-width:none!important}
 .pgk .l .sh{display:none} .pgd{border:0!important;margin:0!important;padding:0!important;background:none!important} .pgd > summary{cursor:pointer;font-weight:700;color:var(--felt,#2E6B4E);padding:6px 2px;font-size:.95rem}
@@ -14104,7 +14105,11 @@ function brOverOpen(h, open, bal2){
     if(p>=16 && BR.bal(h) && stops(h, open[1])>=1 && bidRank('3N')>bidRank(open)) return {bid:'3N', why:'evenwichtig, 16 of meer, met stop in hun kleur'};
     if(p>=13 && bidRank(open)<=bidRank(tdlV()) && (un.every(i=>h.len[i]>=3) && h.len[oi]<=2 || (h.len[0]>=4 && h.len[1]>=4 && oi>=2 && h.len[oi]<=3))) return {bid:'X', why:'informatiedoublet: 13 of meer, steun voor de andere kleuren'};
     const six = un.filter(i=>h.len[i]>=6 || (h.len[i]>=5 && +open[0]===2)).sort((a,b)=>h.len[b]-h.len[a])[0];
-    if(six!==undefined && p>=(+open[0]===2 ? 11 : 13)){ const bb = brCheapest(SUITS[six], open); if(+bb[0]<=4) return {bid:bb, why:'volgbod met een goede '+(h.len[six]>=6 ? 'zeskaart' : 'vijfkaart')}; }
+    if(six!==undefined && p>=(+open[0]===2 ? 11 : 13)){ const bb = brCheapest(SUITS[six], open), t3 = h.suits[six].filter(r=>r>=12).length;
+      // v543 (tip): op 3-niveau een zeskaart (11+) of een vijfkaart met twee van de drie hoogste honneurs (12+)
+      const ok3 = +bb[0]<=2 || h.len[six]>=6 || (t3>=2 && p>=12);
+      if(+bb[0]<=4 && ok3) return {bid:bb, why:'volgbod met een goede '+(h.len[six]>=6 ? 'zeskaart' : 'vijfkaart')+(+bb[0]>=3 && h.len[six]<6 ? ' (twee van de drie hoogste honneurs)' : '')};
+      if(!ok3 && p<17) return {bid:'pas', why:'een volgbod op '+bb[0]+'-niveau vraagt een zeskaart, of een vijfkaart met twee van de drie hoogste honneurs en 12 of meer; je '+SNAME[SUITS[six]]+' zijn daar niet goed genoeg voor'}; }
     if(p>=17 && bidRank(open)<=bidRank(tdlV())) return {bid:'X', why:'sterke hand: doublet'};
     return {bid:'pas', why:'geen geschikt bod'};
   }
@@ -14630,7 +14635,11 @@ function brBid(h, calls, dealer){
         }
         if(p>=9 && stops(h, os)>=1 && BR.bal(h)) return legal({bid: p>=13 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'});
         const nw = [0,1,2,3].find(i=>SUITS[i]!==os && i!==yi && h.len[i]>=5);
-        if(nw!==undefined && p>=10) return legal({bid: brCheapest(SUITS[nw], last), why:'eigen vijfkaart'});
+        if(nw!==undefined && p>=10){      // v543 (tip): een nieuwe kleur hoger dan het 2-niveau vraagt een goede kleur; op 4-niveau niet
+          const b = brCheapest(SUITS[nw], last), top3 = h.suits[nw].filter(r=>r>=12).length;
+          if(b && (+b[0]<=2 || (+b[0]===3 && top3>=2 && p>=11))) return legal({bid:b, why:'eigen vijfkaart'+(+b[0]===3 ? ' met twee van de drie hoogste honneurs' : '')});
+          if(b && +b[0]>=3) return {bid:'pas', why:'een nieuwe kleur op '+b[0]+'-niveau vraagt een goede kleur (twee van de drie hoogste honneurs)'+(+b[0]>=4 ? ' en meer kracht' : '')+'; je kleur is daar niet goed genoeg voor'};
+        }
         return {bid:'pas', why:'geen steun en niet genoeg'};
       }
       return legal(brPlace(h, calls, dealer, last));
@@ -15498,7 +15507,7 @@ function cardSheetHTML0(flat){
   let p3 = '<h4>Openingen en antwoorden</h4>'+tbl(o3)+'<h4>Na tussenbieden van de tegenpartij</h4>'+tbl(tus);
   // vlak 4 (rechtsonder): tegenbieden, slem, overig
   const vb = [];
-  if(on('volgbod')){ vb.push(['Zonder sprong', '5k+, 8–15 pnt (2-niveau: 11–15)']); vb.push(['Sprongbod', jovV()==='inter' ? 'Intermediate: goede 6k, 11–15' : jovV()==='sterk' ? 'Sterk: goede 6k, 16–18' : 'Zwak: 6k, 6–10']); vb.push(['1SA', '15–18, evenwichtig, met stop']); }
+  if(on('volgbod')){ vb.push(['Zonder sprong', '5k+, 8–15 pnt (2-niveau: 11–15; 3-niveau: 6k, of 5k met 2 van A-H-V en 12+)']); vb.push(['Sprongbod', jovV()==='inter' ? 'Intermediate: goede 6k, 11–15' : jovV()==='sterk' ? 'Sterk: goede 6k, 16–18' : 'Zwak: 6k, 6–10']); vb.push(['1SA', '15–18, evenwichtig, met stop']); }
   if(on('doublet')) vb.push(['Informatiedoublet', '12+, kort in hun kleur | t/m '+B(tdlV())]);
   if(on('doublet')) vb.push(['Doublet na 1x – pas – 1y', 'De twee ongeboden kleuren, 12+']);
   if(on('responsive')) vb.push(['Responsief doublet', 'Na partners doublet en hun steun: punten, geen duidelijke kleur']);
@@ -16566,7 +16575,7 @@ function hsWhen(t){ const d = new Date(t), now = new Date(), day = x => new Date
   return dd===0 ? 'vandaag '+hm : dd===1 ? 'gisteren '+hm : d.getDate()+' '+['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][d.getMonth()]; }
 function hsBar(lab, v, max){ const w = v==null ? 0 : Math.min(50, 50*Math.abs(v)/max);
   return '<div class="hsbar"><span>'+lab+'</span><span class="t"><i class="'+(v<0 ? 'neg' : 'pos')+'" style="'+(v<0 ? 'right:50%' : 'left:50%')+';width:'+w+'%"></i></span><b class="'+hsCls(v)+'">'+hsF1(v)+'</b></div>'; }
-const hsHead = (t, sub, go) => '<h3>'+t+(sub ? ' <small>'+sub+'</small>' : '')+(go ? '<b class="go">›</b>' : '')+'</h3>';
+const hsHead = (t, sub, go, lk) => '<h3'+(lk ? ' class="hl"' : '')+'>'+t+(sub ? ' <small>'+sub+'</small>' : '')+(lk || '')+(go ? '<b class="go">›</b>' : '')+'</h3>';      // v543: lk = link in de kop (Technieken)
 function hsCards(S){
   const max = Math.max(6, ...[S.rol.l, S.rol.t, S.cat.hoog, S.cat.laag, S.cat.sa].map(v=>Math.abs(v||0)));
   const tot = '<div class="hscard" data-hs="hsT" role="button" tabindex="0">'+hsHead('Totaalbeeld', S.per || 'per 24 spellen', 1)
@@ -16579,13 +16588,13 @@ function hsCards(S){
       // v526 (tip): regels in plaats van drie smalle vakjes, zodat de tekst niet meer over twee regels loopt
       + '<div class="hsrows"><div class="hskv"><span>Manche gemist / te hoog</span><span>'+x(b.gm, b.go)+'</span></div><div class="hskv"><span>Slem gemist / te hoog</span><span>'+x(b.sm, b.so)+'</span></div><div class="hskv"><span>Onnodig overboden kw / nkw</span><span>'+x(b.ok, b.on)+'</span></div>'
       + '<div class="hskv"><span>Constructief overboden</span><b class="'+(b.oc ? 'pos' : '')+'">'+b.oc+'×</b></div></div>'
-      + '<button class="hscvlink" data-hs="hsC">Per conventie ›</button>'
+      + '<div class="hslinks"><button class="hscvlink" data-hs="hsF">Per biedfase ›</button><button class="hscvlink" data-hs="hsC">Per conventie ›</button></div>'
       : '<p class="hsnone">Nog geen spellen die je zelf bood. Kies onder Spelen "Heel spel spelen" of "Hele spellen: alleen bieden".</p>')+'</div>';
   const a = S.a, half = (t, h) => '<div class="hshalf"><small>'+t+' · '+h.n+'</small><span class="hsnum '+hsCls(h.d)+'">'+hsF1(h.d)+'</span><div class="hskv"><span><span class="hslg">gehaald v. maakbaar</span><span class="hssm">gehaald</span></span><b>'+(h.mk ? h.made+'/'+h.mk : '–')+'</b></div></div>';
-  const afs = '<div class="hscard" data-hs="hsA" role="button" tabindex="0">'+hsHead('Afspelen', 'Δ slagen na de uitkomst', 1)
+  const afs = '<div class="hscard" data-hs="hsA" role="button" tabindex="0">'+hsHead('Afspelen', 'Δ slagen na de uitkomst', 1, a.n ? '<button class="hscvlink hshl" data-hs="hsX" data-side="l">Technieken ›</button>' : '')
     + (a.n ? '<div class="hstwo">'+half('Troefcontracten', a.tr)+half('SA-contracten', a.sa)+'</div>' : '<p class="hsnone">Nog geen spellen als leider.</p>')+'</div>';
   const d = S.d, u = d.u;
-  const teg = '<div class="hscard" data-hs="hsD" role="button" tabindex="0">'+hsHead('Uitkomen &amp; tegenspel', d.n+(d.n===1 ? ' spel' : ' spellen'), 1)
+  const teg = '<div class="hscard" data-hs="hsD" role="button" tabindex="0">'+hsHead('Uitkomen &amp; tegenspel', d.n+(d.n===1 ? ' spel' : ' spellen'), 1, d.n ? '<button class="hscvlink hshl" data-hs="hsX" data-side="t">Technieken ›</button>' : '')
     + (d.n ? '<div class="hstwo"><div class="hshalf"><small>Uitkomst (slag 1)</small><span class="hsnum '+hsCls(u.d)+'">'+hsF1(u.d)+'</span><div class="hskv"><span>kleur '+hsF1(u.kl)+' · SA '+hsF1(u.sa)+'</span></div><div class="hskv"><span>houdt par</span><b>'+(u.n ? u.hold+'/'+u.n : '–')+'</b></div></div>'
       + '<div class="hshalf"><small>Vervolg (slag 2–13)</small><span class="hsnum '+hsCls(d.v.net)+'">'+hsF1(d.v.net)+'</span><div class="hskv"><span>teruggewonnen</span><b class="pos">'+hsF1(d.v.gi)+'</b></div><div class="hskv"><span>weggelekt</span><b class="neg">'+hsF1(d.v.mi)+'</b></div></div></div>'
       : '<p class="hsnone">Nog geen spellen als tegenspeler.</p>')+'</div>';
@@ -16598,6 +16607,10 @@ const HSCV = [['Rubensohl',/rubensohl/i],['Lebensohl',/lebensohl/i],['Niemeijer/
   ['Negatief doublet',/negatie(f|ve) doublet/i],['Informatiedoublet',/informatiedoublet|partners doublet|op het doublet van partner/i],['Steundoublet',/steun-?(re)?doublet/i],['Responsief doublet',/responsief/i],
   ['Lightner',/lightner/i],['2 over 1',/2 over 1/i],['Sterke 2♣',/sterk en kunstmatig|sterke 2♣|na de sterke 2/i],['Cuebid (steun)',/cuebid in hun kleur|cuebid toont steun/i],['Zwakke twee',/zwakke twee|zwak twee/i]];
 const HSCV_V = 1;
+function gConvLine(e){      // v543 (tip): de conventies uit de bieding van dit spel
+  const cv = e && e.b && e.b.c ? hsConvOf(e) : null; if(!cv) return '';
+  if(!cv.w.length && !cv.z.length) return '<p class="gconv">Conventies: geen, alles was natuurlijk geboden.</p>';
+  return '<p class="gconv">Conventies: <b>jullie</b> '+(cv.w.join(', ') || 'geen')+' · <b>tegenpartij</b> '+(cv.z.join(', ') || 'geen')+'.</p>'; }
 function hsConvOf(e){ const b = e.b; if(!b || !b.c) return null; if(b.cv && b.cv.v===HSCV_V) return b.cv;
   try{ const calls = b.c.split(' '), H = glHDec(e.H), dl = b.dl, vul = b.vul, AL = alertSet(calls, ''), cv = {v:HSCV_V, w:[], z:[]};
     calls.forEach((c, i)=>{ if(c==='pas') return; const s = (dl+i)%4, pre = calls.slice(0, i); let why = AL.get(i) || '';
@@ -17584,7 +17597,7 @@ function gChipsDraw(){ try{
     dd: dd || 'De berekening met open kaarten loopt nog…',
     par: parH || 'Het par wordt nog berekend…',
     los: def ? 'Jullie haalden '+G.ew+' slag'+(G.ew===1 ? '' : 'en')+'; om hem down te spelen waren er '+(14-G.need)+' nodig.' : G.trump===4 ? 'Je begon met '+G.top+' vaste slagen; je had er '+G.need+' nodig.' : 'Je begon met '+G.los+' verliezer'+(G.los===1 ? '' : 's')+' in je hand. In '+gLevel(G)+(G.trump===4 ? 'SA' : SYM[SUITS[G.trump]])+' mag je er '+(13-G.need)+' hebben.',
-    bied: GAUC ? 'Zo werd er geboden (zoals aan tafel, jij was Zuid):'+gAucHTML(GAUC)+(e && e.b ? (e.b.n - e.b.ok ? 'Je kreeg '+(e.b.n - e.b.ok)+' tip'+(e.b.n - e.b.ok===1 ? '' : 's')+' bij je biedingen.' : 'Je bood steeds zoals je systeemkaart.')+(e.b.par ? ' Par was '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' door de tegenpartij' : '')+'.' : '') : '') : B && B.done && B.calls && B.calls.length ? 'Het contract kwam uit jullie bieding'+(B.tipN ? '; je kreeg '+B.tipN+' tip'+(B.tipN===1 ? '' : 's')+' bij je biedingen.' : ', helemaal volgens je systeemkaart.')+(e && e.b && e.b.par ? ' Par was '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' door de tegenpartij' : '')+'.' : '') : 'Er was geen bieding: het contract werd voor je gekozen.',
+    bied: GAUC ? 'Zo werd er geboden (zoals aan tafel, jij was Zuid):'+gAucHTML(GAUC)+(e && e.b ? (e.b.n - e.b.ok ? 'Je kreeg '+(e.b.n - e.b.ok)+' tip'+(e.b.n - e.b.ok===1 ? '' : 's')+' bij je biedingen.' : 'Je bood steeds zoals je systeemkaart.')+(e.b.par ? ' Par was '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' door de tegenpartij' : '')+'.' : '')+gConvLine(e) : '') : B && B.done && B.calls && B.calls.length ? 'Het contract kwam uit jullie bieding'+(B.tipN ? '; je kreeg '+B.tipN+' tip'+(B.tipN===1 ? '' : 's')+' bij je biedingen.' : ', helemaal volgens je systeemkaart.')+(e && e.b && e.b.par ? ' Par was '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' door de tegenpartij' : '')+'.' : '') : 'Er was geen bieding: het contract werd voor je gekozen.',
     score: gScoreTxt().trim()+(($('gimp')||{}).textContent ? ' '+$('gimp').innerHTML.replace(/^ · /, '') : '')
   };
   if(gChip && !C.some(c=>c[0]===gChip)) gChip = 'uitleg';

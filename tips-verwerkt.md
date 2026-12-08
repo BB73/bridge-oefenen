@@ -80,3 +80,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8Mbi9IWRVhPFyKGIoT · v541 · bieding terugkijken: knop Bieding tijdens het spelen, blokje Je bieding na afloop
 -P8McgPoguSr0nJstLhx · v542 · na partners zwakke sprongvolgbod (6–10, zeskaart): pas, 3♠ met drie troeven mag ook; manche pas met 16+
 -P8MdJeq2x0l5AQ05nkU · v542 · speeltip noemt "Troef trekken" alleen als de tegenstanders nog troef hebben
+-P8Mi8RRvMKLShx8TCJS · v543 · blokje Je bieding noemt de gebruikte conventies (jullie / tegenpartij); links Per biedfase en Technieken op het overzicht
+-P8MjOzgYVEl-Uof0AOa · v543 · na partners heropening geen nieuwe kleur op 4-niveau; 3-niveau alleen met twee van A-H-V
+-P8MknlHbT6OCsGfa0bp · v543 · volgbod/heropening op 3-niveau over een zwakke twee: zeskaart, of vijfkaart met twee van A-H-V en 12+ (ook op de systeemkaart)
