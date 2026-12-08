@@ -17628,6 +17628,14 @@ async function rvWhyLine(hands0, prev, leader0, first, trump){
     if(trick.length===4){ cur.winner = gWinner(trick, trump).seat; out.push(cur); leader = cur.winner; trick = []; cur = {plays: [], before: hands.map(x=>x.slice())}; }
   }
   return out; }
+function rvWhyKey(A, B, side){
+  const winC = x => { const w = x.plays.find(q=>q.seat===x.winner); return w ? w.card : null; };
+  const wins = (L, s) => new Set(L.filter(x=>x.winner%2===s).map(winC));
+  const oppA = wins(A, 1-side), oppB = wins(B, 1-side), ownA = wins(A, side), ownB = wins(B, side);
+  const dA = A.findIndex(x=>x.winner%2!==side && !oppB.has(winC(x))), dB = B.findIndex(x=>x.winner%2===side && !ownA.has(winC(x)));
+  // eerste slag in A die de tegenpartij wint met een kaart die ook in B voor hen wint (die slag krijgen ze toch)
+  const same = A.findIndex((x, j)=>x.winner%2!==side && oppB.has(winC(x)) && (dA<0 || j<dA));
+  return {dA, dB, same}; }
 async function rvWhyStart(k){
   const R = RV, t = R.rows[R.i], p = t.plays[k]; if(!p || !p.best || !p.best.length) return;
   R.why = {t:R.i, k, busy:true}; demoRender();
@@ -17638,21 +17646,25 @@ async function rvWhyStart(k){
     const A = fix(await rvWhyLine(hands, prev, leader, p.card, R.trump)), B = fix(await rvWhyLine(hands, prev, leader, p.best[0], R.trump));
     const side = p.seat%2, cnt = L => L.filter(x=>x.winner%2===side).length;
     let d = 0; while(d<A.length && d<B.length && (A[d].winner%2)===(B[d].winner%2)) d++;
+    // v-tip: een slag die de tegenpartij in beide lijnen maakt (bv. de troefaas), is geen verloren slag, ook al valt hij eerder of later.
+    // Zoek daarom de slag waarvan de winnende kaart in de andere lijn géén slag maakt voor dezelfde partij.
+    const k2 = rvWhyKey(A, B, side);
     if(RV!==R) return;
-    R.why = {t:R.i, k, A, B, d, a:cnt(A), b:cnt(B), side, view:{line:'A', j:Math.min(d, A.length-1)}, p};
+    R.why = {t:R.i, k, A, B, d, dA:k2.dA<0 ? d : k2.dA, dB:k2.dB<0 ? d : k2.dB, same:k2.same, a:cnt(A), b:cnt(B), side, view:{line:'A', j:Math.min(k2.dA<0 ? d : k2.dA, A.length-1)}, p};
   }catch(e){ R.why = {t:R.i, k, err:true}; }
   demoRender(); }
 function rvWhyRender(H0, NAME, ct, def, rot){
   const R = RV, W = R.why, t = R.rows[R.i], back = '<button class="gview alt" data-rvwhyx="1">Terug naar de slag</button>';
   if(W.busy || W.err){ tvDraw(H0, [], new Set(), new Set(), '<div class="dmst">Waarom kost deze kaart een slag?</div><p class="dmt">'+(W.err ? 'Dat lukte nu niet.' : 'Even rekenen met open kaarten…')+'</p>'+back); return; }
   const p = W.p, mine = def ? p.seat%2===1 : p.seat%2===0, us = s => (def ? s%2===1 : s%2===0) ? 'wij' : 'zij';
-  const row = (L, x, j, line) => { const key = j===W.d ? (line==='A' ? ' key' : ' keyg') : '', on = W.view.line===line && W.view.j===j ? ' on' : '';
+  const row = (L, x, j, line) => { const key = j===(line==='A' ? W.dA : W.dB) ? (line==='A' ? ' key' : ' keyg') : '', on = W.view.line===line && W.view.j===j ? ' on' : '';
     return '<button class="rvtr'+key+on+'" data-rvwv="'+line+':'+j+'"><span>'+(t.n+j)+'</span><span>'+x.plays.map(q=>ct(q.card)).join(' ')+'</span><span>'+(us(x.winner)==='wij' ? 'Wij' : 'Zij')+'</span></button>'; };
   const gap = (line, a, b) => b>a ? '<button class="rvtr more" data-rvwv="'+line+':'+a+'"><span></span><span>'+(b>a+1 ? 'slag '+(t.n+a)+'–'+(t.n+b-1) : 'slag '+(t.n+a))+'</span><span></span></button>' : '';
-  const col = (L, line, title, n) => '<div class="rvcol"><h4>'+title+'</h4>'+row(L, L[0], 0, line)+(W.d>0 ? gap(line, 1, W.d)+row(L, L[W.d], W.d, line) : '')+gap(line, W.d+1, L.length)+'<p class="small"><b>'+(mine ? 'Jullie' : 'Zij')+': '+n+' slag'+(n===1 ? '' : 'en')+'</b> vanaf hier</p></div>';
-  const A = W.A[W.d], B = W.B[W.d], who = s => s===(def ? R.me : 2) ? 'jij' : NAME[s].replace(/^De /,'de ').replace(/^Partner/,'partner'), winC = x => { const w = x.plays.find(q=>q.seat===x.winner); return w ? ct(w.card) : ''; };
+  const col = (L, line, title, n) => { const kd = Math.min(line==='A' ? W.dA : W.dB, L.length-1); return '<div class="rvcol"><h4>'+title+'</h4>'+row(L, L[0], 0, line)+(kd>0 ? gap(line, 1, kd)+row(L, L[kd], kd, line) : '')+gap(line, kd+1, L.length)+'<p class="small"><b>'+(mine ? 'Jullie' : 'Zij')+': '+n+' slag'+(n===1 ? '' : 'en')+'</b> vanaf hier</p></div>'; };
+  const A = W.A[W.dA], B = W.B[W.dB], S = W.same>=0 ? W.A[W.same] : null, who = s => s===(def ? R.me : 2) ? 'jij' : NAME[s].replace(/^De /,'de ').replace(/^Partner/,'partner'), winC = x => { const w = x.plays.find(q=>q.seat===x.winner); return w ? ct(w.card) : ''; };
   const naar = x => (x.winner===(def ? R.me : 2) ? 'naar jou' : 'naar '+who(x.winner))+', met '+winC(x);
-  const sum = A && B ? '<p class="rvsum"><b>Het verschil zit in slag '+(t.n+W.d)+'.</b> Na '+ct(p.card)+' gaat die slag '+naar(A)+'; na '+ct(p.best[0])+' gaat hij '+naar(B)+'. Vanaf hier: '+W.a+' tegen '+W.b+' slagen voor '+(mine ? 'jullie' : 'hen')+'.</p>' : '';
+  const sameTxt = S ? ' '+winC(S)+' maakt '+(mine ? 'de tegenpartij' : 'jullie kant')+' in beide lijnen een slag, dus die telt niet als verlies.' : '';
+  const sum = A && B ? '<p class="rvsum"><b>Het verschil zit in slag '+(t.n+W.dA)+'.</b>'+sameTxt+' Na '+ct(p.card)+' gaat slag '+(t.n+W.dA)+' '+naar(A)+'; na '+ct(p.best[0])+' gaat slag '+(t.n+W.dB)+' '+naar(B)+'. Vanaf hier: '+W.a+' tegen '+W.b+' slagen voor '+(mine ? 'jullie' : 'hen')+'.</p>' : '';
   const V = W.view, L = V.line==='A' ? W.A : W.B, x = L[Math.min(V.j, L.length-1)];
   const H = [[],[],[],[]], played = new Set(x.plays.map(q=>q.card)); x.before.forEach((h, seat)=>{ H[rot(seat)] = h.filter(c=>!played.has(c)); });
   const trick = x.plays.map(q=>({pos:rot(q.seat), c:q.card, win: q.seat===x.winner}));
