@@ -13754,12 +13754,13 @@ function brOpen(h, third, pos){
   if(p===5 && L.some(n=>n>=7)){ let r = null; try{ r = openKind(h); }catch(e){} if(r && /^[345][CDHS]$/.test(r.bid)) return {bid:r.bid, why:'een lange kleur met een honneur en weinig punten: preëmptief'}; }      // v548 (kruistoets): ook met 5 punten, zoals in de oefening
   if(p>=6 && p<=10){
     if(onCardK('muiderberg')){ const mr = muiderberg(h), need = (MUIDL==='55' || (MUIDL==='kw' && BRV && BRV.we)) ? 5 : 4, m = mr && mr.minor && Math.max(L[2],L[3])>=need ? SI[mr.m] : undefined; if(m!==undefined) return {bid:'2'+SUITS[m], why:'Muiderberg: vijf '+SNAME[SUITS[m]]+' en een vierkaart lage kleur, 6–10 punten'}; }
-    const w2 = [BR.weak2(), BR.weak2(), onCardK('zwak2a') && !MULTI], s6 = [0,1,2].find(i=>L[i]===6);
+    const w2 = [BR.weak2() || MULTI, BR.weak2() || MULTI, onCardK('zwak2a') && !MULTI], s6 = [0,1,2].find(i=>L[i]===6);
     if(s6!==undefined && w2[s6]){
       if([0,1].some(j=>j!==s6 && L[j]>=4)) return {bid:'pas', why:'een zwakke twee open je niet met een vierkaart hoog ernaast'};
       if(!h.suits[s6].some(r=>r>=12)) return {bid:'pas', why:'een zwakke twee belooft een honneur (aas, heer of vrouw) in je kleur'};
       const e = w2Eis(h, s6, !!(BRV && BRV.we), pos||1);      // v536: eisen per kwetsbaarheid en positie
       if(!e.ok) return {bid:'pas', why:'geen zwakke twee: '+e.no};
+      if(MULTI && s6<2) return {bid:'2D', why:'Multi 2♦: een zwakke twee in harten of schoppen'};
       return {bid:'2'+SUITS[s6], why:'zwakke twee: zes '+SNAME[SUITS[s6]]+', 6–10 punten'+(pos===3 ? '' : BRV && BRV.we ? ', kwetsbaar met een goede kleur' : ', twee van de vijf hoogste honneurs')}; }
     if(s6===2 && !L.some(n=>n>=7)) return {bid:'pas', why:'een zwakke 2♦ staat niet op jullie systeemkaart'};
     const s7 = L.findIndex(n=>n>=7); if(s7>=0){ let r7 = null; try{ r7 = openKind(h); }catch(e){} if(!r7 || !/^[345][CDHS]$/.test(r7.bid)) return {bid:'pas', why:'voor een preëmptieve opening hoort een honneur in je lange kleur en geen tweede lange kleur'};      // v548 (kruistoets): zoals de oefening
@@ -14413,6 +14414,29 @@ function brConv2(h, all, bids, calls, dealer){
       if(b==='3'+M) return {bid:'pas', why:'Muiderberg: partners verhoging is storend, geen uitnodiging'};
     }
   }
+  // --- Multi 2♦ (zoals de oefening): pas of corrigeer, 2SA-vraag, na hun doublet, en de correctie van de openaar ---
+  if(MULTI){
+    if((m = /^2:2D 3:(pas|X)$/.exec(key)) && Math.max(...L)<=6){
+      const [S,H,D] = L, x = m[1]==='X', M = x ? muxV() : 'sys';
+      if(p>=16) return {bid:M==='pc' ? 'XX' : '2N', why:M==='pc' ? 'Multi gedoubleerd: redoublet toont kracht' : 'Multi: met manchekansen vraag je met 2SA'};
+      if(p<=(x ? 10 : 15)){
+        if(H>=3 && S<=2) return {bid:'2S', why:'Multi: met harten-steun en weinig schoppen 2♠ (pas of corrigeer naar 3♥)'};
+        if(M==='pc') return {bid:'pas', why:'Multi gedoubleerd: geen voorkeur, partner biedt zelf zijn kleur'};
+        if(M==='xx') return D>=5 && H<=2 && S<=2 ? {bid:'pas', why:'Multi gedoubleerd: met lange ruiten speel je 2♦ gedoubleerd'} : {bid:'XX', why:'Multi gedoubleerd: redoublet = geen voorkeur'};
+        return {bid:'2H', why:'Multi: 2♥ is pas of corrigeer'};
+      }
+    }
+    if((m = /^0:2D 1:pas 2:(2H|2S) 3:pas$/.exec(key))){
+      const mx = Math.max(...L), li = L.indexOf(mx);
+      if(D2==='multis' && p>=20 && mx>=6 && li>=2) return {bid:'3'+SUITS[li], why:'Multi, sterke variant: 3 in je lange lage kleur'};
+      if(D2==='multib' && p>=22 && BR.bal(h)) return {bid:'2N', why:'Multi, sterke variant: evenwichtig 22–23'};
+      const ms = L[0]===6 ? 'S' : L[1]===6 ? 'H' : null;
+      if(ms && p<=10){
+        if(m[1]==='2H') return {bid:ms==='H' ? 'pas' : '2S', why:ms==='H' ? 'Multi: partner bood je kleur, pas' : 'Multi: corrigeer naar je kleur'};
+        return {bid:ms==='S' ? 'pas' : '3H', why:ms==='S' ? 'Multi: partner bood je kleur, pas' : 'Multi: corrigeer naar je kleur'};
+      }
+    }
+  }
   // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
   if(on('jac2n') && (m = /^2:1([HS]) 3:pas$/.exec(key))){ const mi = SI[m[1]];
     if(L[mi]>=4 && L[mi]<=5 && p>=13 && p<=16 && Math.min(...L)>=2 && Math.max(...L)<=5) return {bid:'2N', why:'Jacoby 2SA: vier of meer troeven en manchekracht'}; }
@@ -14887,13 +14911,12 @@ function brBidV(vul, h, calls, dealer){ const o = BRV; BRV = vul; try{ return br
 function brUnk(h, calls, dealer){
   const on = onCardK, L = h.len, p = h.hcp, all = calls.map((b,i)=>({b, r:'MLPR'[(dealer+i)%4]})), f = all.findIndex(x=>x.b!=='pas');
   if(f<0){      // openen
-    if(MULTI && p>=6 && p<=10 && (L[0]===6 || L[1]===6)) return 'multi';
     if(on('acol2') && p>=19 && Math.max(...L)>=6) return 'acol2';
     if(D2==='benji' && p>=19) return 'benji';
     return null; }
   const S = all.slice(f).map(x=>x.r+x.b).join(' ')+' M?', t = re => re.test(S), O = '[MP]', T = '[LR]';
   const R = [
-    ['multi', MULTI && t(/^[MP]2D /)],
+    ['multi', MULTI && (t(/^[MP]2D [LR]\S+ [MP]2N /) || t(/^[MP]2D [LR](?!pas|X )\S+ /))],      // v556: openen, pas of corrigeer en na hun doublet kent de robot; de 2SA-vraag en hun volgbod nog niet
     ['tegenmulti', on('tegenmulti') && t(/^[LR]2D /)],
     ['landy', on('landy') && !on('dont') && !on('cappelletti') && t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CDHS] [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v547: volgbod en antwoord kent de robot
     ['mlandy', on('mlandy') && !on('dont') && !on('cappelletti') && t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CDHS] [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v547: volgbod en antwoord kent de robot
