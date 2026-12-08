@@ -6,11 +6,11 @@ await p.goto('http://localhost:8765/index.html');await p.waitForTimeout(1500);
 const r=await p.evaluate(()=>{const out=[];const base=state.card.slice();
  for(const conv of BIDDABLE){ let n=0,ok=0,cG=0,cF=0,miss=0;
   state.card=Array.from(new Set(base.concat([conv])));
-  for(let t=0;t<80;t++){ let q; try{q=newQuestion(conv,0);}catch(e){continue;}
+  for(let t=0;t<80;t++){ let q; try{q=newQuestion(conv,1+Math.floor(Math.random()*4),'alles');}catch(e){continue;}
    if(!q||!q.auction||!q.me||typeof q.answer!=='string'||!/^([1-7][CDHSN]|pas|X|XX)$/.test(q.answer)) continue;
    const calls=q.auction.calls.slice(); const dealer=((-calls.length)%4+4)%4; let a,u;
    try{a=brBidV({we:false,they:false},q.me,calls,dealer);u=brUnk(q.me,calls,dealer);}catch(e){console.log(e.message);continue;}
-   n++; const same=a&&a.bid===q.answer; if(same){ok++; if(u)cF++;} else { if(u) cG++; else miss++; }
+   n++; const same=a&&(a.bid===q.answer||(q.accept||[]).includes(a.bid)); if(same){ok++; if(u)cF++;} else { if(u) cG++; else miss++; }
   }
   out.push({conv,n,ok,cG,cF,miss});}
  state.card=base; return out;});
