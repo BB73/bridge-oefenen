@@ -13753,7 +13753,7 @@ function brOpen(h, third, pos){
   }
   if(p===5 && L.some(n=>n>=7)){ let r = null; try{ r = openKind(h); }catch(e){} if(r && /^[345][CDHS]$/.test(r.bid)) return {bid:r.bid, why:'een lange kleur met een honneur en weinig punten: preëmptief'}; }      // v548 (kruistoets): ook met 5 punten, zoals in de oefening
   if(p>=6 && p<=10){
-    if(onCardK('muiderberg')){ const m = [0,1].find(i=>L[i]===5 && (L[2]>=4 || L[3]>=4)); if(m!==undefined) return {bid:'2'+SUITS[m], why:'Muiderberg: vijf '+SNAME[SUITS[m]]+' en een vierkaart lage kleur, 6–10 punten'}; }
+    if(onCardK('muiderberg')){ const mr = muiderberg(h), need = (MUIDL==='55' || (MUIDL==='kw' && BRV && BRV.we)) ? 5 : 4, m = mr && mr.minor && Math.max(L[2],L[3])>=need ? SI[mr.m] : undefined; if(m!==undefined) return {bid:'2'+SUITS[m], why:'Muiderberg: vijf '+SNAME[SUITS[m]]+' en een vierkaart lage kleur, 6–10 punten'}; }
     const w2 = [BR.weak2(), BR.weak2(), onCardK('zwak2a') && !MULTI], s6 = [0,1,2].find(i=>L[i]===6);
     if(s6!==undefined && w2[s6]){
       if([0,1].some(j=>j!==s6 && L[j]>=4)) return {bid:'pas', why:'een zwakke twee open je niet met een vierkaart hoog ernaast'};
@@ -14393,6 +14393,26 @@ function brConv2(h, all, bids, calls, dealer){
       }
     }
   }
+  // --- Muiderberg (zoals de oefening): antwoorden van partner en het vervolg van de openaar ---
+  if(on('muiderberg')){
+    if((m = /^2:2([HS]) 3:pas$/.exec(key))){
+      const M = m[1], mi = SI[M], sup = L[mi];
+      if(Math.max(...L)<=6){
+        if(p>=16 && sup<=2) return {bid:'2N', why:'Muiderberg: vraag naar partners lage kleur en kracht (forcing)'};
+        if(p>=13 && p<=15 && sup>=3) return {bid:'3D', why:'Muiderberg: uitnodiging voor de manche in partners hoge kleur'};
+        if(p<=12 && sup>=4) return {bid:'3'+M, why:'Muiderberg: storend verhogen met vier troeven'};
+        if(p<=12 && sup>=2) return {bid:'pas', why:'Muiderberg: geen manche en 2 in de hoge kleur is een goed contract'};
+        if(p<=12 && sup<=1 && L[2]>=3 && L[3]>=3) return {bid:'3C', why:'Muiderberg: speel liever in partners lage kleur (pas of verbeteren)'};
+      }
+    }
+    if((m = /^0:2([HS]) 1:pas 2:(2N|3C|3D|3H|3S) 3:pas$/.exec(key))){
+      const M = m[1], mn = L[2]>L[3] ? 'D' : 'C', ml = L[SI[mn]], max = p>=8, b = m[2];
+      if(b==='2N') return {bid:MUID==='lengte' ? (ml===4 ? '3'+mn : mn==='C' ? '3H' : '3S') : (!max ? '3'+mn : mn==='C' ? '3H' : '3S'), why:'Muiderberg: antwoord op de 2SA-vraag'};
+      if(b==='3C') return {bid:mn==='C' ? 'pas' : '3D', why:'Muiderberg: partner speelt liever in je lage kleur'};
+      if(b==='3D') return {bid:(max ? '4' : '3')+M, why:max ? 'Muiderberg: maximum, uitnodiging aannemen' : 'Muiderberg: minimum, uitnodiging afwijzen'};
+      if(b==='3'+M) return {bid:'pas', why:'Muiderberg: partners verhoging is storend, geen uitnodiging'};
+    }
+  }
   // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
   if(on('jac2n') && (m = /^2:1([HS]) 3:pas$/.exec(key))){ const mi = SI[m[1]];
     if(L[mi]>=4 && L[mi]<=5 && p>=13 && p<=16 && Math.min(...L)>=2 && Math.max(...L)<=5) return {bid:'2N', why:'Jacoby 2SA: vier of meer troeven en manchekracht'}; }
@@ -14888,7 +14908,7 @@ function brUnk(h, calls, dealer){
     ['jac2n', on('jac2n') && t(/^[MP]1[HS] [LR]pas [MP]2N [LR]pas [MP](3[CDHS]|3[HS]) [LR]pas [MP]/)],      // v553: antwoord en korte kleur kent de robot; slemonderzoek daarna nog niet
     ['checkback', (on('checkback') || on('nmf')) && t(/^[MP]1[CDHS] [LR]pas [MP]1[DHS] [LR]pas [MP]1N [LR]pas [MP]2[CD] /)],
     ['ballumer', on('ballumer') && t(/^[MP]1N [LR]pas [MP]2C /)],
-    ['muiderberg', on('muiderberg') && t(/^[MP]2[HS] /)],
+    ['muiderberg', on('muiderberg') && t(/^[MP]2[HS] [LR]pas [MP]2N [LR]pas [MP]3[CDHS] [LR]pas [MP]/)],      // v555: openen, antwoorden en het antwoord op 2SA kent de robot; daarna nog niet
     ['acol2', on('acol2') && t(/^[MP]2[CDHS] /)],
     ['benji', D2==='benji' && t(/^[MP]2[CD] /)],
   ];
