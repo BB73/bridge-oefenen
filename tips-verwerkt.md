@@ -75,3 +75,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8LsgHlSrghan0DSUMx · v539 · Bieden per biedfase/afwijkingen; afspeeltechnieken leider en tegenspel
 -P8MRc-z5lShOZlMXKbc · v539 · robot antwoordt op 5SA (heren); 4SA-slempoging en 5SA tellen als goed
 -P8MSv35qDbyrNVFEtoO · – · doublet op hun DONT hoeft niet gealerteerd (NBB-alerteerregeling)
+-P8MaUWAaqecQXKPQL0K · v541 · RKC 1430: geen troeffit, dus 4SA kwantitatief; robot biedt 1♠ i.p.v. 2SA met 8 punten na 1♣ 1♦ 1♥
+-P8MalJJ5JppbQdPqZgh · v541 · 5♦ als troefvrouwvraag: zonder troeffit geen RKC (zelfde spel)
+-P8Mbi9IWRVhPFyKGIoT · v541 · bieding terugkijken: knop Bieding tijdens het spelen, blokje Je bieding na afloop
