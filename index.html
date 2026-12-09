@@ -4006,7 +4006,10 @@ function newQuestion(conv, idx, stepKey){
   if(NEWCONV[conv]) return NEWCONV[conv](stepKey);
   if(conv==='negatief') return (+stepKey===2 || (+stepKey!==1 && rnd(3)===0)) ? newNQ2() : newNQ();
   if(conv==='twee1') return (+stepKey===3 || (![1,2].includes(+stepKey) && rnd(3)===0)) ? new21Q3() : new21Q(stepKey);
-  if(conv==='antw2'){ const kd = D2, km = MULTI; D2 = 'zwak'; MULTI = false; try{ const x = newA2Q(stepKey); if(x && x.d && x.d.kind==null && x.d.want) x.d.kind = x.d.want; return x; } finally{ D2 = kd; MULTI = km; } }      // deze oefening gaat uit van de standaard sterke 2 klaveren en de gewone zwakke twee
+  if(conv==='antw2'){ const kd = D2, km = MULTI;
+    // v573: bij 'alles door elkaar' alleen de delen die op jullie kaart staan: zwakke twee in een hoge kleur, en de sterke 2♣ (niet met Benjamin of Acol-tweeën)
+    if(![1,2,3,4,5].includes(+stepKey) && Array.isArray(state.card)){ const wOK = BR.weak2() && !km && !SYS.muiderberg && !SYS.acol, sOK = kd!=='benji' && !SYS.acol, al = (wOK ? [1,3,5] : []).concat(sOK ? [2,4] : []); if(al.length && al.length<5) stepKey = al[rnd(al.length)]; }
+    D2 = 'zwak'; MULTI = false; try{ const x = newA2Q(stepKey); if(x && x.d && x.d.kind==null && x.d.want) x.d.kind = x.d.want; return x; } finally{ D2 = kd; MULTI = km; } }      // deze oefening gaat uit van de standaard sterke 2 klaveren en de gewone zwakke twee
   if(conv==='bijbod') return newBQ(stepKey);
   if(conv==='rkcb'){ const s = [1,2,3,4].includes(+stepKey) ? +stepKey : 1+rnd(4); return s<=2 ? newRQ(s) : newRQ2(s); }
   if(conv==='wet') return newWQ(W_TARGETS[stepKey] ? stepKey : 'alles');
@@ -4030,6 +4033,7 @@ function newQuestion(conv, idx, stepKey){
   for(let n=0; n<60000 || !fallback; n++){
     const d = randomDeal();
     if(!d || !fits(d)) continue;
+    if(idx===1 && d.seq[0]==='1N' && (gerberHand(d.r) || (onCardK('texas') && (()=>{ const [S,H] = d.r.len, p = d.r.hcp; return ((S>=6 && H<=3) || (H>=6 && S<=3)) && p>=9 && p<=13 && Math.max(...d.r.len)<=7; })()))) continue;      // v573: met Texas of Gerber op de kaart bied je deze hand anders
     if(!fallback) fallback = d;
     if(d.seq[idx]===target && (!wantKind || d.kind===wantKind)){ fallback = d; break; }
   }
@@ -4546,11 +4550,18 @@ function newOQ(){
   try{ const q = newOQ0(); if(KW!==null && q.conv==='openen' && q.d && q.d.kind && !q.d.why) q.vul = {we:KW, they:rnd(2)===0}; return q; }
   finally{ KW = null; }
 }
+// v573: een Muiderberg-hand (zelfde eisen als de biedrobot) als Muiderberg op jullie kaart staat
+function muidHand(h, we){
+  if(!SYS.muiderberg) return false;
+  const mr = muiderberg(h), need = (MUIDL==='55' || (MUIDL==='kw' && we)) ? 5 : 4;
+  return !!(mr && mr.minor && h.hcp>=6 && h.hcp<=10 && Math.max(h.len[2],h.len[3])>=need);
+}
 function newOQ0(){
-  const blocked = b => ((MULTI || SYS.muiderberg) && (b==='2H' || b==='2S')) || (SYS.z2h && !MULTI && b==='2D');      // met Multi of Muiderberg zijn 2 harten en 2 schoppen geen zwakke twee
+  const blocked = b => ((MULTI || SYS.muiderberg) && (b==='2H' || b==='2S')) || (SYS.z2h && !MULTI && b==='2D') || (b==='2D' && D2==='zwak' && !MULTI && !SYS.acol && typeof state!=='undefined' && Array.isArray(state.card) && !(state.learn && state.learn.on) && !state.card.includes('zwak2a'));      // v573: zwakke 2♦ alleen als die op jullie kaart staat      // met Multi of Muiderberg zijn 2 harten en 2 schoppen geen zwakke twee
   let list = effOpen();
   if(C2==='sa'){ list = list.filter(b=>b!=='2N'); if(!list.length) list = ['2C']; }
   if(D2==='zwak' && C2==='ruiten'){ list = list.filter(b=>b!=='2D'); if(!list.length) list = ['2C']; }      // de zwakke ruitenhand opent dan 2 klaveren      // 2SA is dan geen opening voor deze hand
+  { const l2 = list.filter(x=>!blocked(x)); if(l2.length) list = l2; }
   const want = list[rnd(list.length)];
   const k2 = (want==='pas' && KW===true && rnd(2)) ? ['paskw'] : want==='2C' ? (D2==='benji' ? (BENR ? ['d2gf'] : ['2Cbenji','benbal']) : ['2C']).concat(C2==='sa' ? ['2Cbal'] : C2==='ruiten' ? ['2Czr'] : []) : (want==='2D' && D2==='multis') ? ['multi','d2sterk'] : (want==='2D' && D2==='multib') ? ['multi','d2bal'] : (want==='2D' && D2==='multi3') ? ['multi','d2drie'] : null;
   let sub2 = k2 ? k2[rnd(k2.length)] : null;      // heeft een opening twee betekenissen, dan komen ze even vaak
@@ -4562,6 +4573,7 @@ function newOQ0(){
   const full = Array.from({length:52},(_,i)=>i);
   let got = null;
   while(!got){ got = drawHand(full, h=>{
+    if(muidHand(h, KW)) return null;      // v573: met Muiderberg op de kaart open je deze hand 2♥/2♠ (oefening Muiderberg)
     const r = openKind(h);
     if(!r) return null;
     if(r.kind==='paskw' && (blocked(r.was) || preOff(r.was[0]+'x'))) return null;      // een opening die jullie niet spelen
@@ -4585,6 +4597,7 @@ function newOQ4(which){
     const me = drawHand(fullDeck(), h=>{
       const p = h.hcp, [s,hh,d,c] = h.len, mx = Math.max(...h.len);
       if(mx>7) return null;
+      if(muidHand(h, false)) return null;      // v573
       const sorted = [...h.len].sort((a,b)=>b-a), w20 = p+sorted[0]+sorted[1]>=20;
       const good = [0,1].filter(i=>h.len[i]===5 && h.suits[i].filter(r=>r>=12).length>=2 && h.len[1-i]<=4);
       if(want==='derde') return (p>=10 && p<=11 && !w20 && good.length===1 && mx===5) ? {si:good[0]} : null;
@@ -4911,7 +4924,9 @@ const W_TARGETS = {
   3:['C3','Cpas']
 };
 function newWQ(stepKey){
-  const list = W_TARGETS[stepKey];
+  let list = W_TARGETS[stepKey];
+  // v573: partners 2♥/2♠ is alleen een zwakke twee als die op jullie kaart staat (niet met Muiderberg, Multi of Acol-tweeën)
+  if(!(BR.weak2() && !MULTI && !SYS.muiderberg && !SYS.acol)){ list = list.filter(x=>x[0]!=='B'); if(!list.length) list = W_TARGETS.alles.filter(x=>x[0]!=='B'); }
   for(;;){
     const want = list[rnd(list.length)], M = rnd(2) ? 'S' : 'H', mi = SI[M], O = M==='S' ? 'H' : 'S';
     const full = Array.from({length:52},(_,i)=>i);
@@ -5192,6 +5207,15 @@ const B_TARGETS = {
   hoog:['pas','steun2','steun2','steun3','steun4','steun4','een','sa','sa2','sa2','twee','twee','sprong','steunlater','steunlater','sterk'],
   laag:['pas','een','een','een','sa','sa','sa2','twee','steunlaag2','steunlaag2','steunlaag3','sprong','sterk','sa2n','sa2n','sa3n']
 };
+// v573: Jacoby 2SA of splinter van de systeemkaart geeft op deze hand een ander antwoord (zelfde eisen als de biedrobot); die hand hoort niet in de oefening Bijbod
+function bqOther(h, open){
+  if(open!=='1H' && open!=='1S') return false;
+  const L = h.len, mi = SI[open[1]], p = h.hcp;
+  if(L[mi]<4 || L[mi]>5 || Math.max(...L)>5) return false;
+  if(onCardK('jac2n') && p>=13 && p<=16 && Math.min(...L)>=2) return true;
+  const short = [0,1,2,3].filter(i=>i!==mi && L[i]<=1);
+  return onCardK('splinter') && short.length===1 && !h.suits[short[0]].some(r=>r>=13) && p>=11 && p<=15;
+}
 function newBQ(stepKey){
   for(;;){
     const hoog = stepKey===1 || stepKey==='1' ? true : stepKey===2 || stepKey==='2' ? false : rnd(2)===1;
@@ -5199,7 +5223,7 @@ function newBQ(stepKey){
     const list = B_TARGETS[hoog ? 'hoog' : 'laag'], want = list[rnd(list.length)];
     if(SYS.inverted && want.startsWith('steunlaag')) continue;      // met Inverted minors is de steun in een lage kleur anders
     const full = Array.from({length:52},(_,i)=>i);
-    const me = drawHand(full, h=>{ const r = respAction(h,open); return r && r.kind===want ? r : null; }, 4000);
+    const me = drawHand(full, h=>{ if(bqOther(h, open)) return null; const r = respAction(h,open); return r && r.kind===want ? r : null; }, 4000);      // v573: geen hand waar Jacoby 2SA of een splinter van jullie kaart iets anders zegt
     if(!me) continue;
     const n = drawHand(me.rest, h=>openingBid(h)===open, 3000);
     if(!n) continue;
@@ -6463,7 +6487,7 @@ function newIMQ(){
     const me = drawHand(fullDeck(), h=>{
       const p = h.hcp, sup = h.len[oi], maj = h.len[0]>=4 || h.len[1]>=4;
       if(Math.max(...h.len)>6 || p>15) return false;
-      if(want==='hoog') return maj && sup>=4 && p>=6 && h.len[0]!==h.len[1];
+      if(want==='hoog') return maj && sup>=4 && p>=6 && h.len[0]!==h.len[1] && /^1[HS]$/.test((respAction(h, open)||{}).bid||'');      // v573: niet als je eerst ruiten biedt (alleen vierkaarten: de laagste)
       if(maj || sup<5) return false;
       return want==='sterk' ? p>=10 : (p>=4 && p<=9);
     }, 20000);
@@ -6492,6 +6516,7 @@ function newTSQ(mode, stepKey){
       const kind = (mode==='cue' ? ['cue','cue','cue','nt','rest'] : ['nt','nt','nt','cue','rest'])[rnd(5)];
       if(kind==='rest' && os==='S') continue;
       const pr = pairs[kind];
+      if(mode==='nt' && onCardK('michaels') && (SI[os]>=2 ? pr.includes('S') && pr.includes('H') : pr.includes(os==='H' ? 'S' : 'H'))) continue;      // v573: met Michaels op de kaart bied je deze 5-5 met de Michaels cuebid (oefening Michaels)
       const learn = typeof state!=='undefined' && state.learn && state.learn.on;
       const two = kind!=='rest', kwpas = two && !learn && rnd(4)===0;                 // kwetsbaar met te weinig punten in de lange kleuren
       const kw = (learn || !two) ? null : kwpas ? true : rnd(2)===0;
@@ -8353,7 +8378,7 @@ function newDRQ(stepKey){
     const M = rnd(2) ? 'S' : 'H', mi = SI[M], oi = 1-mi, open = '1'+M;
     if(step===1){
       const kind = ['drury','drury','zwak'][rnd(3)];
-      const me = drawHand(fullDeck(), h=>{ if(h.len[mi]<3 || h.len[mi]>4 || openingBid(h)) return false; if(Math.max(...h.len)>5) return false; return kind==='drury' ? (h.hcp>=10 && h.hcp<=11) : (h.hcp>=6 && h.hcp<=9); }, 200000);
+      const me = drawHand(fullDeck(), h=>{ if(h.len[mi]<3 || h.len[mi]>4 || openingBid(h)) return false; if(Math.max(...h.len)>5) return false; if(kind==='zwak' && h.len[mi]>=4 && onCardK('bergen')) return false;      /* v573: met Bergen op de kaart steun je met vier troeven via Bergen */ return kind==='drury' ? (h.hcp>=10 && h.hcp<=11) : (h.hcp>=6 && h.hcp<=9); }, 200000);
       if(!me) continue;
       const n = drawHand(me.rest, h=>h.len[mi]>=5 && h.len[mi]<=6 && h.len[oi]<h.len[mi] && h.hcp>=10 && h.hcp<=14, 60000); if(!n) continue;
       const h = me.h, k = h.len[mi];
@@ -9894,7 +9919,7 @@ function newJ2Q(sk){
     const isResp = h => h.len[mi]>=4 && h.len[mi]<=5 && h.hcp>=13 && h.hcp<=16 && Math.min(...h.len)>=2 && Math.max(...h.len)<=5;
     if(step===1){
       const kind = ['j','j','j','licht'][rnd(4)];
-      const me = drawHand(fullDeck(), h=>kind==='j' ? isResp(h) : (h.len[mi]===4 && h.hcp>=7 && h.hcp<=9 && Math.min(...h.len)>=2 && Math.max(...h.len)<=5 && h.len[1-mi]<=4), 200000);
+      const me = drawHand(fullDeck(), h=>kind==='j' ? isResp(h) : (h.len[mi]===4 && h.hcp>=7 && h.hcp<=9 && Math.min(...h.len)>=2 && Math.max(...h.len)<=5 && h.len[1-mi]<=4 && (berg || (respAction(h, open)||{}).bid==='2'+M)), 200000);
       if(!me) continue;
       const n = drawHand(me.rest, h=>openingBid(h)===open && h.len[mi]===5 && h.hcp<=19, 20000); if(!n) continue;
       const p = me.h.hcp, s = me.h.len[mi];
@@ -9938,7 +9963,7 @@ function newSPQ(sk){
     };
     if(step===1){
       const kind = ['sp','sp','sp','licht'][rnd(4)];
-      const me = drawHand(fullDeck(), h=>{ const r = shape(h); if(!r) return null; return (kind==='sp' ? (h.hcp>=11 && h.hcp<=15) : (h.len[mi]===4 && h.hcp>=7 && h.hcp<=9)) ? r : null; }, 400000);
+      const me = drawHand(fullDeck(), h=>{ const r = shape(h); if(!r) return null; return (kind==='sp' ? (h.hcp>=11 && h.hcp<=15) : (h.len[mi]===4 && h.hcp>=7 && h.hcp<=9 && (berg || (respAction(h, open)||{}).bid==='2'+M))) ? r : null; }, 400000);      // v573: zonder Bergen alleen als de gewone verhoging (steunpunten, zoals Bijbod) 2 in de kleur is
       if(!me) continue;
       const n = drawHand(me.rest, h=>openingBid(h)===open && h.len[mi]===5 && h.hcp<=19, 20000); if(!n) continue;
       const p = me.h.hcp, su = SUITS[me.r.si], kort = me.h.len[me.r.si]===0 ? 'een renonce' : 'een singleton';
@@ -10494,6 +10519,7 @@ function newRVQ(){
       return mkQ('reverse', 1, {why, kind:want, prompt:'Je opende '+B(open)+' en partner antwoordt '+B(resp)+'. Wat bied je?'}, me.h, pa.h, answer, 'open', resp, {start:3, calls:[open,'pas',resp,'pas']});
     }
     const [X,Y,T] = SEQ[rnd(4)], xi = SI[X], yi = SI[Y], ti = SI[T], open = '1'+X, resp = '1'+Y;
+    if(X==='C' && onCardK('twalsh')) continue;      // v573: met Transfer Walsh betekent het antwoord op 1♣ iets anders
     const me = drawHand(fullDeck(), h=>{
       const p = h.hcp;
       if(openingBid(h)!==open || h.len[ti]!==4 || h.len[yi]>2 || h.len[xi]<5 || h.len[xi]>6) return false;
@@ -10518,6 +10544,7 @@ function newRVQ2(){
   const B = bidHTML, SEQ = [['C','S','H','D'],['D','S','H','C'],['C','S','D','H'],['C','H','D','S']];
   for(let t=0;t<400;t++){
     const [X,Y,T,F] = SEQ[rnd(4)], xi = SI[X], yi = SI[Y], ti = SI[T], fi = SI[F], open = '1'+X, resp = '1'+Y, rev = '2'+T;
+    if(X==='C' && onCardK('twalsh')) continue;      // v573: met Transfer Walsh betekent het antwoord op 1♣ iets anders (oefening Transfer Walsh)
     const want = ['eigen','sa','voorkeur','3sa','fit'][rnd(5)];
     if(want==='fit' && T!=='H') continue;
     const me = drawHand(fullDeck(), h=>{ const p = h.hcp, r = respAction(h, open);
@@ -10639,6 +10666,12 @@ function newDQ5(){
 NEWCONV.herhaal = sk => (+sk===3 || (![1,2].includes(+sk) && rnd(3)===0)) ? newJSQ() : newHHQ(sk);
 NEWCONV.reverse = sk => (+sk===2 || (+sk!==1 && rnd(3)===0)) ? newRVQ2() : newRVQ();
 // ---------- Na 1SA: Texas, transfers naar de lage kleuren en 4SA kwantitatief ----------
+// v573: een hand waarmee je met Gerber op de kaart na 1SA meteen 4♣ vraagt (zelfde eisen als de biedrobot)
+function gerberHand(h){
+  if(!onCardK('gerber')) return false;
+  const L = h.len, mi = L[0]>=6 ? 0 : L[1]>=6 ? 1 : -1, p = h.hcp;
+  return mi>=0 && L[mi]<=7 && p>=13 && p<=16 && Math.min(...L)>=1 && [14,13,12].filter(c=>h.suits[mi].includes(c)).length>=2;
+}
 function newTXQ(stepKey){
   const B = bidHTML, step = [1,2].includes(+stepKey) ? +stepKey : 1+rnd(2);
   for(;;){
@@ -10646,7 +10679,7 @@ function newTXQ(stepKey){
     const r = drawHand(fullDeck(), h=>{
       const [S,H,D,C] = h.len, p = h.hcp;
       if(Math.max(...h.len)>7) return null;
-      if(want==='texas'){ const m = S>=6 && H<=3 ? 0 : H>=6 && S<=3 ? 1 : -1; return (m>=0 && p>=9 && p<=13) ? {si:m} : null; }
+      if(want==='texas'){ const m = S>=6 && H<=3 ? 0 : H>=6 && S<=3 ? 1 : -1; return (m>=0 && p>=9 && p<=13 && !gerberHand(h)) ? {si:m} : null; }      // v573: met Gerber op de kaart vraag je met deze hand naar azen
       if(want==='klaveren') return (C>=6 && S<=3 && H<=3 && D<=3 && p<=7) ? {si:3} : null;
       if(want==='ruiten') return (D>=6 && S<=3 && H<=3 && C<=3 && p<=7) ? {si:2} : null;
       return (balH(h) && S<=3 && H<=3 && p>=16 && p<=17) ? {} : null;
@@ -13867,10 +13900,12 @@ function brOpen(h, third, pos){
     { let r = null; try{ r = brOK(h); }catch(e){} if(r && /^1[CD]$/.test(r.bid) && (L[0]>=5 || L[1]>=5)) return {bid:r.bid, why:'je lage kleur is langer dan je vijfkaart hoog: de langste kleur eerst'}; }      // v548 (kruistoets)
     if(L[0]>=5 && L[0]>=L[1]) return {bid:'1S', why:'vijf of meer schoppen'};
     if(L[1]>=5) return {bid:'1H', why:'vijf of meer harten'};
-    if(L[2]>L[3] || (L[2]===L[3] && L[2]>=4 && m44D())) return {bid:'1D', why:'geen vijfkaart hoog, ruiten is de langste lage kleur'};
+    if(BASE==='5h2') return (L[2]>=4 && (L[2]>L[3] || (L[2]===L[3] && (L[2]>=5 || m44D())))) ? {bid:'1D', why:'geen vijfkaart hoog; 1♦ belooft een vierkaart'} : {bid:'1C', why:'geen vijfkaart hoog en geen vierkaart ruiten: 1♣ (vanaf twee kaarten)'};      // v573: zoals openingBid
+    if(L[2]>L[3] || (L[2]===L[3] && (L[2]>=5 || (L[2]>=4 && m44D())))) return {bid:'1D', why:'geen vijfkaart hoog, ruiten is de langste lage kleur'};
     return {bid:'1C', why:L[2]===L[3] && L[2]>=4 ? 'geen vijfkaart hoog; met 4-4 in de lage kleuren de laagste' : 'geen vijfkaart hoog'};
   }
   if(p===5 && L.some(n=>n>=7)){ let r = null; try{ r = brOK(h); }catch(e){} if(r && /^[345][CDHS]$/.test(r.bid)) return {bid:r.bid, why:'een lange kleur met een honneur en weinig punten: preëmptief'}; }      // v548 (kruistoets): ook met 5 punten, zoals in de oefening
+  if(p===10 && !(onCardK('muiderberg') && (L[0]===5 || L[1]===5) && Math.max(L[2],L[3])>=4)){ let r = null; try{ r = brOK(h); }catch(e){} if(r && r.kind==='wet20') return {bid:r.bid, why:'regel van 20: punten plus je twee langste kleuren is 20, open op 1-niveau'}; }      // v573: de regel van 20 gaat voor de zwakke twee en Muiderberg, zoals in de oefening
   if(p>=6 && p<=10){
     if(onCardK('muiderberg')){ const mr = muiderberg(h), need = (MUIDL==='55' || (MUIDL==='kw' && BRV && BRV.we)) ? 5 : 4, m = mr && mr.minor && Math.max(L[2],L[3])>=need ? SI[mr.m] : undefined; if(m!==undefined) return {bid:'2'+SUITS[m], why:'Muiderberg: vijf '+SNAME[SUITS[m]]+' en een vierkaart lage kleur, 6–10 punten'}; }
     const w2 = [BR.weak2() || MULTI, BR.weak2() || MULTI, onCardK('zwak2a') && !MULTI], s6 = [0,1,2].find(i=>L[i]===6);
@@ -13895,7 +13930,7 @@ function brUpg(h, i){ const cs = h.suits[i]; return h.len[i]>=6 && (cs.includes(
 function brRespond(h, open){
   const p = h.hcp, L = h.len, bal = BR.bal(h), o = open, os = o[1], oi = SI[os];
   if(o==='1N' || o==='2N'){
-    const t = o==='1N' ? 2 : 3, need = o==='1N' ? 0 : 4;
+    const t = o==='1N' ? 2 : 3, need = 0;      // v573: ook na 2SA met een zwakke hand de transfer, zoals de oefening (resp2NT)
     if(BR.hasJac() && (L[0]>=5 || L[1]>=5) && p>=need){ const m = L[0]>L[1] || (L[0]===L[1] && p>=10) ? 0 : 1; return {bid: t+(m===0 ? 'H' : 'D'), why:'transfer naar '+SNAME[SUITS[m]]}; }
     if(BR.hasStay() && (L[0]===4 || L[1]===4) && p>=(o==='1N' ? 8 : 4)) return {bid:t+'C', why:'Stayman: vierkaart hoog en genoeg punten'};
     if(o==='1N' && BR.hasStay() && p<=7 && stzV()!=='nee' && L[0]===4 && L[1]===4 && (L[3]<=1 || stzV()==='crawl')) return {bid:'2C', why:L[3]<=1 ? 'Garbage Stayman: zwak, kort in klaveren' : 'Crawling Stayman: zwak met 4-4 hoog'};
@@ -13919,9 +13954,10 @@ function brRespond(h, open){
     return {bid:'pas', why:'geen fit of te weinig'};
   }
   if(o[0]!=='1') return {bid:'pas', why:'pas op een preëmptieve opening'};
-  if(onCardK('bergen') && (os==='H' || os==='S') && L[oi]>=4 && p<=12){      // Bergen-raises met vier troeven
+  if(onCardK('bergen') && (os==='H' || os==='S') && L[oi]>=4 && p<=(onCardK('twee1') ? 11 : 12)){      // v573: met 2 over 1 is 12 al mancheforcing (zoals de oefening)      // Bergen-raises met vier troeven
     const rev = !!state.bergr;
-    if(p>=3 && p<=6) return {bid:'3'+os, why:'Bergen: vier troeven en 0–6 punten, storend'};
+    if(L[oi]>=5 && p<=5) return {bid:'4'+os, why:'vijf troeven en weinig punten: samen minstens tien troeven, storend naar 4-niveau'};      // v573: zoals resp21 (2 over 1)
+    if(p>=2 && p<=6) return {bid:'3'+os, why:'Bergen: vier troeven en 0–6 punten, storend'};      // v573: vanaf 2 punten, zoals de oefeningen
     if(p>=7 && p<=9) return {bid: rev ? '3D' : '3C', why:'Bergen: vier troeven en 7–9 punten'};
     if(p>=10) return {bid: rev ? '3C' : '3D', why:'Bergen: vier troeven en 10–12 punten'};
   }
@@ -14156,6 +14192,9 @@ function brTrump(calls, dealer){
   const ours = oursAll.filter((x,i)=>/^[1-7][CDHS]$/.test(x.b) && !(i>0 && oursAll[i-1].b==='4N' && x.b[0]==='5') && !(i===0 && x.b==='2C' && oursAll[1] && oursAll[1].b==='2D') && !(i===1 && x.b==='2D' && oursAll[0].b==='2C'));
   const by = s => new Set(ours.filter(x=>x.s===s).map(x=>x.b[1]));
   const both = [...by(0)].filter(d=>by(2).has(d));
+  // v573: kunstmatige steun na 1♥/1♠ (Bergen 3♣/3♦, Jacoby 2SA, splinter): de hoge kleur is troef
+  if(oursAll.length>=2 && /^1[HS]$/.test(oursAll[0].b) && oursAll[1].s!==oursAll[0].s){ const M = oursAll[0].b[1], r = oursAll[1].b;
+    if((onCardK('bergen') && /^3[CD]$/.test(r)) || (onCardK('jac2n') && r==='2N') || (onCardK('splinter') && (M==='H' ? ['3S','4C','4D'] : ['4C','4D','4H']).includes(r))) return SI[M]; }
   if(both.length) return SI[both[both.length-1]];
   // v517: na een opening in een kleur en direct 4SA van partner is die kleur troef
   if(oursAll.length>=2 && /^[1-3][CDHS]$/.test(oursAll[0].b) && oursAll[1].b==='4N' && oursAll[1].s!==oursAll[0].s) return SI[oursAll[0].b[1]];
@@ -14325,7 +14364,7 @@ function brConv2(h, all, bids, calls, dealer){
   if(on('texas')){
     if(key==='2:1N 3:pas'){
       const mj = L[0]>=6 && L[1]<=3 ? 0 : L[1]>=6 && L[0]<=3 ? 1 : -1;
-      if(mj>=0 && p>=9 && p<=13 && Math.max(...L)<=7 && !(on('gerber') && p>=13 && h.suits[mj].filter(r=>r>=12).length>=2)) return {bid:mj===0 ? '4H' : '4D', why:'Texas: zes '+SNAME[SUITS[mj]]+' en manchekracht, de kleur eronder op 4-niveau'};
+      if(mj>=0 && p>=9 && p<=13 && Math.max(...L)<=7 && !(on('gerber') && p>=13 && Math.min(...L)>=1 && h.suits[mj].filter(r=>r>=12).length>=2)) return {bid:mj===0 ? '4H' : '4D', why:'Texas: zes '+SNAME[SUITS[mj]]+' en manchekracht, de kleur eronder op 4-niveau'};
       if(L[3]>=6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && p<=7) return {bid:'2S', why:'lage transfer: zes klaveren en zwak, 2♠ vraagt partner 3♣ te bieden'};
       if(L[2]>=6 && L[0]<=3 && L[1]<=3 && L[3]<=3 && p<=7) return {bid:'3C', why:'lage transfer: zes ruiten en zwak, 3♣ vraagt partner 3♦ te bieden'};
       if(BR.bal(h) && L[0]<=3 && L[1]<=3 && p>=16 && p<=17) return {bid:'4N', why:'evenwichtig, 16–17 punten: 4SA nodigt kwantitatief uit voor 6SA'};
@@ -14349,7 +14388,7 @@ function brConv2(h, all, bids, calls, dealer){
       return {bid:(ok+kings>=4 ? '7' : '6')+SUITS[mi], why:ok+kings>=4 ? 'alle azen en heren: groot slem' : 'er mist een heer: klein slem'}; }
   }
   // --- Splinters na 1♥ of 1♠ ---
-  if(on('splinter') && (m = /^2:1([HS]) 3:pas$/.exec(key))){
+  if(on('splinter') && (m = /^2:1([HS]) 3:pas$/.exec(key)) && !all.slice(0, bids[0].i).some(x=>x.seat===0)){      // v573: niet als gepaste hand (dan Drury)
     const M = m[1], mi = SI[M], short = [0,1,2,3].filter(i=>i!==mi && L[i]<=1);
     if(L[mi]>=4 && L[mi]<=5 && Math.max(...L)<=5 && short.length===1 && !h.suits[short[0]].some(r=>r>=13) && p>=11 && p<=15){
       const su = SUITS[short[0]]; let b = null; for(let l=1;l<=4;l++) if(bidRank(l+su)>bidRank('1'+M)){ b = (l+2)+su; break; }
@@ -14892,7 +14931,8 @@ function brConv2(h, all, bids, calls, dealer){
       if(p<=7 && sup<=3) return {bid:'pas', why:'te weinig om mee te doen'}; } }
   // --- 2 over 1: de openaar na 1SA (forcing) en na het mancheforcing 2-niveaubod (zoals de oefening 2 over 1) ---
   if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:1N 3:pas$/.exec(key))){ let r = null; try{ r = open21rebid(h, m[1]); }catch(e){} if(r) return {bid:r.bid, why:'2 over 1: partners 1SA is forcing'}; }
-  if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:(2[CDH]) 3:pas$/.exec(key)) && m[2][1]!==m[1] && p>=12 && p<=15){ const M = m[1], mi = SI[M], pb = m[2], ps = pb[1], psi = SI[ps];
+  if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:(2[CDH]) 3:pas$/.exec(key)) && m[2][1]!==m[1] && p>=12 && p<=15 && !all.slice(0, bids[0].i).some(x=>x.seat===2)){      // v573: niet als partner al gepast heeft (dan is het geen 2 over 1, bv. Drury)
+  const M = m[1], mi = SI[M], pb = m[2], ps = pb[1], psi = SI[ps];
     const bal = Math.min(...L)>=2 && L.filter(x=>x===2).length<=1 && L[mi]===5;
     const second = [0,1,2,3].filter(i=>i!==mi && i!==psi && L[i]>=4 && bidRank('2'+SUITS[i])>bidRank(pb)).sort((a,b)=>bidRank('2'+SUITS[a])-bidRank('2'+SUITS[b]));
     const third = [3,2,1,0].filter(i=>i!==mi && i!==psi && L[i]>=4 && !second.includes(i));
@@ -14987,7 +15027,10 @@ function brConv2(h, all, bids, calls, dealer){
 function brResp1(h, all, bids){
   const A = all.slice(bids[0].i), key = A.map(x=>x.seat+':'+x.b).join(' '), L = h.len, on = onCardK; let m;
   // --- Eerste antwoord op partners opening van 1 in een kleur: dezelfde regels als de oefening Bijbod (respAction) ---
-  if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && (on('bergen') || on('jac2n') || on('splinter')))){ let r = null; try{ r = on('twee1') ? resp21(h, m[1]) : respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak om te antwoorden'})[r.kind] || 'antwoord volgens jullie systeemkaart'}; }
+  if(on('twee1') && key==='2:1D 3:pas' && bids[0].i<2 && state.t1d!=='tien' && L[3]>=5 && L[3]<=6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && h.hcp>=10 && h.hcp<=11){      // v573: zoals de oefening 2 over 1 (2♣ na 1♦ is mancheforcing)
+    const cl = h.suits[3], upg = L[3]===6 && (cl.includes(14) || cl.includes(13)) && cl.filter(r=>r>=10).length>=2 && L.some(l=>l<=1);
+    return upg ? {bid:'2C', why:'2 over 1: goede zeskaart klaveren en een korte kleur, opgewaardeerd tot mancheforcing'} : {bid:'1N', why:'2 over 1: 2♣ na 1♦ is mancheforcing; met 10–11 punten bied je 1SA'}; }
+  if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && on('bergen'))){ let r = null; try{ r = on('twee1') && /^1[HS]$/.test(m[1]) ? resp21(h, m[1]) : respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak om te antwoorden'})[r.kind] || 'antwoord volgens jullie systeemkaart'}; }
   return null;
 }
 function brConv(h, all, bids, calls, dealer){
@@ -15506,7 +15549,7 @@ function brBid(h, calls, dealer){
       }
       if(open[0]==='1' && open[1]!=='N' && (sb==='2'+os || sb==='2N')){
         const U = [0,1,2,3].filter(i=>i!==SI[os]), pr = sb==='2N' ? [U[1],U[2]] : [U[0],U[1]];
-        const best = h.len[pr[0]]>h.len[pr[1]] ? pr[0] : pr[1], su = SUITS[best];
+        const best = h.len[pr[0]]!==h.len[pr[1]] ? (h.len[pr[0]]>h.len[pr[1]] ? pr[0] : pr[1]) : (bidRank(brCheapest(SUITS[pr[0]], last))<bidRank(brCheapest(SUITS[pr[1]], last)) ? pr[0] : pr[1]), su = SUITS[best];      // v573: gelijke lengte: de goedkoopste (zoals de oefening)
         if(p>=11 && h.len[best]>=4 && (su==='H'||su==='S')) return legal({bid:'4'+su, why:'partner heeft vijf-vijf; met steun en '+p+' punten de manche'});
         if(lastC.seat===3 && lastC.b!=='pas' && h.len[best]<3) return {bid:'pas', why:'partner heeft vijf-vijf, maar je past geen van beide kleuren goed'};
         return legal({bid: brCheapest(su, last), why:'kies de beste van partners twee kleuren: '+SNAME[su]});
