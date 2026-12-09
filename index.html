@@ -2074,6 +2074,7 @@ html.klas #game .sq .tc{height:var(--kh)!important;width:var(--kw)!important;asp
 html.klas #game:not(.bidmode) > #gnorth{position:absolute!important;top:1.6vh!important;left:2%!important;right:var(--pr)!important;transform:none!important;width:auto!important;margin:0!important;display:block!important}
 html.klas #game:not(.bidmode) > #gsrow{position:absolute!important;bottom:1.6vh!important;left:2%!important;right:var(--pr)!important;transform:none!important;width:auto!important;margin:0!important;display:block!important}
 html.klas #game:not(.bidmode) > .tablewrap{position:absolute!important;left:calc((2% + 100% - var(--pr)) / 2)!important;top:calc(var(--kh) + 3.4vh)!important;bottom:calc(var(--kh) + 3.4vh)!important;transform:translateX(-50%)!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:1.2vw!important}
+#game > #gend > #gnew{position:sticky;bottom:0;z-index:3;box-shadow:0 .5rem 0 .5rem var(--surface, #fff)}      /* tip 9 dec: Nieuw spel altijd in beeld, ook als het paneel lang is */
 html.klas #game > #gend:not([hidden]), html.klas #game > #gtip:not([hidden]){position:absolute!important;right:2%!important;left:var(--c3)!important;top:calc(1.6vh + 3.2rem)!important;bottom:auto!important;max-height:calc(100% - 3.2vh - 3.2rem)!important;overflow:auto!important;width:auto!important;transform:none!important;margin:0!important;z-index:20!important;box-sizing:border-box}
 html.klas #game:not(.bidmode) .tablewrap > .seat{display:none!important}
 html.klas #game:not(.bidmode) .tablewrap > .sqs{position:absolute!important;top:50%!important;transform:translateY(-50%)!important;display:block!important;width:max-content!important;min-width:0!important;max-width:none!important;height:auto!important;margin:0!important}
@@ -14163,7 +14164,7 @@ function brPlace(h, calls, dealer, last){
   }
   else if(tot>=25) target = major!==undefined ? '4'+SUITS[major] : (minor!==undefined && !BR.bal(h) && tot>=28) ? '5'+SUITS[minor] : '3N';
   else if(tot>=23) target = major!==undefined ? '3'+SUITS[major] : '2N';
-  else target = major!==undefined ? '2'+SUITS[major] : minor!==undefined ? '3'+SUITS[minor] : null;
+  else target = major!==undefined ? '2'+SUITS[major] : minor!==undefined ? '2'+SUITS[minor] : null;      // tip 9 dec: deelcontract in een lage kleur zo laag mogelijk (1♦–1SA–2♦: pas)
   // al op of boven het doel en in een redelijke denominatie: passen
   if(!target) return {bid:'pas', why:'samen te weinig voor meer'};
   if(bidRank(ourLast)>=bidRank(target)) {
@@ -15871,7 +15872,7 @@ function bidRender(){
   const alh = B.done ? '' : [...AL].map(([i,w])=>'<p class="abwhy abal"><i class="alc vast">A</i> '+(((B.dealer+i)%4)===0 ? 'Partner' : NM[(B.dealer+i)%4])+' '+tblBidTxt(B.calls[i])+': '+(B.why[i] || w)+'.</p>').join('');
   if(B.done){ const n = B.calls.length, i = lim-1, who = i>=0 ? seatNm((B.dealer+i)%4)+' ('+'NOZW'[(B.dealer+i)%4]+')' : '', c = i>=0 ? B.calls[i] : '';
     html += '<div class="bstep"><button class="bsb" data-bstep="-1" aria-label="Vorig bod"'+(lim<=1 ? ' disabled' : '')+'>‹</button><div class="bstx">'+(stepping
-      ? '<b>Bod '+lim+' van '+n+'</b> · '+who+' '+(c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(B.why[i] || AL.has(i) ? '<small class="altxt">'+(AL.has(i) ? '<i class="alc vast">A</i> ' : '')+(B.why[i] || AL.get(i))+'</small>' : '<small>&nbsp;</small>')
+      ? '<b>Bod '+lim+' van '+n+'</b> · '+who+' '+(c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(abWhy(B, i) || AL.has(i) ? '<small class="altxt">'+(AL.has(i) ? '<i class="alc vast">A</i> ' : '')+(abWhy(B, i) || AL.get(i))+'</small>' : '<small>&nbsp;</small>')
       : '<b>Speel de bieding na</b><small>bod voor bod, met uitleg</small>')+'</div><button class="bsb" data-bstep="1" aria-label="Volgend bod"'+(!stepping ? ' disabled' : '')+'>›</button></div>'; }
   const keep = B.done && $('bidsum') ? $('bidsum').innerHTML : null;
   if(KLAS()) html = kbhHTML(B, AL, turn) + html;
@@ -15880,6 +15881,10 @@ function bidRender(){
   klasFit();
   $('gstatus').innerHTML = (B.club ? B.club+' · ' : '')+'Gever '+NM[B.dealer]+' · '+VULTXT(B.vul)+'<br'+(B.done && B.ask ? '>'+B.ask : ' class="gturn"><span class="gturn">'+(B.done ? 'De bieding is klaar.' : turn===2 ? 'Jij bent aan de beurt.' : NM[turn]+' is aan de beurt…')+'</span>');      // v533: op de laptop toont het ? in het biedverloop wie aan de beurt is
 }
+// tip 9 dec: de uitleg bij een pas van een ander verklapt niets over zijn hand; alleen wat een pas in het algemeen betekent
+function abWhy(B, i){ const c = B.calls[i], s = (B.dealer+i)%4; if(c!=='pas' || s===2) return B.why[i];
+  const before = B.calls.slice(0, i).some(b=>b!=='pas');
+  return before ? 'geen bod dat volgens de systeemkaart past; wat hij precies heeft, zie je pas na het spel' : 'geen openingsbod: meestal minder dan 12 punten en geen geschikte preëmptieve opening'; }
 function kbhHTML(B, AL, turn){
   const ord = [3,0,1,2], nm = s => seatNm(s)+' <small>('+'NOZW'[s]+')</small>', vulOf = s => B.vul==='Allen' || (s%2===0 ? B.vul==='NZ' : B.vul==='OW');
   const cells = []; for(let i=0; i<ord.indexOf(B.dealer); i++) cells.push('<span></span>');
@@ -15888,7 +15893,7 @@ function kbhHTML(B, AL, turn){
   if(!B.done) cells.push('<span class="kq">'+(turn===2 ? '?' : '…')+'</span>');
   const i = sel!=null ? sel : B.calls.length-1;
   let ex = '';
-  if(i>=0){ const c = B.calls[i], s = (B.dealer+i)%4, w = B.why[i] || (AL.has(i) ? AL.get(i) : '');
+  if(i>=0){ const c = B.calls[i], s = (B.dealer+i)%4, w = abWhy(B, i) || (AL.has(i) ? AL.get(i) : '');
     ex = '<h4>'+seatNm(s)+': '+(c==='pas' ? 'Pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(AL.has(i) ? ' <i class="alc vast">A</i>' : '')+'</h4><p>'+(w ? w : '<span class="kmut">Geen uitleg bij dit bod.</span>')+'</p>'; }
   else ex = '<h4 class="kbx0">Bieden</h4><p class="kmut">Klik op een bod in de tabel om de uitleg te zien.</p>';
   return '<div class="kbh"><div class="kbt"><div class="kbhd">'+ord.map(s=>'<span class="'+(vulOf(s) ? 'kv' : '')+(s===B.dealer ? ' kg' : '')+'">'+nm(s)+'</span>').join('')+'</div><div class="kbb">'+cells.join('')+'</div></div><div class="kbx">'+ex+'</div></div>'; }

@@ -94,3 +94,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8O_BsYyyKoX4zr3i9F · v575 · openaar met 16+ na partners pas en hun bod: sprong in zeskaart, doublet of tweede kleur
 -P8OgiBvu2Jm7QmkDaLM · v586 · auto-tip: ook geen 'goedkoop'-tip als de tussenkaart bij partner zit (♦A of ♦V met ♦H in de dummy)
 -P8OiWI9pis9d-YVqZV7 · v586 · na het spel onder Par: 'Met jullie systeemkaart' (robots bieden het spel op alle plaatsen, haalt het par of niet)
+-P8PDPnmzJ9SYO8yBf9n · v587 · 1♦–1SA–2♦: met een minimum en geen manche past de antwoorder (deelcontract in lage kleur zo laag mogelijk)
+-P8PDuJRTUoHtJA66D5A · v587 · auto-tip bij hetzelfde spel: advies was 3♦, nu pas
+-P8PESkI0hvCDW2LR-9E · v587 · uitleg bij een pas van tegenstander of partner verklapt de hand niet meer (algemene betekenis van pas)
+-P8PY6QzmatMlXLg39zv · v587 · knop Nieuw spel blijft onderaan het eindpaneel in beeld (viel op de laptop buiten beeld bij Par)
