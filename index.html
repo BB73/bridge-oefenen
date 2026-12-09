@@ -1750,7 +1750,7 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .hsnote{margin:0;font-size:.84rem;background:color-mix(in srgb, var(--felt) 6%, var(--surface));color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 9px}
 .hstricks{display:grid;grid-template-columns:1fr;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;padding:2px 8px}
 .hstr{display:grid;grid-template-columns:1.4em 1fr auto;align-items:center;gap:6px;padding:1px 0;font-size:.8rem}.hstr.err{background:var(--bad-bg);border-radius:6px}
-.hstr .n{color:var(--muted);text-align:right}.hstr .cd{display:inline-block;min-width:2.3em;margin-right:3px}.hstr .cd.w{font-weight:700}.hstr .cd.x{outline:2px solid #B3261E;border-radius:4px;background:var(--surface)}
+button.hstr{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}button.hstr.err{background:var(--bad-bg)}button.hstr:hover{outline:1px solid var(--line);border-radius:6px}.hswhy{margin-left:.3em;border:1.5px solid #1F3A5F;border-radius:.5rem;background:#fff;color:#1F3A5F;font:inherit;font-size:.85em;font-weight:700;padding:.05rem .45rem;cursor:pointer}.hshint{margin:.3rem 0 0;font-size:.78rem;color:var(--muted)}.hstr .n{color:var(--muted);text-align:right}.hstr .cd{display:inline-block;min-width:2.3em;margin-right:3px}.hstr .cd.w{font-weight:700}.hstr .cd.x{outline:2px solid #B3261E;border-radius:4px;background:var(--surface)}
 .hsnotes{margin:0;padding-left:1.2em;font-size:.84rem}
 .hsrecent{background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
 .hsrecent .hsrow{grid-template-columns:7em 3.4em 1fr auto .8em}
@@ -17733,11 +17733,51 @@ function hsGameTricks(){ const e = gl().find(x=>x.id===hsG); if(!e || !e.p || e.
   let h = hsCrumb([['Hele spellen','hs'],[hsWhen(e.t),'hsG'],['Slagen','hsGs']]);
   const err = new Map(p.er.map(x=>[x[2], x])), rows = []; let leader = 3;
   for(let t=0; t<13 && t*4<cards.length; t++){ const tr = cards.slice(t*4, t*4+4).map((c, k)=>({seat:(leader+k)%4, card:c})), w = gWinner(tr, p.tr).seat, wij = def ? w%2===1 : w%2===0;
-    rows.push('<div class="hstr'+(tr.some(x=>err.has(x.card)) ? ' err' : '')+'"><span class="n">'+(t+1)+'</span><span>'+tr.map(x=>'<span class="cd'+(err.has(x.card) ? ' x' : '')+(x.seat===w ? ' w' : '')+'">'+hsCard(x.card)+'</span>').join('')+'</span><span class="tag '+(wij ? 'ok' : 'no')+'">'+(wij ? 'wij' : 'zij')+'</span></div>');
+    rows.push('<button class="hstr'+(tr.some(x=>err.has(x.card)) ? ' err' : '')+'" data-hsrv="'+t+'" aria-label="Slag '+(t+1)+' op tafel bekijken"><span class="n">'+(t+1)+'</span><span>'+tr.map(x=>'<span class="cd'+(err.has(x.card) ? ' x' : '')+(x.seat===w ? ' w' : '')+'">'+hsCard(x.card)+'</span>').join('')+'</span><span class="tag '+(wij ? 'ok' : 'no')+'">'+(wij ? 'wij' : 'zij')+'</span></button>');
     leader = w; }
-  const notes = p.er.map(x=>'<li>Slag '+x[0]+': '+hsCard(x[2])+' kostte '+x[3]+' slag'+(x[3]>1 ? 'en' : '')+'. Beter: '+hsCard(x[4])+'.</li>').join('');
-  h += '<div class="hstricks">'+rows.join('')+'</div>'+(notes ? '<ul class="hsnotes">'+notes+'</ul>' : '<p class="hsnote">Jij speelde dit spel foutloos tegen DDS.</p>');
+  const notes = p.er.map(x=>'<li>Slag '+x[0]+': '+hsCard(x[2])+' kostte '+x[3]+' slag'+(x[3]>1 ? 'en' : '')+'. Beter: '+hsCard(x[4])+'. <button class="hswhy" data-hsrvw="'+(x[0]-1)+':'+x[2]+'">Laat zien waarom</button></li>').join('');
+  h += '<div class="hstricks">'+rows.join('')+'</div>'+(notes ? '<ul class="hsnotes">'+notes+'</ul>' : '<p class="hsnote">Jij speelde dit spel foutloos tegen DDS.</p>')+'<p class="hshint">Tik op een slag om hem op tafel te zien.</p>';
   return h; }
+// ---------- v582: een bewaard spel weer op tafel, met Terugkijken per slag en "Laat zien waarom" ----------
+// Het logboek bewaart de vier handen (p.H) en alle 52 kaarten op volgorde (p.L): genoeg om het spel opnieuw af te spelen.
+// Het lopende spel (of de oefening) blijft staan: wat er op tafel lag, gaat even opzij en komt terug als je teruggaat.
+const GLRV_IDS = ['gnorth','gsrow','gdl','gdr','tN','tE','tS','tW','gstatus','gcontract','gsqnm','nameW','nameE','cntW','cntE','gnlabel','gslabel','gbid','gtip','gend','glamp','gclubback','seatW','seatE'];
+let GLRV = null;
+function glRevGame(e){ const p = e && e.p; if(!p || p.nc || !p.H || !p.L) return null; const cards = glDec(p.L); if(cards.length!==52) return null;
+  return {start:glHDec(p.H), log:glLog(cards, p.tr), trump:p.tr, level:p.lv, dbl:p.dbl||0, role:p.r==='t' ? 'tegen' : 'leider', me:p.me, ns:p.ns, ew:13-p.ns, over:true}; }
+async function glRevOpen(id, ti, card){
+  const e = gl().find(x=>x.id===id), g = glRevGame(e); if(!g || GLRV) return;
+  const st = document.querySelector('#resbody .hscrumb'); if(st) st.insertAdjacentHTML('afterend', '<p class="hsnote" id="glrvwait">Even rekenen met open kaarten…</p>');
+  try{ await ddsLoad(); }catch(err){} if(!ddsOK()){ const w = $('glrvwait'); if(w) w.textContent = 'Dat lukte nu niet: de rekenhulp laadt niet.'; return; }
+  const tw = document.querySelector('#game .tablewrap'), main = document.querySelector('main.table'), gm = $('game');
+  GLRV = {id, el:GLRV_IDS.map(k=>{ const x = $(k); return x ? [x, x.innerHTML, x.hidden, x.className] : null; }).filter(Boolean),
+    game:[gm.hidden, gm.className], tw:tw ? tw.className : '', main:main ? main.hidden : true, fb:$('feedback').hidden, DEMO, RV, gdemo:$('gdemo')};
+  if(GLRV.gdemo) GLRV.gdemo.remove();
+  closeResults(); if(dlg.open){ if(dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+  gm.hidden = false; if(main) main.hidden = true; $('feedback').hidden = true;
+  ['gbid','gtip','gend','glamp','gclubback','gnlabel','gslabel'].forEach(k=>{ const x = $(k); if(x) x.hidden = true; });
+  $('gcontract').innerHTML = gCHTML(g); $('gsqnm').textContent = '';
+  const def = g.role==='tegen', rot = s => def ? (s - g.me + 6) % 4 : s, nm = ['Noord','Oost','Zuid','West'];
+  $('nameW').textContent = nm[[0,1,2,3].find(s=>rot(s)===3)]; $('nameE').textContent = nm[[0,1,2,3].find(s=>rot(s)===1)]; $('cntW').textContent = ''; $('cntE').textContent = '';
+  DEMO = null; RV = null;
+  gReviewOpen(g);
+  if(!RV){ glRevClose(); return; }
+  RV.gl = id;
+  if(ti!=null && RV.rows[ti]) RV.i = ti;
+  demoRender();
+  if(card!=null && RV.rows[ti]){ const k = RV.rows[ti].plays.findIndex(x=>x.card===card); if(k>=0) rvWhyStart(k); }
+  scrollTo(0, 0); }
+function glRevClose(){ const S = GLRV; if(!S) return; GLRV = null;
+  const p = $('gdemo'); if(p) p.remove();
+  S.el.forEach(([x, html, hid, cls])=>{ x.innerHTML = html; x.hidden = hid; x.className = cls; });
+  const gm = $('game'), tw = document.querySelector('#game .tablewrap'), main = document.querySelector('main.table');
+  gm.hidden = S.game[0]; gm.className = S.game[1]; if(tw) tw.className = S.tw; if(main) main.hidden = S.main; $('feedback').hidden = S.fb;
+  DEMO = S.DEMO; RV = S.RV; if(S.gdemo) $('gend').insertAdjacentElement('beforebegin', S.gdemo);
+  hsG = S.id; resTab = 'hsGs'; renderResults(); const d = $('results'); if(d.showModal) d.showModal(); else d.setAttribute('open',''); $('resbody').scrollTop = 0; }
+{ const ds0 = demoStop; demoStop = function(){ if(RV && RV.gl) return glRevClose(); return ds0.apply(this, arguments); }; }
+{ const dr0 = demoRender; demoRender = function(){ const r = dr0.apply(this, arguments); if(RV && RV.gl && DEMO && DEMO.kind==='rev'){ const b = document.querySelector('#gdemo [data-dmstop]'); if(b) b.textContent = 'Terug naar Mijn voortgang'; } return r; }; }
+$('resbody').addEventListener('click', e=>{ const b = e.target.closest('[data-hsrv],[data-hsrvw]'); if(!b || resTab!=='hsGs') return; e.stopImmediatePropagation();
+  if(b.dataset.hsrvw){ const [t, c] = b.dataset.hsrvw.split(':'); glRevOpen(hsG, +t, +c); } else glRevOpen(hsG, +b.dataset.hsrv, null); }, true);
 // ---------- v539 (tip): biedstatistieken per biedfase en vaakste afwijkingen; afspeeltechnieken als leider en in het tegenspel ----------
 let hsFs = 'f', hsFk = '', hsTs = 'l', hsTk = '';
 const HSFASE = ['Opening','Antwoord','Herbieding','Verder bieden','Volgbod, doublet','Na hun storing','Slem'];
@@ -18998,8 +19038,8 @@ function gReview(g){
   return out;
 }
 let RV = null;
-function gReviewOpen(){
-  const g = G;
+function gReviewOpen(g0){
+  const g = g0 && g0.start ? g0 : G;
   if(!g || !g.log || !ddsOK()) return;
   let rows;
   try{ rows = gReview(g); }catch(e){ return; }
