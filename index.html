@@ -1692,7 +1692,7 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .hscard:hover{border-color:var(--felt)}
 .hscard h3,.hsrecent h3{margin:0 0 3px;font-size:.92rem;display:flex;align-items:baseline;gap:6px}
 .hscard h3 small,.hsrecent h3 small{font-weight:400;font-size:.74rem;color:var(--muted)}
-.gconv{margin:.3rem 0 0}@media (max-height:700px){.hslinks .hscvlink{margin-top:0;font-size:.78rem;line-height:1.1}}.hslinks{display:flex;justify-content:flex-end;gap:1.2em}.hslinks .hscvlink{margin:4px 0 0}.hscard h3 .hshl{margin:0 0 0 auto;font-size:.8rem}.hscard h3.hl .go{margin-left:6px}@media (max-width:420px){.hscard h3.hl small{display:none}}
+.gconv{margin:.3rem 0 0}.gsys{margin-top:.4rem;padding-top:.35rem;border-top:1px solid var(--line)}.gsys p{margin:0}.gsys{font-size:.9em}.gsys .gsysa{color:var(--muted);margin-top:.15rem}.gsysan{text-decoration:underline dotted;cursor:help}@media (max-height:700px) and (min-width:1000px){.gsys .gsysa{display:none}}.gsys .pos{color:var(--good)}.gsys .neg{color:var(--bad)}@media (max-height:700px){.hslinks .hscvlink{margin-top:0;font-size:.78rem;line-height:1.1}}.hslinks{display:flex;justify-content:flex-end;gap:1.2em}.hslinks .hscvlink{margin:4px 0 0}.hscard h3 .hshl{margin:0 0 0 auto;font-size:.8rem}.hscard h3.hl .go{margin-left:6px}@media (max-width:420px){.hscard h3.hl small{display:none}}
 .hscard h3 .go{margin-left:auto;color:var(--felt);font-size:1.1rem;line-height:.8}
 .hsbig{display:flex;align-items:baseline;gap:9px;line-height:1.05}
 .hsbig span{font-size:1.45rem;font-weight:700}.hsbig .p{font-size:1.15rem}.hsbig small{font-size:.78rem;color:var(--muted)}
@@ -6987,7 +6987,7 @@ function gTipRule(st, seat, card){
   if(last){
     if(oursWins) return {rule:'weggooien', best:low, text:'Weet je het zeker? Je andere hand heeft deze slag al gewonnen. Waarom niet '+cardTxt(low)+'? Dan bewaar je je '+NM(r)+' voor later.'};
     const cheap = mine.find(c=>gRank(c)>gRank(win.card));
-    const eqv = cheap!==undefined && (()=>{ for(let x=gRank(cheap)+1; x<gRank(card); x++){ const id = gSuit(card)*13+x-2; if(!mine.includes(id) && !(st.hands[(seat+2)%4]||[]).includes(id) && !st.played.includes(id) && !st.trick.some(t=>t.card===id)) return false; } return true; })();      // v575/v576 (auto-tip): ♠H of ♠B uit HVB is hetzelfde, ook met de tussenkaart bij partner
+    const eqv = cheap!==undefined && (()=>{ for(let x=gRank(cheap)+1; x<gRank(card); x++){ const id = gSuit(card)*13+x-2; if(!mine.includes(id) && !(st.hands[(seat+2)%4]||[]).includes(id) && !st.played.includes(id) && !st.trick.some(t=>t.card===id)) return false; } return true; })();      // v575/v579 (auto-tip): ♠H of ♠B uit HVB is hetzelfde, ook met de tussenkaart bij partner
     if(cheap!==undefined && cheap!==card && !eqv && gRank(card)-gRank(cheap)>=2) return {rule:'goedkoop', best:cheap, text:'Weet je het zeker? Je speelt als laatste, dus je kunt de slag zo goedkoop mogelijk winnen. '+cardTxt(cheap)+' is genoeg; dan bewaar je je '+NM(r)+'.'};
   }
   return null;
@@ -15991,7 +15991,7 @@ document.addEventListener('click', e=>{
     B.hands.forEach((h, s)=>{ hands[(s+k)%4] = h.slice(); });
     CLUB_PRESET = {clubNr: B.clubNr, hands, trump: ct.trump, level: ct.level, dbl: ct.dbl, dvul: sideVul(B.vul, ct.decl%2), ovul: sideVul(B.vul, 1 - ct.decl%2), label: B.club || '', rk: B.clubNr ? 0 : k, daily: B.daily};
     IGN_CARRY = (B.ign || B.dev) && !B.daily ? (B.ign || B.dev) : null;
-    GAUC = {calls:B.calls.slice(), dealer:B.dealer, vul:B.vul, fresh:1};      // v541 (tip): de bieding blijft te zien tijdens en na het spelen
+    GAUC = {calls:B.calls.slice(), dealer:B.dealer, vul:B.vul, fresh:1, k};      // v541 (tip): de bieding blijft te zien tijdens en na het spelen
     BIDS = null; state.grole = ct.decl%2===0 ? 'leider' : 'tegen'; save(); bidRender(); gStart(); return;
   }
   if(x.dataset.clubback!==undefined){
@@ -18614,7 +18614,7 @@ function gChipsDraw(){ try{
   };
   if(gChip && !C.some(c=>c[0]===gChip)) gChip = 'uitleg';
   bar.innerHTML = C.map(c=>'<button role="tab" data-gchip="'+c[0]+'" aria-pressed="'+(c[0]===gChip)+'">'+c[1]+'</button>').join('');
-  const was = box.hidden; box.hidden = !gChip; box.innerHTML = gChip ? '<p>'+txt[gChip]+'</p>' : '';
+  const was = box.hidden; box.hidden = !gChip; box.innerHTML = gChip ? '<p>'+txt[gChip]+'</p>'+(gChip==='par' && !G.daily ? (G.sysH || (setTimeout(()=>gSysCalc(G), 0), '<div class="gsys"><b>Met jullie systeemkaart</b> <small>wordt berekend…</small></div>')) : '') : '';
   if(was!==box.hidden && $('gdeal') && !$('gdeal').hidden) setTimeout(dealRender, 30);
 }catch(err){} }
 document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-gchip]'); if(!b) return; gChip = gChip===b.dataset.gchip && innerHeight<700 ? null : b.dataset.gchip; gChipsDraw(); if($('gdeal') && !$('gdeal').hidden) setTimeout(dealRender, 30); });
@@ -19392,7 +19392,32 @@ function gStart(){ demoClear(); if(GAUC && GAUC.fresh) GAUC.fresh = 0; else GAUC
   });
 });
 $('gnew').addEventListener('click', ()=>{ if(G && G.daily){ dailyHome(); return; } if(G && clubSerActive('speel', G.clubNr)){ clubSerNext(); return; } gStart(); });      // v497 (tip): na het Probleem van de dag terug naar het hoofdscherm
-{ const gf0 = gFinish; gFinish = function(){ const r = gf0.apply(this, arguments); try{ selfChkGame(G); }catch(e){} $('gnew').textContent = G && G.daily ? 'Terug naar het hoofdscherm' : G && clubSerActive('speel', G.clubNr) ? clubSerNextLab() : 'Nieuw spel'; return r; }; }
+// v579 (tip, mock-up goedgekeurd): na het spel bieden de robots het spel op alle vier de plaatsen met jullie systeemkaart, en of dat het par haalt
+async function gSysCalc(g){
+  try{
+    if(!g || !g.start || g.daily || g.sysH || (g.sysBusy && Date.now()-g.sysBusy<8000)) return; g.sysBusy = Date.now();
+    try{ await ddsLoad(); }catch(e){ return; } if(!ddsOK()) return;
+    const A = GAUC && g===G ? GAUC : null, k = A ? (A.k||0) : 0, H = [0,1,2,3].map(s=>g.start[(s+k)%4].slice()), hs = H.map(h=>makeHand(h));
+    const dealer = A ? A.dealer : 0, def = g.role==='tegen', ns = def ? !!g.ovul : !!g.dvul, ew = def ? !!g.dvul : !!g.ovul;
+    const vul = A ? A.vul : ns && ew ? 'Allen' : ns ? 'NZ' : ew ? 'OW' : '-', calls = [];
+    for(let t=0; t<40 && !brDone(calls); t++){ const s = (dealer+calls.length)%4; let r = null;
+      try{ r = withSys(s%2===1, ()=>brBidV({we:sideVul(vul, s%2), they:sideVul(vul, 1-s%2)}, hs[s], calls, (dealer-s+4)%4)); }catch(e){}
+      let c = r && r.bid || 'pas'; if(!bidLegal({calls, dealer}, c)) c = 'pas'; calls.push(c); }
+    const ct = brContract(calls, dealer), po = {}; await ddParInfo(H.map(h=>h.slice()), sideVul(vul, 0), sideVul(vul, 1), 0, null, po);
+    let sc = 0, tr = null; if(ct){ tr = 13 - window.DDS.solve(H.map(h=>h.slice()), ct.trump, (ct.decl+1)%4, []); const v = bridgeScore(ct.level, ct.trump, ct.dbl||0, sideVul(vul, ct.decl%2), tr); sc = ct.decl%2===0 ? v : -v; }
+    const NM = ['Noord','Oost','Zuid','West'], cn = ct ? ct.level+(ct.trump===4 ? 'SA' : '<span class="'+SUITS[ct.trump]+'">'+SYM[SUITS[ct.trump]]+'</span>')+(ct.dbl===2 ? ' XX' : ct.dbl ? ' X' : '') : null;
+    const par = po.parNs, ok = par==null || sc>=par;
+    const same = A && A.calls.join(' ')===calls.join(' ') && A.dealer===dealer;
+    const seq = 'Gever '+NM[dealer]+': '+calls.join(' – ').replace(/([1-7])([CDHS])/g, (m, l, d)=>l+SYM[d]).replace(/([1-7])N/g, '$1SA');
+    g.sysH = '<div class="gsys"><p><b>Met jullie systeemkaart</b> bieden de robots '+(same ? 'precies zo' : '<span class="gsysan" title="'+seq+'">anders</span>')+': '
+      +(ct ? '<b>'+cn+'</b> door '+NM[ct.decl]+', '+tr+' slag'+(tr===1 ? '' : 'en')+' ('+scoreTxt(sc)+'). ' : 'iedereen past. ')
+      +(par==null ? '' : ok ? '<b class="pos">Dat haalt het par.</b>' : '<b class="neg">Par ('+scoreTxt(par)+') niet gehaald</b>, met samen '+(hs[0].hcp+hs[2].hcp)+' punten.')+'</p>'
+      +(same ? '' : '<p class="gsysa">Gever '+NM[dealer]+': '+calls.map(c=>c==='pas' || c==='X' || c==='XX' ? c : bidHTML(c)).join(' – ')+'</p>')+'</div>';
+    if(g===G && gChip==='par') gChipsDraw();
+  }catch(err){ window.__sysErr = String(err && err.stack || err); }
+  if(g) g.sysBusy = 0;
+}
+{ const gf0 = gFinish; gFinish = function(){ const r = gf0.apply(this, arguments); try{ const g = G; Promise.resolve(selfChkGame(g)).catch(()=>{}).finally(()=>setTimeout(()=>gSysCalc(g), 300)); }catch(e){} $('gnew').textContent = G && G.daily ? 'Terug naar het hoofdscherm' : G && clubSerActive('speel', G.clubNr) ? clubSerNextLab() : 'Nieuw spel'; return r; }; }
 setTimeout(()=>{ try{ gDefRender(); }catch(e){} }, 0);
 $('gtipsc').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.gtips = b.dataset.gtips; save(); gDefRender(); });
 // Het lampje: een tip vooraf, als jij aan de beurt bent (bieden of spelen). Telt niet als fout.
