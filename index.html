@@ -10476,7 +10476,7 @@ function newRVQ(){
     const want = ['rev','rev','sa','kleur','laag'][rnd(5)];
     if(want==='laag'){
       const [X,Y,T] = LOW[rnd(4)], xi = SI[X], yi = SI[Y], ti = SI[T], open = '1'+X, resp = '1'+Y;
-      const me = drawHand(fullDeck(), h=>openingBid(h)===open && h.hcp<=15 && h.len[xi]===5 && h.len[ti]===4 && h.len[yi]<=2 && Math.min(...h.len)<=1 && !(Y==='H' && h.len[0]>=4), 200000);
+      const me = drawHand(fullDeck(), h=>openingBid(h)===open && h.hcp<=15 && h.len[xi]===5 && h.len[ti]===4 && h.len[yi]<=2 && Math.min(...h.len)<=1 && !(Y==='H' && h.len[0]>=4) && [0,1,2,3].filter(i=>i!==xi && h.len[i]===4).length===1, 200000);      // v571: geen tweede vierkaart ernaast (dan zijn er twee goede antwoorden)
       if(!me) continue;
       const pa = drawHand(me.rest, h=>{ const r = respAction(h, open); return r && r.bid===resp; }, 30000);
       if(!pa) continue;
@@ -14836,6 +14836,11 @@ function brConv2(h, all, bids, calls, dealer){
       if(r && (r.kind==='d2gf' || r.kind==='2Cbenji')) return {bid:cheapest(SUITS[r.li], m[2]), why:'Benjamin: je kleur zo laag mogelijk'};
     }
   }
+  // --- Steundoublet (zoals de oefening newSDQ): met twee kaarten steun, 12–14 en een vlakke hand pas je ---
+  if(on('steundbl') && (m = /^0:1([CD]) 1:pas 2:1([HS]) 3:([12][CDHS])$/.exec(key)) && L[SI[m[2]]]===2 && p<=14 && Math.min(...L)>=2 && Math.max(...L)<=4) return {bid:'pas', why:'steundoublet: geen drie kaarten steun en een minimale, vlakke hand'};
+  // --- 2-over-1 na 1♦: een goede zeskaart klaveren met een korte kleur waardeer je op (zoals de oefening new21Q) ---
+  if(on('twee1') && state.t1d!=='tien' && key==='2:1D 3:pas' && L[3]===6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && p>=10 && p<=11){ const cl = h.suits[3];
+    if((cl.includes(14) || cl.includes(13)) && cl.filter(r=>r>=10).length>=2 && L.some(l=>l<=1)) return {bid:'2C', why:'opwaarderen: een goede zeskaart klaveren en een korte kleur, dus 2♣ (mancheforcing)'}; }
   // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
   if(on('jac2n') && (m = /^2:1([HS]) 3:pas$/.exec(key))){ const mi = SI[m[1]];
     if(L[mi]>=4 && L[mi]<=5 && p>=13 && p<=16 && Math.min(...L)>=2 && Math.max(...L)<=5) return {bid:'2N', why:'Jacoby 2SA: vier of meer troeven en manchekracht'}; }
@@ -15337,7 +15342,7 @@ function brUnk(h, calls, dealer){
     ['tegenmulti', on('tegenmulti') && oppMulti() && (state.tmv==='bergen' ? t(/^[LR]2D /) : t(/^[LR]2D [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/))],      // v569: de eerste ronde kent de robot (standaardvariant)
     ['landy', on('landy') && !on('dont') && !on('cappelletti') && t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CDHS] [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v547: volgbod en antwoord kent de robot
     ['mlandy', on('mlandy') && !on('dont') && !on('cappelletti') && t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CDHS] [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v547: volgbod en antwoord kent de robot
-    ['lebensohl', on('lebensohl') && t(/^[MP]1N [LR](2[CDHS]|X) [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v565: eerste bod en het antwoord daarop kent de robot (kruistoets 100%)
+    ['lebensohl', on('lebensohl') && t(/^[MP]1N [LR](2[CDHS]|X) [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/) && !t(/^[MP]1N [LR]2[CDHS] [MP]2N [LR]pas [MP]3C [LR]pas M\?$/)],      // v571: ook het bod na 2SA–3♣ kent de robot      // v565: eerste bod en het antwoord daarop kent de robot (kruistoets 100%)
     ['ntnat', on('ntnat') && t(/^[MP]1N [LR]2[CDHS] [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v565: idem (kruistoets 94%)
     ['ntx', on('ntx') && (ntxV()==='nat' ? t(/^[MP]1N [LR]X [MP]\S+ [LR]\S+ [MP]/) : t(/^[MP]1N [LR]X [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/))],      // v569: het eerste bod (en in DONT-stijl het ontsnappen) kent de robot
     ['lebzw', on('lebzw') && (t(/^[LR]2D ([LR]pas )?[MP]X /) || t(/^[LR]2[HS] [MP]X [LR]pas [MP]2N [LR]pas [MP]3C [LR]pas [MP]\S+ [LR]\S+ [MP]/) || t(/^[LR]2[HS] [MP]X [LR]pas [MP](?!2N)\S+ [LR]\S+ [MP]/))],      // v569: het antwoord op het doublet en 2SA–3♣ kent de robot
@@ -15550,7 +15555,7 @@ function brBid(h, calls, dealer){
     const m5 = [0,1].find(i=>SUITS[i]!==o && SUITS[i]!==os && h.len[i]>=5);
     if(m5!==undefined && p>=6){ const b = brCheapest(SUITS[m5], last); if(+b[0]===1) return legal({bid:b, why:'nieuwe kleur: vijf of meer kaarten'}); if(p>=10 && +b[0]===2) return legal({bid:b, why:'nieuwe kleur op 2-niveau, 10 of meer'}); }
     const unM = [0,1].filter(i=>SUITS[i]!==o && SUITS[i]!==os && h.len[i]>=4);
-    if(unM.length && onCardK('negatief') && bidRank(ob)<=bidRank(ndlV()) && p>=(lvl<=1 ? 6 : lvl===2 ? 8 : lvl===3 ? 10 : 12)) return legal({bid:'X', why:'negatief doublet: vier kaarten in de ongeboden hoge kleur'});
+    if(unM.length && onCardK('negatief') && (open!=='1N' || state.rubd==='neg') && bidRank(ob)<=bidRank(ndlV()) && p>=(lvl<=1 ? 6 : lvl===2 ? 8 : lvl===3 ? 10 : 12)) return legal({bid:'X', why:'negatief doublet: vier kaarten in de ongeboden hoge kleur'});
     const nw = [0,1,2,3].filter(i=>SUITS[i]!==o && SUITS[i]!==os && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
     if(nw!==undefined){ const b = brCheapest(SUITS[nw], last); if(+b[0]===1 && p>=6) return {bid:b, why:'nieuwe kleur'}; if(+b[0]===2 && p>=10) return legal({bid:b, why:'nieuwe kleur op 2-niveau, 10 of meer'}); }
     if(stops(h, os)>=1 && p>=8){ const b = p>=13 ? '3N' : p>=11 ? '2N' : brCheapest('N', last); return legal({bid:b, why:'stop in hun kleur'}); }
