@@ -21540,6 +21540,16 @@ if(SHARE_IN){
 else if(!state.welcomed && (FIRST_RUN || state.wpend)){ delete state.wpend; welOpen(); }
 else if(!state.welcomed){ state.welcomed = 1; save(); }
 
+// v578: eenmalige mededeling, alleen op 9 december 2026 en één keer per speler (niet voor nieuwe spelers, die krijgen de rondleiding)
+(function(){ const d = new Date(), key = 'tips20261209';
+  if(FIRST_RUN || SHARE_IN || location.hash || SM.joinCode || state.notice===key) return;
+  if(d.getFullYear()!==2026 || d.getMonth()!==11 || d.getDate()!==9) return;
+  setTimeout(()=>{ if(document.querySelector('dialog[open]:not(#settings)')) return;
+    state.notice = key; save();
+    askConfirm('Mededeling', '<p>De tips in de app klopten gisteren niet meer bij het spelen van een heel spel. Deze zijn nu grotendeels hersteld.</p>', 'Oké', null);
+    $('cfno').hidden = true; $('confirmdlg').addEventListener('close', ()=>{ $('cfno').hidden = false; }, {once:true}); }, 600);
+})();
+
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
