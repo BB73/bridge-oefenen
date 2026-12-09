@@ -92,3 +92,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8N3Grzs-Ozhr4DEPSP · v575 · na 1♦/1♣–1SA geen hoge kleur meer van de openaar: 1SA ontkent een vierkaart hoog
 -P8OZTx2X_Py3IYTUfeB · v575 · regel van 20 (Bas): met openingskracht volgens de regel van 20 is één honneur in de kleur genoeg voor een volgbod; robot, oefening Volgbod en theorie
 -P8O_BsYyyKoX4zr3i9F · v575 · openaar met 16+ na partners pas en hun bod: sprong in zeskaart, doublet of tweede kleur
+-P8OgiBvu2Jm7QmkDaLM · v576 · auto-tip: ook geen 'goedkoop'-tip als de tussenkaart bij partner zit (♦A of ♦V met ♦H in de dummy)

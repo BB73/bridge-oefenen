@@ -6987,7 +6987,7 @@ function gTipRule(st, seat, card){
   if(last){
     if(oursWins) return {rule:'weggooien', best:low, text:'Weet je het zeker? Je andere hand heeft deze slag al gewonnen. Waarom niet '+cardTxt(low)+'? Dan bewaar je je '+NM(r)+' voor later.'};
     const cheap = mine.find(c=>gRank(c)>gRank(win.card));
-    const eqv = cheap!==undefined && (()=>{ for(let x=gRank(cheap)+1; x<gRank(card); x++){ const id = gSuit(card)*13+x-2; if(!mine.includes(id) && !st.played.includes(id) && !st.trick.some(t=>t.card===id)) return false; } return true; })();      // v575 (auto-tip): ♠H of ♠B uit HVB is hetzelfde
+    const eqv = cheap!==undefined && (()=>{ for(let x=gRank(cheap)+1; x<gRank(card); x++){ const id = gSuit(card)*13+x-2; if(!mine.includes(id) && !(st.hands[(seat+2)%4]||[]).includes(id) && !st.played.includes(id) && !st.trick.some(t=>t.card===id)) return false; } return true; })();      // v575/v576 (auto-tip): ♠H of ♠B uit HVB is hetzelfde, ook met de tussenkaart bij partner
     if(cheap!==undefined && cheap!==card && !eqv && gRank(card)-gRank(cheap)>=2) return {rule:'goedkoop', best:cheap, text:'Weet je het zeker? Je speelt als laatste, dus je kunt de slag zo goedkoop mogelijk winnen. '+cardTxt(cheap)+' is genoeg; dan bewaar je je '+NM(r)+'.'};
   }
   return null;
