@@ -6981,6 +6981,43 @@ function gWhy(st, seat, c){
     return 'Je wint de slag toch niet: bewaar je hogere kaarten.';
   }catch(e){ return ''; }
 }
+// v567 (wens Bas): de reden van een speeltip. Bevestigt de berekening de vuistregel (systeemkaart), dan noemt de tip die vuistregel;
+// bevestigt hij hem niet, dan geeft de tip geen reden (een redenering met open kaarten wil Bas niet: de speler moet op zijn vuistregels kunnen vertrouwen).
+function gRuleOK(st, seat, ev, best){ let rc = null; try{ rc = gAI(st, seat); }catch(e){} return (rc!=null && ev && ev[rc]!=null && ev[best]!=null && ev[rc]>=ev[best]-0.25) ? rc : null; }
+// Andere vuistregels die de berekening kan bevestigen (v567): deblokkeren, ophouden, snijden.
+function gAltWhy(st, seat, c){
+  try{
+    const tr = st.trump===undefined ? 4 : st.trump, su = gSuit(c), r = gRank(c), pa = (seat+2)%4;
+    const own = st.hands[seat].filter(x=>gSuit(x)===su).map(gRank).sort((a,b)=>b-a);
+    const paKnown = st.role==='tegen' ? false : true;      // de leider ziet de dummy
+    const part = paKnown ? st.hands[pa].filter(x=>gSuit(x)===su).map(gRank).sort((a,b)=>b-a) : [];
+    const gone = k => st.played.includes(su*13+k-2) || st.trick.some(t=>t.card===su*13+k-2);
+    const theirs = k => !gone(k) && !own.includes(k) && !(paKnown && part.includes(k));
+    const led = st.trick.length ? gSuit(st.trick[0].card) : su, ct = k => cardHTML(SUITS[su]+k);
+    if(led!==su) return '';
+    // deblokkeren: van de korte kant een hoge kaart onder de hoge kaarten van partner, zodat de kleur bij partner doorloopt
+    if(paKnown && own.length>=2 && r===own[0] && r>=10 && own.length<=part.length && part.length && part[0]>r && !st.trick.some(t=>t.seat%2!==seat%2 && gSuit(t.card)===su && gRank(t.card)>r))
+      return 'Deblokkeren: speel de hoge kaart van de korte kant, dan kan de kleur straks bij partner doorlopen.';
+    // ophouden: de leider neemt de slag in hun kleur nog niet
+    if(tr===4 && st.role!=='tegen' && st.trick.length && st.trick[0].seat%2!==seat%2 && r!==own[0] && (own[0]===14 || (paKnown && part[0]===14)) && st.hands[seat].length>=6 && !st.trick.some(t=>t.seat%2===seat%2 && gRank(t.card)>14))
+      return 'Ophouden: neem de slag in hun kleur nog niet. Zo raakt de tegenspeler straks de verbinding met zijn lange kleur kwijt.';
+    // snijden: bewaar je hogere kaart; een kaart daartussen zit bij de tegenpartij, vóór je
+    if(st.trick.length && own.length>=2 && r!==own[0]){
+      const prev = st.trick[st.trick.length-1];
+      const hi = own.find(k=>k>r), mid = []; for(let k=r+1;k<(hi||0);k++) if(theirs(k)) mid.push(k);
+      const winNow = !st.trick.some(t=>gSuit(t.card)===su && gRank(t.card)>r);
+      if(hi && mid.length && prev.seat%2!==seat%2 && winNow) return 'Snijden: speel '+ct(r)+' en bewaar '+ct(hi)+'. Zit '+ct(mid[mid.length-1])+' vóór je, dan wint je '+ct(r)+' de slag.';
+    }
+  }catch(e){}
+  return '';
+}
+function gRulePick(st, seat, ev){
+  const L = gLegal(st, seat); let best = L[0]; L.forEach(x=>{ if(ev[x]>ev[best]+1e-9) best = x; });
+  const ok = L.filter(x=>ev[x]!=null && ev[x]>=ev[best]-0.25).sort((a,b)=>ev[b]-ev[a]);
+  const rc = gRuleOK(st, seat, ev, best); if(rc!=null && (gAltWhy(st, seat, rc) || gWhy(st, seat, rc))) return {card:rc, why:gAltWhy(st, seat, rc) || gWhy(st, seat, rc)};      // een specifieke vuistregel (deblokkeren e.d.) gaat voor de algemene
+  for(const x of ok){ const w = gAltWhy(st, seat, x); if(w) return {card:x, why:w}; }
+  return {card:ok.reduce((a,b)=>Math.abs(ev[a]-ev[b])<1e-9 ? (gRank(b)<gRank(a) ? b : a) : (ev[b]>ev[a] ? b : a)), why:''};
+}
 function gTip(st, seat, card, evReady){
   const legal = gLegal(st, seat);
   if(legal.length<2) return null;
@@ -6991,7 +7028,8 @@ function gTip(st, seat, card, evReady){
     legal.forEach(c=>{ if(ev[c]>ev[best]+1e-9) best = c; });
     if(ev[best]-ev[card]>=(n>=8 ? 1 : n===7 ? 0.75 : 0.5) && (n<=7 || ev.n>=4)){
       const f = x => x.toFixed(1).replace('.', ','), cardTxt = c => cardHTML(SUITS[gSuit(c)]+gRank(c));
-      return {rule:'berekend', best, text:'Weet je het zeker? Waarom niet '+cardTxt(best)+'? '+(gWhy(st, seat, best) ? gWhy(st, seat, best)+' ' : '')+'Gemiddeld nog '+f(ev[best])+' slagen, met '+cardTxt(card)+' '+f(ev[card])+'.'};
+      const pk = gRulePick(st, seat, ev), bc = pk.card!==card && ev[pk.card]-ev[card]>=0.5 ? pk.card : best, why = bc===pk.card ? pk.why : '';
+      return {rule:'berekend', best:bc, text:'Weet je het zeker? Waarom niet '+cardTxt(bc)+'? '+(why ? why+' ' : '')+'Gemiddeld nog '+f(ev[bc])+' slagen, met '+cardTxt(card)+' '+f(ev[card])+'.'};
     }
     if(n<=6) return null;
   }
@@ -18931,7 +18969,13 @@ function gLampText(){
   document.querySelectorAll('#game .card.hint').forEach(x=>x.classList.remove('hint'));
   const el = document.querySelector('#game .card[data-c="'+c+'"]'); if(el) el.classList.add('hint');
   const lead = !G.trick.length, from = s===0 && G.role!=='tegen' ? 'uit de dummy ' : '';
-  const why = gWhy(G, s, c);
+  let why = gWhy(G, s, c);
+  { let ev = null; const n = G.hands[s].length; try{ if(gLegal(G, s).length>1 && ((n<=7 && G.trump===4 && s%2===0) || ddsOK())) ev = (G.pre && G.pre.at===G.played.length && G.pre.seat===s && G.pre.ev) || gTipEval(G, s, n<=5 ? 20 : n===6 ? 10 : 6); }catch(e){}
+    if(ev){      // v567: de vuistregel alleen als de berekening hem bevestigt
+      const pk = gRulePick(st, s, ev); c = pk.card; why = pk.why;
+      document.querySelectorAll('#game .card.hint').forEach(x=>x.classList.remove('hint'));
+      const el2 = document.querySelector('#game .card[data-c="'+c+'"]'); if(el2) el2.classList.add('hint');
+    } }
   return 'Speel '+from+'<b>'+cardHTML(SUITS[gSuit(c)]+gRank(c))+'</b>. '+(why || (lead && !G.played.length && G.role==='tegen' ? 'Volgens jullie uitkomstafspraken.' : ''));
 }
 $('glamp').addEventListener('click', ()=>{ if(!$('gtip').hidden && $('gtipok').hidden) return;
