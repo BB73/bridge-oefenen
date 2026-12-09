@@ -3516,7 +3516,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
       <ul>
         <li>Hoofdregel: trek eerst de troeven van de tegenpartij. Daarna kunnen ze je hoge kaarten in de andere kleuren niet meer aftroeven.</li>
         <li>Tel vooraf hoeveel troeven de tegenpartij heeft: dertien min die van jou en de dummy. De tegenstander met de meeste troeven bepaalt hoe vaak je moet trekken.</li>
-        <li>Heeft de tegenpartij nog één troef en is die hoger dan al de jouwe, laat hem dan zitten. Zelf troef spelen kost jou er twee tegen één van hen.</li>
+        <li>Heeft de tegenpartij nog één troef en is die hoger dan al de jouwe, laat hem dan zitten. Zelf troef spelen kost jou er twee tegen één van hen. Hetzelfde geldt als al hun troeven hoger zijn dan al de jouwe: die slagen krijgen ze toch, dus haal je gewoon je hoge kaarten.</li>
         <li>Uitzondering: heb je te veel verliezers en is de dummy in een kleur korter dan jij, dan troef je daar eerst je verliezers af in de dummy.</li>
         <li>Dat moet vóór het troef trekken, want elke ronde troef kost de dummy een troef. Heeft de dummy er drie en trek je drie keer, dan is er niets meer om mee af te troeven.</li>
         <li>Aftroeven in je eigen hand, de hand met de lange troeven, levert geen extra slag op.</li>
@@ -6947,7 +6947,9 @@ function gTipRule(st, seat, card){
     // troef: hoge kaarten in een bijkleur spelen terwijl de tegenspelers nog troeven hebben
     const out = [];
     for(let x=2;x<=14;x++){ const id = tr*13+x-2; if(!gone(id) && !ours(id)) out.push(id); }
-    if(s!==tr && out.length && master(card) && (hand.concat(other)).some(c=>gSuit(c)===tr)){
+    // v590 (auto-tip): zijn al hun troeven hoger dan al de jouwe, dan kun je ze niet optrekken zonder ze een slag te geven; een hoge troef van de tegenpartij laat je staan en je haalt je slagen
+    const ourTr = hand.concat(other).filter(c=>gSuit(c)===tr).map(gRank), topOut = out.every(c=>gRank(c)>Math.max(0, ...ourTr));
+    if(s!==tr && out.length && master(card) && ourTr.length && !topOut){
       // v534 (tip): de telling uitschrijven, zodat je ziet waar het getal vandaan komt
       const trG = st.played.filter(c=>gSuit(c)===tr).length, trO = hand.concat(other).filter(c=>gSuit(c)===tr).length;
       return {rule:'troef', best:null, text:'Weet je het zeker? De tegenspelers hebben nog '+(NTAL[out.length]||out.length)+' troef'+(out.length===1 ? '' : 'en')+' (13, min '+trG+' gespeeld, min '+trO+' bij jou en de dummy). Speel je nu je hoge '+SNAME[SUITS[s]]+', dan kunnen ze die introeven. Meestal trek je eerst troef. Alleen als de dummy nog moet introeven, wacht je daarmee.'};

@@ -99,3 +99,5 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8PESkI0hvCDW2LR-9E · v587 · uitleg bij een pas van tegenstander of partner verklapt de hand niet meer (algemene betekenis van pas)
 -P8PY6QzmatMlXLg39zv · v587 · knop Nieuw spel blijft onderaan het eindpaneel in beeld (viel op de laptop buiten beeld bij Par)
 -P8PjchTOG0gSuOvCqwI · v588 · Mijn voortgang › Hele spellen op de telefoon leesbaarder: grotere letters, donkerder grijs, venster iets hoger
+-P8PooXka5pSrgtHufdh · v590 · auto-tip "troef trekken" (slag 5 ♠H, slag 6 ♠10): geen tip meer als al hun troeven hoger zijn dan al de jouwe (die laat je staan); theorie aangevuld. Spel zelf niet gezien (alleen webmaster)
+-P8Pqve40YZPyDYZz_JR · – · Puppet na 2SA, partner bood geen 3♥ na 3♦: robot doet het goed met Niemeijer op de kaart; vermoedelijk staat "Na 2SA: Stayman" op de systeemkaart. Volledige tekst nodig (afgekapt na 200 tekens)
