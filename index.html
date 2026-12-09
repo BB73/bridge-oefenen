@@ -2825,7 +2825,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
       <h3>Volgbod: je hebt een zeskaart</h3>
       <ul>
         <li>Goede zeskaart en 6–10 punten: bied met een sprong naar 2-niveau. Dit zwakke sprongvolgbod lijkt op een zwakke twee.</li>
-        <li>Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk.</li>
+        <li>Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk. Bij een zeskaart is één tophonneur (aas of heer) al genoeg, op 1-niveau vanaf 8 punten.</li>
         <li>Zou de sprong op 3-niveau uitkomen, dan heb je daar een zevenkaart voor nodig. Met een zwakke zeskaart pas je dan.</li>
         <li>Zevenkaart en 5–10 punten: bied direct op 3-niveau, net als een opening op 3-niveau. In de kleur twee van de vijf hoogste honneurs; kwetsbaar twee van de drie hoogste, of drie van de vijf.</li>
         <li>1SA-volgbod: 15–18 punten, een evenwichtige hand en een dekking in hun kleur.</li>
@@ -4766,7 +4766,10 @@ function volgAction(h, open){
     if(one) return out('1'+su,'v1');
     return (top>=2 || hon>=3) ? out('2'+su,'v2') : null;
   }
-  if(hon<2) return null;
+  if(hon<2){      // v575 (keuze Bas): een zeskaart met de aas of heer is genoeg voor een gewoon volgbod (1-niveau 8+, 2-niveau 11+)
+    if(!h.suits[si].some(r=>r>=13) || p<(one ? 8 : 11) || p>15) return null;
+    return out((one ? '1' : '2')+su, 'v6a');
+  }
   if(J==='inter'){      // intermediate: de sprong belooft 11–15
     if(p>=16) return null;
     if(p>=11) return one ? out('2'+su,'spri') : out('2'+su,'v6');
@@ -4784,9 +4787,9 @@ function volgAction(h, open){
   return one ? out('2'+su,'sprong') : out('pas','pas6');
 }
 const V_TARGETS = {
-  alles:['v1','v1','v2','v2','pas2','pas2','paszwak','paskleur','sprong','sprong','v6','pas6'],
+  alles:['v1','v1','v2','v2','pas2','pas2','paszwak','paskleur','sprong','sprong','v6','pas6','v6a'],
   1:['v1','v1','v2','v2','pas2','pas2','paszwak','paskleur'],
-  2:['sprong','sprong','v6','v6','pas6']
+  2:['sprong','sprong','v6','v6','pas6','v6a']
 };
 function newVQ(stepKey){
   const J = jovV(), list = V_TARGETS[stepKey].map(k=>k==='sprong' ? (J==='inter' ? 'spri' : J==='sterk' ? 'sprs' : k) : k).concat(J==='inter' && V_TARGETS[stepKey].includes('sprong') ? ['v6z','pas6z'] : J==='sterk' && V_TARGETS[stepKey].includes('sprong') ? ['pas6z'] : []);
@@ -4825,6 +4828,7 @@ function explainV(q){
     case 'paskleur': return 'Je hebt '+punten+' en een vijfkaart '+suit+', maar de kleur zelf is te zwak. Een volgbod belooft een goede kleur: minstens twee van de vijf honneurs (A, H, V, B, 10). Pas.';
     case 'sprong': return 'Je hebt een goede zeskaart '+suit+' en maar '+punten+'. Bied met een sprong: '+B(a.bid)+'. Dit zwakke sprongvolgbod lijkt op een zwakke twee en neemt de tegenpartij biedruimte af.'+(q.vul ? (q.vul.we ? ' Jullie zijn kwetsbaar, maar je kleur is goed genoeg (twee van de drie hoogste honneurs, of drie van de hoogste vijf).' : goodSuit(q.me, SI[a.suit]) ? '' : ' Jullie zijn niet kwetsbaar: dan mag het met deze kleur. Kwetsbaar zou je passen.') : '');
     case 'paskwv': return 'Je hebt een zeskaart '+suit+' en '+punten+'. Niet kwetsbaar zou je met een sprong '+B('2'+a.suit)+' bieden. Maar jullie zijn kwetsbaar en je kleur is niet goed genoeg: je mist twee van de drie hoogste honneurs (of drie van de hoogste vijf). Pas.';
+    case 'v6a': return 'Je hebt een zeskaart '+suit+' met de aas of heer en '+punten+'. Bij een zeskaart is één tophonneur (aas of heer) genoeg voor een gewoon volgbod: '+B(a.bid)+'.';
     case 'v6': return jovV()==='inter' ? 'Je hebt een zeskaart '+suit+' en '+punten+', maar je kleur is lager dan hun '+opp+': een sprong komt dan op 3-niveau. Doe een gewoon volgbod op 2-niveau: '+B(a.bid)+'.'
       : jovV()==='sterk' ? 'Je hebt een zeskaart '+suit+' en '+punten+'. Bij jullie belooft een sprong 16 of meer punten; daarvoor ben je te zwak. Doe een gewoon volgbod: '+B(a.bid)+'.'
       : 'Je hebt een zeskaart '+suit+', maar met '+punten+' ben je te sterk voor een zwak sprongvolgbod. Doe een gewoon volgbod: '+B(a.bid)+'.';

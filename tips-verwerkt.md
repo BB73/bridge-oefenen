@@ -90,5 +90,5 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8MuoHRLRVSjDzRfWEV · v549/v575 · 1♠–4♠ zwak volgt 2 over 1 › Storend (0–5); robot biedt 2♦ met 13 en steun; fast arrival na 1♠ 2♦ 2SA (4♠ minimum, 3♠ sleminteresse); brModel leest 4M als 0–5
 -P8N19lB7-z1YsT3Mluv · v575 · auto-tip: geen "goedkoop"-tip als de kaarten ertussen van jezelf zijn (♠H of ♠B uit HVB)
 -P8N3Grzs-Ozhr4DEPSP · v575 · na 1♦/1♣–1SA geen hoge kleur meer van de openaar: 1SA ontkent een vierkaart hoog
--P8OZTx2X_Py3IYTUfeB · – · Oost (♠H63 ♥A1064 ♦A87542 ♣–): zeskaart met één honneur; volgbod vraagt twee van de vijf hoogste honneurs
+-P8OZTx2X_Py3IYTUfeB · v575 · zeskaart met de aas of heer is genoeg voor een gewoon volgbod (1-niveau 8+, 2-niveau 11+), keuze Bas; robot, oefening Volgbod en theorie
 -P8O_BsYyyKoX4zr3i9F · v575 · openaar met 16+ na partners pas en hun bod: sprong in zeskaart, doublet of tweede kleur
