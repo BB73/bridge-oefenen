@@ -6994,7 +6994,8 @@ function gAltWhy(st, seat, c){
     const gone = k => st.played.includes(su*13+k-2) || st.trick.some(t=>t.card===su*13+k-2);
     const theirs = k => !gone(k) && !own.includes(k) && !(paKnown && part.includes(k));
     const led = st.trick.length ? gSuit(st.trick[0].card) : su, ct = k => cardHTML(SUITS[su]+k);
-    if(led!==su) return '';
+    const more = gAltWhy2(st, seat, c);
+    if(led!==su) return more;
     // deblokkeren: van de korte kant een hoge kaart onder de hoge kaarten van partner, zodat de kleur bij partner doorloopt
     if(paKnown && own.length>=2 && r===own[0] && r>=10 && own.length<=part.length && part.length && part[0]>r && !st.trick.some(t=>t.seat%2!==seat%2 && gSuit(t.card)===su && gRank(t.card)>r))
       return 'Deblokkeren: speel de hoge kaart van de korte kant, dan kan de kleur straks bij partner doorlopen.';
@@ -7008,6 +7009,55 @@ function gAltWhy(st, seat, c){
       const winNow = !st.trick.some(t=>gSuit(t.card)===su && gRank(t.card)>r);
       if(hi && mid.length && prev.seat%2!==seat%2 && winNow) return 'Snijden: speel '+ct(r)+' en bewaar '+ct(hi)+'. Zit '+ct(mid[mid.length-1])+' vóór je, dan wint je '+ct(r)+' de slag.';
     }
+    return more;
+  }catch(e){}
+  return '';
+}
+// v568 (wens Bas): meer vuistregels, zodat minder speeltips zonder reden blijven. Ook hier geldt: de tip noemt er alleen een als de berekening hem bevestigt (gRulePick).
+// Noord (0) is de dummy, Zuid (2) de leider; de dummy zit voor iedereen open op tafel.
+function gAltWhy2(st, seat, c){
+  try{
+    const tr = st.trump===undefined ? 4 : st.trump, su = gSuit(c), r = gRank(c), pa = (seat+2)%4, def = seat%2===1, DUM = 0;
+    const H = s => st.hands[s].filter(x=>gSuit(x)===su).map(gRank).sort((a,b)=>b-a);
+    const own = H(seat), dm = H(DUM), mate = def ? [] : H(pa);
+    const gone = k => st.played.includes(su*13+k-2);
+    const ours = k => own.includes(k) || mate.includes(k);
+    const master = !Array.from({length:14-r}, (_,i)=>r+1+i).some(k=>!gone(k) && !ours(k));
+    const trick = st.trick, pos = trick.length+1;
+    if(def && !st.played.length) return '';      // de uitkomst: daarvoor heeft gWhy de regels van jullie kaart
+    if(!trick.length){
+      if(!def && tr!==4 && su===tr){ let theirs = 0; for(let k=2;k<=14;k++) if(!gone(k) && !ours(k)) theirs++; if(theirs) return 'Troef trekken: haal de troeven van de tegenstanders weg.'; }
+      if(!def && tr!==4 && su!==tr && !H(pa).length && st.hands[pa].some(x=>gSuit(x)===tr))
+        return 'Introeven in de korte hand: '+(pa===DUM ? 'de dummy' : 'je hand')+' heeft deze kleur niet meer en wel troef. Zo wordt een kleine troef een extra slag.';
+      if(master) return 'Haal je vaste slag: dit is de hoogste kaart die nog in de kleur zit.';
+      if(def && st.defSuit===su && seat===1) return 'Speel de kleur van partner terug: daar liggen jullie slagen.';
+      if(def && st.defSuit===su) return 'Speel jullie kleur door: zo worden de lage kaarten ook slagen.';
+      if(def && (su!==tr || tr===4)){
+        if(seat===3 && dm.some(k=>k>=12 && k<14) && !dm.includes(14)) return 'Door sterk naar zwak: de dummy zit links van je met een honneur in deze kleur. Speel er doorheen, dan moet de dummy kiezen voordat je partner speelt.';
+        if(seat===1 && dm.length && dm[0]<=10) return 'Door sterk naar zwak: de dummy zit rechts van je en is zwak in deze kleur. Speel ernaartoe, dan maakt de dummy hier geen slag.';
+      }
+      if(!def && (tr===4 || su!==tr)){ const len = x => st.hands[0].concat(st.hands[2]).filter(y=>gSuit(y)===x).length, L = len(su);
+        if(L>=7 && [0,1,2,3].every(x=>x===tr || len(x)<=L)) return 'Speel jullie lange kleur: na een paar rondes worden de kleintjes vrij.'; }
+      return '';
+    }
+    const led = gSuit(trick[0].card), win = gWinner(trick, tr), wr = gRank(win.card), ws = gSuit(win.card);
+    const beats = x => (gSuit(x)===ws && gRank(x)>wr) || (tr!==4 && gSuit(x)===tr && ws!==tr);
+    const L = gLegal(st, seat), winners = L.filter(beats).sort((a,b)=>gRank(a)-gRank(b));
+    const lowest = L.filter(x=>gSuit(x)===su).every(x=>gRank(x)>=r);
+    const wMaster = (()=>{ const ss = gSuit(win.card); for(let k=gRank(win.card)+1;k<=14;k++){ const cc = ss*13+k-2; if(!st.played.includes(cc) && !st.hands[seat].includes(cc)) return false; } return true; })();
+    const pw = win.seat===pa && (pos===4 || (ws===led && wMaster && (tr===4 || ws===tr || !st.voids[(seat+1)%4][led])));
+    if(su!==led){
+      if(tr!==4 && su===tr && !pw && beats(c) && winners[0]===c) return (ws===tr ? 'Overtroeven' : 'Introeven')+': je kunt niet bekennen, dus neem je de slag met je laagste troef die hoog genoeg is.';
+      if(su!==tr && lowest && pw) return 'Partner heeft de slag: gooi een kleintje weg dat je niet nodig hebt.';
+      if(su!==tr && lowest && !own.some(k=>k>=11) && !(def && st.defSuit===su)) return 'Je kunt niet bekennen: gooi een kleintje weg uit een kleur waarin je geen slagen kunt maken.';
+      return '';
+    }
+    if(pw && lowest) return 'Partner heeft de slag al: speel laag bij.';
+    if(!winners.length && lowest) return 'Je wint de slag toch niet: speel je laagste kaart en bewaar de hogere.';
+    if(pos===4 && beats(c) && winners[0]===c) return 'Als laatste speler win je zo goedkoop mogelijk.';
+    if(pos===2 && beats(c) && winners[0]===c && wr>=11 && win.seat%2!==seat%2) return 'Dek een honneur met een honneur: zo maak je een lagere kaart hoog.';
+    if(pos===2 && lowest && !beats(c)) return 'Tweede hand laag: wacht af wat partner of de vierde hand doet.';
+    if(pos===3 && trick[0].seat===pa && !pw && beats(c) && (winners[0]===c || r===own[0])) return 'Derde hand hoog: speel zo hoog als nodig om de slag te nemen of een hoge kaart van de leider af te dwingen.';
   }catch(e){}
   return '';
 }
