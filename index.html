@@ -6155,8 +6155,8 @@ const STDSYS = {card:['openen','bijbod','volgbod','doublet','stayman','jacoby','
 function oppSysOf(){ const v = state.oppSys;
   if(v==='std') return STDSYS;
   if(typeof v==='string' && v.slice(0,2)==='p:' && typeof PRESETS!=='undefined' && PRESETS[v.slice(2)]){ const P = PRESETS[v.slice(2)], o = P.opts || {};
-    const S = Object.assign({}, STDSYS, {card:['openen'].concat(CARDKEYS.filter(k=>P.card.includes(k)))});
-    ['leadAK','xs','xt','leadLen','leadSuit','sig','att','cnt','dis'].forEach(k=>{ if(o[k]!==undefined) S[k] = o[k]; }); S._multi = !!o.multi; return S; }
+    const S = Object.assign({}, STDSYS, JSON.parse(JSON.stringify(o)), {card:['openen'].concat(CARDKEYS.filter(k=>P.card.includes(k)))});      // v572: alle keuzes van die kaart, niet alleen uitkomen en signaleren
+    S._multi = !!o.multi || isMultiV(o.d2); return S; }
   return null; }
 function oppName(){ const v = state.oppSys; return v==='std' ? 'Eenvoudig standaard' : (typeof v==='string' && v.slice(0,2)==='p:' && PRESETS[v.slice(2)]) ? PRESETS[v.slice(2)].tag : 'Jullie systeemkaart'; }
 document.addEventListener('change', e=>{ if(!e.target || e.target.id!=='oppsame') return;
@@ -6169,16 +6169,25 @@ document.addEventListener('change', e=>{ if(e.target && e.target.id==='goppsel')
 function withSys(opp, fn){
   const SY = opp && typeof state!=='undefined' ? oppSysOf() : null;
   if(!SY) return fn();
-  const keys = Object.keys(STDSYS), save = {}; keys.forEach(k=>{ save[k] = state[k]; });
+  // v572 (Bas: de tegenstanders kunnen een andere kaart spelen): de hele systeemkaart wisselen, ook de keuzes (2♦, 2SA-range, RKC, antwoorden op 2SA, ...) en wat daaruit volgt
+  const keys = Array.from(new Set(Object.keys(STDSYS).concat(WZ_OKEYS))), save = {}; keys.forEach(k=>{ save[k] = state[k]; });
   const g = {LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI};
-  const so = SYS_OTHER;
-  const sm = SYS_OTHER_MULTI;
-  try{ SYS_OTHER = save.card || []; SYS_OTHER_MULTI = !!g.MULTI; keys.forEach(k=>{ state[k] = SY[k]; }); LEAD_SA = SY.leadLen; LEAD_SUIT = SY.leadSuit; LEAD_AK = SY.leadAK; SIG = SY.sig; ATT = SY.att; MULTI = !!SY._multi; return fn(); }
-  finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; keys.forEach(k=>{ state[k] = save[k]; }); ({LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI} = g); }
+  const so = SYS_OTHER, sm = SYS_OTHER_MULTI;
+  try{ SYS_OTHER = save.card || []; SYS_OTHER_MULTI = !!g.MULTI; keys.forEach(k=>{ if(SY[k]===undefined) delete state[k]; else state[k] = SY[k]; }); sysGlobals(); LEAD_SA = SY.leadLen; LEAD_SUIT = SY.leadSuit; LEAD_AK = SY.leadAK; SIG = SY.sig; ATT = SY.att; MULTI = SY._multi!==undefined ? !!SY._multi : isMultiV(D2); return fn(); }
+  finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; keys.forEach(k=>{ if(save[k]===undefined) delete state[k]; else state[k] = save[k]; }); sysGlobals(); ({LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI} = g); }
 }
-// v571: speelt de andere partij deze conventie? (de robot moet weten wat hun volgbod betekent)
+// v572: de afgeleide instellingen opnieuw uit state halen (zoals bij het opstarten)
+function sysGlobals(){
+  RKC = state.rkc==='3014' ? '3014' : '1430'; MUIDL = ['54','55','kw'].includes(state.muidl) ? state.muidl : 'kw'; ACOLD = !!state.acold; RKH = state.rkh==='spec' ? 'spec' : 'aantal';
+  FKF = state.fkf==='inv' ? 'inv' : 'gf'; HEREN = state.heren==='stroom' ? 'stroom' : '5sa';
+  D2 = ['zwak','multi','multis','multib','multi3','benji','drie','majors','flan'].includes(state.d2) ? state.d2 : (state.multi ? 'multi' : 'zwak'); MULTI = isMultiV(D2); NT5 = !!state.nt5;
+  BASE = ['5h3','5h2','4h'].includes(state.base) ? state.base : '5h3'; PUP1 = state.pup1==='2c' ? '2c' : '3c'; C2 = ['std','sa','ruiten'].includes(state.c2) ? state.c2 : 'std';
+  W2 = ['ogust','feature','kort'].includes(state.w2) ? state.w2 : 'ogust'; n2Set();
+  const c = state.card || []; SYS.muiderberg = c.includes('muiderberg'); SYS.inverted = c.includes('inverted'); SYS.z2h = c.includes('zwak2h'); SYS.acol = c.includes('acol2');
+}
 let SYS_OTHER = null, SYS_OTHER_MULTI = false;
-function oppMulti(){ if(SYS_OTHER) return SYS_OTHER_MULTI; const S = typeof oppSysOf==='function' ? oppSysOf() : null; return S ? !!S._multi : !!MULTI; }
+function oppMulti(){ if(SYS_OTHER) return SYS_OTHER_MULTI; const S = typeof oppSysOf==='function' ? oppSysOf() : null; return S ? (S._multi!==undefined ? !!S._multi : isMultiV(S.d2)) : !!MULTI; }
+// v571: speelt de andere partij deze conventie? (de robot moet weten wat hun volgbod betekent)
 function oppOn(k){ if(SYS_OTHER) return SYS_OTHER.includes(k); const S = typeof oppSysOf==='function' ? oppSysOf() : null; return S ? (S.card || []).includes(k) : onCardK(k); }
 // Met welke kaart kom je uit in deze kleur? Volgens jullie uitkomstkaart (honneurreeksen, aas-heer, vierde/derde-vijfde, Romeins, uit kleintjes).
 function gLeadCard(cards, sa){
