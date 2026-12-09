@@ -1706,6 +1706,15 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .resmode button{white-space:nowrap}
 #hspersel{display:none;font:inherit;font-size:.8rem;font-weight:700;border:0;border-left:1.5px solid var(--felt);background:var(--surface,#fff);color:var(--felt);padding:0 .3rem;max-width:7.2em}
 .hssm{display:none}
+.hsbs{display:none;font-size:1.05rem}.hsbs small{font-size:.74rem;font-weight:400;color:var(--muted)}
+@media (min-width:1000px) and (min-aspect-ratio:5/4){ .hsht .hslg{display:none} .hsht .hssm{display:inline} }
+@media (max-height:700px) and ((max-width:999px) or (max-aspect-ratio:5/4)){ .hscb .hsbig{display:none} .hscb .hsbs{display:inline} .hscb h3 > small{display:none} .hscard h3.hl .hsbs small{display:inline} .hswrap .hsgrid{gap:3px} }
+.hsht{display:flex;justify-content:space-between;align-items:baseline;gap:4px}.hsht small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hsht .hsnum{font-size:1.12rem;line-height:1.25}.hshalf .hskv{font-size:.76rem;letter-spacing:-.01em}
+.hstip{display:flex;align-items:center;gap:6px;margin-top:4px;padding:3px 4px 3px 8px;border-radius:8px;background:color-mix(in srgb, var(--felt) 9%, var(--surface))}
+.hstipt{flex:1;min-width:0;height:1.35em;overflow:hidden;line-height:1.35;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;border:0;background:none;padding:0;font:inherit;font-size:.82rem;text-align:left;color:var(--ink);cursor:pointer}
+.hstipt small{color:var(--muted);font-size:.74rem;white-space:nowrap}
+.hsoef{flex:none;border:0;border-radius:7px;background:var(--felt);color:#fff;font:inherit;font-size:.8rem;font-weight:700;padding:3px 10px;cursor:pointer;white-space:nowrap}
+@media (max-height:700px){ .hstip{margin-top:2px;padding:1px 3px 1px 7px} .hstipt{font-size:.76rem} .hstipt small{font-size:.68rem} .hsoef{padding:2px 8px;font-size:.74rem} }
 .hsbd{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px}
 .hsbd > div{border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:color-mix(in srgb, var(--felt) 4%, var(--surface));font-size:.85rem}
 .hsbd small{display:block;color:var(--muted);font-size:.68rem;line-height:1.15}
@@ -17558,27 +17567,42 @@ function hsWhen(t){ const d = new Date(t), now = new Date(), day = x => new Date
 function hsBar(lab, v, max){ const w = v==null ? 0 : Math.min(50, 50*Math.abs(v)/max);
   return '<div class="hsbar"><span>'+lab+'</span><span class="t"><i class="'+(v<0 ? 'neg' : 'pos')+'" style="'+(v<0 ? 'right:50%' : 'left:50%')+';width:'+w+'%"></i></span><b class="'+hsCls(v)+'">'+hsF1(v)+'</b></div>'; }
 const hsHead = (t, sub, go, lk) => '<h3'+(lk ? ' class="hl"' : '')+'>'+t+(sub ? ' <small>'+sub+'</small>' : '')+(lk || '')+(go ? '<b class="go">›</b>' : '')+'</h3>';      // v543: lk = link in de kop (Technieken)
+// v589 (Bas): per kaart één regel "Meeste winst te halen" met een knop naar passende oefeningen
+const HSOEF = {'Opening':['openen'], 'Antwoord':['steun','bijbod','twee1','bergen','jac2n'], 'Herbieding':['herhaal','reverse'], 'Verder bieden':['vierde','nmf','checkback','herhaal'],
+  'Volgbod, doublet':['volgbod','doublet','michaels','uppercue','unusual'], 'Na hun storing':['negatief','nadbl','responsive','steundbl','lebensohl','rubensohl'], 'Slem':['rkcb','blackwood','controle','kwant4'],
+  troef:['troef','weggooi'], snit:['snijden','dsnit'], lang:['vrij','ontwikkel'], kort:['verliezers'], insp:['ingooi'],
+  uitk:['uitkomst','actief'], derde:['handen'], dekken:['dekken'], terug:['terug'], afgooi:['signaal','telhand']};
+const hsOefKs = k => (HSOEF[k] || []).filter(x=>PLAYABLE.includes(x) || !CARDKEYS.includes(x) || ALW(x) || cardOn(x));
+function hsTip(w){ if(!w) return '';
+  const ks = hsOefKs(w.key), go = ks.length ? '<button class="hsoef" data-resks="'+ks.join(',')+'">Oefen ›</button>' : '';
+  return '<div class="hstip"><button class="hstipt" data-hs="'+w.go+'"'+(w.side ? ' data-side="'+w.side+'"' : '')+'><span>Meeste winst: <b>'+w.nm+'</b></span><small>'+w.g+' van '+w.n+' '+w.wat+'</small></button>'+go+'</div>'; }
+function hsWorst(L){      // de zwakste biedfase en techniek (leider en tegenspel), zoals op de doorklikpagina's
+  const F = hsFaseAgg(L), RF = HSFASE.filter(k=>F.M[k]).map(k=>({k, ...F.M[k]})), wf = RF.filter(m=>m.n>=3 && m.ok<m.n).sort((a,b)=>a.ok/a.n-b.ok/b.n)[0];
+  const wt = side => { const m = hsTechRows(L, side).filter(m=>m.n>=3 && m.g<m.n).sort((a,b)=>a.g/a.n-b.g/b.n)[0];
+    return m ? {key:m.k, nm:m.nm.toLowerCase(), g:m.g, n:m.n, wat:'goed', go:'hsX', side} : null; };
+  return {tb:wf ? {key:wf.k, nm:wf.k.toLowerCase(), g:wf.ok, n:wf.n, wat:'zoals je kaart', go:'hsF'} : null, ta:wt('l'), tt:wt('t')}; }
 function hsCards(S){
   const max = Math.max(6, ...[S.rol.l, S.rol.t, S.cat.hoog, S.cat.laag, S.cat.sa].map(v=>Math.abs(v||0)));
   const tot = '<div class="hscard" data-hs="hsT" role="button" tabindex="0">'+hsHead('Totaalbeeld', S.per || 'per 24 spellen', 1)
     + '<div class="hsbig"><span class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+' IMP</span><span class="p">'+(S.pct==null ? '–' : S.pct+'%')+'</span><small>tegen par</small></div>'
     + '<div class="hsbars"><div>'+hsBar('Leider', S.rol.l, max)+hsBar('Tegenspel', S.rol.t, max)+'</div><div>'
     + hsBar('Hoog <span class="S">'+SYM.S+'</span><span class="H">'+SYM.H+'</span>', S.cat.hoog, max)+hsBar('Laag <span class="C">'+SYM.C+'</span><span class="D">'+SYM.D+'</span>', S.cat.laag, max)+hsBar('SA', S.cat.sa, max)+'</div></div></div>';
-  const b = S.b, x = (a, c) => '<b class="'+(a ? 'neg' : '')+'">'+a+'×</b> / <b>'+c+'×</b>';
-  const bid = '<div class="hscard" data-hs="hsB" role="button" tabindex="0">'+hsHead('Bieden', 'tegen het DDS-par', 1)
+  const b = S.b, x = (a, t) => '<b class="'+(a ? 'neg' : '')+'">'+a+'×</b> '+t;
+  const bid = '<div class="hscard hscb" data-hs="hsB" role="button" tabindex="0">'+hsHead('Bieden'+(b.n ? ' <span class="hsbs">'+Math.round(100*b.par/b.n)+'% <small>op par</small></span>' : ''), 'tegen het DDS-par', 1, b.n ? '<button class="hscvlink hshl" data-hs="hsC">Per conventie ›</button>' : '')
     + (b.n ? '<div class="hsbig"><span>'+Math.round(100*b.par/b.n)+'%</span><small>op par · '+b.par+' van '+b.n+'</small></div>'
       // v526 (tip): regels in plaats van drie smalle vakjes, zodat de tekst niet meer over twee regels loopt
-      + '<div class="hsrows"><div class="hskv"><span>Manche gemist / te hoog</span><span>'+x(b.gm, b.go)+'</span></div><div class="hskv"><span>Slem gemist / te hoog</span><span>'+x(b.sm, b.so)+'</span></div><div class="hskv"><span>Onnodig overboden kw / nkw</span><span>'+x(b.ok, b.on)+'</span></div>'
-      + '<div class="hskv"><span>Constructief overboden</span><b class="'+(b.oc ? 'pos' : '')+'">'+b.oc+'×</b></div></div>'
-      + '<div class="hslinks"><button class="hscvlink" data-hs="hsF">Per biedfase ›</button><button class="hscvlink" data-hs="hsC">Per conventie ›</button></div>'
+            // v589 (Bas): de getallen zeggen zelf wat ze zijn, en eronder wat je het best kunt oefenen
+      + '<div class="hsrows"><div class="hskv"><span>Manche</span><span>'+x(b.gm, 'gemist')+' · '+x(b.go, 'te hoog')+'</span></div><div class="hskv"><span>Slem</span><span>'+x(b.sm, 'gemist')+' · '+x(b.so, 'te hoog')+'</span></div>'
+      + '<div class="hskv"><span>Overboden</span><span>'+x(b.ok+b.on, 'onnodig')+' · <b class="'+(b.oc ? 'pos' : '')+'">'+b.oc+'×</b> nuttig</span></div></div>'
+      + hsTip(S.tb)
       : '<p class="hsnone">Nog geen spellen die je zelf bood. Kies onder Spelen "Heel spel spelen" of "Hele spellen: alleen bieden".</p>')+'</div>';
-  const a = S.a, half = (t, h) => '<div class="hshalf"><small>'+t+' · '+h.n+'</small><span class="hsnum '+hsCls(h.d)+'">'+hsF1(h.d)+'</span><div class="hskv"><span><span class="hslg">gehaald v. maakbaar</span><span class="hssm">gehaald</span></span><b>'+(h.mk ? h.made+'/'+h.mk : '–')+'</b></div></div>';
-  const afs = '<div class="hscard" data-hs="hsA" role="button" tabindex="0">'+hsHead('Afspelen', 'Δ slagen na de uitkomst', 1, a.n ? '<button class="hscvlink hshl" data-hs="hsX" data-side="l">Technieken ›</button>' : '')
-    + (a.n ? '<div class="hstwo">'+half('Troefcontracten', a.tr)+half('SA-contracten', a.sa)+'</div>' : '<p class="hsnone">Nog geen spellen als leider.</p>')+'</div>';
+  const a = S.a, half = (t, h) => '<div class="hshalf"><div class="hsht"><small>'+t+' · '+h.n+'</small><span class="hsnum '+hsCls(h.d)+'">'+hsF1(h.d)+'</span></div><div class="hskv"><span>'+(h.mk ? '<b>'+h.made+'</b> van '+h.mk+' maakbare gehaald' : 'nog geen maakbaar contract')+'</span></div></div>';
+  const afs = '<div class="hscard" data-hs="hsA" role="button" tabindex="0">'+hsHead('Afspelen', 'tegen open kaarten', 1, a.n ? '<button class="hscvlink hshl" data-hs="hsX" data-side="l">Technieken ›</button>' : '')
+    + (a.n ? '<div class="hstwo">'+half('<span class="hslg">Troefcontracten</span><span class="hssm">Troef</span>', a.tr)+half('<span class="hslg">SA-contracten</span><span class="hssm">SA</span>', a.sa)+'</div>'+hsTip(S.ta) : '<p class="hsnone">Nog geen spellen als leider.</p>')+'</div>';
   const d = S.d, u = d.u;
   const teg = '<div class="hscard" data-hs="hsD" role="button" tabindex="0">'+hsHead('Uitkomen &amp; tegenspel', d.n+(d.n===1 ? ' spel' : ' spellen'), 1, d.n ? '<button class="hscvlink hshl" data-hs="hsX" data-side="t">Technieken ›</button>' : '')
-    + (d.n ? '<div class="hstwo"><div class="hshalf"><small>Uitkomst (slag 1)</small><span class="hsnum '+hsCls(u.d)+'">'+hsF1(u.d)+'</span><div class="hskv"><span>kleur '+hsF1(u.kl)+' · SA '+hsF1(u.sa)+'</span></div><div class="hskv"><span>houdt par</span><b>'+(u.n ? u.hold+'/'+u.n : '–')+'</b></div></div>'
-      + '<div class="hshalf"><small>Vervolg (slag 2–13)</small><span class="hsnum '+hsCls(d.v.net)+'">'+hsF1(d.v.net)+'</span><div class="hskv"><span>teruggewonnen</span><b class="pos">'+hsF1(d.v.gi)+'</b></div><div class="hskv"><span>weggelekt</span><b class="neg">'+hsF1(d.v.mi)+'</b></div></div></div>'
+    + (d.n ? '<div class="hstwo"><div class="hshalf"><div class="hsht"><small><span class="hslg">Uitkomst (slag 1)</span><span class="hssm">Uitkomst</span></small><span class="hsnum '+hsCls(u.d)+'">'+hsF1(u.d)+'</span></div><div class="hskv"><span>kleur '+hsF1(u.kl)+' · SA '+hsF1(u.sa)+'</span></div><div class="hskv"><span>'+(u.n ? '<b>'+u.hold+'</b> van '+u.n+' kostte niets' : 'partner kwam steeds uit')+'</span></div></div>'
+      + '<div class="hshalf"><div class="hsht"><small><span class="hslg">Vervolg (slag 2–13)</span><span class="hssm">Vervolg</span></small><span class="hsnum '+hsCls(d.v.net)+'">'+hsF1(d.v.net)+'</span></div><div class="hskv"><span>teruggewonnen</span><b class="pos">'+hsF1(d.v.gi)+'</b></div><div class="hskv"><span>weggelekt</span><b class="neg">'+hsF1(d.v.mi)+'</b></div></div></div>'+hsTip(S.tt)
       : '<p class="hsnone">Nog geen spellen als tegenspeler.</p>')+'</div>';
   return [tot, bid, afs, teg]; }
 // ---------- v529: per conventie (jullie en de tegenpartij), uit de bieding van elk heel spel ----------
@@ -17670,6 +17694,7 @@ function hsEmpty(){ return '<p class="ressum">Hier komen je hele spellen: hoe je
 function hsDash(){
   const L = hsList(), S = hsStats(L), lap = LAPTOP();
   if(!L.length) return hsEmpty();
+  Object.assign(S, hsWorst(L.slice().reverse()));
   const C = hsCards(S);
   if(!lap) return '<div class="hsgrid">'+C.join('')+'</div>';
   const R = L.slice().reverse().map(e=>hsRow(e, hsRole(e)+(e.club ? ' · club '+e.club : '')+(e.b && e.b.f ? ' · bieden '+(e.b.sd>=e.b.pv ? 'op par' : 'onder par') : '')+(e.p ? ' · '+(e.p.r==='l' ? 'afspel '+hsI(e.p.ns-e.p.ddL) : 'tegenspel '+hsI((e.p.me===3 ? -e.p.ll : 0)+e.p.gi-e.p.mi))+(e.p.er.length ? ' ('+hsErrTxt(e)+')' : '') : ''), e.p ? hsI(hsImp(e))+' IMP' : '–', e.p ? hsCls(hsImp(e)) : ''));
@@ -17810,12 +17835,13 @@ function hsBidCalls(e){ const b = e.b; if(!b || !b.c) return [];
     out.push({i, c, ph, dv}); });
   return out; }
 const hsCallTxt = c => c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c);
-function hsBidFase(){ const L = hsList().slice().reverse().filter(e=>e.b && e.b.c), side = hsFs==='a' ? 'a' : 'f';
-  const M = {}, A = {}; let n = 0, ok = 0, np = 0, pp = 0;
+function hsFaseAgg(L0){ const L = L0.filter(e=>e.b && e.b.c), M = {}, A = {}; let n = 0, ok = 0, np = 0, pp = 0;
   L.forEach(e=>{ const im = hsBidImp(e), seen = {}; if(im!=null){ np++; if(e.b.sd>=e.b.pv) pp++; }
     hsBidCalls(e).forEach(x=>{ n++; if(!x.dv) ok++; const m = M[x.ph] || (M[x.ph] = {n:0, ok:0, g:[], imp:0, ni:0}); m.n++; if(!x.dv) m.ok++;
       if(!seen[x.ph]){ seen[x.ph] = 1; m.g.push(e.id); if(im!=null){ m.imp += im; m.ni++; } }
       if(x.dv){ const k = x.c+'>'+x.dv[1], a = A[k] || (A[k] = {k, c:x.c, adv:x.dv[1], why:String(x.dv[2]||''), n:0, imp:0, ni:0, g:[]}); a.n++; if(!a.g.includes(e.id)){ a.g.push(e.id); if(im!=null){ a.imp += im; a.ni++; } } } }); });
+  return {M, A, n, ok, np, pp}; }
+function hsBidFase(){ const side = hsFs==='a' ? 'a' : 'f', {M, A, n, ok, np, pp} = hsFaseAgg(hsList().slice().reverse());
   let h = hsCrumb([['Hele spellen','hs'],['Bieden','hsB'],[side==='a' ? 'Vaakste afwijkingen' : 'Per biedfase','hsF']])
     + '<div class="vgsw"><button data-hsfs="f" aria-pressed="'+(side==='f')+'">Per biedfase</button><button data-hsfs="a" aria-pressed="'+(side==='a')+'">Vaakste afwijkingen</button></div>';
   if(!n) return h+'<p class="ressum">Nog geen geboden spellen in deze periode.</p>';
@@ -17919,7 +17945,7 @@ document.addEventListener('click', e=>{
   const pr = e.target.closest && e.target.closest('[data-hsper]'); if(pr){ e.stopImmediatePropagation(); hsPer = pr.dataset.hsper; hsPage = 0; renderResults(); return; }
 }, true);
 $('resbody').addEventListener('click', e=>{
-  const b = e.target.closest('[data-hs],[data-hsto],[data-hsg],[data-hspg],[data-hssub],[data-hsck],[data-hsfs],[data-hsfk],[data-hsts],[data-hstk]'); if(!b || !/^hs/.test(resTab)) return; e.stopImmediatePropagation();
+  const b = e.target.closest('[data-hs],[data-hsto],[data-hsg],[data-hspg],[data-hssub],[data-hsck],[data-hsfs],[data-hsfk],[data-hsts],[data-hstk]'); if(!b || !/^hs/.test(resTab) || e.target.closest('[data-resks]')) return; e.stopImmediatePropagation();
   if(b.dataset.hsfs){ hsFs = b.dataset.hsfs; hsPage = 0; renderResults(); return; }
   if(b.dataset.hsfk){ hsFk = b.dataset.hsfk; hsPage = 0; resTab = 'hsFk'; renderResults(); return; }
   if(b.dataset.hsts){ hsTs = b.dataset.hsts; hsPage = 0; renderResults(); return; }
