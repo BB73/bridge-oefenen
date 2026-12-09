@@ -6171,9 +6171,15 @@ function withSys(opp, fn){
   if(!SY) return fn();
   const keys = Object.keys(STDSYS), save = {}; keys.forEach(k=>{ save[k] = state[k]; });
   const g = {LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI};
-  try{ keys.forEach(k=>{ state[k] = SY[k]; }); LEAD_SA = SY.leadLen; LEAD_SUIT = SY.leadSuit; LEAD_AK = SY.leadAK; SIG = SY.sig; ATT = SY.att; MULTI = !!SY._multi; return fn(); }
-  finally{ keys.forEach(k=>{ state[k] = save[k]; }); ({LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI} = g); }
+  const so = SYS_OTHER;
+  const sm = SYS_OTHER_MULTI;
+  try{ SYS_OTHER = save.card || []; SYS_OTHER_MULTI = !!g.MULTI; keys.forEach(k=>{ state[k] = SY[k]; }); LEAD_SA = SY.leadLen; LEAD_SUIT = SY.leadSuit; LEAD_AK = SY.leadAK; SIG = SY.sig; ATT = SY.att; MULTI = !!SY._multi; return fn(); }
+  finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; keys.forEach(k=>{ state[k] = save[k]; }); ({LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI} = g); }
 }
+// v571: speelt de andere partij deze conventie? (de robot moet weten wat hun volgbod betekent)
+let SYS_OTHER = null, SYS_OTHER_MULTI = false;
+function oppMulti(){ if(SYS_OTHER) return SYS_OTHER_MULTI; const S = typeof oppSysOf==='function' ? oppSysOf() : null; return S ? !!S._multi : !!MULTI; }
+function oppOn(k){ if(SYS_OTHER) return SYS_OTHER.includes(k); const S = typeof oppSysOf==='function' ? oppSysOf() : null; return S ? (S.card || []).includes(k) : onCardK(k); }
 // Met welke kaart kom je uit in deze kleur? Volgens jullie uitkomstkaart (honneurreeksen, aas-heer, vierde/derde-vijfde, Romeins, uit kleintjes).
 function gLeadCard(cards, sa){
   const cs = cards.slice().sort((a,b)=>gRank(b)-gRank(a)), R = cs.map(gRank), n = cs.length, of = r => cs[Math.max(0, R.indexOf(r))];
@@ -8263,7 +8269,7 @@ function newMIQ(stepKey){
       if(kind==='vier' && os==='S') continue;                 // een volgbod op 2-niveau vraagt meer punten
       if(kind==='antw' && lowOpen) continue;
       const me = drawHand(fullDeck(), h=>{ const p = h.hcp, five = i => h.len[i]===5;
-        if(kind==='unus') return (five(2) && five(3) && p>=8 && p<=12) ? {} : null;
+        if(kind==='unus'){ if(!(five(2) && five(3) && p>=8 && p<=12)) return null; const ob = BRV; BRV = {we:false, they:false}; try{ const t = twoSuitOk(h, 2, 3, false); return t && !t.no ? {} : null; } finally{ BRV = ob; } }      // v571: punten en kwaliteit volgens Bas' richtlijn voor Unusual 2SA
         if(kind==='vier'){
           if(lowOpen){ if(!((h.len[0]===5 && h.len[1]===4) || (h.len[0]===4 && h.len[1]===5))) return null; return (p>=8 && p<=12 && h.len[oi]<=3) ? {M:h.len[0]===5 ? 0 : 1, o:h.len[0]===5 ? 1 : 0} : null; }
           const m4 = [2,3].find(i=>h.len[i]===4); return (h.len[mi]===5 && m4!=null && p>=8 && p<=12 && h.len[oi]<=2) ? {M:mi, o:m4} : null; }
@@ -8278,7 +8284,7 @@ function newMIQ(stepKey){
         why = 'Je '+B(cue)+' toonde '+SNAME[oM]+' en een lage kleur. Partner heeft geen steun voor '+SNAME[oM]+' en vraagt met '+B('2N')+' welke lage kleur je hebt. Je hebt een vijfkaart '+SNAME[SUITS[r.b]]+': bied '+B(answer)+'.';
         return mkQ('michaels', 1, {why, kind, prompt:'Oost opent '+B(open)+', jij biedt '+B(cue)+' (Michaels), West past en partner biedt '+B('2N')+'. Oost past. Wat bied je?'}, me.h, partner, answer, 'dbl', '2N', {start:2, calls:[open, cue, 'pas', '2N', 'pas']}); }
       if(kind==='unus'){ answer = '2N'; why = 'Je hebt een 5-5 in ruiten en klaveren en '+pts(p)+'. Michaels toont na een hoge kleur de andere hoge kleur en een lage. Voor de twee lage kleuren is er de Unusual 2SA: bied '+B('2N')+'.'; }
-      else if(kind==='vier'){ answer = cheapest(SUITS[r.M], open); why = 'Je hebt een vijfkaart '+SNAME[SUITS[r.M]]+' en een vierkaart '+SNAME[SUITS[r.o]]+', met '+pts(p)+'. Michaels belooft een 5-5; met een 5-4 doe je een gewoon volgbod in je vijfkaart: '+B(answer)+'.'; }
+      else if(kind==='vier'){ answer = cheapest(SUITS[r.M], open); { let va = null; try{ va = volgAction(me.h, open); }catch(e){} if(!va || va.bid!==answer) continue; /* v571: ook volgens jullie volgbod-eisen */ } why = 'Je hebt een vijfkaart '+SNAME[SUITS[r.M]]+' en een vierkaart '+SNAME[SUITS[r.o]]+', met '+pts(p)+'. Michaels belooft een 5-5; met een 5-4 doe je een gewoon volgbod in je vijfkaart: '+B(answer)+'.'; }
       else if(kind==='tussen'){ answer = cheapest(SUITS[r.a], open); why = 'Je hebt een 5-5 in '+SNAME[SUITS[r.a]]+' en '+SNAME[SUITS[r.b]]+', maar met '+pts(p)+' zit je tussen zwak (8–12) en sterk (vanaf 16) in. Dan bied je geen Michaels: begin met je hoogste kleur, '+B(answer)+', en bied later je andere kleur.'; }
       else { answer = cue; why = 'Je hebt een 5-5 in '+SNAME[SUITS[r.a]]+' en '+SNAME[SUITS[r.b]]+' en '+pts(p)+': '+(kind==='sterk' ? 'sterk (vanaf 16)' : 'zwak (8–12)')+'. Bied Michaels: '+B(cue)+', de kleur van de tegenpartij. '+(lowOpen ? 'Na een lage kleur toont dat beide hoge kleuren; partner kiest.' : 'Na een hoge kleur toont dat '+SNAME[oM]+' en een lage kleur; partner steunt '+SNAME[oM]+' of vraagt met 2SA naar je lage kleur.')+(kind==='sterk' ? ' Met je sterke hand bied je daarna nog een keer.' : ''); }
       return mkQ('michaels', 1, {why, kind:kind+(lowOpen ? '-l' : '-h'), prompt:'Oost opent '+B(open)+'. Jullie spelen Michaels. Wat doe je?'}, me.h, partner, answer, 'dbl', open, {start:2, calls:[open]});
@@ -13824,10 +13830,12 @@ const BR = {
 };
 // Het laagste bod in een kleur boven het huidige bod
 function brCheapest(den, last){ for(let l=1;l<=7;l++){ const b = l+den; if(bidRank(b)>bidRank(last||'pas')) return b; } return null; }
+// v571: de robot opent met de kwetsbaarheid van dit spel (openKind kijkt naar KW, zoals de oefening)
+function brOK(h){ const k = KW; KW = !!(BRV && BRV.we); try{ return openKind(h); } finally{ KW = k; } }
 function brOpen(h, third, pos){
   const p = h.hcp, L = h.len, bal = BR.bal(h), five = L[0]>=5 || L[1]>=5;
   if(D2==='benji' || onCardK('acol2')){      // v569: Benjamin en Acol-tweeën openen zoals de oefening (openKind)
-    const ka = SYS.acol; SYS.acol = onCardK('acol2'); let r = null; try{ r = openKind(h); }catch(e){} finally{ SYS.acol = ka; }
+    const ka = SYS.acol; SYS.acol = onCardK('acol2'); let r = null; try{ r = brOK(h); }catch(e){} finally{ SYS.acol = ka; }
     if(r && ['d2gf','benbal','2Cbenji','acol2'].includes(r.kind)) return {bid:r.bid, why:r.kind==='acol2' ? 'Acol-twee: 18–22 punten met een goede zeskaart, forcing voor één ronde' : r.kind==='d2gf' ? 'Benjamin: de mancheforcing opening' : 'Benjamin: sterk voor één ronde'};
     if(r && D2==='benji' && r.kind==='2N') return {bid:'2N', why:'Benjamin: 2SA-opening'};
   }
@@ -13847,13 +13855,13 @@ function brOpen(h, third, pos){
   if(bal && p>=N2LO && p<=N2HI) return {bid:'2N', why:'evenwichtig met '+n2txt()+' punten'};
   if(bal && p>=15 && p<=17 && (!five || state.nt5)) return {bid:'1N', why:'evenwichtig met 15–17 punten'};
   if(p>=12){
-    { let r = null; try{ r = openKind(h); }catch(e){} if(r && /^1[CD]$/.test(r.bid) && (L[0]>=5 || L[1]>=5)) return {bid:r.bid, why:'je lage kleur is langer dan je vijfkaart hoog: de langste kleur eerst'}; }      // v548 (kruistoets)
+    { let r = null; try{ r = brOK(h); }catch(e){} if(r && /^1[CD]$/.test(r.bid) && (L[0]>=5 || L[1]>=5)) return {bid:r.bid, why:'je lage kleur is langer dan je vijfkaart hoog: de langste kleur eerst'}; }      // v548 (kruistoets)
     if(L[0]>=5 && L[0]>=L[1]) return {bid:'1S', why:'vijf of meer schoppen'};
     if(L[1]>=5) return {bid:'1H', why:'vijf of meer harten'};
     if(L[2]>L[3] || (L[2]===L[3] && L[2]>=4 && m44D())) return {bid:'1D', why:'geen vijfkaart hoog, ruiten is de langste lage kleur'};
     return {bid:'1C', why:L[2]===L[3] && L[2]>=4 ? 'geen vijfkaart hoog; met 4-4 in de lage kleuren de laagste' : 'geen vijfkaart hoog'};
   }
-  if(p===5 && L.some(n=>n>=7)){ let r = null; try{ r = openKind(h); }catch(e){} if(r && /^[345][CDHS]$/.test(r.bid)) return {bid:r.bid, why:'een lange kleur met een honneur en weinig punten: preëmptief'}; }      // v548 (kruistoets): ook met 5 punten, zoals in de oefening
+  if(p===5 && L.some(n=>n>=7)){ let r = null; try{ r = brOK(h); }catch(e){} if(r && /^[345][CDHS]$/.test(r.bid)) return {bid:r.bid, why:'een lange kleur met een honneur en weinig punten: preëmptief'}; }      // v548 (kruistoets): ook met 5 punten, zoals in de oefening
   if(p>=6 && p<=10){
     if(onCardK('muiderberg')){ const mr = muiderberg(h), need = (MUIDL==='55' || (MUIDL==='kw' && BRV && BRV.we)) ? 5 : 4, m = mr && mr.minor && Math.max(L[2],L[3])>=need ? SI[mr.m] : undefined; if(m!==undefined) return {bid:'2'+SUITS[m], why:'Muiderberg: vijf '+SNAME[SUITS[m]]+' en een vierkaart lage kleur, 6–10 punten'}; }
     const w2 = [BR.weak2() || MULTI, BR.weak2() || MULTI, onCardK('zwak2a') && !MULTI], s6 = [0,1,2].find(i=>L[i]===6);
@@ -13865,11 +13873,11 @@ function brOpen(h, third, pos){
       if(MULTI && s6<2) return {bid:'2D', why:'Multi 2♦: een zwakke twee in harten of schoppen'};
       return {bid:'2'+SUITS[s6], why:'zwakke twee: zes '+SNAME[SUITS[s6]]+', 6–10 punten'+(pos===3 ? '' : BRV && BRV.we ? ', kwetsbaar met een goede kleur' : ', twee van de vijf hoogste honneurs')}; }
     if(s6===2 && !L.some(n=>n>=7)) return {bid:'pas', why:'een zwakke 2♦ staat niet op jullie systeemkaart'};
-    const s7 = L.findIndex(n=>n>=7); if(s7>=0){ let r7 = null; try{ r7 = openKind(h); }catch(e){} if(!r7 || !/^[345][CDHS]$/.test(r7.bid)) return {bid:'pas', why:'voor een preëmptieve opening hoort een honneur in je lange kleur en geen tweede lange kleur'};      // v548 (kruistoets): zoals de oefening
+    const s7 = L.findIndex(n=>n>=7); if(s7>=0){ let r7 = null; try{ r7 = brOK(h); }catch(e){} if(!r7 || !/^[345][CDHS]$/.test(r7.bid)) return {bid:'pas', why:'voor een preëmptieve opening hoort een honneur in je lange kleur en geen tweede lange kleur'};      // v548 (kruistoets): zoals de oefening
       if(L[s7]>=8 && s7>=2 && state.pre5) return {bid:'5'+SUITS[s7], why:'acht kaarten in een lage kleur: preëmptief op 5-niveau'}; if(L[s7]>=8) return {bid:'4'+SUITS[s7], why:'acht kaarten en weinig punten: preëmptief op 4-niveau'}; return {bid:'3'+SUITS[s7], why:'zeven kaarten en weinig punten: preëmptief'}; }
   }
   if(p===11 && L.some(n=>n>=6) && L[0]+L[1]>=5) return {bid: L[0]>=L[1] && L[0]>=5 ? '1S' : L[1]>=5 ? '1H' : '1'+SUITS[L.indexOf(Math.max(...L))], why:'11 punten met een lange kleur'};
-  { let r = null; try{ r = openKind(h); }catch(e){} if(r && /^1[CDHS]$/.test(r.bid) && p>=10) return {bid:r.bid, why:r.kind==='wet20' ? 'regel van 20: punten plus de lengte van je twee langste kleuren is 20 of meer' : 'genoeg om te openen'}; }      // v548 (kruistoets): zoals de oefening Openen
+  { let r = null; try{ r = brOK(h); }catch(e){} if(r && /^1[CDHS]$/.test(r.bid) && p>=10) return {bid:r.bid, why:r.kind==='wet20' ? 'regel van 20: punten plus de lengte van je twee langste kleuren is 20 of meer' : 'genoeg om te openen'}; }      // v548 (kruistoets): zoals de oefening Openen
   return {bid:'pas', why:'te weinig voor een opening'};
 }
 // Antwoord op de opening van partner (Zuid); tegenstanders hebben gepast
@@ -14246,7 +14254,7 @@ function brOverOpen(h, open, bal2){
   const a = +open[0]===1 ? dblAction(h, open) : null;
   if(a && a.bid) return {bid:a.bid, why: a.bid==='X' ? 'informatiedoublet: korte '+SNAME[open[1]]+', steun voor de andere kleuren' : a.bid==='pas' ? 'geen volgbod of doublet' : 'volgbod met een goede vijfkaart'};
   const p = h.hcp, os = open[1], oi = SI[os];
-  const v = volgAction(h, open);
+  const kw0 = KW; KW = !!(BRV && BRV.we); let v; try{ v = volgAction(h, open); } finally{ KW = kw0; }
   if(v && v.bid && v.bid!=='pas') return {bid:v.bid, why:'volgbod'};
   if(p>=15 && BR.bal(h) && stops(h, os)>=1) return {bid: brCheapest('N', open), why:'evenwichtig, 15 of meer, met stop in hun kleur'};
   if(p>=13 && h.len[oi]<=2 && [0,1,2,3].every(i=>i===oi || h.len[i]>=3)) return {bid:'X', why:'informatiedoublet'};
@@ -14281,7 +14289,7 @@ function brConv2(h, all, bids, calls, dealer){
     if(/^1:2[HS] 2:X 3:pas 0:2N 1:pas 2:3C 3:pas$/.test(key)){ const i = [3,2,1,0].filter(k=>L[k]>=5).sort((a,b)=>L[b]-L[a])[0]; return {bid:i==null || i===3 ? 'pas' : '3'+SUITS[i], why:'Lebensohl: je lange kleur, om te spelen'}; }
   }
   // --- Tegen de Multi 2♦ (zoals de oefening newTMQ, standaardvariant) ---
-  if(on('tegenmulti') && state.tmv!=='bergen'){
+  if(on('tegenmulti') && state.tmv!=='bergen' && oppMulti()){      // v571: alleen als hun 2♦ ook echt Multi is
     const shp = [...L].sort((a,b)=>b-a).join(''), bal = ['4333','4432','5332'].includes(shp) && L[0]<=4 && L[1]<=4;
     const stp = i => { const r = h.suits[i]; return r.includes(14) || (r.includes(13) && r.length>=2) || (r.includes(12) && r.length>=3); };
     if(key==='3:2D'){
@@ -14378,7 +14386,7 @@ function brConv2(h, all, bids, calls, dealer){
     return {bid:(n>=2 ? '7' : '6')+T, why:'Grand Slam Force: '+(n>=2 ? 'twee van de drie hoogste troeven, groot slem' : 'hooguit één van de drie hoogste troeven, klein slem')}; }
   if(on('gsf') && /^2:1([HS]) 3:pas 0:5N 1:pas 2:[67]\1 3:pas$/.test(key)) return {bid:'pas', why:'partner antwoordde op de Grand Slam Force'};
   // --- Na hun 2♣ op jullie 1SA blijft alles gelden (systeemkaart: 2♣-volgbod 'blijft gelden'); het doublet is Stayman ---
-  if(state.nt2c!=='vervalt'){
+  if(state.nt2c!=='vervalt' && !(on('rubensohl') && (oppOn('landy') || oppOn('mlandy')))){      // v571: is hun 2♣ Landy (beide hoge kleuren), dan geldt de Rubensohl-afspraak
     const m5 = [0,1].filter(i=>L[i]>=5), m4 = [0,1].filter(i=>L[i]===4);
     if(key==='2:1N 3:2C'){
       if(BR.hasJac() && m5.length===1 && !m4.length && L[2]<5 && Math.max(...L)<=6 && p<=15) return {bid:m5[0]===1 ? '2D' : '2H', why:'na hun 2♣ blijft alles gelden: je Jacoby-transfer'};
@@ -14850,7 +14858,8 @@ function brConv2(h, all, bids, calls, dealer){
     if(two.length===2 && L[two[0]]===5 && L[two[1]]===5 && p>=8 && p<=11){ const U = [0,1,2,3].filter(i=>i!==oi), cue = two[0]===U[0] && two[1]===U[1] && on('uppercue'), nt = two[0]===U[1] && two[1]===U[2] && on('unusual');
       let ok = false; try{ ok = (cue || nt) && twoSuitOk(h, two[0], two[1], false).ok; }catch(e){}
       if(!ok) return bidRank('1'+SUITS[two[0]])>bidRank(m[1]) ? {bid:'1'+SUITS[two[0]], why:'geen geschikt tweekleurenbod: bied je hoogste kleur'} : {bid:'pas', why:'geen geschikt tweekleurenbod en je hoogste kleur kan niet op 1-niveau'}; } }
-  if((m = /^3:(1[CDHS])$/.exec(key)) && on('volgbod')){ let r = null; try{ r = volgAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:'volgbod volgens jullie systeemkaart'}; }
+  if((m = /^3:(1[CDHS])$/.exec(key)) && on('volgbod')){ let r = null; const kw0 = KW; KW = !!(BRV && BRV.we); try{ r = volgAction(h, m[1]); }catch(e){} finally{ KW = kw0; }      // v571: kwetsbaar geen sprong op een matige kleur, zoals de oefening
+    if(r && r.bid) return {bid:r.bid, why:'volgbod volgens jullie systeemkaart'}; }
   if((m = /^2:1([CDHS]) 3:(1[DHS])$/.exec(key)) && on('negatief') && m[2][1]!==m[1]){ let r = null; try{ r = negAction(h, m[2]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.bid==='X' ? 'negatief doublet: de ongeboden hoge kleur' : 'antwoord na hun volgbod'}; }
   if((m = /^0:1([CD]) 1:(1[DHS]) 2:X 3:pas$/.exec(key)) && on('negatief')){ const os = m[2][1], oi = SI[os], mo = m[1];
     const shown = os==='H' ? [0] : os==='S' ? [1] : [1,0], fit = shown.filter(i=>L[i]>=4), bal = BR.bal(h);
@@ -15013,6 +15022,25 @@ function brConv(h, all, bids, calls, dealer){
   if(onCardK('rubensohl')){
     const RTR = {C:'2N', D:'3C', H:'3D', S:'3H'}, RFR = {'2N':'C', '3C':'D', '3D':'H', '3H':'S'}, okX = X => X!=='C' || (state.nt2c==='vervalt' && ['stayman','jacoby','puppet1'].some(k=>onCardK(k)));
     const NEG = state.rubd==='neg', INV = state.rubm==='inv', lowBest = xi => [3,2].filter(i=>i!==xi).sort((a,b)=>h.len[b]-h.len[a])[0];
+    // v571 (zoals de oefening newRUQ4): na een strafdoublet op onze 1SA vluchten, alles echt of transfers vanaf het redoublet
+    if(key==='2:1N 3:X' && !onCardK('ntx')){ const long = [0,1,2,3].filter(i=>h.len[i]>=5);
+      if(p<=7 && long.length===1 && Math.max(...h.len)<=6){ const su = SUITS[long[0]]; return state.rux==='tr' ? {bid:{C:'XX', D:'2C', H:'2D', S:'2H'}[su], why:'na het doublet: transfers vanaf het redoublet'} : {bid:'2'+su, why:'na het doublet is alles echt: vluchten naar je kleur'}; } }
+    if((m = /^0:1N 1:X 2:(XX|2[CDHS]) 3:pas$/.exec(key)) && !onCardK('ntx')){ if(state.rux!=='tr') return /^2/.test(m[1]) ? {bid:'pas', why:'partners vlucht is om te spelen'} : null;
+      const su = {XX:'C', '2C':'D', '2D':'H', '2H':'S'}[m[1]]; if(su) return {bid:'2'+su, why:'de transfer afmaken'}; }
+    // v571 (zoals de oefening newRUQ5): na 1♣ en hun zwakke sprongvolgbod
+    if((m = /^2:1C 3:2([DHS])$/.exec(key)) && h.len[SI[m[1]]]<=3 && Math.max(...h.len)<=6){ const X = m[1], xi = SI[X], long = [0,1,2].filter(i=>i!==xi && h.len[i]>=5), om = [0,1].filter(i=>i!==xi);
+      if(long.length===1 && p>=11 && p<=15 && h.len[3]<=3) return {bid:RTR[SUITS[long[0]]], why:'Rubensohl na hun sprong: transfer naar je kleur'};
+      if(!long.length && !om.some(i=>h.len[i]>=4)){
+        if(h.len[3]>=5 && p>=6 && p<=10) return {bid:'2N', why:'Rubensohl na hun sprong: 2SA is de transfer naar klaveren (steun)'};
+        if(p>=12 && p<=15 && Math.min(...h.len)>=2 && h.len[3]<5) return stopIn(h, xi) ? {bid:'3N', why:'Rubensohl: manche met een stop in hun kleur'} : {bid:'3S', why:'Rubensohl: 3♠ is de transfer naar 3SA zonder stop'}; } }
+    // v571 (zoals de oefening newRUQ6): hun 2♣ toont beide hoge kleuren (Landy), hun 2♦ een onbekende hoge kleur (Multi-Landy, Cappelletti)
+    { const lan = key==='2:1N 3:2C' && (oppOn('landy') || oppOn('mlandy')), mul = key==='2:1N 3:2D' && (oppOn('mlandy') || oppOn('cappelletti'));
+      if((lan || mul) && Math.max(...h.len)<=6){ const long = [0,1,2,3].filter(i=>h.len[i]>=5);
+        if(!long.length) return p>=9 ? {bid:'X', why:'geen vijfkaart, wel punten: doublet, jullie hebben de meeste punten'} : {bid:'pas', why:'geen vijfkaart en weinig punten'};
+        if(long.length===1){ const si = long[0], su = SUITS[si];
+          if(mul) return si<=1 && p<=7 ? {bid:'2'+su, why:'na hun Multi: 2♥/2♠ is echt en zwak'} : {bid:RTR[su], why:'na hun Multi: de gewone transfers vanaf 2SA'};
+          if(si===2) return p<=7 ? {bid:'2D', why:'na hun Landy: 2♦ is echt en zwak'} : {bid:'3C', why:'na hun Landy: 3♣ is de transfer naar ruiten'};
+          if(si===3) return {bid:'2N', why:'na hun Landy: 2SA is de transfer naar klaveren'}; } } }
     if((m = /^2:1N 3:2([CDHS])$/.exec(key)) && okX(m[1])){ const X = m[1], xi = SI[X], long = [0,1,2,3].filter(i=>i!==xi && h.len[i]>=5), um = [1,0].filter(i=>i!==xi && h.len[i]===4);
       if(!long.length || p<=7 && long.every(i=>!(i<xi) && h.len[i]<6)){
         if(!NEG && p>=9 && h.len[xi]>=4 && h.suits[xi].filter(r=>r>=10).length>=2) return {bid:'X', why:'Rubensohl: doublet is voor straf, met lengte en kracht in hun kleur'};
@@ -15046,6 +15074,7 @@ function brConv(h, all, bids, calls, dealer){
       const long2 = [0,1,2,3].filter(i=>i!==xi && i!==si && h.len[i]>=5);
       if(p<=8) return {bid:'pas', why:'Rubensohl: je wilde alleen in je kleur spelen'};
       if(long2.length) return {bid:'4'+SUITS[long2[0]], why:'Rubensohl: je tweede kleur, mancheforcing'};
+      if(si<=1 && h.len[si]===6 && p>=12 && h.len[xi]<=1 && xi>si) return {bid:'4'+SUITS[xi], why:'Rubensohl: splinter in hun kleur, sleminteresse met '+SNAME[su]+' als troef'};      // v571 (zoals de oefening newRUQ3)
       if(si<=1) return h.len[si]>=6 || !stopIn(h, xi) ? {bid:'4'+su, why:'Rubensohl: de manche in je kleur'} : {bid:'3N', why:'Rubensohl: een vijfkaart en een stop in hun kleur; partner kiest tussen 3SA en de manche in je kleur'};
       return stopIn(h, xi) ? {bid:'3N', why:'Rubensohl: manchekracht en een stop in hun kleur'} : {bid:'5'+su, why:'Rubensohl: geen stop in hun kleur: de manche in je lage kleur'}; }
     if(/^2:1N 3:2[CDHS] 0:3S 1:pas 2:(3N|4[CD]) 3:pas$/.test(key)) return {bid:'pas', why:'partner heeft gekozen'};
@@ -15305,7 +15334,7 @@ function brUnk(h, calls, dealer){
   const S = all.slice(f).map(x=>x.r+x.b).join(' ')+' M?', t = re => re.test(S), O = '[MP]', T = '[LR]';
   const R = [
     ['multi', MULTI && (t(/^[MP]2D [LR]\S+ [MP]2N /) || t(/^[MP]2D [LR](?!pas|X )\S+ /))],      // v556: openen, pas of corrigeer en na hun doublet kent de robot; de 2SA-vraag en hun volgbod nog niet
-    ['tegenmulti', on('tegenmulti') && (state.tmv==='bergen' ? t(/^[LR]2D /) : t(/^[LR]2D [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/))],      // v569: de eerste ronde kent de robot (standaardvariant)
+    ['tegenmulti', on('tegenmulti') && oppMulti() && (state.tmv==='bergen' ? t(/^[LR]2D /) : t(/^[LR]2D [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/))],      // v569: de eerste ronde kent de robot (standaardvariant)
     ['landy', on('landy') && !on('dont') && !on('cappelletti') && t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CDHS] [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v547: volgbod en antwoord kent de robot
     ['mlandy', on('mlandy') && !on('dont') && !on('cappelletti') && t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CDHS] [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v547: volgbod en antwoord kent de robot
     ['lebensohl', on('lebensohl') && t(/^[MP]1N [LR](2[CDHS]|X) [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v565: eerste bod en het antwoord daarop kent de robot (kruistoets 100%)
