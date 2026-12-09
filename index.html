@@ -14685,6 +14685,86 @@ function brConv2(h, all, bids, calls, dealer){
     }
     if((m = /^3:([23][CDHS])$/.exec(key))){ let a = null; try{ a = dblAction(h, m[1]); }catch(e){} if(a && a.bid==='X') return {bid:'X', why:'informatiedoublet van hun '+m[1][0]+'-opening'}; }
   }
+  // --- Na 1SA – doublet voor straf (zoals de oefening newNTXQ): natuurlijk, of ontsnappen in DONT-stijl ---
+  if(on('ntx')){
+    const V = ntxV(), lng = [0,1,2,3].filter(i=>L[i]>=5);
+    if(key==='2:1N 3:X'){
+      if(V==='nat'){
+        if(p>=8) return {bid:'XX', why:'redoublet: 8+ punten, 1SA gaat waarschijnlijk gewoon'};
+        if(lng.length){ const i = lng.sort((a,b)=>L[b]-L[a] || b-a)[0]; return {bid:'2'+SUITS[i], why:'zwak met een vijfkaart: vluchten, om te spelen'}; }
+        return {bid:'pas', why:'zwak en geen vijfkaart: geen betere plek'};
+      }
+      if(p>=8) return {bid:'pas', why:'DONT-stijl: met een sterke hand pas je, 1SA gedoubleerd gaat waarschijnlijk'};
+      const pr = [[3,2],[2,1],[1,0]].filter(([a,b])=>L[a]>=4 && L[b]>=4 && L[a]+L[b]>=9).sort((x,y)=>(L[y[0]]+L[y[1]])-(L[x[0]]+L[x[1]]));
+      if(pr.length) return {bid:'2'+SUITS[pr[0][0]], why:'DONT-stijl: deze kleur en de volgende hogere'};
+      const one = lng.filter(i=>i!==0).sort((a,b)=>L[b]-L[a]);
+      if(one.length && L[one[0]]>=6 && L[one[0]]>=L[0]) return {bid:'XX', why:'DONT-stijl: het redoublet toont één lange kleur'};
+      if(L[0]>=5) return {bid:'2S', why:'DONT-stijl: 2♠ is schoppen, om te spelen'};
+      if(one.length) return {bid:'XX', why:'DONT-stijl: het redoublet toont één lange kleur'};
+      return {bid:'pas', why:'geen lange kleur en geen tweekleurenspel: pas'};
+    }
+    if(V==='dont' && key==='0:1N 1:X 2:XX 3:pas') return {bid:'2C', why:'DONT-stijl: partners redoublet toont één kleur, je biedt 2♣ en partner past of verbetert'};
+    if(V==='dont' && key==='2:1N 3:X 0:XX 1:pas 2:2C 3:pas'){ const i = [3,2,1].sort((a,b)=>L[b]-L[a] || a-b)[0]; return {bid:i===3 ? 'pas' : '2'+SUITS[i], why:'na het redoublet: je lange kleur'}; }
+    if(V==='dont' && (m = /^0:1N 1:X 2:2([CDH]) 3:pas$/.exec(key))){ const lo = SI[m[1]], hi = lo-1; return L[lo]>=3 || L[lo]>=L[hi] ? {bid:'pas', why:'DONT-stijl: genoeg steun in de lage kleur'} : {bid:'2'+SUITS[hi], why:'DONT-stijl: liever de volgende hogere kleur'}; }
+    if(V==='dont' && /^2:1N 3:X 0:XX 1:pas 2:2C 3:pas 0:2[DH] 1:pas$/.test(key)) return {bid:'pas', why:'partner heeft zijn kleur genoemd'};
+  }
+  // --- Wereldconventie / Leaping Michaels (zoals de oefening newLMQ): 4♣/4♦ na hun zwakke opening ---
+  if(on('leaping')){
+    const lmM = (os, b) => (os==='H' || os==='S') ? {a:b[1], b:os==='H' ? 'S' : 'H'} : b[1]===os ? {a:'H', b:'S', maj:true} : {a:b[1], unk:true};
+    if((m = /^3:([23])([CDHS])$/.exec(key)) && (m[1]==='2' ? m[2]!=='C' : !!state.lm3)){
+      const os = m[2], oi = SI[os], hon = i => h.suits[i].filter(r=>r>=10).length;
+      for(const b of ['4C','4D']){ if(b[1]===os && os!=='C' && os!=='D') continue; const g = lmM(os, b);
+        const prs = g.unk ? [[g.a,'H'],[g.a,'S']] : [[g.a, g.b]];
+        for(const [x,y] of prs){ const i0 = SI[x], i1 = SI[y];
+          if(i0===oi || i1===oi || L[i0]<5 || L[i1]<5 || L[oi]>2) continue;
+          if(p<=8) return {bid:'pas', why:'5-5, maar te zwak voor de Wereldconventie (sterk en mancheforcing)'};
+          if(p>=15 && hon(i0)>=2 && hon(i1)>=2) return {bid:b, why:'Wereldconventie: sterk tweekleurenspel in '+SNAME[x]+' en '+SNAME[y]+', mancheforcing'}; } }
+    }
+    if((m = /^1:([23])([CDHS]) 2:(4[CD]) 3:pas$/.exec(key))){
+      const g = lmM(m[2], m[3]);
+      if(g.unk) return m[3]==='4C' ? {bid:'4D', why:'Wereldconventie: vraag naar partners hoge kleur'} : {bid:'4H', why:'Wereldconventie: 4♥ is pas of corrigeer'};
+      if(g.maj) return {bid:L[0]>L[1] ? '4S' : '4H', why:'Wereldconventie: je langste hoge kleur'};
+      const Mi = SI[g.b], mi = SI[g.a];
+      if(L[Mi]>=3 || L[mi]<3) return {bid:'4'+g.b, why:'Wereldconventie: steun in de hoge kleur, de manche'};
+      return {bid:'5'+g.a, why:'Wereldconventie: mancheforcing, dus de lage kleur'};
+    }
+    if((m = /^3:[23]([CDHS]) 0:(4[CD]) 1:pas 2:(4[DH]) 3:pas$/.exec(key)) && lmM(m[1], m[2]).unk){ const M = L[0]>=5 && L[0]>=L[1] ? 'S' : 'H';
+      return m[3]==='4D' ? {bid:'4'+M, why:'Wereldconventie: je hoge kleur'} : {bid:M==='H' ? 'pas' : '4S', why:'Wereldconventie: pas of corrigeer'}; }
+  }
+  // --- Bart (zoals de oefening newBARTQ): na 1♠–1SA–2♣ is 2♦ kunstmatig ---
+  if(on('bart')){
+    if(key==='2:1S 3:pas 0:1N 1:pas 2:2C 3:pas'){
+      const [S,H,D,C] = L;
+      if(S<=2 && p>=6 && p<=11 && D<=5 && Math.max(...L)<=6){
+        if(H===5 && S===2 && C<=3) return {bid:'2D', why:'Bart: 2♦ vraagt naar drie harten (jij hebt vijf harten en twee schoppen)'};
+        if(H>=6 && p<=9) return {bid:'2H', why:'zeskaart harten, zwak: om te spelen'};
+        if(H<=4 && C>=4 && p>=10) return {bid:'2D', why:'Bart: goede klaverenverhoging gaat via 2♦'};
+        if(H<=4 && C>=5 && p<=8) return {bid:'3C', why:'Bart: 3♣ is zwak'};
+        if(H<=4 && S===2 && C<=3 && D<=4) return p>=10 ? {bid:'2N', why:'evenwichtig, 10–11: uitnodigend'} : {bid:'2S', why:'voorkeur voor partners eerste kleur, zwak'};
+      }
+    }
+    if(key==='0:1S 1:pas 2:1N 3:pas 0:2C 1:pas 2:2D 3:pas'){ const mx = p>=16;
+      return L[1]>=3 ? {bid:mx ? '3H' : '2H', why:'Bart: drie harten, '+(mx ? 'maximum' : 'minimum')} : {bid:mx ? '2N' : '2S', why:'Bart: geen drie harten, '+(mx ? 'maximum' : 'minimum')}; }
+  }
+  // --- Gazzilli (zoals de oefening newGZQ): na 1♥/1♠–1SA is 2♣ natuurlijk of 16+ ---
+  if(on('gazzilli')){
+    if((m = /^0:1([HS]) 1:pas 2:1N 3:pas$/.exec(key)) && p>=16 && p<=19) return {bid:'2C', why:'Gazzilli: met elke hand vanaf 16 punten 2♣'};
+    if((m = /^2:1([HS]) 3:pas 0:1N 1:pas 2:2C 3:pas$/.exec(key))){ const mi = SI[m[1]];
+      if(p>=8) return {bid:'2D', why:'Gazzilli: 8 punten of meer, kunstmatig 2♦'};
+      if(L[mi]>=2 || L[3]<4) return {bid:'2'+m[1], why:'Gazzilli: minder dan 8 punten, voorkeur voor partners kleur'};
+      return {bid:'pas', why:'Gazzilli: zwak met klaveren'}; }
+  }
+  // --- Ballumer Stayman (zoals de oefening newBAQ, met het 3♦-bod) ---
+  if(on('ballumer')){
+    if(key==='2:1N 3:pas' && respKind(h)==='flat'){
+      if(L[0]===4 && L[1]<=3 && p>=10 && p<=14) return {bid:'3D', why:'Ballumer: 3♦ toont mancheforcing precies vier schoppen, geen vier harten'};
+      if(ballAsker(h)) return {bid:'2C', why:'Ballumer: vraag met 2♣'};
+    }
+    if(key==='0:1N 1:pas 2:2C 3:pas') return {bid:ballAnswer(h), why:'Ballumer-antwoord'};
+    if((m = /^2:1N 3:pas 0:2C 1:pas 2:(2[DHS]|2N|3H) 3:pas$/.exec(key))){ const r = ballRebid(h, m[1]); if(r) return {bid:r.bid, why:'Ballumer: '+r.kind}; }
+    if(key==='0:1N 1:pas 2:2C 3:pas 0:2D 1:pas 2:2H 3:pas'){ const fit = L[0]>=4, mx = p>=16; return {bid:fit ? (mx ? '3S' : '2S') : (mx ? '3N' : '2N'), why:'Ballumer: partner toont vier schoppen'}; }
+    if(key==='0:1N 1:pas 2:3D 3:pas') return {bid:L[0]>=4 ? (p>=16 ? '3S' : '4S') : L[1]===5 ? '3H' : '3N', why:'Ballumer: partners 3♦ toont vier schoppen'};
+  }
   // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
   if(on('jac2n') && (m = /^2:1([HS]) 3:pas$/.exec(key))){ const mi = SI[m[1]];
     if(L[mi]>=4 && L[mi]<=5 && p>=13 && p<=16 && Math.min(...L)>=2 && Math.max(...L)<=5) return {bid:'2N', why:'Jacoby 2SA: vier of meer troeven en manchekracht'}; }
@@ -15170,15 +15250,15 @@ function brUnk(h, calls, dealer){
     ['mlandy', on('mlandy') && !on('dont') && !on('cappelletti') && t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CDHS] [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v547: volgbod en antwoord kent de robot
     ['lebensohl', on('lebensohl') && t(/^[MP]1N [LR](2[CDHS]|X) [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v565: eerste bod en het antwoord daarop kent de robot (kruistoets 100%)
     ['ntnat', on('ntnat') && t(/^[MP]1N [LR]2[CDHS] [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v565: idem (kruistoets 94%)
-    ['ntx', on('ntx') && t(/^[MP]1N [LR]X /)],
+    ['ntx', on('ntx') && (ntxV()==='nat' ? t(/^[MP]1N [LR]X [MP]\S+ [LR]\S+ [MP]/) : t(/^[MP]1N [LR]X [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/))],      // v569: het eerste bod (en in DONT-stijl het ontsnappen) kent de robot
     ['lebzw', on('lebzw') && t(/^[LR]2[DHS] ([LR]pas )?[MP]X /)],
-    ['leaping', on('leaping') && (t(/^[LR]2[DHS] ([MP]pas [LR]pas )?[MP]4[CD] /) || t(/^R2[DHS] M\?$/) && p>=13 && L.filter(n=>n>=5).length>=2)],
+    ['leaping', on('leaping') && (t(/^[LR]2[DHS] [MP]pas [LR]pas [MP]4[CD] /) || t(/^[LR][23][CDHS] [MP]4[CD] [LR]\S+ [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/))],      // v569: het bod, het antwoord en de hoge kleur kent de robot
     ['twalsh', on('twalsh') && t(/^[MP]1C [LR]pas [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ /)],      // v547: antwoord en herbod kent de robot; daarna nog niet
-    ['bart', on('bart') && t(/^[MP]1S [LR]pas [MP]1N [LR]pas [MP]2C /)],
-    ['gazzilli', on('gazzilli') && (t(/^[MP]1[HS] [LR]pas [MP]1N [LR]pas [MP]2C /) || t(/^M1[HS] Lpas P1N Rpas M\?$/) && p>=16)],
+    ['bart', on('bart') && t(/^[MP]1S [LR]pas [MP]1N [LR]pas [MP]2C [LR]pas [MP]2D [LR]pas [MP]\S+ [LR]\S+ [MP]/)],      // v569: antwoord op 2♣ en op Bart kent de robot
+    ['gazzilli', on('gazzilli') && t(/^[MP]1[HS] [LR]pas [MP]1N [LR]pas [MP]2C [LR]pas [MP]\S+ [LR]\S+ [MP]/)],      // v569: 2♣ en het antwoord kent de robot
     ['jac2n', on('jac2n') && t(/^[MP]1[HS] [LR]pas [MP]2N [LR]pas [MP](3[CDHS]|3[HS]) [LR]pas [MP]/)],      // v553: antwoord en korte kleur kent de robot; slemonderzoek daarna nog niet
     ['checkback', (on('checkback') || on('nmf')) && t(/^[MP]1[CDHS] [LR]pas [MP]1[DHS] [LR]pas [MP]1N [LR]pas [MP]2[CD] [LR]pas [MP]\S+ [LR]pas [MP]\S+ /)],      // v560: vraag, antwoord en het bod daarna kent de robot
-    ['ballumer', on('ballumer') && t(/^[MP]1N [LR]pas [MP]2C /)],
+    ['ballumer', on('ballumer') && (t(/^[MP]1N [LR]pas [MP]2C [LR]pas [MP]2D [LR]pas [MP]2H [LR]pas [MP]\S+ [LR]\S+ [MP]/) || t(/^[MP]1N [LR]pas [MP]2C [LR]pas [MP](2[HS]|2N|3H) [LR]pas [MP]\S+ [LR]\S+ [MP]/) || t(/^[MP]1N [LR]pas [MP]3D [LR]pas [MP]\S+ [LR]\S+ [MP]/))],      // v569: vraag, antwoord en het bod daarna kent de robot
     ['muiderberg', on('muiderberg') && t(/^[MP]2[HS] [LR]pas [MP]2N [LR]pas [MP]3[CDHS] [LR]pas [MP]/)],      // v555: openen, antwoorden en het antwoord op 2SA kent de robot; daarna nog niet
     ['acol2', on('acol2') && t(/^[MP]2[CDHS] /)],
     ['benji', D2==='benji' && t(/^[MP]2[CD] /)],
