@@ -98,3 +98,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8PDuJRTUoHtJA66D5A · v587 · auto-tip bij hetzelfde spel: advies was 3♦, nu pas
 -P8PESkI0hvCDW2LR-9E · v587 · uitleg bij een pas van tegenstander of partner verklapt de hand niet meer (algemene betekenis van pas)
 -P8PY6QzmatMlXLg39zv · v587 · knop Nieuw spel blijft onderaan het eindpaneel in beeld (viel op de laptop buiten beeld bij Par)
+-P8PjchTOG0gSuOvCqwI · v588 · Mijn voortgang › Hele spellen op de telefoon leesbaarder: grotere letters, donkerder grijs, venster iets hoger
