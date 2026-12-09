@@ -7140,7 +7140,9 @@ function gAltWhy2(st, seat, c){
       if(!def && tr!==4 && su===tr){ let theirs = 0; for(let k=2;k<=14;k++) if(!gone(k) && !ours(k)) theirs++; if(theirs) return 'Troef trekken: haal de troeven van de tegenstanders weg.'; }
       if(!def && tr!==4 && su!==tr && !H(pa).length && st.hands[pa].some(x=>gSuit(x)===tr))
         return 'Introeven in de korte hand: '+(pa===DUM ? 'de dummy' : 'je hand')+' heeft deze kleur niet meer en wel troef. Zo wordt een kleine troef een extra slag.';
-      if(master) return 'Haal je vaste slag: dit is de hoogste kaart die nog in de kleur zit.';
+      if(master){      // v594: noem waaraan je het ziet, anders lijkt de regel niet te kloppen
+        const hi = Array.from({length:14-r}, (_,i)=>r+1+i).reverse(), gn = hi.filter(gone), cc = k => cardHTML(SUITS[su]+k), lst = a => a.length>1 ? a.slice(0,-1).map(cc).join(', ')+' en '+cc(a[a.length-1]) : cc(a[0]);
+        return 'Haal je vaste slag: '+(gn.length && gn.length===hi.length ? lst(gn)+(gn.length>1 ? ' zijn' : ' is')+' al gespeeld, dus '+cc(r)+' is nu de hoogste.' : hi.length ? cc(r)+' wint: de hogere kaarten '+(gn.length ? 'zijn al gespeeld of ' : '')+'zitten bij jullie.' : cc(r)+' is de hoogste kaart in de kleur.'); }
       if(def && st.defSuit===su && seat===1) return 'Speel de kleur van partner terug: daar liggen jullie slagen.';
       if(def && st.defSuit===su) return 'Speel jullie kleur door: zo worden de lage kaarten ook slagen.';
       if(def && (su!==tr || tr===4)){
@@ -13463,7 +13465,7 @@ function clubDraw(){
     return;
   }
   if(CV.view==='uitkomst'){
-    const ks = clubLeadKeys(b), done = ks.every(k=>b.leads && b.leads[k]);
+    const ks = clubLeadKeys(b), lfail = k => !!((b.leadFail && b.leadFail[k]) || BG.failed), done = ks.every(k=>(b.leads && b.leads[k]) || lfail(k));      // v594: wat niet te berekenen is, telt als klaar (anders bleef "rekent…" staan)
     const myP = m ? clubResParse(m.r) : null, myK = myP ? myP.trump+'|'+myP.decl : null;
     if(clubSerActive('uit', b.nr) && CS.pick!=null && ks.includes(myK)) CV.lk = myK;
     if(!ks.includes(CV.lk)) CV.lk = ks.includes(myK) ? myK : ks[0];
@@ -13475,7 +13477,7 @@ function clubDraw(){
       const here = rows.filter(r=>{ const p = clubResParse(r); return p && p.trump===tr && p.decl===decl; });
       const lev = here.map(r=>clubResParse(r).level), lvTxt = [...new Set(lev)].sort().map(l=>l+(tr===4 ? 'SA' : '<span class="'+SUITS[tr]+'">'+SYM[SUITS[tr]]+'</span>')).join('/');
       let h = '<div class="lblock"><p class="lhead"><b>'+lvTxt+'</b> door '+NM[decl]+' · uitkomst van '+NM[leader]+(youSeats.includes(leader) ? ' (jullie)' : '')+'</p>';
-      if(!map) return h+'<p class="rvnote"><span class="ddbusy">rekent…</span></p></div>';
+      if(!map) return h+'<p class="rvnote">'+(lfail(k) ? 'Deze uitkomst kon de app niet doorrekenen.' : '<span class="ddbusy">rekent…</span>')+'</p></div>';
       const best = Math.max(...Object.values(map));
       const playedCards = here.map(r=>clubLeadCard(r.lead)), myCard = m && here.includes(m.r) ? clubLeadCard(m.r.lead) : null;
       const cs = b.hands[leader].slice().sort((x,y)=>gSuit(x)-gSuit(y) || gRank(y)-gRank(x));
@@ -13492,7 +13494,7 @@ function clubDraw(){
       return '<p class="leadnote '+(v===best ? 'good' : 'bad')+'">Jij koos '+ck+': '+(v===best ? 'de beste uitkomst!' : 'dat kost '+(best-v)+' slag'+(best-v===1 ? '' : 'en')+' ten opzichte van de beste.')+'</p>'; })();
     const serBtn = clubSerActive('uit', b.nr) && CS.pick!=null ? '<button class="close" data-clubsernext="1">'+clubSerNextLab()+'</button>' : '';
     el.innerHTML = back + serTop + '<p class="clubsub"><b>Uitkomst</b> · spel '+b.nr+(done ? '' : ' <span class="ddbusy">rekent…</span>')+'</p>' + tabs + (blocks || '<p>Aan geen tafel is een uitkomst bekend.</p>')
-      + '<p class="rvnote">Per kaart: ✓ is de beste uitkomst, −1 kost de tegenspelers een slag (met open kaarten). Omrand: aan een tafel uitgekomen; geel: jullie tafel'+(pickC!=null ? '; blauw: jouw keus' : '')+'.</p>'+serBtn;
+      + '<p class="rvnote">Per kaart: ✓ is de beste uitkomst'+(/<small>−/.test(blocks) ? ', −1 kost de tegenspelers een slag' : '')+' (met open kaarten). Omrand: aan een tafel uitgekomen; geel: jullie tafel'+(pickC!=null ? '; blauw: jouw keus' : '')+'.</p>'+serBtn;
     clubLeads(b); return;
   }
   if(CV.view==='handen'){
@@ -13635,7 +13637,7 @@ function clubBG(){
     let job;
     if(j.kind==='dd') job = {h:b.hands.map(h=>h.slice()), t:j.tr, l:(j.s+1)%4};
     else { const [tr, decl] = j.k.split('|').map(Number), leader = (decl+1)%4; job = {h:b.hands.map(h=>h.slice()), t:tr, l:leader, all:1, legal:b.hands[leader].slice()}; }
-    ddsAsync(job).then(r=>{
+    Promise.race([ddsAsync(job), new Promise(ok=>setTimeout(()=>ok(null), 25000))]).then(r=>{      // v594: geen antwoord binnen 25 s telt als niet te berekenen
       if(j.kind==='dd'){ if(typeof r==='number' && r>=0 && r<=13) b.dd[j.s][j.tr] = 13-r; else b.dd[j.s][j.tr] = -1; if([0,1,2,3].every(x=>[0,1,2,3,4].every(y=>b.dd[x][y]!=null))) b.dd.done = true; }
       else { const ok = r && job.legal.every(x=>r[x]>=0); if(ok) (b.leads = b.leads || {})[j.k] = Object.fromEntries(job.legal.map(x=>[x, r[x]])); else (b.leadFail = b.leadFail || {})[j.k] = 1; }
       BG.pend.delete(j.key);
@@ -17526,11 +17528,11 @@ async function glBid(B){ try{
   const cur = gl().find(x=>x.id===id); if(cur){ cur.b = b; glPut(cur); }
 }catch(e){} }
 // v528 (tip): slagen tegen DDS. null als de rekenhulp ergens faalt (op telefoons gebeurt dat soms); dan telde het eerder stil als 0
-function glCalc(H, log, tr, def, me){ try{
+function glCalc(H, log, tr, def, me, lv){ try{
   const ok = v => typeof v==='number' && v>=0 && v<=13, lead = log[0].card;
   const s0 = window.DDS.solve(H.map(x=>x.slice()), tr, 3, []); if(!ok(s0)) return null;
   const h1 = H.map(x=>x.slice()); h1[3].splice(h1[3].indexOf(lead), 1); const ddL = window.DDS.solve(h1, tr, 3, [lead]); if(!ok(ddL)) return null;
-  const rows = gReview({start:H, log, trump:tr}); if(rows.fail) return null;
+  const rows = gReview({start:H, log, trump:tr, role:def ? 'tegen' : 'leider', me, level:lv||(tr===4 ? 3 : 4)}); if(rows.fail) return null;
   let ll = 0, mi = 0, gi = 0, pa = 0; const er = [];
   rows.forEach(t=>t.plays.forEach((p, k)=>{ if(!(p.loss>0)) return;
     if(t.n===1 && k===0){ ll = p.loss; if(def && me===3) er.push([1, p.seat, p.card, p.loss, p.best[0]]); return; }
@@ -17546,7 +17548,7 @@ let GL_FIX = false;
 async function glFix(){ if(GL_FIX) return; const todo = gl().filter(e=>glSusp(e.p)); if(!todo.length) return; GL_FIX = true;
   try{ await ddsLoad(); if(!ddsOK()) return; let n = 0;
     for(const e of todo){ const p = e.p, H = glHDec(p.H), cards = glDec(p.L); if(cards.length!==52) continue;
-      const c = glCalc(H, glLog(cards, p.tr), p.tr, p.r==='t', p.me);
+      const c = glCalc(H, glLog(cards, p.tr), p.tr, p.r==='t', p.me, p.lv);
       if(c){ const sg = p.r==='t' ? -1 : 1; Object.assign(p, c, {rd: sg*bridgeScore(p.lv, p.tr, p.dbl||0, p.dv, c.ddS), ck:1}); delete p.nc; n++; }
       else { p.nc = 1; p.nt = (p.nt||0)+1; }
       await new Promise(r=>setTimeout(r, 30)); }
@@ -17557,7 +17559,7 @@ async function glFix(){ if(GL_FIX) return; const todo = gl().filter(e=>glSusp(e.
 function glGame(g, rows){ try{
   if(!g || g.daily || !g.log || g.log.length<52 || !window.DDS || !window.DDS.ok()) return;
   const def = g.role==='tegen', me = def ? g.me : 2, H = g.start, lv = gLevel(g), tr = g.trump, lead = g.log[0].card;
-  const c = glCalc(H, g.log, tr, def, me), dv = !!g.dvul, sg = def ? -1 : 1, dbl = g.dbl||0;      // v528 (tip): mislukt de rekenhulp, dan telt het spel (nog) niet mee
+  const c = glCalc(H, g.log, tr, def, me, lv), dv = !!g.dvul, sg = def ? -1 : 1, dbl = g.dbl||0;      // v528 (tip): mislukt de rekenhulp, dan telt het spel (nog) niet mee
   const pl = Object.assign({H:glHEnc(H), L:glEnc(g.log.map(x=>x.card)), r:def ? 't' : 'l', me, tr, lv, dbl, dv, vk:g.dvul!==undefined ? 1 : 0, ns:g.ns, sc: sg*bridgeScore(lv, tr, dbl, dv, g.ns), ck:1},
     c ? Object.assign(c, {rd: sg*bridgeScore(lv, tr, dbl, dv, c.ddS)}) : {nc:1, ddS:null, ddL:null, ll:0, mi:0, gi:0, pa:0, er:[], rd:null});
   let e = null;
@@ -17678,9 +17680,9 @@ function hsConvRows(L, side){ const M = {};
   L.forEach(e=>{ const cv = hsConvOf(e), g = hsGood(e); if(!cv || g==null) return; cv[side].forEach(k=>{ const m = M[k] || (M[k] = {k, n:0, g:0, imp:0}); m.n++; if(g) m.g++; m.imp += hsImpAny(e)||0; }); });
   return Object.values(M).sort((a,b)=>b.n-a.n || a.k.localeCompare(b.k)); }
 function hsConvHTML(){ const L = hsList().slice().reverse(), side = hsSub==='z' ? 'z' : 'w', W = hsConvRows(L, 'w'), Z = hsConvRows(L, 'z'), R = side==='z' ? Z : W;
-  const nG = L.filter(e=>{ const cv = hsConvOf(e); return cv && cv[side].length && hsGood(e)!=null; }).length;
+  const nOf = sd => L.filter(e=>{ const cv = hsConvOf(e); return cv && cv[sd].length && hsGood(e)!=null; }).length, nG = nOf(side);      // v594: tabbladen en kop tellen allebei spellen
   let h = hsCrumb([['Hele spellen','hs'],['Bieden','hsB'],['Per conventie','hsC']])
-    + '<div class="vgsw"><button data-hssub="w" aria-pressed="'+(side==='w')+'">Jullie · '+W.length+'</button><button data-hssub="z" aria-pressed="'+(side==='z')+'">Tegenpartij · '+Z.length+'</button></div>'
+    + '<div class="vgsw"><button data-hssub="w" aria-pressed="'+(side==='w')+'">Jullie · '+nOf('w')+'</button><button data-hssub="z" aria-pressed="'+(side==='z')+'">Tegenpartij · '+nOf('z')+'</button></div>'
     + '<div class="hsstrip"><span><b>'+nG+'</b> '+(side==='z' ? 'spellen waarin zij een conventie gebruikten' : 'spellen met een conventie')+'</span><span class="mut">goed = op par of beter</span></div>';
   if(!R.length) return h+'<p class="ressum">Nog geen spellen met een conventie in deze periode.</p>';
   const rows = R.map(m=>{ const pc = Math.round(100*m.g/m.n), im = m.imp/m.n; return '<button class="hsrow hscv" data-hsck="'+trEsc(m.k)+'"><span class="d">'+trEsc(m.k)+'</span><span class="c">'+m.n+'×</span><span class="m">'+pc+'% goed</span><span class="v '+hsCls(im)+'">'+hsF1(im)+'</span><b>›</b></button>'; });
@@ -17864,7 +17866,7 @@ function glRevClose(){ const S = GLRV; if(!S) return; GLRV = null;
 $('resbody').addEventListener('click', e=>{ const b = e.target.closest('[data-hsrv],[data-hsrvw]'); if(!b || resTab!=='hsGs') return; e.stopImmediatePropagation();
   if(b.dataset.hsrvw){ const [t, c] = b.dataset.hsrvw.split(':'); glRevOpen(hsG, +t, +c); } else glRevOpen(hsG, +b.dataset.hsrv, null); }, true);
 // ---------- v539 (tip): biedstatistieken per biedfase en vaakste afwijkingen; afspeeltechnieken als leider en in het tegenspel ----------
-let hsFs = 'f', hsFk = '', hsTs = 'l', hsTk = '';
+let hsFs = 'f', hsFk = '', hsTs = 'l', hsTk = '', hsXfrom = '';
 const HSFASE = ['Opening','Antwoord','Herbieding','Verder bieden','Volgbod, doublet','Na hun storing','Slem'];
 const hsBidImp = e => e.b && e.b.pv!=null && e.b.sd!=null ? glImpOf(e.b.sd - e.b.pv) : null;
 function hsBidCalls(e){ const b = e.b; if(!b || !b.c) return [];
@@ -17943,10 +17945,10 @@ function hsTechRows(L, side){ const M = {};
   return HSTECH[side].filter(([k])=>M[k]).map(([k, nm])=>Object.assign(M[k], {nm})); }
 function hsTechHTML(){ const L = hsList().slice().reverse(), side = hsTs==='t' ? 't' : 'l';
   const nl = L.filter(e=>e.p && !e.p.nc && e.p.r==='l').length, nt = L.filter(e=>e.p && !e.p.nc && e.p.r==='t').length, R = hsTechRows(L, side);
-  const P = L.filter(e=>e.p && !e.p.nc && (side==='t') === (e.p.r==='t')), dl = P.length ? P.reduce((a, e)=>a + (side==='t' ? (e.p.me===3 ? -e.p.ll : 0) + e.p.gi - e.p.mi : e.p.ns - e.p.ddL), 0)/P.length : null;
-  let h = hsCrumb([['Hele spellen','hs'],[side==='t' ? 'Tegenspel' : 'Afspelen', side==='t' ? 'hsD' : 'hsA'],['Technieken','hsX']])
+  const P = L.filter(e=>e.p && !e.p.nc && (side==='t') === (e.p.r==='t')), dl = P.length ? P.reduce((a, e)=>a + (side==='t' ? (e.p.me===3 ? -(e.p.ll||0) : 0) - (e.p.mi||0) : e.p.ns - e.p.ddL), 0)/P.length : null;      // v594: tegenspel telt alleen wat jij liet liggen, net als de rijen (niet wat de leider weggaf)
+  const fr = hsXfrom || side; let h = hsCrumb([['Hele spellen','hs'],[fr==='t' ? 'Uitkomen en tegenspel' : 'Afspelen', fr==='t' ? 'hsD' : 'hsA'],['Technieken','hsX']])
     + '<div class="vgsw"><button data-hsts="l" aria-pressed="'+(side==='l')+'">Als leider · '+nl+'</button><button data-hsts="t" aria-pressed="'+(side==='t')+'">Tegenspel · '+nt+'</button></div>'
-    + '<div class="hsstrip"><span><b class="'+(dl==null ? '' : hsCls(dl))+'">'+hsF1(dl)+'</b> slag tegen open kaarten</span><span class="mut">goed = geen slag '+(side==='t' ? 'weggegeven' : 'verloren')+'</span></div>';
+    + '<div class="hsstrip"><span><b class="'+(dl==null ? '' : hsCls(dl))+'">'+hsF1(dl)+'</b> slag per spel tegen open kaarten</span><span class="mut">goed = geen slag '+(side==='t' ? 'weggegeven' : 'verloren')+'</span></div>';
   if(!R.length) return h+'<p class="ressum">Nog geen spellen '+(side==='t' ? 'in het tegenspel' : 'als leider')+' in deze periode.</p>';
   const rows = R.map(m=>{ const d = m.d/m.n; return '<button class="hsrow hscv" data-hstk="'+m.k+'"><span class="d">'+m.nm+'</span><span class="c">'+m.n+'×</span><span class="m">'+Math.round(100*m.g/m.n)+'% goed</span><span class="v '+hsCls(d)+'">'+hsF1(d)+'</span><b>›</b></button>'; });
   const worst = R.filter(m=>m.n>=3 && m.g<m.n).sort((a,b)=>a.g/a.n-b.g/b.n)[0];
@@ -17997,7 +17999,7 @@ $('resbody').addEventListener('click', e=>{
   if(b.dataset.hsfk){ hsFk = b.dataset.hsfk; hsPage = 0; resTab = 'hsFk'; renderResults(); return; }
   if(b.dataset.hsts){ hsTs = b.dataset.hsts; hsPage = 0; renderResults(); return; }
   if(b.dataset.hstk){ hsTk = b.dataset.hstk; hsPage = 0; resTab = 'hsXk'; renderResults(); return; }
-  if(b.dataset.hs==='hsX' && b.dataset.side){ hsTs = b.dataset.side; }
+  if(b.dataset.hs==='hsX' && b.dataset.side){ hsTs = b.dataset.side; hsXfrom = b.dataset.side; }      // v594: het kruimelpad wijst terug naar waar je vandaan kwam
   if(b.dataset.hsck){ hsCk = b.dataset.hsck; hsPage = 0; resTab = 'hsCk'; renderResults(); return; }
   if(b.dataset.hs){ resTab = b.dataset.hs; hsPage = 0; renderResults(); return; }
   if(b.dataset.hsg){ hsFrom = resTab==='hsG' ? hsFrom : resTab; hsG = b.dataset.hsg; resTab = 'hsG'; renderResults(); return; }
@@ -18692,7 +18694,7 @@ function gChipsDraw(){ try{
     uitleg: (m.innerHTML.split('<span class="gdd')[0].split(/ Score: /)[0]).replace(err ? ' Onderweg was er geen moment waarop de app een duidelijk betere kaart zag.' : '\u0000', '')+(err ? ' De eerste kaart die een slag kostte: '+hsErrTxt(e)+'.' : e && e.p && !e.p.nc ? ' Je speelde zonder slagverlies tegen open kaarten.' : ''),
     dd: dd || 'De berekening met open kaarten loopt nog…',
     par: parH || 'Het par wordt nog berekend…',
-    los: def ? 'Jullie haalden '+G.ew+' slag'+(G.ew===1 ? '' : 'en')+'; om hem down te spelen waren er '+(14-G.need)+' nodig.' : G.trump===4 ? 'Je begon met '+G.top+' vaste slagen; je had er '+G.need+' nodig.' : 'Je begon met '+G.los+' verliezer'+(G.los===1 ? '' : 's')+' in je hand. In '+gLevel(G)+(G.trump===4 ? 'SA' : SYM[SUITS[G.trump]])+' mag je er '+(13-G.need)+' hebben.',
+    los: def ? 'Jullie haalden '+G.ew+' slag'+(G.ew===1 ? '' : 'en')+'; om hem down te spelen waren er '+(14-G.need)+' nodig.' : G.trump===4 ? 'Je begon met '+G.top+' vaste slagen; je had er '+G.need+' nodig.' : 'Je telde '+G.los+' verliezer'+(G.los===1 ? '' : 's')+' in je hand, met de hoge kaarten van de dummy meegeteld. Voor '+gLevel(G)+(G.trump===4 ? 'SA' : SYM[SUITS[G.trump]])+' heb je '+G.need+' slagen nodig, dus mag je er '+(13-G.need)+' verliezen.'+(G.los>13-G.need ? ' Je moest er dus '+(G.los-13+G.need)+' kwijtraken, bijvoorbeeld door te troeven in de dummy.' : ''),
     bied: GAUC ? 'Zo werd er geboden (zoals aan tafel, jij was Zuid):'+gAucHTML(GAUC)+(e && e.b ? (e.b.n - e.b.ok ? 'Je kreeg '+(e.b.n - e.b.ok)+' tip'+(e.b.n - e.b.ok===1 ? '' : 's')+' bij je biedingen.' : 'Je bood steeds zoals je systeemkaart.')+(e.b.par ? ' Par was '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' door de tegenpartij' : '')+'.' : '')+gConvLine(e) : '') : B && B.done && B.calls && B.calls.length ? 'Het contract kwam uit jullie bieding'+(B.tipN ? '; je kreeg '+B.tipN+' tip'+(B.tipN===1 ? '' : 's')+' bij je biedingen.' : ', helemaal volgens je systeemkaart.')+(e && e.b && e.b.par ? ' Par was '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' door de tegenpartij' : '')+'.' : '') : 'Er was geen bieding: het contract werd voor je gekozen.',
     score: gScoreTxt().trim()+(($('gimp')||{}).textContent ? ' '+$('gimp').innerHTML.replace(/^ · /, '') : '')
   };
@@ -18832,14 +18834,16 @@ function dealRender(){
   const ord = [0,1,2,3].map(p=>[0,1,2,3].find(s=>rot(s)===p));      // plek 0 boven, 1 rechts, 2 onder, 3 links
   const maxN = Math.max(4, ...G.start.flatMap(h=>[0,1,2,3].map(si=>h.filter(c=>gSuit(c)===si).length)));
   const kwS = s => G.dvul!==undefined && (s%2===0 ? !!G.dvul : !!G.ovul);      // v590: kwetsbaar in rood, zoals tijdens het bieden
-  const hand = (s, p) => { const h = G.start[s], me = s===G.me;
-    return '<div class="dh p'+p+'"><b'+(kwS(s) ? ' class="kw"' : '')+'>'+(me ? 'Jij ('+POS[p][0]+')' : POS[p])+(RL(s) ? ' · '+RL(s) : '')+'</b>'
+  // v594: de namen volgen de echte plaatsen. Bood partner het contract, dan speel jij zijn hand (G.rk): dan zit jij als dummy boven
+  const orig = !def || G.rk, LT = s => orig ? gLt(s) : POS[rot(s)][0], FULL = {N:'Noord', O:'Oost', Z:'Zuid', W:'West'};
+  const hand = (s, p) => { const h = G.start[s], me = orig ? (def ? s===G.me : gOrig(s)===2) : s===G.me, lt = LT(s);
+    return '<div class="dh p'+p+'"><b'+(kwS(s) ? ' class="kw"' : '')+'>'+(me ? 'Jij ('+lt+')' : FULL[lt])+(RL(s) ? ' · '+RL(s)+(s===2 && !def && gOrig(2)!==2 ? ', jij speelt' : '') : '')+'</b>'
       + [0,1,2,3].map(si=>{ const cs = h.filter(c=>gSuit(c)===si).sort((a,b)=>gRank(b)-gRank(a));
         return '<div class="dr"><i class="dsy '+SUITS[si]+'">'+glyph(SYM[SUITS[si]])+'</i>'+(cs.length ? cs.map(c=>'<i class="drk">'+glyph(String(RANK[gRank(c)]||gRank(c)), 400)+'</i>').join('') : '<i class="drk dash">'+glyph('–', 400)+'</i>')+'</div>'; }).join('')+'</div>'; };
   const lv = gLevel(G), ct = lv+(G.trump===4 ? 'SA' : '<span class="'+SUITS[G.trump]+'">'+SYM[SUITS[G.trump]]+'</span>')+(G.dbl===2 ? 'XX' : G.dbl ? 'X' : ''), diff = G.ns-G.need;
   const dp = rot(2), lp = rot(3), lc = G.log && G.log[0] ? G.log[0].card : G.lead;
   const lead = lc==null ? '' : '<span class="dlead at'+lp+' '+SUITS[gSuit(lc)]+'"><b>'+(RANK[gRank(lc)]||gRank(lc))+'</b><i>'+SYM[SUITS[gSuit(lc)]]+'</i></span>';
-  d.innerHTML = hand(ord[0], 0) + hand(ord[3], 3) + '<div class="dctr" aria-label="'+G.ns+' slagen, '+(diff>=0 ? 'gemaakt'+(diff ? ' +'+diff : '') : (-diff)+' down')+'"><span class="dct at'+dp+'">'+ct+' '+POS[dp][0]+'</span>'+lead+'</div>' + hand(ord[1], 1) + hand(ord[2], 2);
+  d.innerHTML = hand(ord[0], 0) + hand(ord[3], 3) + '<div class="dctr" aria-label="'+G.ns+' slagen, '+(diff>=0 ? 'gemaakt'+(diff ? ' +'+diff : '') : (-diff)+' down')+'"><span class="dct at'+dp+'">'+ct+' '+LT(2)+'</span>'+lead+'</div>' + hand(ord[1], 1) + hand(ord[2], 2);
   d.style.setProperty('--dn', maxN); d.hidden = false; g.classList.add('dealon');
   // ruimte: op de laptop links van het uitslagvak, op de telefoon erboven
   const gr = g.getBoundingClientRect(), er = $('gend').getBoundingClientRect(), side = er.left > gr.left + gr.width * .45;
@@ -18858,7 +18862,7 @@ function gFinish(){
     gEndHTML((diff<0 ? '<b>'+(-diff)+' down</b> · jullie '+G.ew+(G.ew===1 ? ' slag' : ' slagen') : '<b>Contract gemaakt</b> · jullie '+G.ew+(G.ew===1 ? ' slag, ' : ' slagen, ')+(14-G.need)+' nodig'), full);
     $('gend').hidden = false; gRender(); gDefRender(); gVerdict(); setTimeout(dealRender, 60); return;
   }
-  const full = (diff>=0 ? '<b>Gemaakt</b> met '+G.ns+' slagen'+(diff>0 ? ' ('+diff+' overslag'+(diff>1 ? 'en' : '')+')' : '') : '<b>'+(-diff)+' down</b>: '+G.ns+' slagen, je had er '+G.need+' nodig')+'. '+(G.trump===4 ? 'Je begon met '+G.top+' vaste slagen. ' : 'Je begon met '+G.los+' verliezer'+(G.los===1 ? '' : 's')+' in je hand. ')+(G.tips ? 'Onderweg kreeg je '+G.tips+' keer een tip.' : 'Onderweg was er geen moment waarop de app een duidelijk betere kaart zag.') + gScoreTxt();
+  const full = (diff>=0 ? '<b>Gemaakt</b> met '+G.ns+' slagen'+(diff>0 ? ' ('+diff+' overslag'+(diff>1 ? 'en' : '')+')' : '') : '<b>'+(-diff)+' down</b>: '+G.ns+' slagen, je had er '+G.need+' nodig')+'. '+(G.trump===4 ? 'Je begon met '+G.top+' vaste slagen. ' : 'Je begon met '+G.los+' verliezer'+(G.los===1 ? '' : 's')+' (je hand, met de hoge kaarten van de dummy meegeteld). ')+(G.tips ? 'Onderweg kreeg je '+G.tips+' keer een tip.' : 'Onderweg was er geen moment waarop de app een duidelijk betere kaart zag.') + gScoreTxt();
   gEndHTML((diff>=0 ? '<b>Gemaakt</b>'+(diff>0 ? ' +'+diff : '')+' · '+G.ns+' slagen' : '<b>'+(-diff)+' down</b> · '+G.ns+' slagen'), full);
   $('gend').hidden = false;
   gRender();
@@ -19191,11 +19195,11 @@ async function rvWhyStart(k){
     const prev = t.plays.slice(0, k).map(x=>({seat:x.seat, card:x.card}));
     const fix = L => { if(L.length) L[0].before = t.before.map(h=>h.slice()); return L; };
     // v582 (wens Bas): de reden komt uit een vuistregel die de berekening bevestigt (gRulePick, zoals bij de speeltip); de berekening zelf is de controle
-    let rule = '', alt = p.best[0];
-    try{ const g = R.g; if(g && g.log){ const st = {hands:g.start.map(h=>h.slice()), turn:3, trick:[], ns:0, ew:0, played:[], defSuit:null, over:false, voids:[{},{},{},{}], trump:g.trump, level:gLevel(g), role:g.role, me:g.me};
+    let rule = p.why || '', alt = p.best[0];
+    try{ const g = R.g; if(!rule && g && g.log && (g.role==='tegen' ? p.seat===g.me : p.seat%2===0)){ const st = {hands:g.start.map(h=>h.slice()), turn:3, trick:[], ns:0, ew:0, played:[], defSuit:null, over:false, voids:[{},{},{},{}], trump:g.trump, level:gLevel(g), role:g.role, me:g.me};
         const at = R.rows.slice(0, R.i).reduce((n, r)=>n+r.plays.length, 0)+k; for(let j=0; j<at; j++) gPlay(st, g.log[j].seat, g.log[j].card);
         const legal = gLegal(st, p.seat); if(st.turn===p.seat && legal.includes(p.card)){ const r = window.DDS.solveAll(st.hands.map(h=>h.slice()), R.trump, leader, prev.map(x=>x.card), legal), ev = {}; legal.forEach(c=>{ if(r[c]>=0) ev[c] = r[c]; });
-          const pk = gRulePick(st, p.seat, ev); if(pk && pk.why && p.best.includes(pk.card)){ rule = pk.why; alt = pk.card; } } } }catch(e){}
+          const pk = gRulePick(st, p.seat, ev); if(pk && pk.why && pk.card===alt) rule = pk.why; } } }catch(e){}      // v594: de betere kaart is altijd p.best[0], dezelfde als in de uitslag en bij Terugkijken
     const A = fix(await rvWhyLine(hands, prev, leader, p.card, R.trump)), B = fix(await rvWhyLine(hands, prev, leader, alt, R.trump));
     const side = p.seat%2, cnt = L => L.filter(x=>x.winner%2===side).length;
     let d = 0; while(d<A.length && d<B.length && (A[d].winner%2)===(B[d].winner%2)) d++;
@@ -19244,7 +19248,7 @@ function revRender(){
   t.plays.filter(p=>p.loss>0).forEach(p=>p.best.slice(0,2).forEach(c=>hl.add(c)));
   const trick = t.plays.map(p=>({pos:rot(p.seat), c:p.card, win: p.seat===t.winner}));
   if(R.why && R.why.t===R.i) return rvWhyRender(H, NAME, ct, def, rot);
-  const notes = t.plays.map((p, k)=>[p, k]).filter(([p])=>p.loss>0).map(([p, k])=>{ const alt = p.best.slice(0,2).map(ct).join(' of '), mine = def ? p.seat%2===1 : p.seat%2===0;
+  const notes = t.plays.map((p, k)=>[p, k]).filter(([p])=>p.loss>0).map(([p, k])=>{ const alt = ct(p.best[0])+(p.best.length>1 ? ' (ook goed: '+p.best.slice(1,3).map(ct).join(', ')+')' : ''), mine = def ? p.seat%2===1 : p.seat%2===0;
     return '<li class="'+(mine ? 'wij' : 'zij')+'">'+NAME[p.seat]+(p.seat===0 && !def ? ' (jij speelde)' : '')+': '+ct(p.card)+' kostte '+sl(p.loss)+'. Beter: '+alt+'. <button class="rvwhyb" data-rvwhy="'+k+'">Laat zien waarom</button></li>'; }).join('');
   const errs = R.rows.map((r, k)=>r.plays.some(p=>p.loss>0 && (def ? p.seat===R.me : p.seat%2===0)) ? k : -1).filter(k=>k>=0);
   const tiny = innerHeight<700 && !LAPTOP();      // v582: op een kleine telefoon (360×640) past alles zonder scrollen: de foutslagen in de kopregel, geen kleurenuitleg
@@ -19314,18 +19318,24 @@ function gDefRender(){
 function gReview(g){
   const hands = g.start.map(h=>h.slice()), out = [];
   let trick = [], leader = 3, tr = null;
+  let st = null; try{ st = {hands:g.start.map(h=>h.slice()), turn:3, trick:[], ns:0, ew:0, played:[], defSuit:null, over:false, voids:[{},{},{},{}], trump:g.trump, level:gLevel(g), role:g.role||'leider', me:g.me===undefined ? 2 : g.me}; }catch(x){ st = null; }
   const legalOf = (seat) => { const h = hands[seat]; if(!trick.length) return h.slice(); const s = gSuit(trick[0].card), f = h.filter(c=>gSuit(c)===s); return f.length ? f : h.slice(); };
   g.log.forEach((e, k)=>{
     if(!trick.length){ tr = {n: out.length+1, plays: [], winner: null, before: hands.map(h=>h.slice())}; out.push(tr); leader = e.seat; }
     const legal = legalOf(e.seat);
-    let loss = 0, best = [];
+    let loss = 0, best = [], why = '';
     if(legal.length>1){
       const r = window.DDS.solveAll(hands, g.trump, leader, trick.map(t=>t.card), legal);
       let mx = -1; legal.forEach(c=>{ if(r[c]>mx) mx = r[c]; });
       if(mx>=0 && r[e.card]>=0){ loss = mx-r[e.card]; best = legal.filter(c=>r[c]===mx).sort((a,b)=>gSuit(a)-gSuit(b) || gRank(b)-gRank(a)); }
       else out.fail = (out.fail||0)+1;
+      // v594: bij een kaart die een slag kost komt de betere kaart met een vuistregel vooraan (gRulePick, zoals bij de speeltip),
+      // zodat de uitslag, Terugkijken en Laat zien waarom overal dezelfde betere kaart noemen
+      if(loss>0 && st && best.length>1 && (st.role==='tegen' ? e.seat===st.me : e.seat%2===0)){ try{ const ev = {}; legal.forEach(c=>{ if(r[c]>=0) ev[c] = r[c]; }); const pk = gRulePick(st, e.seat, ev);
+        if(pk && pk.why && best.includes(pk.card)){ best = [pk.card].concat(best.filter(c=>c!==pk.card)); why = pk.why; } }catch(x){} }
     }
-    tr.plays.push({seat:e.seat, card:e.card, loss, best});
+    tr.plays.push(Object.assign({seat:e.seat, card:e.card, loss, best}, why ? {why} : {}));
+    if(st){ try{ if(!gPlay(st, e.seat, e.card)) st = null; }catch(x){ st = null; } }
     hands[e.seat].splice(hands[e.seat].indexOf(e.card), 1);
     trick.push(e);
     if(trick.length===4){
@@ -19387,7 +19397,7 @@ function gReviewDraw(){
   const lead = t.plays[0].seat;
   const mid = '<div class="rvmid"><b>'+R.ch+'</b><small>'+['Noord','Oost','Zuid','West'][lead]+' komt uit</small></div>';
   const notes = t.plays.filter(p=>p.loss>0).map(p=>{
-    const alt = p.best.slice(0,2).map(ct).join(' of ');
+    const alt = ct(p.best[0])+(p.best.length>1 ? ' (ook goed: '+p.best.slice(1,3).map(ct).join(', ')+')' : '');
     if(def){
       if(p.seat===R.me) return '<li class="wij">Jouw '+ct(p.card)+' kostte '+sl(p.loss)+'. Beter was '+alt+'.</li>';
       if(p.seat%2===1) return '<li class="wij">Partner kostte met '+ct(p.card)+' '+sl(p.loss)+'. Beter was '+alt+'.</li>';
