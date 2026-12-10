@@ -102,3 +102,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8PooXka5pSrgtHufdh · v590 · auto-tip "troef trekken" (slag 5 ♠H, slag 6 ♠10): geen tip meer als al hun troeven hoger zijn dan al de jouwe (die laat je staan); theorie aangevuld. Spel zelf niet gezien (alleen webmaster)
 -P8Pqve40YZPyDYZz_JR · – · Puppet na 2SA, partner bood geen 3♥ na 3♦: robot doet het goed met Niemeijer op de kaart; vermoedelijk staat "Na 2SA: Stayman" op de systeemkaart. Volledige tekst nodig (afgekapt na 200 tekens)
 -P8RwHTpSEBDWM-3p9N8 · v592 · uitleg bij 1♣ (vijfkaart hoog, 1♣ vanaf twee kaarten): kan ook een vierkaart ruiten bevatten (4-4 of langere klaveren)
+-P8URSBpsGkdxNP_o4qy · v593 · analyse na een heel spel: bij de IMP's staat nu "jullie, tegen par" (was alleen "IMP")
+-P8UUgIYmqKqpDOA5tOq · v593 · 1♠–1SA–2♦ (en 1♥–1♠–2♣): openaars nieuwe kleur is niet forcing, geen "3♦ steun" meer met een driekaart; steun in een lage kleur van partner pas met vier
+-P8UTMLinVcGkEvb1YGq · v593 · "ik heb er niets door verloren" (3♣ Z, 9 slagen, slag 7 −1): bij Afspelen staat nu dat het −1 tegen perfect tegenspel is en dat de tegenspelers zelf ook slagen lieten liggen
+-P8RoP17NcjyprSWClcq · – · auto-tip (troef trekken slag 6 ♣B, slag 12 ♠A, biedtip pas i.p.v. 2SA): spel nodig (alleen webmaster)

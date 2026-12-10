@@ -2058,7 +2058,7 @@ html.klas body #game.bidmode #gbid > .box.grid7, #game #gbid > .box.grid7, main.
 #gana button{font:inherit;color:inherit}
 .gasc{display:grid;grid-template-columns:1fr 1fr auto;column-gap:.6rem;align-items:center;background:var(--bg, #E9EFEA);border-radius:10px;padding:.3rem .6rem;margin-bottom:.2rem}
 .gasc small{display:block;color:var(--muted, #56655E);font-size:.8rem} .gasc b{font-size:.98rem}
-.gaimp{display:flex;align-items:baseline;gap:.2rem} .gaimp b{font-size:1.35rem} .gaimp small{display:inline}
+.gaimp{text-align:right} .gaimp b{font-size:1.25rem} .gaimp b i{font-style:normal;font-size:.8rem;font-weight:600} .gaimp small{white-space:nowrap}
 .gaimp.pos b{color:var(--felt, #1E6A4E)} .gaimp.neg b{color:#B23A2E}
 .garows{margin:0}
 .garow{display:grid!important;grid-template-columns:3.1rem 1fr 3.3rem .8rem;align-items:center;gap:.45rem;width:100%;min-height:2.65rem;padding:.15rem .1rem;margin:0;border:0;border-bottom:1px solid var(--line, #C9D4CD);background:none;text-align:left;cursor:pointer;border-radius:0}
@@ -15765,8 +15765,10 @@ function brBid(h, calls, dealer){
   const sLast = S[S.length-1];
   if(r.bid==='pas' && !their.length && S.length===2 && N.length===1 && S[0].i<N[0].i && /^1[HS]$/.test(S[0].b) && sLast.b==='2'+S[0].b[1] && last===sLast.b && h.len[SI[S[0].b[1]]]>=3 && h.hcp>=8){      // v537 (tip): partner herhaalt zijn hoge kleur, jij hebt een fit en de bovenkant
     const M = S[0].b[1]; return {bid:'3'+M, why:'partner herhaalt zijn kleur en jij hebt een fit met de bovenkant: uitnodigen', ok:['pas', '4'+M]}; }
-  if(r.bid==='pas' && sLast && sLast.i>(N[N.length-1]||{i:-1}).i && last===sLast.b && +last[0]<=3 && last[1]!=='N' && !N.some(x=>x.b[1]===last[1]) && !S.slice(0, -1).some(x=>x.b[1]===last[1]) && bidRank(last)<bidRank('3N') && !their.length){
-    const fitS = h.len[SI[last[1]]]>=3;
+  // v593 (tip): openaars nieuwe kleur zonder sprong en zonder reverse (1♠–1SA–2♦, 1♥–1♠–2♣) is niet forcing; na 1SA forcing kan 2♣/2♦ een driekaart zijn
+  const opNF = S.length===2 && N.length===1 && S[0].i<N[0].i && sLast===S[1] && /^1/.test(S[0].b) && bidRank(sLast.b)<bidRank('2'+S[0].b[1]);
+  if(r.bid==='pas' && !opNF && sLast && sLast.i>(N[N.length-1]||{i:-1}).i && last===sLast.b && +last[0]<=3 && last[1]!=='N' && !N.some(x=>x.b[1]===last[1]) && !S.slice(0, -1).some(x=>x.b[1]===last[1]) && bidRank(last)<bidRank('3N') && !their.length){
+    const fitS = h.len[SI[last[1]]]>=(/[CD]/.test(last[1]) ? 4 : 3);      // v593 (tip): een lage kleur kan een driekaart zijn, steun dan met vier
     return legal(fitS ? {bid: brCheapest(last[1], last), why:'steun voor partners nieuwe kleur'} : {bid: brCheapest('N', last) || 'pas', why:'nieuwe kleur van partner is forcing'});
   }
   return legal(r);
@@ -18744,7 +18746,7 @@ function gAnaDraw(){ try{
   const lv = gLevel(g), ctH = hsCt(lv, g.trump, g.dbl||0), d = g.ns - g.need, small = gaSmall(), lead = g.log && g.log[0] ? g.log[0].card : g.lead;
   const sc = (def ? -1 : 1)*bridgeScore(lv, g.trump, g.dbl||0, g.dvul===undefined ? false : !!g.dvul, g.ns), im = p && !p.nc ? glImpOf(p.sc - hsRef(e)) : null;
   const bar = '<div class="gasc" data-gav="score" role="button" tabindex="0"><div><small>Jullie</small><b>'+scoreTxt(sc)+'</b></div><div><small>'+ctH+' '+POS[rot(2)][0]+' '+(d===0 ? 'C' : d>0 ? '+'+d : '−'+(-d))+'</small><b>'+(def ? 'jullie '+g.ew : g.ns)+((def ? g.ew : g.ns)===1 ? ' slag' : ' slagen')+'</b></div>'
-    + '<div class="gaimp '+(im>0 ? 'pos' : im<0 ? 'neg' : '')+'"><b>'+(im==null ? '…' : hsI(im))+'</b><small>IMP</small></div></div>';
+    + '<div class="gaimp '+(im>0 ? 'pos' : im<0 ? 'neg' : '')+'"><small>jullie, tegen par</small><b>'+(im==null ? '…' : hsI(im))+' <i>IMP</i></b></div></div>';      // v593 (tip): zeg voor wie de IMP's zijn
   // de regels
   const rows = [], tally = {r:0, g:0}, vd = (cls, t) => { if(cls==='r') tally.r++; else if(cls==='g') tally.g++; return gaB(cls, t); };
   const bidPic = '<span class="gabid">'+ctH+'</span>';
@@ -18794,6 +18796,7 @@ function gaDetail(v, o){ const g = G, {e, p, b, def, rot, POS, lead, tp} = o;
     const ld = lead==null ? '' : '<p>'+(def && g.me===3 ? 'Je kwam uit met ' : lp+' kwam uit met ')+hsCard(lead)+(p && !p.nc ? (p.ll ? '; dat kostte '+(def ? 'jullie' : 'de tegenpartij')+' '+p.ll+' slag'+(p.ll===1 ? '' : 'en') : (def ? '; met open kaarten de beste uitkomst' : '; met open kaarten hun beste uitkomst')) : '')+'.</p>';
     return '<div class="gadet">'+head(def ? 'Tegenspel' : 'Afspelen')+'<p>'+String(GTXT.uitleg || '').replace(/ De eerste kaart die een slag kostte:.*$/, '')+'</p>'+ld
       + er.map(x=>'<div class="gadi"><span class="gapic">'+gaCard(x[2])+'</span><div>Slag '+x[0]+': '+hsCard(x[2])+', beter was '+hsCard(x[4])+'.</div>'+gaB('r', '−'+x[3])+'</div>').join('')
+      + (!def && er.length && g.ddMax!=null && g.ns>=g.ddMax ? (n => '<p>Dat is tegen perfect tegenspel: met open kaarten kostte '+(er.length===1 ? 'die kaart ' : 'dat ')+n+'. De tegenspelers lieten zelf ook slagen liggen, daarom haalde je er toch '+g.ns+'. Tegen sterkere tegenspelers had '+(er.length===1 ? 'die kaart' : 'dat')+' wel '+n+' gekost.</p>')((t => t===1 ? 'een slag' : t+' slagen')(er.reduce((a, x)=>a+(x[3]||0), 0))) : '')      // v593 (tip)
       + (GTXT.dd ? '<p>'+String(GTXT.dd).replace(/<small>[^]*?<\/small>/g, '')+'</p>' : '')+'</div>'; }
   if(v==='tech'){ const T = gaTech(e, def) || [];
     return '<div class="gadet">'+head('Technieken')+(T.length ? T.map(t=>'<div class="gadi"><span class="gapic">'+(t.k==='uitk' && lead!=null ? gaCard(lead) : '<span class="gacv'+(t.loss ? ' no' : '')+'">'+GA_TQ[t.k]+'</span>')+'</span><div><b>'+t.nm+'</b><br>Slag '+t.ts.join(', ')+(t.loss ? ': kostte '+t.loss+' slag'+(t.loss===1 ? '' : 'en')+'.' : ': goed gedaan.')+'</div>'+gaB(t.loss ? 'r' : 'g', t.loss ? '−'+t.loss : '✓')+'</div>').join('') : '<p>In dit spel kwam geen bijzondere techniek voor.</p>')+'</div>'; }
@@ -19432,6 +19435,7 @@ function gVerdict(){
     hands[3].splice(hands[3].indexOf(g.lead), 1);
     const max = window.DDS.solve(hands, g.trump, 3, [g.lead]), ms = Math.round(performance.now()-t0);
     if(max<0) return;
+    g.ddMax = max;      // v593: voor de uitleg bij een fout die uiteindelijk niets kostte
     const sl = n => n+' slag'+(n===1 ? '' : 'en'), d = max-g.ns;
     const txt = d>0 ? 'Met open kaarten zaten er na deze uitkomst <b>'+sl(max)+'</b> in; jij haalde er '+g.ns+'. Er zat'+(d===1 ? ' er 1' : 'en er '+d)+' meer in.'
       : d===0 ? 'Met open kaarten zaten er na deze uitkomst <b>'+sl(max)+'</b> in, en die heb je allemaal gehaald. Beter kan niet.'
