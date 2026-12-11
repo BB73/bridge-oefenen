@@ -1680,6 +1680,30 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 #results.vg #restabs button[aria-pressed="true"]{background:var(--felt);color:#fff}
 @media (max-height:700px){ .vgrow{padding:.38rem .65rem;margin-bottom:6px} .vgrow .v{font-size:1.25rem} .vgstrip{margin-bottom:6px} .vgbox .vgsp{max-height:15vh} }
 @media (max-height:650px){ .vgright{gap:6px} .vgbox{padding:6px 10px} .vgbox h4{margin-bottom:3px} .vgcard{padding:7px 12px;gap:2px} .vgbig{font-size:1.6rem} .vgsp{height:30px} .vggo{padding:.38rem .65rem} .vgbox .vgsp{max-height:12vh} }
+/* v596: Mijn voortgang › Per dag */
+#results.pdmode #restabs{display:none!important}
+.pdwrap{display:flex;flex-direction:column;font-size:.92rem;color:var(--ink)}
+.pdhead{display:flex;justify-content:space-between;align-items:baseline;margin:.15rem 0 .4rem} .pdhead h3{margin:0;font-size:1.05rem} .pdhead small{color:var(--muted)}
+.pdtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:.4rem}
+.pdtile{border:1.5px solid var(--line);border-radius:12px;padding:8px 8px 7px;background:var(--surface,#fff);text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start}
+.pdtile em{font-style:normal;font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;line-height:1.2}
+.pdtile b{font-size:1.35rem;line-height:1.25;margin:.15rem 0 .05rem} .pdtile span{font-size:.78rem;color:var(--muted);line-height:1.25} .pdtile i{font-style:normal;font-weight:700}
+.pdwrap .up,.pdwrap .pos{color:#1E6A4E;font-weight:700} .pdwrap .dn,.pdwrap .neg{color:#B3261E;font-weight:700} .pdwrap .mut{color:var(--muted)}
+.pdh4{margin:.35rem 0 .15rem;font-size:.95rem} .pdh4 small{font-weight:400;color:var(--muted)} .pdh4.top{margin-top:.2rem}
+.pdtab{width:100%;border-collapse:collapse;font-size:.88rem}
+.pdtab th{font-size:.7rem;color:var(--muted);text-align:right;font-weight:700;padding:2px 4px;text-transform:uppercase}
+.pdtab th:first-child,.pdtab td:first-child{text-align:left}
+.pdtab td{padding:6px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.pdtab tr[data-pdd]{cursor:pointer} .pdtab td.ch{color:var(--muted);width:.8em;padding-left:0}
+.pdtab tr.now td{font-weight:700;background:rgba(30,106,78,.07)}
+.pdnote{color:var(--muted);font-size:.8rem;margin:.4rem 0 0}
+.pdtwo{display:grid;grid-template-columns:1fr 1.25fr;gap:22px}
+.pdbox{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px} .pdbox h4{margin:0 0 .2rem} .pdbox p{margin:.2rem 0 .5rem}
+.pdline{display:grid;grid-template-columns:1fr auto 7.5em;gap:8px;align-items:center;width:100%;font:inherit;font-size:.86rem;text-align:left;padding:7px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.pdline small{color:var(--muted);text-align:right;font-size:.78rem} .pdline span small{text-align:left}
+.pdline.pdpvd{grid-template-columns:1fr auto;cursor:default} .pdline.pdpvd > small{grid-column:1 / -1;text-align:left;margin-top:-4px}
+.pdlist > :first-child{border-top:0}
+@media (max-height:700px){ .pdtile{padding:6px 7px} .pdtile b{font-size:1.15rem} .pdtab td{padding:5px 4px} }
 /* v506: Mijn voortgang › Hele spellen */
 .resmode{display:flex;border:1.5px solid var(--felt);border-radius:10px;overflow:hidden;margin:6px 0 6px}
 .resmode[hidden]{display:none}
@@ -17812,7 +17836,7 @@ function hsChart(v){      // Δ per spel, oud → nu, de nul-lijn in het midden
 // één spel: handen, bieding, uitslag en per fase wat er gebeurde
 function hsGame(){
   const e = gl().find(x=>x.id===hsG); if(!e) return hsCrumb([['Hele spellen','hs'],['Spel','hsG']])+'<p class="ressum">Dit spel is niet meer bewaard.</p>';
-  const p = e.p && !e.p.nc ? e.p : null, b = e.b, from = hsFrom || 'hs', T = {hs:'Hele spellen', hsT:'Totaalbeeld', hsB:'Bieden', hsA:'Afspelen', hsD:'Tegenspel', hsC:'Per conventie', hsCk:hsCk || 'Conventie', hsF:'Per biedfase', hsFk:'Biedfase', hsX:'Technieken', hsXk:'Techniek'};
+  const p = e.p && !e.p.nc ? e.p : null, b = e.b, from = hsFrom || 'hs', T = {pd:'Per dag', pdd:'Per dag', hs:'Hele spellen', hsT:'Totaalbeeld', hsB:'Bieden', hsA:'Afspelen', hsD:'Tegenspel', hsC:'Per conventie', hsCk:hsCk || 'Conventie', hsF:'Per biedfase', hsFk:'Biedfase', hsX:'Technieken', hsXk:'Techniek'};
   const useB = !!(b && e.H), H = glHDec(useB ? e.H : p.H), meSeat = useB ? 2 : p.me;
   const hand = s => '<div class="hsh h'+s+'"><em>'+NM4[s]+(s===meSeat ? ' (jij)' : '')+(useB && b.dl===s ? ' · gever' : '')+'</em>'+[0,1,2,3].map(su=>'<span><i class="'+SUITS[su]+'">'+SYM[SUITS[su]]+'</i>'+(H[s].filter(c=>gSuit(c)===su).sort((x,y)=>y-x).map(c=>RANK[gRank(c)]||gRank(c)).join(' ') || '–')+'</span>').join('')+'</div>';
   const vulTxt = useB ? ({'-':'niemand kwetsbaar', NZ:'NZ kwetsbaar', OW:'OW kwetsbaar', Allen:'allen kwetsbaar'}[b.vul]||'') : p.vk ? (p.dv ? 'leider kwetsbaar' : 'leider niet kwetsbaar') : '';
@@ -18017,21 +18041,99 @@ function hsRender(){
 function hsDraw(){ const b = $('resbody'); hsK = null; hsRender(); let n = 0;
   const over = () => { const r = $('results').getBoundingClientRect(); return b.scrollHeight>b.clientHeight+1 || r.height>innerHeight-4; };      // de hoogte zoals je hem ziet (op grote schermen is het venster ingezoomd)
   while(over() && n++<14 && b.querySelector('.hsrow')){ hsK = (hsK==null ? 14 : hsK) - 1; if(hsK<1) break; hsRender(); } }
+// v596 (Bas): Per dag: vandaag en de dagen ervoor, met oefenvragen, hele spellen en het Probleem van de dag op één plek
+let pdDay = 0, pdPage = 0, pdK = null;
+const PD_WD = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
+const pdLab = i => i===0 ? 'vandaag' : i===1 ? 'gisteren' : PD_WD[pgAgo(i).getDay()].slice(0,2)+' '+pgAgo(i).getDate()+' '+MAANDEN[pgAgo(i).getMonth()].slice(0,3);
+const pdLong = i => PD_WD[pgAgo(i).getDay()]+' '+pgAgo(i).getDate()+' '+MAANDEN[pgAgo(i).getMonth()];
+function pdGames(i){ const a = pgAgo(i).getTime(), b = i ? pgAgo(i-1).getTime() : Infinity;
+  return gl().filter(e=>e.t>=a && e.t<b).map(e=>e.p && e.p.nc ? Object.assign({}, e, {p:undefined}) : e); }
+function pdInfo(i){ const q = cjDay(i), G = pdGames(i), v = G.map(hsImpAny).filter(x=>x!=null), dk = dKey(pgAgo(i)), s = dailyState(), r = (s.res || {})[dk];
+  const ty = s.ids && s.ids[dk] && DAILY[s.ids[dk]] ? DAILY[s.ids[dk]].type : null;
+  return {q, G, imp:v.length ? v.reduce((a,x)=>a+x, 0) : null, nImp:v.length, pvd:r==null ? null : dlyOk(r), ty, oth:HSP.oth[dk] || null}; }
+function pdConvs(i){ const x = (pg().dk || {})[pgDay(pgAgo(i))] || {};      // de onderdelen die je die dag oefende: [k, goed, aantal]
+  return Object.keys(x).filter(k=>x[k] && x[k][0]).map(k=>[k, x[k][1], x[k][0]]).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]) || b[2]-a[2]); }
+const pdName = k => CONVS[k] || STAT_LABEL[k] || k;
+const pdPvdTxt = I => I.pvd==null ? 'nog niet gedaan' : (I.pvd ? 'goed' : 'niet goed')+(I.oth && I.oth.n ? ' · '+Math.round(100*I.oth.g/I.oth.n)+'% van de bezoekers had het goed' : '');
+function pdTiles(){ const I = pdInfo(0), q = I.q;
+  let pv = 0; for(let i=1;i<=60 && !pv;i++) if(cjDay(i).n>=5) pv = i;
+  const pp = pv ? cjDay(pv) : null, dp = q.n && pp ? Math.round(100*q.ok/q.n)-Math.round(100*pp.ok/pp.n) : 0;
+  const t1 = '<button class="pdtile" data-pdd="0"><em>Oefenvragen</em>'+(q.n ? '<b>'+q.ok+'/'+q.n+'</b><span>'+dbPc(q.ok/q.n)+' goed'+(dp ? ' <i class="'+(dp>0 ? 'up">▲ ' : 'dn">▼ ')+Math.abs(dp)+'</i>' : '')+'</span>' : '<b class="mut">–</b><span>nog niet geoefend</span>')+'</button>';
+  const t2 = '<button class="pdtile" data-pdd="0"><em>Hele spellen</em>'+(I.imp!=null ? '<b class="'+hsCls(I.imp)+'">'+hsI(I.imp)+'</b><span>IMP in '+I.nImp+' '+(I.nImp===1 ? 'spel' : 'spellen')+'</span>' : '<b class="mut">–</b><span>'+(I.G.length ? I.G.length+' gespeeld' : 'nog niet gespeeld')+'</span>')+'</button>';
+  const t3 = I.pvd==null ? '<button class="pdtile" data-pdstart="1"><em>Probleem v.d. dag</em><b class="mut">?</b><span>nog niet gedaan · speel hem nu ›</span></button>'
+    : '<button class="pdtile" data-pdd="0"><em>Probleem v.d. dag</em><b class="'+(I.pvd ? 'pos">✓' : 'neg">✗')+'</b><span>'+(I.pvd ? 'goed' : 'niet goed')+(I.oth && I.oth.n ? ' · '+Math.round(100*I.oth.g/I.oth.n)+'% van de bezoekers goed' : '')+'</span></button>';
+  return '<div class="pdhead"><h3>Vandaag</h3><small>'+pdLong(0)+'</small></div><div class="pdtiles">'+t1+t2+t3+'</div>'; }
+function pdTable(k){ const N = 28, pages = Math.ceil(N/k); pdPage = Math.max(0, Math.min(pdPage, pages-1));
+  const cell = (v, c) => '<td class="'+(c||'')+'">'+v+'</td>';
+  let h = '<table class="pdtab"><tr><th>Dag</th><th>Oefenvragen</th><th>Spellen</th><th>Probleem v.d. dag</th><th></th></tr>';
+  for(let i=pdPage*k;i<Math.min(N, pdPage*k+k);i++){ const I = pdInfo(i);
+    h += '<tr data-pdd="'+i+'"'+(i ? '' : ' class="now"')+'>'+cell(pdLab(i))+cell(I.q.n ? I.q.n+' <span class="mut">· '+dbPc(I.q.ok/I.q.n)+'</span>' : '<span class="mut">–</span>')
+      + cell(I.imp!=null ? hsI(I.imp) : '–', I.imp!=null ? hsCls(I.imp) : 'mut')+cell(I.pvd==null ? '–' : I.pvd ? '✓' : '✗', I.pvd==null ? 'mut' : I.pvd ? 'pos' : 'neg')+'<td class="ch">›</td></tr>'; }
+  h += '</table>';
+  if(pages>1) h += '<div class="hspg"><button data-pdpg="-1"'+(pdPage ? '' : ' disabled')+'>‹ nieuwer</button><span>'+(pdPage+1)+' / '+pages+'</span><button data-pdpg="1"'+(pdPage<pages-1 ? '' : ' disabled')+'>ouder ›</button></div>';
+  return h; }
+function pdMain(){ const lap = LAPTOP(), k = pdK==null ? 7 : pdK;
+  if(!lap) return pdTiles()+'<h4 class="pdh4">Dag voor dag</h4>'+pdTable(k)+(pdK==null || pdK>=7 ? '<p class="pdnote">Tik op een dag of een blok voor de vragen, spellen en het probleem van die dag.</p>' : '');
+  const C = pdConvs(0), I = pdInfo(0), worst = I.G.filter(e=>hsImpAny(e)!=null).sort((a,b)=>hsImpAny(a)-hsImpAny(b))[0], bad = C.filter(c=>c[1]<c[2]).map(c=>c[0]).slice(0,3);
+  let kort = '';
+  if(C.length) kort += 'Je oefende '+C.slice().sort((a,b)=>b[2]-a[2]).slice(0,2).map(c=>'<b>'+pdName(c[0])+'</b> ('+c[1]+'/'+c[2]+')').join(' en ')+(C.length>2 ? ' en nog '+(C.length-2)+' '+(C.length===3 ? 'onderdeel' : 'onderdelen') : '')+'. ';
+  if(worst && hsImpAny(worst)<0) kort += 'Je duurste spel: <b>'+(worst.p ? hsCt(worst.p.lv, worst.p.tr, worst.p.dbl) : worst.b && worst.b.ct ? hsCt(worst.b.ct[0], worst.b.ct[1], worst.b.ct[3]) : 'pas')+'</b>, '+hsI(hsImpAny(worst))+' IMP. ';
+  if(!kort) kort = 'Je hebt vandaag nog niet geoefend of gespeeld.';
+  const go = bad.length ? '<button class="vggo do" data-resks="'+bad.join(',')+'"><span>Oefen wat vandaag misging</span><b>›</b></button>' : '<button class="vggo do" data-resstart="bieden"><span>Oefen bieden</span><b>›</b></button>';
+  return '<div class="pdtwo"><div>'+pdTiles()+'<div class="pdbox"><h4>Vandaag in het kort</h4><p>'+kort+'</p>'+go+'</div></div>'
+    + '<div><h4 class="pdh4 top">Dag voor dag <small>klik een dag voor de details</small></h4>'+pdTable(k)
+    + '<p class="pdnote">Oefenvragen: aantal en percentage goed. Spellen: IMP tegen het par. Probleem van de dag: goed (✓), niet goed (✗) of niet gedaan (–).</p></div></div>'; }
+function pdDetail(){ const i = pdDay, I = pdInfo(i), C = pdConvs(i), k = pdK==null ? 12 : pdK;
+  let h = '<p class="hscrumb"><button data-pdback="1">Per dag</button> › <b>'+pdLong(i)+'</b></p>';
+  h += '<div class="hsstrip"><span><b>'+I.q.n+'</b> '+(I.q.n===1 ? 'vraag' : 'vragen')+'</span>'+(I.q.n ? '<span><b>'+dbPc(I.q.ok/I.q.n)+'</b> goed</span>' : '')+'<span><b class="'+(I.imp!=null ? hsCls(I.imp) : '')+'">'+(I.imp!=null ? hsI(I.imp) : '–')+'</b> IMP in '+I.G.length+' '+(I.G.length===1 ? 'spel' : 'spellen')+'</span></div>';
+  const rows = [];
+  if(I.pvd!=null || i===0) rows.push('<div class="pdline pdpvd"><span>Probleem van de dag'+(I.ty && DAILY_TYPE[I.ty] ? ' <small>'+DAILY_TYPE[I.ty].toLowerCase()+'</small>' : '')+'</span><b class="'+(I.pvd==null ? 'mut' : I.pvd ? 'pos' : 'neg')+'">'+(I.pvd==null ? '–' : I.pvd ? '✓' : '✗')+'</b><small>'+pdPvdTxt(I)+'</small></div>');
+  C.forEach(c=>rows.push('<button class="pdline" data-resks="'+c[0]+'"><span>'+pdName(c[0])+'</span><b class="'+(c[1]<c[2] ? 'neg' : 'pos')+'">'+c[1]+'/'+c[2]+'</b><small>oefen ›</small></button>'));
+  I.G.slice().reverse().forEach(e=>{ const v = hsImpAny(e); rows.push(hsRow(e, e.p ? hsRole(e) : 'alleen bieden', v==null ? '–' : hsI(v)+' IMP', v==null ? '' : hsCls(v))); });
+  if(!rows.length) return h+'<p class="ressum">Op deze dag heb je niets geoefend of gespeeld.</p>';
+  const shown = rows.slice(0, k);
+  h += '<div class="hslist pdlist">'+shown.join('')+'</div>'+(rows.length>k ? '<p class="pdnote">En nog '+(rows.length-k)+' meer: op een groter scherm zie je alles.</p>' : '');
+  const bad = C.filter(c=>c[1]<c[2]).map(c=>c[0]).slice(0,3);
+  if(bad.length) h += '<button class="vggo do" data-resks="'+bad.join(',')+'"><span>Oefen wat '+(i ? 'die dag' : 'vandaag')+' misging</span><b>›</b></button>';
+  return h; }
+function pdRender(){ $('resbody').innerHTML = '<div class="pdwrap">'+(resTab==='pdd' ? pdDetail() : pdMain())+'</div>'; }
+function pdDraw(){ const b = $('resbody'); pdK = null; pdRender(); let n = 0;
+  const over = () => { const r = $('results').getBoundingClientRect(); return b.scrollHeight>b.clientHeight+1 || r.height>innerHeight-4; };
+  while(over() && n++<12){ pdK = (pdK==null ? (resTab==='pdd' ? 12 : 7) : pdK) - 1; if(pdK<2) break; pdRender(); }
+  const before = Object.keys(HSP.oth).length;
+  hsPvdLoad().then(()=>{ if(Object.keys(HSP.oth).length!==before && $('results').open && /^pd/.test(resTab)) pdDraw(); }); }
+{ const rr2 = renderResults; renderResults = function(){
+  const R = $('results');
+  if(/^pd/.test(resTab)){ vgTabs(); R.classList.add('vg'); R.classList.add('pdmode'); R.classList.remove('hsmode'); $('restitle').textContent = 'Mijn voortgang'; resModeDraw(); pdDraw();
+    setTimeout(()=>{ if(R.open && /^pd/.test(resTab)) pdDraw(); }, 120);
+    try{ if(state.acct && Date.now()-pgLast>15000){ pgLast = Date.now(); pgSync().then(ok=>{ if(ok && R.open && /^pd/.test(resTab)) pdDraw(); }); } }catch(e){}
+    return; }
+  R.classList.remove('pdmode'); return rr2.apply(this, arguments); }; }
+$('resbody').addEventListener('click', e=>{
+  if(!/^pd/.test(resTab)) return;
+  const b = e.target.closest('[data-pdd],[data-pdpg],[data-pdback],[data-pdstart],[data-hsg]'); if(!b || e.target.closest('[data-resks]')) return; e.stopImmediatePropagation();
+  if(b.dataset.pdstart){ closeResults(); dailyStart(); return; }
+  if(b.dataset.pdpg){ pdPage = Math.max(0, pdPage + (+b.dataset.pdpg)); renderResults(); return; }
+  if(b.dataset.pdback){ resTab = 'pd'; renderResults(); return; }
+  if(b.dataset.pdd){ pdDay = +b.dataset.pdd; resTab = 'pdd'; renderResults(); $('resbody').scrollTop = 0; return; }
+  if(b.dataset.hsg){ hsFrom = resTab; hsG = b.dataset.hsg; resTab = 'hsG'; renderResults(); return; }
+}, true);
 // de schakelaar Oefeningen | Hele spellen en de periode
 function resModeDraw(){ let m = $('resmode');
-  if(!m){ m = document.createElement('div'); m.id = 'resmode'; m.className = 'resmode'; m.innerHTML = '<button data-resmode="hs">Hele spellen</button><button data-resmode="oef">Oefeningen</button><select id="hspersel" aria-label="Periode"><option value="l24">Laatste 24</option><option value="mnd">Deze maand</option><option value="all">Alles</option></select>';
+  if(!m){ m = document.createElement('div'); m.id = 'resmode'; m.className = 'resmode'; m.innerHTML = '<button data-resmode="dag">Per dag</button><button data-resmode="hs">Hele spellen</button><button data-resmode="oef">Oefeningen</button><select id="hspersel" aria-label="Periode"><option value="l24">Laatste 24</option><option value="mnd">Deze maand</option><option value="all">Alles</option></select>';
     m.querySelector('select').addEventListener('change', e=>{ hsPer = e.target.value; hsPage = 0; renderResults(); }); $('restitle').insertAdjacentElement('afterend', m); }
-  const vg = resTab==='voortgang' || vgIsNew(resTab) || /^hs/.test(resTab); m.hidden = !vg;
-  m.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', String((x.dataset.resmode==='hs')===/^hs/.test(resTab)))); m.querySelector('select').value = hsPer; }
-{ const vt0 = vgTabs; vgTabs = function(){ if(!/^hs/.test(resTab)) return vt0.apply(this, arguments);
+  const vg = resTab==='voortgang' || vgIsNew(resTab) || /^(hs|pd)/.test(resTab); m.hidden = !vg;
+  const md = /^pd/.test(resTab) ? 'dag' : /^hs/.test(resTab) ? 'hs' : 'oef';
+  m.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', String(x.dataset.resmode===md))); m.querySelector('select').value = hsPer; }
+{ const vt0 = vgTabs; vgTabs = function(){ if(/^pd/.test(resTab)){ $('restabs').innerHTML = ''; return; } if(!/^hs/.test(resTab)) return vt0.apply(this, arguments);
   $('restabs').innerHTML = [['l24','Laatste 24'],['mnd','Deze maand'],['all','Alles']].map(([k, n])=>'<button data-hsper="'+k+'" aria-pressed="'+(k===hsPer)+'">'+n+'</button>').join(''); }; }
 { const rr1 = renderResults; renderResults = function(){
   if(/^hs/.test(resTab)){ vgTabs(); $('results').classList.add('vg'); $('results').classList.add('hsmode'); $('restitle').textContent = 'Mijn voortgang'; resModeDraw(); hsDraw(); setTimeout(()=>{ if($('results').open && /^hs/.test(resTab)) hsDraw(); }, 120); return; }
   $('results').classList.remove('hsmode'); const r = rr1.apply(this, arguments); resModeDraw(); return r; }; }
 if(!state.resM507){ state.resM507 = 1; delete state.resMode; }      // v507 (tip): Hele spellen is voortaan de standaard, ook voor wie eerder Oefeningen koos
-{ const or1 = openResults; openResults = function(){ const r = or1.apply(this, arguments); if(state.resMode!=='oef'){ resTab = 'hs'; hsPage = 0; renderResults(); } return r; }; }
+{ const or1 = openResults; openResults = function(){ const r = or1.apply(this, arguments); resTab = 'pd'; pdPage = 0; renderResults(); return r; }; }      // v596 (Bas): Mijn voortgang opent op Per dag
 document.addEventListener('click', e=>{
-  const m = e.target.closest && e.target.closest('[data-resmode]'); if(m){ state.resMode = m.dataset.resmode; save(); resTab = m.dataset.resmode==='hs' ? 'hs' : 'over'; hsPage = 0; renderResults(); $('resbody').scrollTop = 0; return; }
+  const m = e.target.closest && e.target.closest('[data-resmode]'); if(m){ state.resMode = m.dataset.resmode; save(); resTab = m.dataset.resmode==='hs' ? 'hs' : m.dataset.resmode==='dag' ? 'pd' : 'over'; pdPage = 0; hsPage = 0; renderResults(); $('resbody').scrollTop = 0; return; }
   const pr = e.target.closest && e.target.closest('[data-hsper]'); if(pr){ e.stopImmediatePropagation(); hsPer = pr.dataset.hsper; hsPage = 0; renderResults(); return; }
 }, true);
 $('resbody').addEventListener('click', e=>{
