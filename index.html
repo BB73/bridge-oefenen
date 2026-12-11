@@ -3468,7 +3468,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
         <li>Een reverse is een tweede kleur van de openaar die hoger is dan zijn eerste, op 2-niveau. Partner moet dan naar 3-niveau om de eerste kleur te kiezen.</li>
         <li>Daarom belooft het 16 of meer punten, met een eerste kleur die langer is dan de tweede. Het is forcing.</li>
         <li>Met minder verzwijg je de tweede kleur: 1SA met 5-4-2-2, of je zeskaart herhalen.</li>
-        <li>Het antwoord op partners reverse. Zwak (6–8 punten) zijn alleen: je eigen vijfkaart herhalen, 2SA met een dekking in de vierde kleur, en terug naar partners eerste kleur op 3-niveau. Al het andere is mancheforcing: met 9 of meer punten bied je 3SA met een dekking, of de manche met een fit.</li>
+        <li>Het antwoord op partners reverse. Zwak (6–8 punten) zijn alleen: je eigen vijfkaart herhalen, 2SA met een dekking in de vierde kleur, en terug naar partners eerste kleur op 3-niveau. Al het andere is mancheforcing: met 9 of meer punten bied je 3SA met een dekking, of de manche met een fit. Zonder dekking in de vierde kleur bied je eerst die vierde kleur: die vraagt partner om een dekking voor 3SA.</li>
         <li>Is je tweede kleur lager dan je eerste, zoals 1<span class="D">♦︎</span> – 1<span class="S">♠︎</span> – 2<span class="C">♣︎</span>, dan is het geen reverse. Partner kan op 2-niveau terug naar je eerste kleur, dus het belooft geen extra kracht.</li>
       </ul>
       <h3>Tweede bod van de openaar</h3>
@@ -10664,7 +10664,7 @@ function newRVQ2(){
   for(let t=0;t<400;t++){
     const [X,Y,T,F] = SEQ[rnd(4)], xi = SI[X], yi = SI[Y], ti = SI[T], fi = SI[F], open = '1'+X, resp = '1'+Y, rev = '2'+T;
     if(X==='C' && onCardK('twalsh')) continue;      // v573: met Transfer Walsh betekent het antwoord op 1♣ iets anders (oefening Transfer Walsh)
-    const want = ['eigen','sa','voorkeur','3sa','fit'][rnd(5)];
+    const want = ['eigen','sa','voorkeur','3sa','fit','vierde'][rnd(6)];
     if(want==='fit' && T!=='H') continue;
     const me = drawHand(fullDeck(), h=>{ const p = h.hcp, r = respAction(h, open);
       if(!r || r.bid!==resp || Math.max(...h.len)>6) return false;
@@ -10672,6 +10672,7 @@ function newRVQ2(){
       if(want==='fit') return p>=9 && p<=12 && h.len[ti]>=4;
       if(h.len[ti]>=4) return false;
       if(want==='3sa') return p>=9 && p<=12 && st && h.len[yi]===4 && h.len[xi]<=3;
+      if(want==='vierde') return p>=9 && p<=12 && !st && h.len[yi]===4;      // v606 (tip Bas): geen dekking in de vierde kleur
       if(p<6 || p>8) return false;
       if(want==='eigen') return h.len[yi]>=5;
       if(h.len[yi]!==4) return false;
@@ -10685,6 +10686,7 @@ function newRVQ2(){
     if(want==='eigen'){ answer = '2'+Y; why += 'Je hebt maar '+pts(p)+' en een vijfkaart '+ys+': herhaal je kleur met '+B(answer)+'. Dat toont een minimum met vijf '+ys+'.'; }
     else if(want==='sa'){ answer = '2N'; why += 'Je hebt maar '+pts(p)+', geen vijfkaart '+ys+' en geen steun, maar wel een dekking in '+fs+', de vierde kleur. Bied 2SA: een minimum.'; }
     else if(want==='voorkeur'){ answer = '3'+X; why += 'Je hebt maar '+pts(p)+', geen vijfkaart '+ys+' en geen dekking in '+fs+'. Ga terug naar partners eerste en langste kleur: '+B(answer)+'. Dat is een voorkeur met een minimum, geen uitnodiging.'; }
+    else if(want==='vierde'){ answer = '3'+F; why += 'Je hebt '+pts(p)+': samen genoeg voor de manche. Maar je hebt geen dekking in '+fs+', de vierde kleur. Bied daarom eerst '+B(answer)+': mancheforcing, en partner biedt 3SA alleen met een dekking.'; }
     else if(want==='3sa'){ answer = '3N'; why += 'Je hebt '+pts(p)+': samen met partners 16 is dat genoeg voor de manche. Je hebt geen fit, wel een dekking in '+fs+': bied 3SA.'; }
     else { answer = '4H'; why += 'Je hebt '+pts(p)+' en vier harten mee: een fit in partners tweede kleur, en samen genoeg voor de manche. Bied '+B('4H')+'.'; }
     return mkQ('reverse', 2, {why, kind:'a-'+want, prompt:'Partner opende '+B(open)+', jij bood '+B(resp)+' en partner biedt nu '+B(rev)+' (reverse). Wat bied je?'}, me.h, pa.h, answer, 'std', rev, {start:1, calls:[open,'pas',resp,'pas',rev,'pas']});
@@ -14708,11 +14710,28 @@ function brConv2(h, all, bids, calls, dealer){
       if(L[ti]>=4 && T==='H' && p>=9 && p<=12) return {bid:'4H', why:'na de reverse: vier harten mee en samen manchekracht'};
       if(L[ti]<4){
         if(p>=9 && p<=12 && st && L[yi]===4 && L[xi]<=3) return {bid:'3N', why:'na de reverse: 9–12 punten en een dekking in de vierde kleur'};
+        if(p>=9 && !st && L[yi]<=4) return {bid:'3'+F, why:'na de reverse: samen manchekracht, maar geen dekking in '+SNAME[F]+'; de vierde kleur is mancheforcing en vraagt partner om een dekking voor 3SA'};      // v606 (tip Bas): zonder dekking in de vierde kleur geen 3SA, maar eerst de vierde kleur
         if(p<=8){
           if(L[yi]>=5) return {bid:'2'+Y, why:'na de reverse: minimum met een vijfkaart, herhaal je kleur (zwak)'};
           if(st && L[xi]<=2) return {bid:'2N', why:'na de reverse: minimum met een dekking in de vierde kleur'};
           if(L[xi]>=3) return {bid:'3'+X, why:'na de reverse: minimum, terug naar partners eerste kleur (geen uitnodiging)'};
         }
+      }
+    }
+    // v606 (tip Bas): na de reverse en de vierde kleur. Openaar: 3SA alleen met een dekking; anders driekaart steun of zijn eerste kleur. Antwoorder kiest daarna de manche.
+    if((m = /^0:1([CD]) 1:pas 2:1([HS]) 3:pas 0:2([DH]) 1:pas 2:3([CDHS]) 3:pas$/.exec(key)) && RO.indexOf(m[3])>RO.indexOf(m[1]) && RO.indexOf(m[3])<RO.indexOf(m[2])){
+      const X = m[1], Y = m[2], T = m[3], F = [...RO].find(c=>![X,Y,T].includes(c));
+      if(m[4]===F){
+        if(stopIn(h, SI[F])) return {bid:'3N', why:'partner vraagt met de vierde kleur om een dekking: je hebt er een, bied 3SA'};
+        if(L[SI[Y]]>=3) return {bid:'3'+Y, why:'geen dekking in '+SNAME[F]+': toon je driekaart steun in partners kleur'};
+        return {bid:'3'+X, why:'geen dekking in '+SNAME[F]+': herhaal je eerste kleur'};
+      }
+    }
+    if((m = /^2:1([CD]) 3:pas 0:1([HS]) 1:pas 2:2([DH]) 3:pas 0:3([CDHS]) 1:pas 2:3([CDHSN]) 3:pas$/.exec(key)) && RO.indexOf(m[3])>RO.indexOf(m[1]) && RO.indexOf(m[3])<RO.indexOf(m[2])){
+      const X = m[1], Y = m[2], T = m[3], F = [...RO].find(c=>![X,Y,T].includes(c)), xi = SI[X], yi = SI[Y];
+      if(m[4]===F && m[5]!=='N'){
+        if(m[5]===Y) return {bid:L[yi]>=5 || L[xi]<4 ? '4'+Y : '5'+X, why:L[yi]>=5 || L[xi]<4 ? 'partner heeft driekaart steun: de manche in '+SNAME[Y] : 'geen dekking in '+SNAME[F]+': de manche in de fit in '+SNAME[X]};
+        if(m[5]===X) return {bid:L[xi]>=3 ? '5'+X : '4'+Y, why:L[xi]>=3 ? 'samen geen dekking in '+SNAME[F]+': de manche in de fit in '+SNAME[X] : 'geen dekking in '+SNAME[F]+' en geen fit in '+SNAME[X]+': de manche in '+SNAME[Y]};
       }
     }
   }
