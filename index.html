@@ -14113,7 +14113,8 @@ function brRebid(h, open, resp){
   if(resp==='pas') return {bid:'pas', why:'partner past'};
   if(open==='1N' || open==='2N'){
     const t = +open[0]+1;
-    if(resp===(t)+'C' && open==='2N' || resp==='2C' && open==='1N'){ const lv = open==='1N' ? 2 : 3; if(L[1]>=4) return {bid:lv+'H', why:'Stayman: vier harten'}; if(L[0]>=4) return {bid:lv+'S', why:'Stayman: vier schoppen'}; return {bid:lv+'D', why:'Stayman: geen vierkaart hoog'}; }
+    if(resp===(t)+'C' && open==='2N' || resp==='2C' && open==='1N'){ const lv = open==='1N' ? 2 : 3; const pn = open==='2N' ? ' (jullie kaart: gewone Stayman na 2SA, niet Puppet; daar is 3♦ juist géén vierkaart hoog)' : '';      // v601 (tip): wie Puppet speelt maar Stayman op de kaart heeft, ziet waar het verschil zit
+      if(L[1]>=4) return {bid:lv+'H', why:'Stayman: vier harten'+pn}; if(L[0]>=4) return {bid:lv+'S', why:'Stayman: vier schoppen'+pn}; return {bid:lv+'D', why:'Stayman: geen vierkaart hoog'}; }
     if(resp===(open==='1N' ? '2D' : '3D')) return {bid:(open==='1N' ? '2' : '3')+'H', why:'transfer uitvoeren'};
     if(resp===(open==='1N' ? '2H' : '3H')) return {bid:(open==='1N' ? '2' : '3')+'S', why:'transfer uitvoeren'};
     if(resp==='2N') return p>=16 ? {bid:'3N', why:'maximum: manche'} : {bid:'pas', why:'minimum: uitnodiging afslaan'};
@@ -19846,7 +19847,7 @@ async function selfChkGame(g){
     await pause();
     let mx = -1; legal.forEach(c=>{ if(r[c]>mx) mx = r[c]; });
     const ref = x.best!=null && r[x.best]>=0 ? r[x.best] : mx;
-    if(mx<0 || r[x.card]<0 || r[x.card]<ref) continue;
+    if(mx<0 || r[x.card]<0 || r[x.card]<=ref) continue;      // v601 (tip): alleen als jouw kaart met open kaarten méér opleverde; gelijk = de tip was een kansafweging, niet fout
     if(x.rule==='incasseer'){ let won = 0; const ourS = s => def ? s%2===1 : s%2===0;      // v600 (tip): veiligheid gaat voor overslagen
       for(let k=0; k+4<=x.at - x.at%4; k+=4){ const w = gWinner(g.log.slice(k, k+4), g.trump); if(w && ourS(w.seat)) won++; }
       if(won + ref >= (def ? 14 - g.need : g.need)) continue; }

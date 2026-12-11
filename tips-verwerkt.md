@@ -100,12 +100,12 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8PY6QzmatMlXLg39zv · v587 · knop Nieuw spel blijft onderaan het eindpaneel in beeld (viel op de laptop buiten beeld bij Par)
 -P8PjchTOG0gSuOvCqwI · v588 · Mijn voortgang › Hele spellen op de telefoon leesbaarder: grotere letters, donkerder grijs, venster iets hoger
 -P8PooXka5pSrgtHufdh · v590 · auto-tip "troef trekken" (slag 5 ♠H, slag 6 ♠10): geen tip meer als al hun troeven hoger zijn dan al de jouwe (die laat je staan); theorie aangevuld. Spel zelf niet gezien (alleen webmaster)
--P8Pqve40YZPyDYZz_JR · – · Puppet na 2SA, partner bood geen 3♥ na 3♦: robot doet het goed met Niemeijer op de kaart; vermoedelijk staat "Na 2SA: Stayman" op de systeemkaart. Volledige tekst nodig (afgekapt na 200 tekens)
+-P8Pqve40YZPyDYZz_JR · v601 · Puppet na 2SA: robot klopt bij de kaart (Stayman na 2SA: 3♦ = geen vierkaart hoog, dan 3SA; met Puppet op de kaart biedt partner 3♥). Uitleg bij het Stayman-antwoord na 2SA noemt nu dat het gewone Stayman is, niet Puppet
 -P8RwHTpSEBDWM-3p9N8 · v592 · uitleg bij 1♣ (vijfkaart hoog, 1♣ vanaf twee kaarten): kan ook een vierkaart ruiten bevatten (4-4 of langere klaveren)
 -P8URSBpsGkdxNP_o4qy · v593 · analyse na een heel spel: bij de IMP's staat nu "jullie, tegen par" (was alleen "IMP")
 -P8UUgIYmqKqpDOA5tOq · v593 · 1♠–1SA–2♦ (en 1♥–1♠–2♣): openaars nieuwe kleur is niet forcing, geen "3♦ steun" meer met een driekaart; steun in een lage kleur van partner pas met vier
 -P8UTMLinVcGkEvb1YGq · v593 · "ik heb er niets door verloren" (3♣ Z, 9 slagen, slag 7 −1): bij Afspelen staat nu dat het −1 tegen perfect tegenspel is en dat de tegenspelers zelf ook slagen lieten liggen
--P8RoP17NcjyprSWClcq · – · auto-tip (troef trekken slag 6 ♣B, slag 12 ♠A, biedtip pas i.p.v. 2SA): spel nodig (alleen webmaster)
+-P8RoP17NcjyprSWClcq · v601 · auto-tip: zelfcontrole meldt een speeltip alleen nog als jouw kaart met open kaarten méér opleverde (gelijk = kansafweging); biedtip via v600 (robots bieden vanaf het advies af)
 -P8X8Rko2n-693DrZs4j · v600 · naamplaatje onderaan (jouw naam) werd tot halve hoogte geknepen door een oude CSS-regel (bottom); nu even groot als de andere
 -P8XANO0wwRgujaad5I8 · v600 · zelfcontrole biedtip: alleen "tip klopte niet" als jouw bod met open kaarten meer oplevert dan het advies (robots bieden vanaf het advies opnieuw af); score ≥ par alleen is niet genoeg
 -P8XBpMu7U-vIU--jp1O · v600 · idem (biedtip 1♠, app: pas)
