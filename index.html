@@ -2908,7 +2908,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
         <li>Partners lage kleur steunen: alleen zonder vierkaart hoog en met vijf kaarten mee, want partner kan er maar drie hebben. Met 6–9 punten naar 2, met 10–12 punten naar 3.</li>
         <li>Sprong in een nieuwe kleur: 16 of meer punten met een goede vijfkaart of langer (twee van de drie tophonneurs). Mancheforcing, met sleminteresse. Spelen jullie de zwakke sprong (systeemkaart, veel gespeeld bij 2 over 1), dan is de sprong juist zwak: een goede zeskaart en 3–6 punten, om te spelen. Met een sterke hand bied je dan eerst gewoon een nieuwe kleur. Er is ook een variant waarin je alleen met een zevenkaart zwak springt, direct naar 3-niveau; een zeskaart met 0–5 punten past dan.</li>
         <li>16 of meer punten zonder goede eigen kleur: bied gewoon een nieuwe kleur zo laag mogelijk. Die is forcing; daarna bied je door tot minstens de manche.</li>
-        <li>Partner opent 1<span class="C">♣︎</span> of 1<span class="D">♦︎</span> en jij hebt een evenwichtige hand zonder vierkaart hoog en zonder vijfkaart steun: 1SA met 6–10 punten, 2SA met 11–12 (uitnodigend) en 3SA met 13–15. Na 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> bied je met 11 of meer punten eerst een eigen kleur; staat Jacoby 2SA op je kaart, dan is 2SA daar een sterke steun.</li>
+        <li>Partner opent 1<span class="C">♣︎</span> of 1<span class="D">♦︎</span> en jij hebt een evenwichtige hand zonder vierkaart hoog en zonder vijfkaart steun: 1SA met 6–10 punten, 2SA met 11–12 (uitnodigend) en 3SA met 13–15. Met 16 of meer bied je eerst forcing: een nieuwe kleur (desnoods een driekaart, bijvoorbeeld 2<span class="C">♣︎</span> op 1<span class="D">♦︎</span>) of, met Inverted minors en steun, 2 in partners kleur. Heb je vijf kaarten in partners lage kleur, dan vraag je daarna met 4SA naar sleutelkaarten met die kleur als troef; zonder fit bied je 3SA, of 6SA als jullie samen minstens 33 punten hebben. Na 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> bied je met 11 of meer punten eerst een eigen kleur; staat Jacoby 2SA op je kaart, dan is 2SA daar een sterke steun.</li>
       </ul>
       <p>De tegenpartij past.</p>
       <h3>Volgbod: je hebt een vijfkaart</h3>
@@ -14087,7 +14087,8 @@ function brRespond(h, open){
     const up = [3,2,1].find(i=>i!==oi && brUpg(h, i) && bidRank('2'+SUITS[i])>bidRank(o));
     if(t1 && p>=10 && p<lim && up!==undefined) return {bid:'2'+SUITS[up], why:'goede zeskaart en een korte kleur: opgewaardeerd tot mancheforcing'};
     if(p>=lim){ const c = [3,2,1].filter(i=>i!==oi && L[i]>=(i===1 ? 5 : 4) && bidRank('2'+SUITS[i])>bidRank(o)).sort((a,b)=>L[b]-L[a])[0]; if(c!==undefined) return {bid:'2'+SUITS[c], why:t1 ? 'nieuwe kleur op 2-niveau: mancheforcing (2 over 1)' : 'nieuwe kleur op 2-niveau, 10 of meer'}; }
-    if(!t1 && p>=13 && bal) return {bid:'3N', why:'13–15 punten, evenwichtig'};
+    if(p>=16 && bal){ const mi = [3,2].filter(i=>L[i]>=3).sort((a,b)=>L[b]-L[a])[0]; if(mi!==undefined) return {bid:'2'+SUITS[mi], why:'16 of meer en evenwichtig: eerst een nieuwe kleur (forcing); 3SA zou 13–15 zijn', sterk:true}; }      // v602 (vraag Bas): 3SA heeft een bovengrens
+    if(!t1 && p>=13 && p<=15 && bal) return {bid:'3N', why:'13–15 punten, evenwichtig'};
     return {bid:'1N', why: t1 ? '1SA forcing: 6–11 punten zonder steun' : '6–10 punten zonder steun'};
   }
   // lage kleur geopend
@@ -14103,6 +14104,10 @@ function brRespond(h, open){
     return {bid:'1'+SUITS[m], why: o==='1C' && L[2]>=4 && p>=12 ? 'Walsh: je '+SNAME[SUITS[m]]+' is minstens zo lang als je ruiten, dus die bied je eerst'+twee : o==='1C' && L[2]>=4 ? 'Walsh: '+NKAART[L[m]]+' '+SNAME[SUITS[m]]+'. Met minder dan een opening sla je ruiten over: bied je eerst 1'+SYM.D+', dan raak je een fit in de hoge kleur kwijt als partner 1SA of 2'+SYM.C+' rebiedt'+twee : NKAART[L[m]]+' '+SNAME[SUITS[m]]+(L[0]===L[1] && L[0]>=5 ? ': met twee vijfkaarten bied je de hoogste' : twee)}; }
   if(o==='1C' && L[2]>=4) return {bid:'1D', why:'vier of meer ruiten'};
   { const up = [3,2].find(i=>i!==oi && brUpg(h, i) && bidRank('2'+SUITS[i])>bidRank(o)); if(BR.t1() && p>=10 && p<=11 && up!==undefined) return {bid:'2'+SUITS[up], why:'goede zeskaart en een korte kleur: opgewaardeerd tot mancheforcing'}; }
+  // v602 (vraag Bas): 3SA is 13–15. Met 16 of meer (evenwichtig, of met vijf kaarten steun) eerst een nieuwe kleur, forcing; daarna steun en azen vragen of kwantitatief verder
+  if(p>=16 && L[oi]>=5 && onCardK('inverted')) return {bid:'2'+os, why:'Inverted minors: vijf '+SNAME[os]+' mee en 10 of meer, forcing. Met 16 of meer vraag je daarna met 4SA naar sleutelkaarten', sterk:true};
+  if(p>=16 && (bal || L[oi]>=5)){ const nk = os==='D' ? (L[3]>=3 ? '2C' : null) : (L[2]>=3 ? '1D' : null);
+    if(nk) return {bid:nk, why:(L[oi]>=5 ? 'vijf '+SNAME[os]+' mee en 16 of meer: slem is mogelijk. Eerst een nieuwe kleur (forcing), daarna vraag je met 4SA naar sleutelkaarten' : '16 of meer en evenwichtig: eerst een nieuwe kleur (forcing); 3SA zou 13–15 zijn'), sterk:true}; }
   if(bal || p<=10){ if(p<=10) return {bid:'1N', why:'6–10 punten'}; if(p<=12) return {bid:'2N', why:'11–12 punten'}; return {bid:'3N', why:'13–15 punten'}; }
   if(L[oi]>=5 && !onCardK('inverted')) return {bid: p<=9 ? '2'+os : '3'+os, why:'steun voor partners lage kleur'};
   return {bid: p<=12 ? '2N' : '3N', why:'zonder vierkaart hoog'};
@@ -14133,6 +14138,12 @@ function brRebid(h, open, resp){
   if(rs===os && resp[0]==='3') return p>=16 ? {bid:'3N', why:'genoeg voor de manche'} : {bid:'pas', why:'minimum'};
   if(resp==='4'+os || resp==='3N' || resp[0]>='4') return {bid:'pas', why:'partner heeft het contract gekozen'};
   if(resp==='2N' && onCardK('jac2n') && (os==='H'||os==='S')) return {bid:'4'+os, why:'na Jacoby 2SA: minimum, manche'};
+  if(ri!==undefined && rs!=='N' && rs!==os && state.jsr!=='zwak' && state.jsr!=='zwak7' && +resp[0]===+brCheapest(rs, open)[0]+1){      // v602: de sterke sprong in een nieuwe kleur (16+) is mancheforcing: niet passen
+    const why = 'partners sprong in een nieuwe kleur is sterk (16+) en mancheforcing: ';
+    if(L[ri]>=(ri<=1 ? 3 : 4)) return {bid:brCheapest(rs, resp), why:why+'steun voor zijn kleur'};
+    if(L[oi]>=6) return {bid:brCheapest(os, resp), why:why+'zes kaarten in je eigen kleur'};
+    return {bid:'3N', why:why+'geen fit: 3SA'};
+  }
   if(resp==='1N'){
     if(bal && p<=14) return {bid:'pas', why:'minimum, evenwichtig'};
     if(L[oi]>=6) return {bid: p>=16 ? '3'+os : '2'+os, why:'zes kaarten in je kleur'};
@@ -14313,9 +14324,28 @@ function brTrump(calls, dealer){
   if(oursAll.length>=2 && /^1[HS]$/.test(oursAll[0].b) && oursAll[1].s!==oursAll[0].s){ const M = oursAll[0].b[1], r = oursAll[1].b;
     if((onCardK('bergen') && /^3[CD]$/.test(r)) || (onCardK('jac2n') && r==='2N') || (onCardK('splinter') && (M==='H' ? ['3S','4C','4D'] : ['4C','4D','4H']).includes(r))) return SI[M]; }
   if(both.length) return SI[both[both.length-1]];
+  // v602: 1♣/1♦ – forcing nieuwe kleur (16+) – herbieding – 4SA: partners lage kleur is troef (brSterkLaag)
+  { const l4 = oursAll.find(x=>x.b==='4N'), o0 = oursAll[0], i4 = oursAll.indexOf(l4);
+    if(l4 && i4===3 && /^1[CD]$/.test(o0.b) && o0.s!==l4.s && oursAll[1].s===l4.s && (oursAll[1].b==='2C' && o0.b==='1D' || oursAll[1].b==='1D' && o0.b==='1C')) return SI[o0.b[1]]; }
   // v517: na een opening in een kleur en direct 4SA van partner is die kleur troef
   if(oursAll.length>=2 && /^[1-3][CDHS]$/.test(oursAll[0].b) && oursAll[1].b==='4N' && oursAll[1].s!==oursAll[0].s) return SI[oursAll[0].b[1]];
   return null;
+}
+// v602 (vraag Bas): partner opende 1♣/1♦, jij gaf met 16+ eerst een nieuwe kleur (brRespond: sterk). Met een fit in partners lage kleur steun je daarna forcing en vraag je naar sleutelkaarten.
+function brSterkLaag(h, all, bids, N, S, last){
+  if(!S.length || S[0].i!==bids[0].i || !/^1[CD]$/.test(S[0].b) || bids.some(x=>x.seat===1 || x.seat===3)) return null;
+  if(N.length!==1 || N[0].i!==S[0].i+2 || S.length!==2 || S[1].b==='4N' || S[1].b==='pas') return null;
+  const os = S[0].b[1], oi = SI[os], r1 = brRespond(h, S[0].b);
+  if(!r1 || !r1.sterk || r1.bid!==N[0].b) return null;
+  const fit = h.len[oi]>=5 || (h.len[oi]>=3 && S[1].b[1]===os);
+  const rkc = brAskConv()==='rkc', k = brKeys(h, rkc ? oi : null), p = h.hcp;
+  if(!fit || k<(os==='D' ? 2 : 4) - (rkc ? 0 : 1)){      // geen fit, of te weinig eigen sleutelkaarten om veilig op 5 te stoppen: op punten
+    const m = brModel(all.map(x=>x.b), all[0].seat);
+    if(p + m.lo>=33 && bidRank('6N')>bidRank(last)) return {bid:'6N', why:'samen minstens 33 punten: klein slem'};
+    if(bidRank('3N')>bidRank(last)) return {bid:'3N', why:fit ? 'fit, maar zelf te weinig '+(rkc ? 'sleutelkaarten' : 'azen')+' om veilig naar slem te zoeken (je kunt niet meer op 5 stoppen): manche' : 'geen fit en samen minder dan 33 punten: manche, geen slem'};
+    return null; }
+  if(bidRank(last)>=bidRank('4N')) return null;
+  return {bid:'4N', why:(rkc ? 'RKC' : 'Blackwood')+': fit in partners '+SNAME[os]+' en 16 of meer. Na je forcing antwoord vraagt 4SA naar '+(rkc ? 'sleutelkaarten' : 'azen')+' met '+SNAME[os]+' als troef'};
 }
 function brAnswer4N(h, calls, dealer){
   const tr = brTrump(calls, dealer), conv = brAskConv();
@@ -14345,7 +14375,7 @@ function brAfterAnswer(h, calls, dealer, ans){
     const ownQ = h.suits[tr].includes(12), qKnown = ownQ || ans==='5S', noQ = !ownQ && ans==='5H';
     if(!qKnown && !noQ){ const step = ['5D','5H','5S'].find(b=>bidRank(b)>bidRank(ans) && b[1]!==den); if(step && bidRank(step)<bidRank('5'+den) || (step && den==='S' && step!=='5S')) return {bid:step, why:'sleutelkaarten '+(miss===0 ? 'compleet' : 'op één na')+', maar troefvrouw is onbekend: vraag ernaar'}; }
     if(miss===0 && qKnown) return {bid:'5N', why:'alle sleutelkaarten en troefvrouw: groot slem is mogelijk, vraag naar de heren'};
-    if(miss===1 && noQ) return {bid: bidRank('5'+den)>bidRank(ans) ? '5'+den : 'pas', why:'één sleutelkaart en troefvrouw ontbreken: stoppen op 5'};
+    if(miss===1 && noQ) return bidRank('5'+den)>=bidRank(ans) ? {bid:ans==='5'+den ? 'pas' : '5'+den, why:'één sleutelkaart en troefvrouw ontbreken: stoppen op 5'} : {bid:'6'+den, why:'één sleutelkaart en troefvrouw ontbreken, maar 5'+SYM[den]+' kan niet meer: klein slem'};      // v602: niet passen in het antwoord (geen fit)
     return {bid:'6'+den, why: miss===1 ? 'er ontbreekt één sleutelkaart: klein slem' : 'alle sleutelkaarten: klein slem', ok: miss===0 && (ans==='5S' || h.suits[tr].includes(12)) ? ['5N'] : undefined};      // v540: met alle sleutelkaarten en troefvrouw mag 5SA (heren vragen) ook
   }
   const opt = {'5C':[0,4], '5D':[1,1], '5H':[2,2], '5S':[3,3]}[ans] || [0,0];
@@ -15609,6 +15639,7 @@ function brBid(h, calls, dealer){
   const legal = r => (r.bid==='pas' || (r.bid==='X' && canX) || (r.bid==='XX' && canXX) || (r.bid!=='X' && r.bid!=='XX' && (!last || bidRank(r.bid)>bidRank(last)))) ? r : {bid:'pas', why:r.why};
   if(!bids.length) return brOpen(h, all.length===2, all.length+1);
   { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer) || brResp1(h, all, bids); }catch(e){} if(cv) return legal(cv); }
+  { const sm = brSterkLaag(h, all, bids, N, S, last); if(sm) return legal(sm); }
   // azen vragen en beantwoorden
   if(S.length && S[S.length-1].b==='4N' && (!N.length || N[N.length-1].i<S[S.length-1].i)){
     const myN = N.length ? N[N.length-1].b : '', quant = !brTrump(calls, dealer) && (our.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(myN) && S[S.length-2] && S[S.length-2].i<N[N.length-1].i);      // v541 (tip): ook na jouw natuurlijke SA-bod zonder troeffit
