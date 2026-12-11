@@ -106,3 +106,8 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8UUgIYmqKqpDOA5tOq · v593 · 1♠–1SA–2♦ (en 1♥–1♠–2♣): openaars nieuwe kleur is niet forcing, geen "3♦ steun" meer met een driekaart; steun in een lage kleur van partner pas met vier
 -P8UTMLinVcGkEvb1YGq · v593 · "ik heb er niets door verloren" (3♣ Z, 9 slagen, slag 7 −1): bij Afspelen staat nu dat het −1 tegen perfect tegenspel is en dat de tegenspelers zelf ook slagen lieten liggen
 -P8RoP17NcjyprSWClcq · – · auto-tip (troef trekken slag 6 ♣B, slag 12 ♠A, biedtip pas i.p.v. 2SA): spel nodig (alleen webmaster)
+-P8X8Rko2n-693DrZs4j · v600 · naamplaatje onderaan (jouw naam) werd tot halve hoogte geknepen door een oude CSS-regel (bottom); nu even groot als de andere
+-P8XANO0wwRgujaad5I8 · v600 · zelfcontrole biedtip: alleen "tip klopte niet" als jouw bod met open kaarten meer oplevert dan het advies (robots bieden vanaf het advies opnieuw af); score ≥ par alleen is niet genoeg
+-P8XBpMu7U-vIU--jp1O · v600 · idem (biedtip 1♠, app: pas)
+-P8XHXHF73b9EFajVkTc · v600 · idem (biedtip 3♥, app: pas)
+-P8XMmFGDElY7piWL40m · v600 · speeltip "wegspelen" niet meer met een reeks (HV/VB: dan speel je de kleur vrij); zelfcontrole "incasseer": een veiligheidstip is alleen fout als het advies het contract had gekost

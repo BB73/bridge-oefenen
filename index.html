@@ -1244,6 +1244,7 @@ button.cbd{cursor:pointer}
 /* naamplaatjes en contracthoekje */
 .smsq .st{font-size:var(--nf);line-height:var(--nh)}
 .smsq .st.t{top:calc(.45rem + var(--nh) / 2)} .smsq .st.b{top:calc(100% - .45rem - var(--nh) / 2)}
+.smsq .st.b{bottom:auto}      /* v600 (tip): een oude bottom-regel kneep het naamplaatje onderaan (jouw naam) tot de halve hoogte */
 .smsq .st.l, .smsq.sqb .st.l{left:calc(.45rem + var(--nh) / 2)} .smsq .st.r, .smsq.sqb .st.r{left:calc(100% - .45rem - var(--nh) / 2)}
 .smsq .ctr, .smsq .gcontract{font-size:var(--nf)!important} .smsq .cn{font-size:var(--nf)}
 /* dummy op één rij */
@@ -7057,7 +7058,8 @@ function gTipRule(st, seat, card){
     // 3. Wegspelen van een honneur waar je naartoe had moeten spelen
     if(r<=10 && mine.length>=2 && theirs.length>=1){
       const top = mine[mine.length-1], tr = gRank(top), otherTop = gRank(theirs[theirs.length-1]);
-      if((tr===13 || tr===12) && !master(top) && otherTop<tr && otherTop<=10){
+      const seqTop = mine.some(c=>gRank(c)===tr-1);      // v600 (tip): met HV of VB speel je de kleur juist vrij, dat is geen 'wegspelen'
+      if((tr===13 || tr===12) && !seqTop && !master(top) && otherTop<tr && otherTop<=10){
         const withAce = tr===12 && mine.some(c=>gRank(c)===14);
         const need = tr===13 ? 'aas' : 'heer';
         return {rule:'wegspelen', best:null, text:'Weet je het zeker? Je speelt '+SNAME[SUITS[s]]+' weg van je '+(withAce ? 'aas en vrouw' : NM(tr))+'. Waarom niet vanuit '+thereName+' naar '+hereName+' toe? Zit de '+need+' goed, dan maakt je '+NM(tr)+' een slag.'};
@@ -19845,6 +19847,9 @@ async function selfChkGame(g){
     let mx = -1; legal.forEach(c=>{ if(r[c]>mx) mx = r[c]; });
     const ref = x.best!=null && r[x.best]>=0 ? r[x.best] : mx;
     if(mx<0 || r[x.card]<0 || r[x.card]<ref) continue;
+    if(x.rule==='incasseer'){ let won = 0; const ourS = s => def ? s%2===1 : s%2===0;      // v600 (tip): veiligheid gaat voor overslagen
+      for(let k=0; k+4<=x.at - x.at%4; k+=4){ const w = gWinner(g.log.slice(k, k+4), g.trump); if(w && ourS(w.seat)) won++; }
+      if(won + ref >= (def ? 14 - g.need : g.need)) continue; }
     items.push({kind:'spel', slag:Math.floor(x.at/4)+1, card:x.card, best:x.best, rule:x.rule, txt:x.txt, dd:[r[x.card], ref]});
   }
   if(g.bidIgn){
@@ -19853,7 +19858,8 @@ async function selfChkGame(g){
       const sg = def ? -1 : 1, parUs = sg*po.parNs, lv = gLevel(g);
       let dt = -1; try{ dt = 13 - window.DDS.solve(g.start.map(h=>h.slice()), g.trump, 3, []); }catch(e){}
       const ddUs = sg*bridgeScore(lv, g.trump, g.dbl||0, !!g.dvul, dt), realUs = sg*bridgeScore(lv, g.trump, g.dbl||0, !!g.dvul, g.ns);
-      if(dt>=0 && dt<=13 && ddUs>=parUs && realUs>=parUs) items.push({kind:'bied', call:g.bidIgn.call, adv:g.bidIgn.adv, tip:g.bidIgn.tip, score:realUs, par:parUs});
+      let worse = true; try{ const A = GAUC; if(A && A.calls){ const k = A.k||0; worse = selfAdvWorse([0,1,2,3].map(s=>g.start[(s+k)%4].slice()), A.dealer, A.vul, A.calls, g.bidIgn.at, g.bidIgn.adv); } }catch(e){}      // v600
+      if(dt>=0 && dt<=13 && ddUs>=parUs && realUs>=parUs && worse) items.push({kind:'bied', call:g.bidIgn.call, adv:g.bidIgn.adv, tip:g.bidIgn.tip, score:realUs, par:parUs});
     }
   }
   if(!items.length) return;
@@ -19862,11 +19868,23 @@ async function selfChkGame(g){
   if(g===G) selfShow($('gresult'), items, def);
   selfSend(items, ctx);
 }
+// v600 (tips): een biedtip is pas fout als jouw bod met open kaarten méér oplevert dan het advies.
+// Daarvoor bieden de robots de bieding vanaf het advies opnieuw af (beide kanten met hun systeemkaart).
+function selfSimFrom(H, dealer, vul, pre){ const hs = H.map(h=>makeHand(h)), calls = pre.slice();
+  for(let t=0; t<40 && !brDone(calls); t++){ const s = (dealer+calls.length)%4; let r = null;
+    try{ r = withSys(s%2===1, ()=>brBidV({we:sideVul(vul, s%2), they:sideVul(vul, 1-s%2)}, hs[s], calls, (dealer-s+4)%4)); }catch(e){}
+    let c = r && r.bid || 'pas'; if(!bidLegal({calls, dealer}, c)) c = 'pas'; calls.push(c); }
+  return calls; }
+function selfDDns(H, dealer, vul, calls){ const ct = brContract(calls, dealer); if(!ct) return 0;
+  const tr = 13 - window.DDS.solve(H.map(h=>h.slice()), ct.trump, (ct.decl+1)%4, []), v = bridgeScore(ct.level, ct.trump, ct.dbl||0, sideVul(vul, ct.decl%2), tr); return ct.decl%2===0 ? v : -v; }
+function selfAdvWorse(H, dealer, vul, calls, at, adv){ try{ if(at==null || !adv || at>=calls.length) return true;
+  return selfDDns(H, dealer, vul, calls) > selfDDns(H, dealer, vul, selfSimFrom(H, dealer, vul, calls.slice(0, at).concat([adv]))); }catch(e){ return true; } }
 function selfChkBid(B, ct, parNs){
   if(!B || !B.ign || B.selfDone || B.daily) return;
   let us = 0;
   if(ct){ const t = 13 - window.DDS.solve(B.hands.map(h=>h.slice()), ct.trump, (ct.decl+1)%4, []), sc = bridgeScore(ct.level, ct.trump, ct.dbl||0, sideVul(B.vul, ct.decl%2), t); us = ct.decl%2===0 ? sc : -sc; }
   if(us<parNs) return;
+  if(!selfAdvWorse(B.hands, B.dealer, B.vul, B.calls, B.ign.at, B.ign.adv)) return;      // v600
   B.selfDone = true;
   const items = [{kind:'bied', call:B.ign.call, adv:B.ign.adv, score:us, par:parNs, dd:1}];
   const ctx = 'Alleen bieden. Bieding (gever '+'NOZW'[B.dealer]+'): '+B.calls.map(selfBid).join(' ')+'. Kwetsbaar: '+(B.vul||'-')+'. Handen '+selfHands(B.hands)+'.';
