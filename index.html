@@ -19915,7 +19915,7 @@ function selfSimFrom(H, dealer, vul, pre){ const hs = H.map(h=>makeHand(h)), cal
 function selfDDns(H, dealer, vul, calls){ const ct = brContract(calls, dealer); if(!ct) return 0;
   const tr = 13 - window.DDS.solve(H.map(h=>h.slice()), ct.trump, (ct.decl+1)%4, []), v = bridgeScore(ct.level, ct.trump, ct.dbl||0, sideVul(vul, ct.decl%2), tr); return ct.decl%2===0 ? v : -v; }
 function selfAdvWorse(H, dealer, vul, calls, at, adv){ try{ if(at==null || !adv || at>=calls.length) return true;
-  return selfDDns(H, dealer, vul, calls) > selfDDns(H, dealer, vul, selfSimFrom(H, dealer, vul, calls.slice(0, at).concat([adv]))); }catch(e){ return true; } }
+  return glImpOf(selfDDns(H, dealer, vul, calls) - selfDDns(H, dealer, vul, selfSimFrom(H, dealer, vul, calls.slice(0, at).concat([adv])))) >= 2; }catch(e){ return true; } }      // tip 11 dec: hetzelfde contract met een overslag verschil (1 IMP) maakt de biedtip niet fout
 function selfChkBid(B, ct, parNs){
   if(!B || !B.ign || B.selfDone || B.daily) return;
   let us = 0;
