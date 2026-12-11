@@ -2123,6 +2123,13 @@ html[data-kleur="2"][data-theme="dark"] .gdeal .dsy.S, html[data-kleur="2"][data
 .gadet .gaback{margin:0;padding:.15rem .55rem;border-radius:999px;border:1.5px solid var(--line, #C9D4CD);background:var(--surface, #fff);cursor:pointer;font-weight:700;font-size:.85rem}
 .gadi{display:grid;grid-template-columns:3.1rem 1fr auto;gap:.45rem;align-items:start;padding:.35rem 0;border-bottom:1px solid var(--line, #C9D4CD)} .gadi:last-child{border-bottom:0}
 .gadi .gab{align-self:center} .gadet p{margin:.3rem 0}
+.gaovq{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted, #56655E);font-weight:700;margin:.2rem 0 .1rem}
+.gaov{display:grid;grid-template-columns:4.1rem 1fr auto;gap:.5rem;align-items:center;padding:.14rem 0;border-bottom:1px solid var(--line, #C9D4CD)}
+.gaov b{font-size:.98rem} .gaov small{display:block;color:var(--muted, #56655E);font-size:.8rem;line-height:1.25} .gaov .gaor{font-weight:400}
+.gawho{font-size:.7rem;font-weight:800;text-align:center;border-radius:6px;padding:3px 0;color:#fff} .gawho.us{background:#1F8A4C} .gawho.th{background:#B23A2E} .gawho.par{background:#14211C;box-shadow:inset 0 0 0 1.5px #8A948F} .gawho.tab{background:var(--surface, #fff);color:inherit;border:1.5px solid currentColor;padding:1.5px 0}
+.gaovs{font-weight:800;white-space:nowrap} .gaovs.pos{color:#1F8A4C} .gaovs.neg{color:#B23A2E}
+.gaauc{display:flex!important;align-items:center;gap:.4rem;width:100%;margin:.3rem 0 0;padding:.3rem .5rem;border:1px solid var(--line, #C9D4CD);border-radius:10px;background:var(--surface, #fff);font-size:.85rem;text-align:left;cursor:pointer}
+.gaauc span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .gaauc b{white-space:nowrap}
 /* v379: knop "Niet mee eens?" bij een fout antwoord */
 .bzbtn{float:right;margin:-.1rem 0 .2rem .5rem;font:600 .85rem/1 var(--body, inherit);padding:.45rem .7rem;border-radius:999px;border:1.5px solid #B3141E;background:#fff;color:#B3141E;cursor:pointer}
 .bzbtn:disabled{border-color:#9AA59F;color:#56655E;cursor:default}
@@ -15898,6 +15905,8 @@ async function ddParInfo(H, vulNS, vulEW, us, alive, out){
 }
 const sideVul = (vul, side) => vul==='Allen' || (side===0 ? vul==='NZ' : vul==='OW');   // side 0 = NZ, 1 = OW
 const scoreTxt = n => (n>0 ? '+' : n<0 ? '−' : '')+Math.abs(n);
+// v605: een score tegen het par in woorden (boven par is beter dan par, niet 'haalt het par')
+const parCmp = (sc, par) => sc>par ? '<b class="pos">'+(sc-par)+' beter dan par.</b>' : sc===par ? '<b class="pos">Dat is precies par.</b>' : '<b class="neg">Par ('+scoreTxt(par)+') niet gehaald</b>';
 // de sierlijke gouden T als teken voor een tip
 const TIP_T = '<svg viewBox="0 0 48 48" class="tipmark" role="img" aria-label="Tip"><defs><radialGradient id="tdisc2" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#ECECE9"/><stop offset="1" stop-color="#CFCFCB"/></radialGradient></defs><circle cx="24" cy="24" r="22.5" fill="url(#tdisc2)" stroke="rgba(0,0,0,.14)" stroke-width="1"/><path d="M15.2 15.6H32.8M24 15.6V34.2" fill="none" stroke="#151515" stroke-width="4.4" stroke-linecap="round"/></svg>';
 const VULTXT = v => v==='-' || !v ? 'niemand kwetsbaar' : v==='Allen' ? 'allen kwetsbaar' : v+' kwetsbaar';
@@ -17943,7 +17952,7 @@ function hsGameBid(){ const e = gl().find(x=>x.id===hsG); if(!e || !e.b) return 
     return '<div class="hsbid'+(d ? ' dev' : '')+'"><b>'+(c==='pas' ? 'pas' : c==='X' ? 'doublet' : c==='XX' ? 'redoublet' : bidHTML(c))+'</b><span>'+(d ? 'je systeemkaart: <b>'+(d[1]==='pas' ? 'pas' : bidHTML(d[1]))+'</b>'+(d[2] ? ' · '+d[2] : '') : 'zoals je systeemkaart')+'</span></div>'; }).join('')+'</div>';
   if(b.f){ const f = b.f, t = [];
     t.push(b.par ? 'Par is <b>'+hsCt(b.par[0], b.par[1], b.par[3])+'</b> door '+(b.par[2] ? 'de tegenpartij' : 'jullie')+', '+scoreTxt(b.pv)+' voor jullie.' : 'Par is rondpas.');
-    if(b.ct) t.push('Jullie eindcontract '+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+b.td+' slagen: '+scoreTxt(b.sd)+' voor jullie.');
+    if(b.ct) t.push((b.ct[2]%2 ? 'Het eindcontract ' : 'Jullie eindcontract ')+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+b.td+' slagen: '+scoreTxt(b.sd)+' voor jullie.');
     if(f.gm) t.push('Er zat een manche in die jullie niet boden.'); if(f.sm) t.push('Er zat een slem in die jullie niet boden.');
     if(f.go) t.push('De manche was te hoog.'); if(f.so) t.push('Het slem was te hoog.');
     if(f.oc) t.push('Te hoog, maar goed: de tegenpartij had zelf meer kunnen halen.'); if(f.ok || f.on) t.push('Te hoog zonder dat de tegenpartij iets maakte'+(f.ok ? ', en kwetsbaar' : '')+'.');
@@ -19074,7 +19083,7 @@ function gaTips(V){ const b = V.b; return {pl:V.tips, bd:V.bid && b ? (b.dev||[]
 // de robots met jullie systeemkaart (v586), uit het bewaarde spel
 function gaSysTxt(sy){ if(!sy) return ''; const calls = String(sy.c||'').split(' ').filter(Boolean); let ct = null; try{ ct = brContract(calls, sy.dl); }catch(e){}
   return '<b>Met jullie systeemkaart</b> bieden de robots '+(sy.same ? 'precies zo' : 'anders')+': '+(ct ? '<b>'+hsCt(ct.level, ct.trump, ct.dbl||0)+'</b> door '+NM4[ct.decl]+' ('+scoreTxt(sy.sc)+'). ' : 'iedereen past. ')
-    + (sy.par==null ? '' : sy.sc>=sy.par ? '<b class="pos">Dat haalt het par.</b>' : '<b class="neg">Par ('+scoreTxt(sy.par)+') niet gehaald.</b>'); }
+    + (sy.par==null ? '' : parCmp(sy.sc, sy.par)+(sy.sc<sy.par ? '.' : '')); }
 // de uitlegteksten, alleen uit het bewaarde spel
 function gaTexts(V){ const e = V.e, p = V.p, b = V.b, def = V.def, d = V.ns - V.need, T = {}, mv = (n, w) => n+' '+w+(n===1 ? '' : 'en');
   const ref = p ? hsRef(e) : null, par = b && b.par ? hsCt(b.par[0], b.par[1], b.par[3])+(b.par[2] ? ' door de tegenpartij' : ' door jullie') : null;
@@ -19082,7 +19091,7 @@ function gaTexts(V){ const e = V.e, p = V.p, b = V.b, def = V.def, d = V.ns - V.
     + (p ? ' Dat is <b>'+hsI(glImpOf(p.sc - ref))+' IMP</b> '+(b && b.pv!=null ? 'tegen het par ('+(par ? par+', '+scoreTxt(b.pv) : 'rondpas, 0')+').' : 'tegen de computer met open kaarten in hetzelfde contract ('+scoreTxt(ref)+').') : '');
   if(p && V.bid && b && b.pv!=null){ const im = glImpOf(p.sc - ref), iB = glImpOf(b.sd - b.pv), f = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0';      // v596: zo tellen bieding en spel op
     T.score += ' Bieding '+f(iB)+' (jullie contract met open kaarten tegen het par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging): samen <b>'+f(im)+' IMP</b>.'; }
-  T.par = (b && b.pv!=null ? (par ? 'Par is <b>'+par+'</b>: '+scoreTxt(b.pv)+' voor jullie.' : 'Par is rondpas.')+(b.ct && b.td!=null ? ' Jullie eindcontract haalt met open kaarten '+mv(b.td, 'slag')+': '+scoreTxt(b.sd)+'.' : '') : '')
+  T.par = (b && b.pv!=null ? (par ? 'Par is <b>'+par+'</b>: '+scoreTxt(b.pv)+' voor jullie.' : 'Par is rondpas.')+(b.ct && b.td!=null ? ' '+(b.ct[2]%2 ? 'Het eindcontract' : 'Jullie eindcontract')+' '+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+mv(b.td, 'slag')+': '+scoreTxt(b.sd)+(b.sd>b.pv ? ', '+(b.sd-b.pv)+' beter dan par' : '')+'.' : '') : '')
     + (e && e.sy ? ' '+gaSysTxt(e.sy) : '');
   T.bied = V.bid && b ? 'Zo werd er geboden (jij was Zuid):'+gAucHTML({calls:b.c.split(' '), dealer:b.dl})+(b.n - b.ok ? 'Je kreeg '+(b.n - b.ok)+' tip'+(b.n - b.ok===1 ? '' : 's')+' bij je biedingen.' : 'Je bood steeds zoals je systeemkaart.')+gConvLine(e)
     : 'Het contract werd voor je gekozen.';
@@ -19149,9 +19158,34 @@ function gAnaDraw(){ try{
   el.innerHTML = gaHTML(V, {view:GANA.view, open:GANA.open, small:gaSmall(), ctx:'g'});
   if(el.offsetHeight!==h0 && $('gdeal') && !$('gdeal').hidden) setTimeout(dealRender, 30);
 }catch(err){} }
+// v605 (wens Bas): wat met open kaarten haalbaar was voor jullie en voor hen, het par en het contract aan tafel, op vier regels
+let GA_AUC = false;
+function gaOver(b){ if(!b || b.pv==null || !b.dd || b.dd.length!==20) return '';
+  const v = (s, t) => { const c = b.dd[s*5+t]; return c==='-' ? -1 : parseInt(c, 16); }, T = [0,1].map(sd=>[0,1,2,3,4].map(t=>Math.max(v(sd,t), v(sd+2,t))));
+  const best = sd => { let m = null; for(let t=0; t<5; t++) for(let l=1; l<=T[sd][t]-6; l++){ const sc = bridgeScore(l, t, 0, sideVul(b.vul, sd), T[sd][t]); if(!m || sc>m.sc || (sc===m.sc && l<m.l)) m = {l, t, sc}; } return m; };
+  const mv = (n, w) => n+' '+w+(n===1 ? '' : 'en'), row = (cls, who, ct, sub, sc, scc) => '<div class="gaov"><span class="gawho '+cls+'">'+who+'</span><div><b>'+ct+'</b><small>'+sub+'</small></div><span class="gaovs'+(scc ? ' '+scc : '')+'">'+sc+'</span></div>';
+  const side = sd => { const m = best(sd), sg = sd ? -1 : 1; if(!m) return row(sd ? 'th' : 'us', sd ? 'Zij' : 'Jullie', 'niets', 'hoogstens '+mv(Math.max(...T[sd]), 'slag'), '–');
+    const alt = [4,0,1,2,3].filter(t=>t!==m.t && T[sd][t]-6>=m.l && bridgeScore(m.l, t, 0, sideVul(b.vul, sd), T[sd][t])>=m.sc*0.9).slice(0, 1);      // een even hoog contract dat bijna net zo veel oplevert
+    return row(sd ? 'th' : 'us', sd ? 'Zij' : 'Jullie', hsCt(m.l, m.t, 0)+(alt.length ? ' <span class="gaor">of '+hsCt(m.l, alt[0], 0)+'</span>' : ''), mv(T[sd][m.t], 'slag')+(sideVul(b.vul, sd) ? ', kwetsbaar' : ''), scoreTxt(sg*m.sc)); };
+  let pr;
+  if(!b.par) pr = row('par', 'Par', 'rondpas', 'geen van beide kanten maakt iets', '0');
+  else { const [l, t, sd, x] = b.par, tk = T[sd][t], dn = l+6-tk, ob = best(1-sd);
+    const sub = dn>0 && ob ? dn+' down, '+(ob.sc - Math.abs(b.pv))+' minder dan '+(sd ? 'jullie ' : 'hun ')+hsCt(ob.l, ob.t, 0) : dn>0 ? dn+' down' : mv(tk, 'slag');
+    pr = row('par', 'Par', hsCt(l, t, x)+' door '+(sd ? 'hen' : 'jullie'), sub, scoreTxt(b.pv)); }
+  let tb = '';
+  if(b.ct && b.td!=null){ const [l, t, d, x] = b.ct, df = b.td - l - 6, dsc = b.sd - b.pv;
+    tb = row('tab', 'Aan tafel', hsCt(l, t, x)+' '+'NOZW'[d]+' '+(df===0 ? 'C' : df>0 ? '+'+df : '−'+(-df)), (dsc>0 ? dsc+' beter dan par' : dsc<0 ? (-dsc)+' onder par' : 'precies par'), scoreTxt(b.sd), dsc>0 ? 'pos' : dsc<0 ? 'neg' : ''); }
+  else tb = row('tab', 'Aan tafel', 'rondpas', b.pv>0 ? b.pv+' onder par' : b.pv<0 ? (-b.pv)+' beter dan par' : 'precies par', '0', b.pv>0 ? 'neg' : b.pv<0 ? 'pos' : '');
+  return '<div class="gaovq">Met open kaarten haalbaar</div>'+side(0)+side(1)+pr+tb; }
 function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = gaTexts(V);
   const head = t => '<h4><button class="gaback" data-gaback="1">‹ Terug</button>'+t+'</h4>';
-  if(v==='bied') return '<div class="gadet">'+head('Bieding')+'<p>'+X.bied+'</p>'+(X.par ? '<p>'+X.par+'</p>' : '')+'</div>';
+  if(v==='bied'){ const ov = gaOver(b);
+    if(!ov) return '<div class="gadet">'+head('Bieding')+'<p>'+X.bied+'</p>'+(X.par ? '<p>'+X.par+'</p>' : '')+'</div>';
+    const calls = b.c.split(' '), seq = calls.map((c, i)=>'NOZW'[(b.dl+i)%4]+' '+hsCallTxt(c)), nt = b.n - b.ok;
+    let i = calls.length; while(i>1 && calls[i-1]==='pas') i--;      // de passen aan het eind samen
+    const sq = seq.slice(0, i).join(' · ')+(calls.length>i ? ' · '+calls.slice(i).join(' ') : '');
+    const auc = '<button class="gaauc" data-gaauc="1" aria-expanded="'+!!GA_AUC+'"><span>Biedverloop: '+sq+'</span><b>'+(nt ? nt+' tip'+(nt===1 ? '' : 's')+' ' : '')+(GA_AUC ? '▾' : '›')+'</b></button>';
+    return '<div class="gadet">'+head('Bieding')+ov+auc+(GA_AUC ? '<p>'+X.bied+'</p>'+(e && e.sy ? '<p>'+gaSysTxt(e.sy)+'</p>' : '') : '')+'</div>'; }
   if(v==='score') return '<div class="gadet">'+head('Score')+'<p>'+X.score+'</p>'+(X.par ? '<p>'+X.par+'</p>' : '')+'</div>';
   if(v==='conv'){ const cv = gaConv(e, V); if(!cv) return '<div class="gadet">'+head('Conventies')+'<p>Nog niet bekend.</p></div>';
     const it = cv.ks.map(k=>'<div class="gadi"><span class="gapic"><span class="gacv'+(cv.bad[k] ? ' no' : '')+'">'+esc(gaAb(k))+'</span></span><div><b>'+esc(k)+'</b><br>'
@@ -19190,6 +19224,8 @@ function gaAct(k){ const g = G; if(!g || !g.start) return;
   CLUB_PRESET = {clubNr:g.clubNr, hands:g.start.map(h=>h.slice()), trump:g.trump, level:gLevel(g), dbl:g.dbl||0, dvul:g.dvul, ovul:g.ovul, label:g.club||'', rk:g.rk||0};
   if(GAUC) GAUC.fresh = 1;
   state.grole = role; save(); gStart(); }
+document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-gaauc]'); if(!x) return; GA_AUC = !GA_AUC;      // v605: biedverloop open- en dichtklappen
+  if(x.closest('#gana')){ gAnaDraw(); setTimeout(dealRender, 30); } else { try{ renderResults(); }catch(err){} } });
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('#gana [data-gav],#gana [data-gaback],#gana [data-gatog],#gana [data-gaact]'); if(!x || !G) return;
   if(x.dataset.gaact){ gaAct(x.dataset.gaact); return; }
   if(x.dataset.gatog){ GANA.open = !GANA.open; GANA.view = null; }
@@ -20010,7 +20046,7 @@ async function gSysCalc(g){
     const seq = 'Gever '+NM[dealer]+': '+calls.join(' – ').replace(/([1-7])([CDHS])/g, (m, l, d)=>l+SYM[d]).replace(/([1-7])N/g, '$1SA');
     g.sysH = '<div class="gsys"><p><b>Met jullie systeemkaart</b> bieden de robots '+(same ? 'precies zo' : '<span class="gsysan" title="'+seq+'">anders</span>')+': '
       +(ct ? '<b>'+cn+'</b> door '+NM[ct.decl]+', '+tr+' slag'+(tr===1 ? '' : 'en')+' ('+scoreTxt(sc)+'). ' : 'iedereen past. ')
-      +(par==null ? '' : ok ? '<b class="pos">Dat haalt het par.</b>' : '<b class="neg">Par ('+scoreTxt(par)+') niet gehaald</b>, met samen '+(hs[0].hcp+hs[2].hcp)+' punten.')+'</p>'
+      +(par==null ? '' : ok ? parCmp(sc, par) : parCmp(sc, par)+', met samen '+(hs[0].hcp+hs[2].hcp)+' punten.')+'</p>'
       +(same ? '' : '<p class="gsysa">Gever '+NM[dealer]+': '+calls.map(c=>c==='pas' || c==='X' || c==='XX' ? c : bidHTML(c)).join(' – ')+'</p>')+'</div>';
     try{ const x = g.glId ? gl().find(y=>y.id===g.glId) : null; if(x){ x.sy = {c:calls.join(' '), dl:dealer, sc, par:par==null ? null : par, same:same ? 1 : 0}; glPut(x); } }catch(err){}      // v593
     if(g===G && gChip==='par') gChipsDraw();
