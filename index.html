@@ -6403,7 +6403,8 @@ function gAI(st, seat){
   const low = () => sigOn ? gSignal(mine, mine.some(c=>gRank(c)>=12)) : lowest(mine);
   if(pos===3) return (partnerWins || !beat.length) ? low() : lowest(beat);
   if(pos===2){
-    if(!beat.length || (partnerWins && isMaster(win.card))) return low();
+    // v603 (Bas): derde hand hoog als partner klein uitkwam; signaleren alleen als je de slag niet kunt winnen of partners honneur hem al heeft
+    if(!beat.length || (partnerWins && (isMaster(win.card) || gRank(win.card)>=11))) return low();
     return lowOfRun(mine);
   }
   return lowest(mine);
@@ -18105,10 +18106,14 @@ function afOf(e){ if(!e) return []; const p = e.p && !e.p.nc ? e.p : null, b = e
       A.push({c:'u', k:'u:keuze'+(sa ? 'sa' : 'kl'), nm:'Welke kleur'+tegen, ok:p.ll ? 0 : 1, d:-(p.ll||0), t:p.ll ? 'deze kleur kostte '+p.ll+' slag'+(p.ll===1 ? '' : 'en') : ''});
       if(mine.length>=2){ const ag = gLeadCard(mine, sa), nm = afLeadType(R)+tegen;
         A.push({c:'u', k:'u:'+nm, nm, ok:ag===ld ? 1 : 0, d:0, ld, ag, t:ag===ld ? '' : 'je kwam uit met '+gaTxt(hsCard(ld))+', jullie afspraak is '+gaTxt(hsCard(ag))}); } }
-    // signaal: jij zit derde hand op partners uitkomst en hoeft de slag niet te winnen
+    // signaal: jij zit derde hand op partners uitkomst en hoeft de slag niet te winnen.
+    // v603 (Bas): kwam partner klein uit en legt de dummy laag, dan geldt derde hand hoog en is er geen signaal. Alleen als je de slag niet kunt winnen,
+    // of als partners honneur (boer of hoger) hem al heeft, geef je aan/af; en alleen als je kunt kiezen tussen twee kleintjes (met oneven: een kaart van de goede soort).
     if(def && p.me===1 && cards.length===52){ try{ const lg = glLog(cards, p.tr), su = gSuit(lg[0].card), my = lg[2];
       const mine = H[1].filter(c=>gSuit(c)===su), w2 = gWinner(lg.slice(0, 2), p.tr).seat, beat = mine.some(c=>gWinner(lg.slice(0, 2).concat([{seat:1, card:c}]), p.tr).seat===1);
-      if(my.seat===1 && gSuit(my.card)===su && mine.length>=2 && (w2===3 || !beat)){
+      const sm0 = mine.filter(c=>gRank(c)<=10), want0 = mine.some(c=>gRank(c)>=12), at0 = ['hoog','laag','oneven'].includes(state.att) ? state.att : 'hoog';
+      const keus = sm0.length>=2 && (at0!=='oneven' || sm0.some(c=>gRank(c)%2===(want0 ? 1 : 0)));
+      if(my.seat===1 && gSuit(my.card)===su && su!==p.tr && keus && (!beat || (w2===3 && gRank(lg[0].card)>=11))){
         const want = mine.some(c=>gRank(c)>=12), ag = gSignal(mine, want), at = ['hoog','laag','oneven'].includes(state.att) ? state.att : 'hoog', att = {hoog:'hoog = graag', laag:'laag = graag', oneven:'oneven = graag'}[at];
         // goed = dezelfde boodschap, niet per se precies dezelfde kaart (Romeins: elke oneven kaart moedigt aan)
         const sm = mine.filter(c=>gRank(c)<=10), low = sm.length ? sm.reduce((x, y)=>gRank(y)<gRank(x) ? y : x) : null, r = gRank(my.card);
