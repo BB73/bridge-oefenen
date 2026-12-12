@@ -18426,6 +18426,25 @@ function tipWhere(){
   }
   return parts.join(' | ').slice(0, 300);
 }
+// v607 (tip "de tip sloeg nergens op"): een tip uit een heel spel krijgt het spel mee (handen, bieding, gespeelde kaarten,
+// genegeerde tips en de tip in beeld), zodat de webmaster het spel kan naspelen. Alleen in tips/ (webmaster), niet in tipopen/.
+function tipGameCtx(){
+  try{
+    const gv = $('game') && !$('game').hidden, g = G, tipNu = $('gtip') && !$('gtip').hidden ? selfPlain($('gtiptext').innerHTML) : '';
+    if(gv && g && g.start){
+      const A = GAUC, ct = gLevel(g)+(g.trump===4 ? 'SA' : '♠♥♦♣'[g.trump])+(g.dbl ? (g.dbl===2 ? ' XX' : ' X') : '');
+      const bied = A && A.calls ? 'Bieding (gever '+'NOZW'[(A.dealer+(A.k||0))%4]+', kwetsbaar '+((A.k||0)%2 ? ({NZ:'OW', OW:'NZ'})[A.vul] || A.vul || '-' : A.vul || '-')+'): '+A.calls.map(selfBid).join(' ')+'. ' : '';
+      const ign = (g.ign||[]).map(x=>'slag '+(Math.floor(x.at/4)+1)+': tip '+(x.best!=null ? selfCard(x.best) : '?')+(x.rule ? ' ['+x.rule+']' : '')+', gespeeld '+selfCard(x.card)+' ('+x.txt+')').join(' | ');
+      return ('Heel spel, contract '+ct+' door Z, jij '+(g.role==='tegen' ? 'tegenspeler ('+'NOZW'[g.me]+')' : 'leider')+'. '+bied+'Handen '+selfHands(g.start)+'. Gespeeld: '+(g.log||[]).map(e=>selfCard(e.card)).join(' ')
+        +(g.bidIgn ? '. Genegeerde biedtip: '+selfBid(g.bidIgn.call)+' (app: '+selfBid(g.bidIgn.adv)+')' : '')+(ign ? '. Genegeerde speeltips: '+ign : '')+(tipNu ? '. Tip in beeld: '+tipNu : '')).slice(0, 1900);
+    }
+    const B = typeof BIDS!=='undefined' ? BIDS : null;
+    if(B && B.hands && B.calls && state.conv==='spel')
+      return ('Bieden in een heel spel (handen N O Z W, jij Z). Gever '+'NOZW'[B.dealer]+', kwetsbaar '+(B.vul||'-')+'. Handen '+selfHands(B.hands)+'. Bieding tot nu: '+(B.calls.map(selfBid).join(' ')||'-')
+        +(B.ign ? '. Genegeerde biedtip: '+selfBid(B.ign.call)+' (app: '+selfBid(B.ign.adv)+')' : '')+(tipNu ? '. Tip in beeld: '+tipNu : '')).slice(0, 1900);
+  }catch(e){}
+  return '';
+}
 function h2cLoad(){
   if(window.html2canvas) return Promise.resolve();
   if(!h2cP) h2cP = new Promise((ok, no)=>{ const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload = ok; s.onerror = ()=>{ h2cP = null; no(new Error('laden mislukt')); }; document.head.appendChild(s); });
@@ -18476,7 +18495,7 @@ async function tipShotH2c(){
 }
 function openTip(){
   const run = ++TIP.run;
-  TIP.img = ''; TIP.where = tipWhere(); TIP.cat = tipCat();
+  TIP.img = ''; TIP.where = tipWhere(); TIP.cat = tipCat(); TIP.spel = tipGameCtx();
   $('tipbody').querySelectorAll('[data-tipform]').forEach(e=>e.hidden = false);
   $('tipimg').hidden = true; $('tipimg').removeAttribute('src');
   $('tipshotmsg').hidden = false; $('tipshotmsg').textContent = 'Schermafbeelding maken…';
@@ -18612,6 +18631,7 @@ async function tipSend(){
   $('tipsend').disabled = true; st.className = 'tipstat'; st.textContent = 'Versturen…';
   let ver = ''; try{ const t = await (await fetch('sw.js', {cache:'no-store'})).text(); ver = (/bridge-v\d+/.exec(t)||[''])[0]; }catch(e){}
   const tip = {msg, mail, img:($('tipwithimg').checked && TIP.img) || '', where:TIP.where, ver, scr:innerWidth+'x'+innerHeight, ua:navigator.userAgent.slice(0, 160), status:'nieuw', cat:TIP.cat||''};
+  if(TIP.spel) tip.spel = TIP.spel;
   try{
     let id;
     if(SAMEN_TEST){ const all = JSON.parse(localStorage.getItem('tipstest')||'[]'); tip.t = Date.now(); all.push(tip); localStorage.setItem('tipstest', JSON.stringify(all)); id = 't'+Date.now(); }
@@ -18830,6 +18850,7 @@ function taDraw(){
     + (shown.length ? shown.map(t=>isBz(t) ? taBzItem(t, fd) : '<div class="ta-tip" data-id="'+esc(t.id)+'"><h4>'+fd(t)+(t.ver ? ' · '+esc(t.ver) : '')+'<span class="ta-badge '+esc(t.status||'nieuw')+'">'+esc(t.status||'nieuw')+'</span></h4>'
         + '<p class="ta-msg">'+esc(t.msg||'')+'</p>'
         + '<p class="ta-meta">'+(t.mail ? '✉ '+esc(t.mail)+' · ' : '')+esc(t.where||'')+(t.scr ? ' · '+esc(t.scr) : '')+'</p>'
+        + (t.spel ? '<p class="ta-meta">Spel: '+esc(t.spel)+'</p>' : '') + (t.why ? '<p class="ta-meta">'+esc(t.why)+'</p>' : '')
         + (t.img ? '<img class="ta-img" src="'+esc(t.img)+'" alt="Schermafbeelding bij de tip">' : '')
         + '<div class="ta-st"><input placeholder="Bericht aan de tipgever (bv. aangepast, of waarom niet)" value="'+esc(t.note||'')+'">'+(t.mail && t.status && t.status!=='nieuw' ? '<a class="ta-btn" href="mailto:'+encodeURIComponent(t.mail)+'?subject='+encodeURIComponent('Je tip voor Bridge oefenen')+'&body='+encodeURIComponent('Dank je wel voor je tip:\n"'+(t.msg||'')+'"\n\n'+(t.status==='verwerkt' ? 'Die is verwerkt in de app. ' : 'Daar doen we (nog) niets mee. ')+(t.note||'')+'\n\nGroet, de bouwer van Bridge oefenen')+'">Mail antwoord</a>' : '')+'<button class="ta-btn" data-tas="verwerkt">Verwerkt</button><button class="ta-btn" data-tas="niet">Niets mee</button><button class="ta-btn" data-tas="nieuw">Nieuw</button></div></div>').join('')
       : '<p>Geen tips'+(TA.filter==='alle' ? '' : ' met deze status')+'.</p>');
