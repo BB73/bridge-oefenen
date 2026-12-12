@@ -18100,6 +18100,21 @@ function hsTechOf(e){ const p = e.p; if(!p || p.nc || !p.H || !p.L) return null;
       }
       tk.forEach(x=>{ const h = H[x.seat], j = h.indexOf(x.card); if(j>=0) h.splice(j, 1); }); }
     p.tq = {v:1, t:T}; return T; }catch(err){ return null; } }
+// v609 (Bas: "een techniek kost me alleen iets als ik daardoor minder slagen maak dan ik had kunnen halen"): wat elke techniek echt kostte.
+// Haalbaar = met open kaarten na de uitkomst (of vóór de uitkomst als jij uitkwam). Haalde je dat, dan kostte geen enkele techniek iets,
+// ook al gaf je onderweg een slag weg die de tegenpartij terugschonk. Anders tellen alleen zoveel slagen als je tekortkwam, de laatste fouten eerst,
+// en elke fout bij één techniek (de eerste die bij die slag hoort), zodat dezelfde slag nooit twee keer telt.
+function glErrReal(p){ if(!p || p.nc) return []; const def = p.r==='t', er = (p.er||[]).slice().sort((a, b)=>a[0]-b[0]);
+  const room = def ? (13 - (p.me===3 ? p.ddS : p.ddL)) - (13 - p.ns) : p.ddL - p.ns;
+  let left = isFinite(room) ? Math.max(0, room) : 0; const out = [];
+  for(let i=er.length-1; i>=0; i--){ const c = Math.min(er[i][3]||0, left); left -= c; out.unshift({x:er[i], c, free:(er[i][3]||0) - c}); }
+  return out; }
+function hsTechCost(e){ const p = e && e.p; if(!p || p.nc) return null; const T = hsTechOf(e); if(!T) return null;
+  const def = p.r==='t', side = HSTECH[def ? 't' : 'l'], R = {};
+  side.forEach(([k])=>{ if(T[k]) R[k] = {ts:T[k], loss:0, er:[], free:0}; });
+  glErrReal(p).forEach(({x, c, free})=>{ const m = side.find(([k])=>R[k] && R[k].ts.includes(x[0]) && (k!=='uitk' || (x[0]===1 && p.me===3))); if(!m) return;
+    const r = R[m[0]]; if(c>0){ r.loss += c; r.er.push(x); } r.free += free; });
+  return R; }
 // ---------- v598 (Bas, stap 4–7): per afspraak. Bieden, uitkomst, afspelen en tegenspel gekoppeld aan jullie systeemkaart ----------
 // Elk spel levert een rijtje afspraken op: welke regel gold, of je hem volgde en wat het kostte (bieden in IMP, kaartspel in slagen).
 const AF_V = 1, AF_CAT = {b:'Bieden', u:'Uitkomst', a:'Afspelen', t:'Tegenspel'};
@@ -18148,7 +18163,8 @@ function afOf(e){ if(!e) return []; const p = e.p && !e.p.nc ? e.p : null, b = e
         const same = my.card===ag || (sm.length>=2 && sm.includes(my.card) && (at==='oneven' ? (sm.some(c=>gRank(c)%2===(want ? 1 : 0)) ? r%2===(want ? 1 : 0) : false) : at==='hoog' ? (want ? my.card!==low : my.card===low) : (want ? my.card===low : my.card!==low)));
         A.push({c:'t', k:'t:signaal', nm:'Signaal op partners uitkomst', ok:same ? 1 : 0, d:0, ag, my:my.card, want, t:same ? '' : 'je speelde '+gaTxt(hsCard(my.card))+'; met '+att+' en '+(want ? 'een honneur (aanmoedigen)' : 'zonder honneur (afwijzen)')+' was bijvoorbeeld '+gaTxt(hsCard(ag))+' goed'}); } }catch(err){} }
     const T = hsTechOf(e);
-    if(T) HSTECH[def ? 't' : 'l'].forEach(([k, nm])=>{ if(!T[k] || k==='uitk') return; const ts = T[k], er = (p.er||[]).filter(x=>ts.includes(x[0])), loss = er.reduce((a, x)=>a+(x[3]||0), 0);
+    const TC = T ? hsTechCost(e) : null;
+    if(TC) HSTECH[def ? 't' : 'l'].forEach(([k, nm])=>{ if(!TC[k] || k==='uitk') return; const er = TC[k].er, loss = TC[k].loss;
       A.push({c:def ? 't' : 'a', k:(def ? 't:' : 'a:')+k, tk:k, nm, ok:loss ? 0 : 1, d:-loss, t:er[0] ? gaTxt(glErrTxt(e, er[0])) : ''}); }); }
   AF_C.set(ck, A); return A; }
 const AF_C = new Map();
@@ -18191,8 +18207,8 @@ function afShareTxt(e, it){ try{ const b = e.b;
 function afUsage(e){ try{ if(!e || e.afU || state.noStats || SAMEN_TEST) return; if(!(e.p && !e.p.nc) && !(e.b && e.b.pv!=null)) return; e.afU = 1;
   afOf(e).forEach(it=>{ const k = afSafe(it.k), x = US.a[k] || (US.a[k] = {n:0, ok:0, d:0}); x.n++; if(it.ok) x.ok++; if(it.c!=='b') x.d += it.d||0; }); usSave(); }catch(err){} }
 function hsTechRows(L, side){ const M = {};
-  L.forEach(e=>{ if(!e.p || e.p.nc || (side==='t') !== (e.p.r==='t')) return; const T = hsTechOf(e); if(!T) return;
-    Object.entries(T).forEach(([k, ts])=>{ const er = (e.p.er||[]).filter(x=>ts.includes(x[0])), loss = er.reduce((a, x)=>a + (x[3]||0), 0) + (k==='uitk' ? (e.p.ll||0) : 0);
+  L.forEach(e=>{ if(!e.p || e.p.nc || (side==='t') !== (e.p.r==='t')) return; const TC = hsTechCost(e); if(!TC) return;
+    Object.entries(TC).forEach(([k, c])=>{ const loss = c.loss;
       const m = M[k] || (M[k] = {k, n:0, g:0, d:0, ids:[]}); m.n++; if(!loss) m.g++; m.d -= loss; m.ids.push(e.id); }); });
   return HSTECH[side].filter(([k])=>M[k]).map(([k, nm])=>Object.assign(M[k], {nm})); }
 function hsTechHTML(){ const L = hsList().slice().reverse(), side = hsTs==='t' ? 't' : 'l';
@@ -18207,7 +18223,7 @@ function hsTechHTML(){ const L = hsList().slice().reverse(), side = hsTs==='t' ?
   return h + hsPaged(rows) + '<p class="ressum hscvnote">'+(worst ? 'Meeste winst te halen: <b>'+worst.nm.toLowerCase()+'</b>, '+worst.g+' van de '+worst.n+' keer goed. ' : '')+'De app herkent de techniek uit de gespeelde kaarten; dat is een benadering.</p>'; }
 function hsTechGames(){ const L = hsList().slice().reverse(), side = hsTs==='t' ? 't' : 'l', nm = (HSTECH[side].find(x=>x[0]===hsTk)||[,''])[1];
   const G2 = L.filter(e=>e.p && !e.p.nc && (side==='t') === (e.p.r==='t') && (hsTechOf(e)||{})[hsTk]);
-  const rows = G2.map(e=>{ const ts = hsTechOf(e)[hsTk], er = (e.p.er||[]).filter(x=>ts.includes(x[0])), loss = er.reduce((a, x)=>a + (x[3]||0), 0) + (hsTk==='uitk' ? (e.p.ll||0) : 0);
+  const rows = G2.map(e=>{ const c = (hsTechCost(e)||{})[hsTk] || {ts:hsTechOf(e)[hsTk], er:[], loss:0}, ts = c.ts, er = c.er, loss = c.loss;
     return hsRow(e, 'slag '+ts.slice(0, 4).join(', ')+(ts.length>4 ? '…' : '')+(er.length ? ' · '+hsCard(er[0][2])+' i.p.v. '+hsCard(er[0][4]) : loss ? '' : ' · goed'), loss ? hsI(-loss) : '✓', loss ? 'neg' : 'pos'); });
   return hsCrumb([['Hele spellen','hs'],['Technieken','hsX'],[nm,'hsXk']]) + (rows.length ? hsPaged(rows) : '<p class="ressum">Geen spellen in deze periode.</p>'); }
 function hsRender(){
@@ -19094,10 +19110,8 @@ function gaConv(e, V){ const b = e && e.b; if(!(V ? V.bid : GAUC) || !b || !b.c)
   const ks = Object.keys(bad).concat(cv.w.filter(k=>!bad[k]));
   return {ks, bad, z:cv.z, calls:b.c.split(' ')}; }
 // afspeel- en tegenspeltechnieken van dit spel, met wat ze kostten; de uitkomst hoort erbij als jij uitkwam
-function gaTech(e, def, lead){ const p = e && e.p; if(!p || p.nc) return null; const T = hsTechOf(e); if(!T) return null;
-  return HSTECH[def ? 't' : 'l'].filter(([k])=>T[k]).map(([k, nm])=>{ const ts = T[k];
-    const loss = k==='uitk' ? (p.ll||0) : (p.er||[]).filter(x=>ts.includes(x[0]) && !(x[0]===1 && x[2]===lead)).reduce((a, x)=>a+(x[3]||0), 0);
-    return {k, nm, ts, loss}; }); }
+function gaTech(e, def, lead){ const p = e && e.p; if(!p || p.nc) return null; const TC = hsTechCost(e); if(!TC) return null;
+  return HSTECH[def ? 't' : 'l'].filter(([k])=>TC[k]).map(([k, nm])=>({k, nm, ts:TC[k].ts, loss:TC[k].loss, free:TC[k].free})); }
 function gaTips(V){ const b = V.b; return {pl:V.tips, bd:V.bid && b ? (b.dev||[]) : [], calls:b && b.c ? b.c.split(' ') : []}; }
 // de robots met jullie systeemkaart (v586), uit het bewaarde spel
 function gaSysTxt(sy){ if(!sy) return ''; const calls = String(sy.c||'').split(' ').filter(Boolean); let ct = null; try{ ct = brContract(calls, sy.dl); }catch(e){}
@@ -19119,7 +19133,7 @@ function gaTexts(V){ const e = V.e, p = V.p, b = V.b, def = V.def, d = V.ns - V.
         + (V.tr===4 ? (V.top!=null ? ' Je begon met '+V.top+' vaste slagen.' : '') : (V.los!=null ? ' Je begon met '+V.los+' verliezer'+(V.los===1 ? '' : 's')+' in je hand.' : '')))
     + (V.tips.length ? ' Onderweg kreeg je '+V.tips.length+' keer een tip.' : ' Onderweg was er geen moment waarop de app een duidelijk betere kaart zag.');
   if(p) T.uitleg += def ? ' Met open kaarten: '+(p.me===3 && p.ll ? 'je uitkomst kostte '+mv(p.ll, 'slag')+', ' : '')+'jullie teruggewonnen '+p.gi+', weggelekt '+p.mi+(p.pa ? ', partner '+p.pa : '')+'.'
-    : ' Na de uitkomst waren met open kaarten '+p.ddL+' slagen haalbaar; jij haalde er '+V.ns+'.'+(p.mi ? ' Eigen fouten kostten '+mv(p.mi, 'slag')+'.' : '')+(p.gi ? ' De tegenpartij gaf er '+p.gi+' weg.' : '');
+    : ' Na de uitkomst waren met open kaarten '+p.ddL+' slagen haalbaar; jij haalde er '+V.ns+'.'+((n => n ? ' Eigen fouten kostten '+mv(n, 'slag')+'.' : p.mi ? ' Wat je onderweg weggaf, kwam terug.' : '')(glErrReal(p).reduce((a, r)=>a+r.c, 0)))+(p.gi ? ' De tegenpartij gaf er '+p.gi+' weg.' : '');
   T.dd = '';
   if(b && b.dd && b.dd.length===20){ const v = (s, t) => { const c = b.dd[s*5+t]; return c==='-' ? -1 : parseInt(c, 16); };
     T.dd = 'Met open kaarten haalbaar (jullie / zij): '+[4,0,1,2,3].map(t=>hsSuit(t)+' '+Math.max(v(0,t), v(2,t))+'/'+Math.max(v(1,t), v(3,t))).join(' · ')+'.'; }
@@ -19152,8 +19166,8 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
       AK.map(it=>(it.c==='u' ? 'uitkomst' : 'signaal')+(it.ok ? ' ✓ zoals jullie kaart' : ' ✗')).join(' · '), nb ? vd('r', '✗ '+nb) : vd('g', '✓'))); }
   const afsLab = def ? 'Tegenspel' : 'Afspelen';
   if(!p) rows.push(gaRow('afs', lead!=null ? gaCard(lead) : '', afsLab, V.fail ? 'kon niet worden nagerekend' : 'wordt met open kaarten nagerekend…', gaB('', V.fail ? '–' : '…')));
-  else { const x = glErrMain(p), ne = (p.er||[]).length;
-    rows.push(gaRow('afs', x ? gaCard(x[2]) : '<span class="gacard" style="color:#1F8A4C">✓</span>', afsLab, x ? glErrTxt(e, x)+(ne>1 ? ' (+'+(ne-1)+')' : '') : 'geen slag verloren', imS<0 ? vd('r', hsI(imS)) : imS>0 ? vd('g', '+'+imS) : ne ? vd('', '0') : vd('g', '✓'))); }
+  else { const RE = glErrReal(p).filter(r=>r.c>0), x = RE.length ? glErrMain({er:RE.map(r=>r.x)}) : null, ne = RE.length, fr = (p.er||[]).length && !ne;      // v609: alleen fouten die je echt slagen kostten
+    rows.push(gaRow('afs', x ? gaCard(x[2]) : '<span class="gacard" style="color:#1F8A4C">✓</span>', afsLab, x ? glErrTxt(e, x)+(ne>1 ? ' (+'+(ne-1)+')' : '') : fr ? 'geen slag verloren: wat je weggaf, kwam terug' : 'geen slag verloren', imS<0 ? vd('r', hsI(imS)) : imS>0 ? vd('g', '+'+imS) : ne ? vd('', '0') : vd('g', '✓'))); }
   const T = gaTech(e, def, lead);
   if(T){ const srt = T.slice().sort((a, c)=>(c.loss>0)-(a.loss>0)), nb = T.filter(t=>t.loss>0).length;
     rows.push(gaRow('tech', srt.slice(0, 2).map(t=>'<span class="gacv'+(t.loss ? ' no' : '')+'">'+GA_TQ[t.k]+'</span>').join(''), 'Technieken',
@@ -19211,11 +19225,11 @@ function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = ga
       + (cv.bad[k] ? cv.bad[k].map(d=>'Je bood '+hsCallTxt(cv.calls[d[0]]||'pas')+', je systeemkaart zegt '+hsCallTxt(d[1])+(gaTxt(d[2]) ? ': '+esc(gaTxt(d[2])) : '')+'.').join('<br>') : 'Zoals je systeemkaart.')
       + '</div>'+gaB(cv.bad[k] ? 'r' : 'g', cv.bad[k] ? '✗' : '✓')+'</div>').join('');
     return '<div class="gadet">'+head('Conventies')+(it || '<p>Geen conventies: alles was natuurlijk geboden.</p>')+(cv.z.length ? '<p><small>Tegenpartij: '+cv.z.map(esc).join(', ')+'.</small></p>' : '')+'</div>'; }
-  if(v==='afs'){ const er = p ? (p.er||[]) : [], lp = POS[rot(3)];
+  if(v==='afs'){ const RE = p ? glErrReal(p).filter(r=>!(def && V.me===3 && r.x[0]===1)) : [], nFree = RE.reduce((a, r)=>a+r.free, 0), nFreeK = RE.filter(r=>r.free).length, lp = POS[rot(3)];      // v609: per fout wat hij echt kostte
     const ld = lead==null ? '' : '<p>'+(def && V.me===3 ? 'Je kwam uit met ' : lp+' kwam uit met ')+hsCard(lead)+(p ? (p.ll ? '; dat kostte '+(def ? 'jullie' : 'de tegenpartij')+' '+p.ll+' slag'+(p.ll===1 ? '' : 'en') : (def ? '; met open kaarten de beste uitkomst' : '; met open kaarten hun beste uitkomst')) : '')+'.</p>';
     return '<div class="gadet">'+head(def ? 'Tegenspel' : 'Afspelen')+'<p>'+X.uitleg+'</p>'+ld
-      + er.map(x=>{ const nm = glErrName(e, x); return '<div class="gadi"><span class="gapic">'+gaCard(x[2])+'</span><div>'+(nm ? '<b>'+nm+'</b><br>' : '')+hsCard(x[2])+' gespeeld, '+hsCard(x[4])+' was beter.'+(x[5] ? ' '+esc(x[5]) : '')+' <small>(slag '+x[0]+')</small></div>'+gaB('r', '−'+x[3])+'</div>'; }).join('')
-      + (!def && er.length && p && p.ddL!=null && V.ns>=p.ddL ? (n => '<p>Dat is tegen perfect tegenspel: met open kaarten kostte '+(er.length===1 ? 'die kaart ' : 'dat ')+n+'. De tegenspelers lieten zelf ook slagen liggen, daarom haalde je er toch '+V.ns+'. Tegen sterkere tegenspelers had '+(er.length===1 ? 'die kaart' : 'dat')+' wel '+n+' gekost.</p>')((t => t===1 ? 'een slag' : t+' slagen')(er.reduce((a, x)=>a+(x[3]||0), 0))) : '')
+      + RE.map(({x, c})=>{ const nm = glErrName(e, x); return '<div class="gadi"><span class="gapic">'+gaCard(x[2])+'</span><div>'+(nm ? '<b>'+nm+'</b><br>' : '')+hsCard(x[2])+' gespeeld, '+hsCard(x[4])+' was beter.'+(x[5] ? ' '+esc(x[5]) : '')+' <small>(slag '+x[0]+(c ? '' : ', kostte uiteindelijk niets')+')</small></div>'+(c ? gaB('r', '−'+c) : gaB('', '0'))+'</div>'; }).join('')
+      + (nFree ? (n => '<p>Tegen perfect tegenspel had '+(nFreeK===1 ? 'die kaart ' : 'dat ')+n+' gekost. De tegenspelers lieten zelf ook slagen liggen, daarom haalde je er toch '+(def ? V.ew : V.ns)+'. Het kostte je dus niets'+(nFree<RE.reduce((a, r)=>a+(r.x[3]||0), 0) ? ' extra' : '')+'; tegen sterkere tegenspelers wel.</p>')(nFree===1 ? 'een slag' : nFree+' slagen') : '')
       + (X.dd ? '<p>'+X.dd+'</p>' : '')+'</div>'; }
   if(v==='afsp'){ const AK = afOf(e).filter(it=>(it.c==='u' && !/^u:keuze/.test(it.k)) || it.k==='t:signaal');
     return '<div class="gadet">'+head('Afspraken')+AK.map(it=>'<div class="gadi"><span class="gapic">'+gaCard(it.c==='u' ? it.ld : it.my)+'</span><div><b>'+trEsc(it.nm)+'</b><br>'
@@ -19223,7 +19237,7 @@ function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = ga
         : (it.ok ? 'Je speelde '+hsCard(it.my)+': '+(it.want ? 'aanmoedigen' : 'afwijzen')+' zoals jullie afspraak.' : trEsc(it.t)+'.'))
       + '</div>'+gaB(it.ok ? 'g' : 'r', it.ok ? '✓' : '✗')+'</div>').join('')+'<p><small>Getoetst aan jullie systeemkaart zoals hij nu is (uitkomst '+(V.tr===4 ? 'tegen SA' : 'tegen een kleur')+', signaal: '+({hoog:'hoog = graag', laag:'laag = graag', oneven:'oneven = graag'}[state.att] || 'hoog = graag')+').</small></p></div>'; }
   if(v==='tech'){ const T = gaTech(e, def, lead) || [];
-    return '<div class="gadet">'+head('Technieken')+(T.length ? T.map(t=>'<div class="gadi"><span class="gapic">'+(t.k==='uitk' && lead!=null ? gaCard(lead) : '<span class="gacv'+(t.loss ? ' no' : '')+'">'+GA_TQ[t.k]+'</span>')+'</span><div><b>'+t.nm+'</b><br>Slag '+t.ts.join(', ')+(t.loss ? ': kostte '+t.loss+' slag'+(t.loss===1 ? '' : 'en')+'.' : ': goed gedaan.')+'</div>'+gaB(t.loss ? 'r' : 'g', t.loss ? '−'+t.loss : '✓')+'</div>').join('') : '<p>In dit spel kwam geen bijzondere techniek voor.</p>')+'</div>'; }
+    return '<div class="gadet">'+head('Technieken')+(T.length ? T.map(t=>'<div class="gadi"><span class="gapic">'+(t.k==='uitk' && lead!=null ? gaCard(lead) : '<span class="gacv'+(t.loss ? ' no' : '')+'">'+GA_TQ[t.k]+'</span>')+'</span><div><b>'+t.nm+'</b><br>Slag '+t.ts.join(', ')+(t.loss ? ': kostte '+t.loss+' slag'+(t.loss===1 ? '' : 'en')+'.' : t.free ? ': kostte uiteindelijk niets.' : ': goed gedaan.')+'</div>'+gaB(t.loss ? 'r' : 'g', t.loss ? '−'+t.loss : '✓')+'</div>').join('') : '<p>In dit spel kwam geen bijzondere techniek voor.</p>')+'</div>'; }
   if(v==='tips'){ const bd = tp.bd.map(d=>'<div class="gadi"><span class="gapic"><span class="gabid">'+hsCallTxt(tp.calls[d[0]]||'pas')+'</span></span><div><b>Bieden</b><br>Je systeemkaart zegt '+hsCallTxt(d[1])+(gaTxt(d[2]) ? ': '+esc(gaTxt(d[2])) : '')+'.</div>'+gaB('', '💡')+'</div>');
     const pl = tp.pl.map(t=>'<div class="gadi"><span class="gapic">'+gaCard(t.card)+'</span><div><b>Slag '+(Math.floor(t.at/4)+1)+'</b><br>'+(t.txt || (t.best>=0 ? 'Waarom niet '+hsCard(t.best)+'?' : ''))+'<br><small>'+(t.ok ? 'Je koos daarna een andere kaart.' : 'Je speelde hem toch.')+'</small></div>'+gaB(t.ok ? 'g' : '', t.ok ? '✓' : '💡')+'</div>');
     const lm = afLm(e), ks = lm ? afOefKs(lm) : [];
