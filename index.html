@@ -2150,7 +2150,7 @@ html[data-kleur="2"][data-theme="dark"] .gdeal .dsy.S, html[data-kleur="2"][data
 .galeg{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.1rem .4rem;font-size:.74rem;color:var(--muted, #56655E);margin:.15rem 0 .2rem} .galeg span{display:inline-flex;align-items:center;gap:.22rem;white-space:nowrap}
 .galeg em{display:inline-block;width:.8rem;height:.8rem;border-radius:3px}
 @media (max-height:700px){ .gadet .gaddq,.gadet .gapar{display:none} }
-@media (min-width:900px){ .gastab button{padding:.08rem .4rem;font-size:.74rem} .gadet h4.gash .gaback{padding:.1rem .4rem} .gadet h4.gash{gap:.3rem} .gasum div{padding:0 .2rem} .gasum small{font-size:.6rem} .gatb{border-spacing:3px 1px} .gatb td{height:.95rem;font-size:.82rem;line-height:1} .gatb th{font-size:.7rem} .gadd td{height:1.15rem;font-size:.85rem} .gadet .gaddq,.gadet .gapar{display:none} .gasum{margin:0 0 .2rem} .gasum b{font-size:.85rem} .gacvr{padding:.05rem 0} .galeg{font-size:.66rem} }
+@media (min-width:900px){ .gastab button{padding:.08rem .4rem;font-size:.74rem} .gadet h4.gash .gaback{padding:.1rem .45rem} .gadet h4.gash{margin:0 0 .2rem} .gash .gabt{display:none} .gadet .gaovq{display:none} .gaov{padding:.04rem 0;gap:.4rem} .gaov > div{min-width:0} .gaov small{font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .gaov b{font-size:.88rem} .gadet h4.gash{gap:.3rem} .gasum div{padding:0 .2rem} .gasum small{font-size:.6rem} .gatb{border-spacing:3px 1px} .gatb td{height:.95rem;font-size:.82rem;line-height:1} .gatb th{font-size:.7rem} .gadd td{height:1.15rem;font-size:.85rem} .gadet .gaddq,.gadet .gapar{display:none} .gasum{margin:0 0 .2rem} .gasum b{font-size:.85rem} .gacvr{padding:.05rem 0} .galeg{font-size:.66rem} }
 /* v379: knop "Niet mee eens?" bij een fout antwoord */
 .bzbtn{float:right;margin:-.1rem 0 .2rem .5rem;font:600 .85rem/1 var(--body, inherit);padding:.45rem .7rem;border-radius:999px;border:1.5px solid #B3141E;background:#fff;color:#B3141E;cursor:pointer}
 .bzbtn:disabled{border-color:#9AA59F;color:#56655E;cursor:default}
@@ -19265,16 +19265,17 @@ function gaCallCv(e){ const b = e && e.b; if(!b || !b.c) return {}; const ck = (
   }catch(err){}
   GA_CVI.set(ck, M); return M; }
 function gaScore(o, X, head){ const {e, p, b, V} = o, f = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0';
-  const hasB = V.bid && b && b.c, hasD = !!(b && b.dd && b.dd.length===20), tab = !hasB && hasD ? 'd' : hasB && !hasD ? 'b' : GA_STAB;
+  const hasB = V.bid && b && b.c, hasD = !!(b && b.dd && b.dd.length===20), ov = hasD ? gaOver(b) : '', TB = [ov ? 'o' : '', hasB ? 'b' : '', hasD ? 'd' : ''].filter(Boolean), tab = TB.includes(GA_STAB) ? GA_STAB : TB.includes('b') ? 'b' : TB[0];
   if(!hasB && !hasD) return '<div class="gadet">'+head('Score')+'<p>'+X.score+'</p>'+(X.par ? '<p>'+X.par+'</p>' : '')+'</div>';
-  const tabs = hasB && hasD ? '<span class="gastab"><button data-gastab="b" class="'+(tab==='b' ? 'on' : '')+'">Bieding</button><button data-gastab="d" class="'+(tab==='d' ? 'on' : '')+'">DDS-tabel</button></span>' : '';
-  const h = '<h4 class="gash"><button class="gaback" data-gaback="1">‹ Terug</button>Score'+tabs+'</h4>';
+  const tabs = TB.length>1 ? '<span class="gastab">'+TB.map(k=>'<button data-gastab="'+k+'" class="'+(tab===k ? 'on' : '')+'">'+{o:'Overzicht', b:'Bieding', d:'DDS-tabel'}[k]+'</button>').join('')+'</span>' : '';
+  const h = '<h4 class="gash"><button class="gaback" data-gaback="1" aria-label="Terug">‹<span class="gabt"> Terug</span></button>'+(TB.length>2 ? '' : 'Score')+tabs+'</h4>';
   // bieding + spel = totaal, in IMP tegen het par
   let sum = '';
   if(hasB && b.pv!=null){ const iB = glImpOf(b.sd - b.pv), im = p ? glImpOf(p.sc - hsRef(e)) : null;
     sum = '<div class="gasum"><div><small>bieding</small><b>'+f(iB)+'</b></div><i>+</i><div><small>spel</small><b>'+(im==null ? '…' : f(im - iB))+'</b></div><i>=</i><div class="tot"><small>totaal</small><b>'+(im==null ? '…' : f(im)+' IMP')+'</b></div></div>'; }
   let body = '';
-  if(tab==='b'){ const calls = b.c.split(' '), dl = b.dl, dev = {}, CV = gaCallCv(e), cv = gaConv(e, V);
+  if(tab==='o') body = ov;
+  else if(tab==='b'){ const calls = b.c.split(' '), dl = b.dl, dev = {}, CV = gaCallCv(e), cv = gaConv(e, V);
     (b.dev||[]).forEach(d=>{ dev[d[0]] = d; });
     const ord = [3,0,1,2], cells = [];      // W N O Z, zoals het biedschema elders
     for(let i=0; i<ord.indexOf(dl); i++) cells.push('<td class="e"></td>');
@@ -19306,6 +19307,7 @@ function gaScore(o, X, head){ const {e, p, b, V} = o, f = v => v>0 ? '+'+v : v<0
   return '<div class="gadet">'+h+sum+body+'</div>'; }
 function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = gaTexts(V);
   const head = t => '<h4><button class="gaback" data-gaback="1">‹ Terug</button>'+t+'</h4>';
+  if(v==='bied' && V.bid && b && b.c) return gaScore(o, X, head);      // v612: Bieding en Score zijn hetzelfde scherm met tabbladen
   if(v==='bied'){ const ov = gaOver(b);
     if(!ov) return '<div class="gadet">'+head('Bieding')+'<p>'+X.bied+'</p>'+(X.par ? '<p>'+X.par+'</p>' : '')+'</div>';
     const calls = b.c.split(' '), seq = calls.map((c, i)=>'NOZW'[(b.dl+i)%4]+' '+hsCallTxt(c)), nt = b.n - b.ok;
@@ -19351,7 +19353,7 @@ function gaAct(k){ const g = G; if(!g || !g.start) return;
   CLUB_PRESET = {clubNr:g.clubNr, hands:g.start.map(h=>h.slice()), trump:g.trump, level:gLevel(g), dbl:g.dbl||0, dvul:g.dvul, ovul:g.ovul, label:g.club||'', rk:g.rk||0};
   if(GAUC) GAUC.fresh = 1;
   state.grole = role; save(); gStart(); }
-document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-gastab]'); if(!x) return; GA_STAB = x.dataset.gastab==='d' ? 'd' : 'b';      // v608: tabbladen bij Score
+document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-gastab]'); if(!x) return; GA_STAB = ({o:'o', d:'d'})[x.dataset.gastab] || 'b';      // v608: tabbladen bij Score
   if(x.closest('#gana')){ gAnaDraw(); setTimeout(dealRender, 30); } else { try{ renderResults(); }catch(err){} } });
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-gaauc]'); if(!x) return; GA_AUC = !GA_AUC;      // v605: biedverloop open- en dichtklappen
   if(x.closest('#gana')){ gAnaDraw(); setTimeout(dealRender, 30); } else { try{ renderResults(); }catch(err){} } });
