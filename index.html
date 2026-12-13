@@ -20063,7 +20063,7 @@ async function selfChkGame(g){
       let dt = -1; try{ dt = 13 - window.DDS.solve(g.start.map(h=>h.slice()), g.trump, 3, []); }catch(e){}
       const ddUs = sg*bridgeScore(lv, g.trump, g.dbl||0, !!g.dvul, dt), realUs = sg*bridgeScore(lv, g.trump, g.dbl||0, !!g.dvul, g.ns);
       let worse = true; try{ const A = GAUC; if(A && A.calls){ const k = A.k||0; worse = selfAdvWorse([0,1,2,3].map(s=>g.start[(s+k)%4].slice()), A.dealer, A.vul, A.calls, g.bidIgn.at, g.bidIgn.adv); } }catch(e){}      // v600
-      if(dt>=0 && dt<=13 && ddUs>=parUs && realUs>=parUs && worse) items.push({kind:'bied', call:g.bidIgn.call, adv:g.bidIgn.adv, tip:g.bidIgn.tip, score:realUs, par:parUs});
+      if(dt>=0 && dt<=13 && selfAtPar(ddUs, parUs) && realUs>=parUs && worse) items.push({kind:'bied', call:g.bidIgn.call, adv:g.bidIgn.adv, tip:g.bidIgn.tip, score:realUs, par:parUs});
     }
   }
   if(!items.length) return;
@@ -20083,11 +20083,15 @@ function selfDDns(H, dealer, vul, calls){ const ct = brContract(calls, dealer); 
   const tr = 13 - window.DDS.solve(H.map(h=>h.slice()), ct.trump, (ct.decl+1)%4, []), v = bridgeScore(ct.level, ct.trump, ct.dbl||0, sideVul(vul, ct.decl%2), tr); return ct.decl%2===0 ? v : -v; }
 function selfAdvWorse(H, dealer, vul, calls, at, adv){ try{ if(at==null || !adv || at>=calls.length) return true;
   return glImpOf(selfDDns(H, dealer, vul, calls) - selfDDns(H, dealer, vul, selfSimFrom(H, dealer, vul, calls.slice(0, at).concat([adv])))) >= 2; }catch(e){ return true; } }      // tip 11 dec: hetzelfde contract met een overslag verschil (1 IMP) maakt de biedtip niet fout
+// v613 (auto-tips 12 dec, 3♣ en 3♦ boven pas: +110 tegen par −100 en −420): scoort jouw contract met open kaarten méér dan het par,
+// dan lieten de tegenstanders (robots) iets liggen, bv. hun manche niet geboden. Dat zegt niets over de biedtip, dus geen melding.
+// Alleen als jouw contract het par haalt (binnen 0 IMP) en het advies minstens 2 IMP slechter uitkomt, klopte de tip niet.
+const selfAtPar = (us, par) => us>=par && glImpOf(us - par)===0;
 function selfChkBid(B, ct, parNs){
   if(!B || !B.ign || B.selfDone || B.daily) return;
   let us = 0;
   if(ct){ const t = 13 - window.DDS.solve(B.hands.map(h=>h.slice()), ct.trump, (ct.decl+1)%4, []), sc = bridgeScore(ct.level, ct.trump, ct.dbl||0, sideVul(B.vul, ct.decl%2), t); us = ct.decl%2===0 ? sc : -sc; }
-  if(us<parNs) return;
+  if(!selfAtPar(us, parNs)) return;
   if(!selfAdvWorse(B.hands, B.dealer, B.vul, B.calls, B.ign.at, B.ign.adv)) return;      // v600
   B.selfDone = true;
   const items = [{kind:'bied', call:B.ign.call, adv:B.ign.adv, score:us, par:parNs, dd:1}];

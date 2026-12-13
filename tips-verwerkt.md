@@ -112,3 +112,5 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8XHXHF73b9EFajVkTc · v600 · idem (biedtip 3♥, app: pas)
 -P8XMmFGDElY7piWL40m · v600 · speeltip "wegspelen" niet meer met een reeks (HV/VB: dan speel je de kleur vrij); zelfcontrole "incasseer": een veiligheidstip is alleen fout als het advies het contract had gekost
 -P8ZcgBP8WZP-vR9C62S · v604 · auto-tip biedtip 2♥ (app: pas, kwetsbaar ♥JT7542 met 6 punten): advies klopte; zelfcontrole meldt een biedtip pas als jouw bod minstens 2 IMP beter uitkomt dan het advies (hier 3SA −660 tegen −690, één overslag)
+-P8fFxo17IkuUZsKOdWj · v613 · auto-tip biedtip 3♣ (app: pas), +110 tegen par −100: boven par = de tegenstanders lieten iets liggen; zelfcontrole meldt een biedtip alleen nog als jouw contract het par haalt (0 IMP verschil), niet erboven
+-P8fK6mWyQeOVAxKqrSK · v613 · idem (biedtip 3♦, app: pas, +110 tegen par −420: hun manche niet geboden)
