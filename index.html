@@ -2956,6 +2956,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
         <li>Zou de sprong op 3-niveau uitkomen, dan heb je daar een zevenkaart voor nodig. Met een zwakke zeskaart pas je dan.</li>
         <li>Zevenkaart en 5–10 punten: bied direct op 3-niveau, net als een opening op 3-niveau. In de kleur twee van de vijf hoogste honneurs; kwetsbaar twee van de drie hoogste, of drie van de vijf.</li>
         <li>1SA-volgbod: 15–18 punten, een evenwichtige hand en een dekking in hun kleur.</li>
+        <li>Na je volgbod past partner en bieden zij verder op 2-niveau: met een tweede vijfkaart of een zeskaart bied je nog een keer op 2-niveau (niet forcing). Direct achter hun bod vanaf 11 punten; in de uitpaspositie, als zij met een fit op 2-niveau stoppen, is je volgbod al genoeg. Voorbeeld: 1<span class="C">♣︎</span>–1<span class="S">♠︎</span>–pas–2<span class="C">♣︎</span>–pas–pas: met ♠AHB62 ♥A9872 bied je 2<span class="H">♥︎</span>.</li>
       </ul>
       <h3>Volgbod: partner deed een volgbod</h3>
       <ul>
@@ -14254,7 +14255,8 @@ function brModel(calls, dealer){
       else { set(6,10); atLeast(si, 6); }   // sprong: zwak
       return;
     }
-    if(theyOpen && k>=1){ if(d && d!=='N') atLeast(si, 4); return; }
+    if(theyOpen && k>=1){ if(d && d!=='N'){ const solo = /^[12][CDHS]$/.test(S[0].b) && !N.some(y=>y.i<x.i);      // v616: herbod van de volgbieder terwijl partner zweeg: tweede kleur vijfkaart, eigen kleur zeskaart
+      atLeast(si, solo ? (d===S[0].b[1] ? 6 : 5) : 4); } return; }
     if(zOpened && k===0){
       if(b==='1N'){ set(15,17); m.bal = true; } else if(b==='2N'){ set(N2LO,N2HI); m.bal = true; } else if(b==='2C') set(22,37);
       else if(lvl===1){ set(12,21); atLeast(si, d==='H'||d==='S' ? 5 : 3); }
@@ -14311,6 +14313,22 @@ function brVolgSprong(h, all, N, S, calls, last){
     if(h.len[mi]>=2 && (p>=10 || (p>=9 && own>=6))) return {bid:'4'+M, why:'partner nodigt uit met een goede '+SNAME[M]+'kleur: met '+h.len[mi]+' kaarten mee en '+p+' punten'+(p<10 ? ' plus een zeskaart' : '')+' de manche'};
     return {bid:'pas', why: h.len[mi]<2 ? 'partner nodigt uit, maar je hebt minder dan twee '+SNAME[M] : 'partner nodigt uit, maar je hebt een minimum'};
   }
+  return null;
+}
+// v616 (vraag Bas): de volgbieder na partners pas, als de tegenpartij op 2-niveau verder biedt (1♣–1♠–pas–2♣–pas–pas): met een tweede vijfkaart of een zeskaart bied je nog een keer op 2-niveau, niet forcing.
+// Direct achter hun bod vanaf 11 punten; in de uitpaspositie (zij hebben een fit en stoppen op 2-niveau) is je volgbod (8+) al genoeg.
+function brVolgHerbod(h, all, N, S, their, lastC, last, calls){
+  if(N.length!==1 || S.length || their.length<2 || !lastC || lastC.seat%2!==1 || lastC.b!==last || !/^2[CDHS]$/.test(last || '')) return null;
+  const ov = N[0]; if(!/^[12][CDHS]$/.test(ov.b) || ov.i<their[0].i) return null;
+  const before = calls.slice(0, ov.i).filter(c=>c!=='pas' && c!=='X' && c!=='XX').pop();
+  if(ov.b!==brCheapest(ov.b[1], before)) return null;      // na een (zwak) sprongvolgbod niet nog eens
+  const own = SI[ov.b[1]], theirS = their.map(x=>x.b[1]), p = h.hcp, L = h.len;
+  const bal = lastC.i===calls.length-3, need = bal ? 8 : 11;
+  if(p<need) return null;
+  const why = bal ? 'zij stoppen op 2-niveau met een fit: in de uitpaspositie laat je ze daar niet spelen' : 'partner past, maar met '+p+' punten bied je nog een keer';
+  const sec = [0,1,2,3].filter(i=>i!==own && !theirS.includes(SUITS[i]) && L[i]>=5).sort((a,b)=>L[b]-L[a] || b-a)[0];      // gelijke lengte: de hoogste
+  if(sec!==undefined){ const b = brCheapest(SUITS[sec], last); if(b && +b[0]===2) return {bid:b, why:why+': je tweede vijfkaart ('+SNAME[SUITS[sec]]+'), niet forcing'}; }
+  if(L[own]>=6){ const b = brCheapest(ov.b[1], last); if(b && +b[0]===2) return {bid:b, why:why+': je zeskaart '+SNAME[ov.b[1]]+' herhalen, niet forcing'}; }
   return null;
 }
 // Latere ronden: Noord kiest het eindcontract op basis van zijn hand en wat Zuid liet zien
@@ -15808,6 +15826,7 @@ function brBid(h, calls, dealer){
       return legal(brPlace(h, calls, dealer, last));
     }
     { const vs = brVolgSprong(h, all, N, S, calls, last); if(vs) return legal(vs); }
+    { const vh = brVolgHerbod(h, all, N, S, their, lastC, last, calls); if(vh) return legal(vh); }
     return legal(brPlace(h, calls, dealer, last));
   }
   // wij openden
