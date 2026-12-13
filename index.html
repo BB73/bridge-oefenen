@@ -2963,6 +2963,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
         <li>Met drie of meer kaarten mee: een enkele verhoging met 9–12 punten, een sprongverhoging met 13–15.</li>
         <li>Zonder steun, met 9–12 punten en een stop in hun kleur: 1SA.</li>
         <li>Zonder steun, met een eigen vijfkaart en 10–12 punten, of een zeskaart en 8–12 punten: je eigen kleur. Dat is niet forcing; partner past of nodigt uit, en springt niet zomaar naar de manche.</li>
+        <li>Na die nieuwe kleur: met een goede hoge kleur (zeskaart, of vijfkaart met drie van de vier hoogste) en 15–17 punten springt de volgbieder in zijn kleur, bijvoorbeeld 1<span class="C">♣︎</span>–1<span class="H">♥︎</span>–pas–2<span class="D">♦︎</span>–pas–3<span class="H">♥︎</span>. Dat nodigt uit: met twee kaarten mee en 10 punten (9 met een eigen zeskaart) bied je de manche. Voor 4 in een hoge kleur heb je een slag minder nodig dan voor 5 in een lage kleur.</li>
         <li>Met minder: pas.</li>
       </ul>
       <h3>Negatief doublet</h3>
@@ -14288,6 +14289,30 @@ function brModel(calls, dealer){
   });
   return m;
 }
+// v615 (idee Bas): na partners niet-forcing nieuwe kleur op jouw volgbod in een hoge kleur toont een sprong in je eigen kleur een goede kleur (zeskaart, of vijfkaart met drie van de vier hoogste) en 15–17: uitnodiging. Partner biedt de manche met twee kaarten en 10+ (9 met een eigen zeskaart).
+function brVolgSprong(h, all, N, S, calls, last){
+  const bids = all.filter(x=>x.b!=='pas'); if(!bids.length || bids[0].seat%2!==1) return null;
+  const open = bids[0].b, os = open[1];
+  if(!/^1[CDH]$/.test(open)) return null;
+  const good = (i, n) => h.len[i]>=6 || (h.len[i]>=5 && h.suits[i].filter(r=>r>=11).length>=3);
+  // volgbieder: Noord (seat 0) bood 1M direct na de opening, Zuid een nieuwe kleur, daarna pas
+  const nOv = N[0], sNew = S[0];
+  const shape = (ov, nw) => ov && nw && /^1[HS]$/.test(ov.b) && ov.b[1]!==os && ov.i===bids[0].i+1 && /^[12][CDHS]$/.test(nw.b) && nw.b[1]!==ov.b[1] && nw.b[1]!==os && nw.i===ov.i+2 && all[nw.i-1].b==='pas';
+  if(N.length===1 && S.length===1 && shape(nOv, sNew) && sNew.i===calls.length-2 && calls[calls.length-1]==='pas'){
+    const M = nOv.b[1], mi = SI[M], p = h.hcp;
+    if(p>=15 && p<=17 && good(mi) && bidRank('3'+M)>bidRank(last)) return {bid:'3'+M, why:'goede '+SNAME[M]+' en 15–17 punten: uitnodiging; partner biedt de manche met twee kaarten mee'};
+    if(p>=18 && h.len[mi]>=6) return {bid:'4'+M, why:'goede zeskaart en 18 of meer punten: manche'};
+    return null;
+  }
+  // partner van de volgbieder na die sprong
+  const sOv = S[0], nNew = N[0];
+  if(S.length===2 && N.length===1 && shape(sOv, nNew) && S[1].b==='3'+sOv.b[1] && S[1].i===nNew.i+2 && all[S[1].i-1].b==='pas' && S[1].i===calls.length-2 && calls[calls.length-1]==='pas'){
+    const M = sOv.b[1], mi = SI[M], p = h.hcp, own = h.len[SI[nNew.b[1]]];
+    if(h.len[mi]>=2 && (p>=10 || (p>=9 && own>=6))) return {bid:'4'+M, why:'partner nodigt uit met een goede '+SNAME[M]+'kleur: met '+h.len[mi]+' kaarten mee en '+p+' punten'+(p<10 ? ' plus een zeskaart' : '')+' de manche'};
+    return {bid:'pas', why: h.len[mi]<2 ? 'partner nodigt uit, maar je hebt minder dan twee '+SNAME[M] : 'partner nodigt uit, maar je hebt een minimum'};
+  }
+  return null;
+}
 // Latere ronden: Noord kiest het eindcontract op basis van zijn hand en wat Zuid liet zien
 function brPlace(h, calls, dealer, last){
   const m = brModel(calls, dealer), p = h.hcp, mid = Math.round((m.lo + Math.min(m.hi, m.lo+6))/2), tot = p + mid;
@@ -15782,6 +15807,7 @@ function brBid(h, calls, dealer){
       }
       return legal(brPlace(h, calls, dealer, last));
     }
+    { const vs = brVolgSprong(h, all, N, S, calls, last); if(vs) return legal(vs); }
     return legal(brPlace(h, calls, dealer, last));
   }
   // wij openden
