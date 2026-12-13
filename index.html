@@ -17658,6 +17658,14 @@ async function glBid(B){ try{
   if(down){ const loss = -sd, opp = bestOf(1); if(opp>loss) b.f.oc = 1; else b.f[sideVul(B.vul, 0) ? 'ok' : 'on'] = 1; }
   const cur = gl().find(x=>x.id===id); if(cur){ cur.b = b; glPut(cur); if(state.gonlybid) afUsage(cur); }
 }catch(e){} }
+// v614 (Bas): het oordeel over de bieding in woorden. "Te hoog" komt uit de open kaarten; is het contract aan tafel gehaald, dan heet het niet overboden
+function glBidMade(e){ const b = e && e.b, p = e && e.p; return !!(b && b.ct && b.ct[2]%2===0 && p && p.r==='l' && p.ns>=p.lv+6); }
+function glBidWhat(e, oc){ const b = e.b, f = b.f || {}, ok = b.sd>=b.pv;
+  if(!ok && f.sm) return 'slem gemist'; if(!ok && f.gm) return 'manche gemist';
+  if((f.so || f.go || f.oc || f.ok || f.on) && glBidMade(e)) return ok ? 'gehaald' : 'hoog, maar gehaald';
+  return f.so ? 'slem te hoog' : f.go ? 'manche te hoog' : f.oc ? oc : (f.ok || f.on) ? 'onnodig overboden' : b.sd>b.pv ? 'beter dan par' : ok ? 'op par' : 'onder par'; }
+// het par in woorden; een par dat een offer is, zeg je erbij
+const glParTxt = b => b.par ? 'par '+hsCt(b.par[0], b.par[1], b.par[3])+(b.par[2] ? (b.pv>0 ? ' (zij, offer)' : ' (zij)') : b.pv<0 ? ' (offer)' : '') : 'par: rondpas';
 // v528 (tip): slagen tegen DDS. null als de rekenhulp ergens faalt (op telefoons gebeurt dat soms); dan telde het eerder stil als 0
 function glCalc(H, log, tr, def, me, lv){ try{
   const ok = v => typeof v==='number' && v>=0 && v<=13, lead = log[0].card;
@@ -17918,9 +17926,9 @@ function hsDetail(kind){
     h = '<div class="vgsw"><button data-hs="hsT" aria-pressed="true">Heel spel</button><button data-hs="hsP" aria-pressed="false">Probleem van de dag</button></div>'+'<div class="hsstrip"><span><b class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+'</b> IMP '+(S.n>24 ? 'per 24' : 'totaal')+'</span><span><b>'+(S.pct==null ? '–' : S.pct+'%')+'</b> tegen par</span><span><b>'+S.n+'</b> gespeeld</span></div>' + hsWeekChart(); setTimeout(hsWSync, 300);
     rows = P.map(e=>hsRow(e, hsRole(e)+' · '+(e.b && e.b.pv!=null ? 'par '+scoreTxt(e.b.pv) : 'DDS '+scoreTxt(e.p.rd)), hsI(hsImp(e)), hsCls(hsImp(e)))); }
   if(kind==='hsB'){ const B = L.filter(e=>e.b && e.b.f);
-    const why = e => { const f = e.b.f; return f.gm ? 'manche gemist' : f.sm ? 'slem gemist' : f.go ? 'manche te hoog' : f.so ? 'slem te hoog' : f.ok || f.on ? 'onnodig overboden' : f.oc ? 'constructief overboden' : e.b.sd>=e.b.pv ? 'op par' : 'onder par'; };
+    const why = e => glBidWhat(e, 'constructief overboden');
     h = '<div class="hsstrip"><span><b>'+(S.b.n ? Math.round(100*S.b.par/S.b.n)+'%' : '–')+'</b> op par</span><span><b>'+(S.b.adv[1] ? Math.round(100*S.b.adv[0]/S.b.adv[1])+'%' : '–')+'</b> biedingen zoals je systeemkaart</span><button class="hscvlink" data-hs="hsF">Per biedfase ›</button><button class="hscvlink" data-hs="hsC">Per conventie ›</button></div>';
-    rows = B.map(e=>hsRow(e, why(e)+(e.b.par ? ' · par '+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' (zij)' : '') : ' · par: rondpas'), e.b.sd>=e.b.pv ? '✓' : hsI(glImpOf(e.b.sd-e.b.pv)), e.b.sd>=e.b.pv ? 'pos' : 'neg')); }
+    rows = B.map(e=>hsRow(e, why(e)+' · '+glParTxt(e.b), e.b.sd>=e.b.pv ? '✓' : hsI(glImpOf(e.b.sd-e.b.pv)), e.b.sd>=e.b.pv ? 'pos' : 'neg')); }
   if(kind==='hsA'){ const A = L.filter(e=>e.p && e.p.r==='l' && (hsSub==='sa' ? e.p.tr===4 : e.p.tr<4));
     h = '<div class="vgsw"><button data-hssub="tr" aria-pressed="'+(hsSub!=='sa')+'">Troef · '+S.a.tr.n+'</button><button data-hssub="sa" aria-pressed="'+(hsSub==='sa')+'">SA · '+S.a.sa.n+'</button><button data-hs="hsX" data-side="l" class="hsxl">Technieken ›</button></div>' + hsChart(A.slice().reverse().map(e=>e.p.ns-e.p.ddL));
     rows = A.map(e=>{ const d = e.p.ns-e.p.ddL; return hsRow(e, hsErrTxt(e), hsI(d), hsCls(d)); }); }
@@ -17991,10 +17999,11 @@ function hsGameBid(){ const e = gl().find(x=>x.id===hsG); if(!e || !e.b) return 
   h += '<div class="hslist">'+C.map((c, i)=>[c, i]).filter(([c, i])=>(b.dl+i)%4===2).map(([c, i])=>{ const d = b.dev.find(x=>x[0]===i);
     return '<div class="hsbid'+(d ? ' dev' : '')+'"><b>'+(c==='pas' ? 'pas' : c==='X' ? 'doublet' : c==='XX' ? 'redoublet' : bidHTML(c))+'</b><span>'+(d ? 'je systeemkaart: <b>'+(d[1]==='pas' ? 'pas' : bidHTML(d[1]))+'</b>'+(d[2] ? ' · '+d[2] : '') : 'zoals je systeemkaart')+'</span></div>'; }).join('')+'</div>';
   if(b.f){ const f = b.f, t = [];
-    t.push(b.par ? 'Par is <b>'+hsCt(b.par[0], b.par[1], b.par[3])+'</b> door '+(b.par[2] ? 'de tegenpartij' : 'jullie')+', '+scoreTxt(b.pv)+' voor jullie.' : 'Par is rondpas.');
+    t.push(b.par ? 'Par is <b>'+hsCt(b.par[0], b.par[1], b.par[3])+'</b> door '+(b.par[2] ? 'de tegenpartij' : 'jullie')+', '+scoreTxt(b.pv)+' voor jullie.'+((b.par[2] ? b.pv>0 : b.pv<0) ? ' Dat is een offer: down gaan kost minder dan wat '+(b.par[2] ? 'jullie' : 'de tegenpartij')+' anders haalt.' : '') : 'Par is rondpas.');
     if(b.ct) t.push((b.ct[2]%2 ? 'Het eindcontract ' : 'Jullie eindcontract ')+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+b.td+' slagen: '+scoreTxt(b.sd)+' voor jullie.');
     if(f.gm) t.push('Er zat een manche in die jullie niet boden.'); if(f.sm) t.push('Er zat een slem in die jullie niet boden.');
     if(f.go) t.push('De manche was te hoog.'); if(f.so) t.push('Het slem was te hoog.');
+    if((f.go || f.so || f.oc || f.ok || f.on) && glBidMade(e)) t.push('Aan tafel haalde je het contract wel: de tegenpartij verdedigde niet perfect.');
     if(f.oc) t.push('Te hoog, maar goed: de tegenpartij had zelf meer kunnen halen.'); if(f.ok || f.on) t.push('Te hoog zonder dat de tegenpartij iets maakte'+(f.ok ? ', en kwetsbaar' : '')+'.');
     h += '<p class="hsnote">'+t.join(' ')+'</p>'; }
   return h; }
@@ -19193,8 +19202,8 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   if(!V.bid) rows.push(gaRow('bied', bidPic, 'Bieding', 'geen: het contract werd voor je gekozen', gaB('', '–')));
   else if(!b || b.pv==null) rows.push(gaRow('bied', bidPic, 'Bieding', 'het par wordt berekend…', gaB('', '…')));
   else { const bi = glImpOf(b.sd - b.pv), f = b.f || {}, ok = b.sd>=b.pv;
-    const what = !ok && f.sm ? 'slem gemist' : !ok && f.gm ? 'manche gemist' : f.so ? 'slem te hoog' : f.go ? 'manche te hoog' : f.oc ? 'overboden, maar nuttig' : (f.ok || f.on) ? 'onnodig overboden' : b.sd>b.pv ? 'beter dan par' : ok ? 'op par' : 'onder par';      // v596: nooit "gemist" bij een groene score
-    rows.push(gaRow('bied', bidPic, 'Bieding', what+' · '+(b.par ? 'par '+hsCt(b.par[0], b.par[1], b.par[3])+(b.par[2] ? ' (zij)' : '') : 'par: rondpas'), ok ? vd('g', bi>0 ? '+'+bi : '✓') : vd('r', hsI(bi)))); }
+    const what = glBidWhat(e, 'overboden, maar nuttig');      // v596: nooit "gemist" bij een groene score
+    rows.push(gaRow('bied', bidPic, 'Bieding', what+' · '+glParTxt(b), ok ? vd('g', bi>0 ? '+'+bi : '✓') : vd('r', hsI(bi)))); }
   if(V.bid){ const cv = gaConv(e, V);
     if(!cv) rows.push(gaRow('conv', '', 'Conventies', 'worden nagekeken…', gaB('', '…')));
     else if(!cv.ks.length) rows.push(gaRow('conv', '<span class="gacv">nat.</span>', 'Conventies', 'geen: alles natuurlijk geboden', gaB('', '–')));
