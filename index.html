@@ -2963,7 +2963,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
         <li>Met drie of meer kaarten mee: een enkele verhoging met 9–12 punten, een sprongverhoging met 13–15.</li>
         <li>Zonder steun, met 9–12 punten en een stop in hun kleur: 1SA.</li>
         <li>Zonder steun, met een eigen vijfkaart en 10–12 punten, of een zeskaart en 8–12 punten: je eigen kleur. Dat is niet forcing; partner past of nodigt uit, en springt niet zomaar naar de manche.</li>
-        <li>Na die nieuwe kleur: met een goede hoge kleur (zeskaart, of vijfkaart met drie van de vier hoogste) en 15–17 punten springt de volgbieder in zijn kleur, bijvoorbeeld 1<span class="C">♣︎</span>–1<span class="H">♥︎</span>–pas–2<span class="D">♦︎</span>–pas–3<span class="H">♥︎</span>. Dat nodigt uit: met twee kaarten mee en 10 punten (9 met een eigen zeskaart) bied je de manche. Voor 4 in een hoge kleur heb je een slag minder nodig dan voor 5 in een lage kleur.</li>
+        <li>Na die nieuwe kleur: met een hoge kleur die bovenin vaste slagen heeft (een vijfkaart met A-H-V, of een zeskaart met twee van de drie hoogste) en 15–17 punten springt de volgbieder in zijn kleur, bijvoorbeeld 1<span class="C">♣︎</span>–1<span class="H">♥︎</span>–pas–2<span class="D">♦︎</span>–pas–3<span class="H">♥︎</span>. Dat nodigt uit: met twee kaarten mee en 10 punten (9 met een eigen zeskaart) bied je de manche. Met A-H-V heb je drie vaste slagen: zit de kleur bij de tegenpartij 3-3, dan is een tweekaart mee genoeg. En voor 4 in een hoge kleur heb je een slag minder nodig dan voor 5 in een lage kleur.</li>
         <li>Met minder: pas.</li>
       </ul>
       <h3>Negatief doublet</h3>
@@ -14289,18 +14289,18 @@ function brModel(calls, dealer){
   });
   return m;
 }
-// v615 (idee Bas): na partners niet-forcing nieuwe kleur op jouw volgbod in een hoge kleur toont een sprong in je eigen kleur een goede kleur (zeskaart, of vijfkaart met drie van de vier hoogste) en 15–17: uitnodiging. Partner biedt de manche met twee kaarten en 10+ (9 met een eigen zeskaart).
+// v615 (idee Bas): na partners niet-forcing nieuwe kleur op jouw volgbod in een hoge kleur toont een sprong in je eigen kleur een goede kleur (vijfkaart met A-H-V, of zeskaart met twee van de drie hoogste) en 15–17: uitnodiging. Partner biedt de manche met twee kaarten en 10+ (9 met een eigen zeskaart).
 function brVolgSprong(h, all, N, S, calls, last){
   const bids = all.filter(x=>x.b!=='pas'); if(!bids.length || bids[0].seat%2!==1) return null;
   const open = bids[0].b, os = open[1];
   if(!/^1[CDH]$/.test(open)) return null;
-  const good = (i, n) => h.len[i]>=6 || (h.len[i]>=5 && h.suits[i].filter(r=>r>=11).length>=3);
+  const top3 = i => h.suits[i].filter(r=>r>=12).length, good = i => (h.len[i]>=6 && top3(i)>=2) || (h.len[i]>=5 && top3(i)>=3);      // idee Bas: drie vaste slagen bovenin, dan is een tweekaart mee genoeg als de kleur 3-3 zit
   // volgbieder: Noord (seat 0) bood 1M direct na de opening, Zuid een nieuwe kleur, daarna pas
   const nOv = N[0], sNew = S[0];
   const shape = (ov, nw) => ov && nw && /^1[HS]$/.test(ov.b) && ov.b[1]!==os && ov.i===bids[0].i+1 && /^[12][CDHS]$/.test(nw.b) && nw.b[1]!==ov.b[1] && nw.b[1]!==os && nw.i===ov.i+2 && all[nw.i-1].b==='pas';
   if(N.length===1 && S.length===1 && shape(nOv, sNew) && sNew.i===calls.length-2 && calls[calls.length-1]==='pas'){
     const M = nOv.b[1], mi = SI[M], p = h.hcp;
-    if(p>=15 && p<=17 && good(mi) && bidRank('3'+M)>bidRank(last)) return {bid:'3'+M, why:'goede '+SNAME[M]+' en 15–17 punten: uitnodiging; partner biedt de manche met twee kaarten mee'};
+    if(p>=15 && p<=17 && good(mi) && bidRank('3'+M)>bidRank(last)) return {bid:'3'+M, why:(h.len[mi]===5 ? 'A-H-V in de '+SNAME[M]+' (drie vaste slagen)' : 'een zeskaart '+SNAME[M]+' met twee van de drie hoogste')+' en 15–17 punten: uitnodiging; met twee kaarten mee is de kleur bijna altijd goed genoeg'};
     if(p>=18 && h.len[mi]>=6) return {bid:'4'+M, why:'goede zeskaart en 18 of meer punten: manche'};
     return null;
   }
@@ -14332,7 +14332,7 @@ function brPlace(h, calls, dealer, last){
     target = major!==undefined ? '4'+SUITS[major] : (minor!==undefined && !BR.bal(h) && tot>=28) ? '5'+SUITS[minor] : '3N';
   }
   else if(tot>=25) target = major!==undefined ? '4'+SUITS[major] : (minor!==undefined && !BR.bal(h) && tot>=28) ? '5'+SUITS[minor] : '3N';
-  else if(tot>=23) target = major!==undefined ? '3'+SUITS[major] : '2N';
+  else if(tot>=23) target = major!==undefined ? '3'+SUITS[major] : (minor!==undefined && !BR.bal(h)) ? '3'+SUITS[minor] : '2N';      // v615: met een fit in een lage kleur en onevenwichtig 3m, niet 2SA
   else target = major!==undefined ? '2'+SUITS[major] : minor!==undefined ? '2'+SUITS[minor] : null;      // tip 9 dec: deelcontract in een lage kleur zo laag mogelijk (1♦–1SA–2♦: pas)
   // al op of boven het doel en in een redelijke denominatie: passen
   if(!target) return {bid:'pas', why:'samen te weinig voor meer'};
