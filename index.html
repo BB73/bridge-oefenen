@@ -69,6 +69,7 @@ button.score .swide{font-weight:400;color:var(--muted)}
 .resrow .nm{font-weight:700;min-width:0}
 .resrow .nm small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
 .resrow .pc{font-family:var(--display);font-weight:700;font-size:1.05rem;text-align:right}
+.resrow .pc{display:block;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none;padding:0;white-space:nowrap;color:inherit}      /* v619: niet de opmaak van een speelkaart (.pc) */
 .resrow .pc small{display:block;font-family:var(--body);font-weight:400;font-size:.78rem;color:var(--muted)}
 .resbar{grid-column:1/-1;height:.45rem;border-radius:999px;background:var(--bad-bg);overflow:hidden}
 .resbar i{display:block;height:100%;border-radius:999px;background:var(--good)}
@@ -1541,6 +1542,8 @@ main.table > #hand .void{font-size:calc(var(--H) / .74)!important;line-height:1}
 .altxt{margin:.25rem auto 0;max-width:30rem;font-size:.88rem;line-height:1.3;color:var(--ink, inherit);display:flex;flex-direction:column;gap:.15rem}
 .altxt .alc, .abal .alc{position:static!important;display:inline-flex!important;margin:0 .15rem 0 0!important;vertical-align:-.1em}
 .abal{font-size:.9rem;margin:.15rem 0 .25rem;line-height:1.3}
+.abold{font-size:.9rem;margin:.1rem 0 .2rem;position:relative} .abold>summary{cursor:pointer;color:var(--muted);font-size:.85rem}
+.aboldl{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.35rem .6rem;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 /* v330: het lampje voor een tip vooraf */
 #game{position:relative}
 .glamp{position:absolute;top:.35rem;right:.35rem;z-index:5;width:2.6rem;height:2.6rem;padding:0;border:0;border-radius:50%;overflow:hidden;background:#FFFFFF;box-shadow:0 0 0 1px var(--line),0 1px 4px rgba(0,0,0,.25);cursor:pointer}
@@ -11483,8 +11486,8 @@ function newTPQ(sk){
   // jouw bijkaarten: geen kaarten in de kleur die partner speelt
   const hold = [[],[],[],[]]; hold[ti] = meT.slice();
   const pool = []; side.forEach(s=>[14,13,12,11,10,9,8,7,6,5,4,3,2].forEach(r=>pool.push([s,r])));
-  shuf(pool).slice(0, 11).forEach(([s,r])=>hold[s].push(r));
-  if(side.some(s=>hold[s].length<3)) return newTPQ(sk);
+  shuf(pool).slice(0, 8).forEach(([s,r])=>hold[s].push(r));      // v619 (tip): na drie slagen schoppen heb je nog 10 kaarten: 2 troeven en 8 bijkaarten (was 11: 13 kaarten)
+  if(side.some(s=>hold[s].length<2)) return newTPQ(sk);
   const dis = side[rnd(2)], disR = [2,3,4,5,6,7,8,9,10].filter(r=>!hold[dis].includes(r))[0];
   const dum = [[],[],[],[]]; dum[ti] = duT.filter(r=>r!==playT);
   const lc = [8,7,6,5,4][rnd(5)], ct = '4'+T, ctH = bidHTML(ct);
@@ -12807,7 +12810,7 @@ function renderModes(){
       const rest = (ttl, cls, rs) => rs.length ? '<h3 class="resgrp'+(cls ? ' '+cls : '')+'">'+ttl+' ('+rs.length+')</h3>'+rs.map(row).join('') : '';
       pg += '<details class="tdet"><summary>Alle afspraken bekijken</summary>'+rest('Zwak · onder 60%', 'weak', weak)+rest('Twijfel · 60 tot 80%', '', mid)+rest('Sterk · 80% of meer', 'strong', strong.slice().reverse())+'</details>'
          + '<p class="resnote">Tik op een afspraak om alleen die te oefenen. Doe de toets daarna opnieuw om te zien of je vooruit bent gegaan.</p>'
-         + '<div class="navtools"><button class="navclear all" data-tstart="1">Toets opnieuw doen</button></div>';
+         + '<div class="navtools"><button class="navclear all" data-tall="1">Hele kaart door elkaar</button><button class="navclear all" data-tstart="1">Toets opnieuw doen</button></div>';      // v619 (tip): naast het plan ook je hele kaart door elkaar
     }
   }else if(T==='kaart' && !nav[1]){
     pg = '<p class="hint">Leg hier vast wat jullie spelen; bij Bieden en Spelen oefen je ermee.</p>'
@@ -13053,6 +13056,7 @@ function next(fresh){
   document.querySelector('main.table').classList.toggle('long', side && q.only!=null && Math.max(...q.dummy.len)>=4);      // lange kleur in de dummy: iets kleiner, anders past de rij niet
   $('dummy').hidden = !ns;
   $('qstrip').hidden = !ns;
+  if(!isMT(q)) $('qstrip').querySelectorAll('.mtc').forEach(e=>e.remove());      // v619 (tip): de slag van een vorige oefening (meetellen, aftellen) bleef op tafel liggen
   if(ns){
     const c = (q.contract6 ? '6SA' : q.contract4S ? '4S' : q.d.contract) || (q.check && q.check.ti!=null ? '4'+SUITS[q.check.ti] : q.conv==='ontwikkel' ? '3SA' : '');
     $('qstriptext').innerHTML = ''; state._nsC = c;
@@ -16106,14 +16110,17 @@ function bidRender(){
     for(let l=from; l<=Math.min(7, from+3); l++) for(const d of DEN){ const b = l+d; box += '<button class="bid d-'+d+'" data-abid="'+b+'"'+(last && bidRank(b)<=bidRank(last) ? ' disabled' : '')+'>'+bidHTML(b)+'</button>'; }
     if(!GRID7()) box = '<div class="box'+(bidLegal(B,'X') || bidLegal(B,'XX') ? ' withdbl' : '')+'">'+box+'<button class="bid pas" data-abid="pas">Pas</button>'+(bidLegal(B,'X') ? '<button class="bid dbl" data-abid="X">X</button>' : '')+(bidLegal(B,'XX') ? '<button class="bid rdbl" data-abid="XX">XX</button>' : '')+'</div>';
   }
-  const alh = B.done ? '' : [...AL].map(([i,w])=>'<p class="abwhy abal"><i class="alc vast">A</i> '+(((B.dealer+i)%4)===0 ? 'Partner' : NM[(B.dealer+i)%4])+' '+tblBidTxt(B.calls[i])+': '+(B.why[i] || w)+'.</p>').join('');
+  const alLine = ([i,w]) => '<p class="abwhy abal"><i class="alc vast">A</i> '+(((B.dealer+i)%4)===0 ? 'Partner' : NM[(B.dealer+i)%4])+' '+tblBidTxt(B.calls[i])+': '+(B.why[i] || w)+'.</p>';
+  // v619 (tip): ook de eerdere alerts (van vóór jouw laatste bod) zijn te zien, achter een uitklapper
+  const alOld = B.done ? [] : (()=>{ try{ return [...alertSet(B.calls, '')].filter(([i])=>!AL.has(i) && (B.dealer+i)%4!==2); }catch(e){ return []; } })();
+  const alh = B.done ? '' : [...AL].map(alLine).join('') + (alOld.length ? '<details class="abold"><summary>'+(AL.size ? 'Eerdere alerts' : 'Alerts in deze bieding')+' ('+alOld.length+')</summary><div class="aboldl">'+alOld.map(alLine).join('')+'</div></details>' : '');
   if(B.done){ const n = B.calls.length, i = lim-1, who = i>=0 ? seatNm((B.dealer+i)%4)+' ('+'NOZW'[(B.dealer+i)%4]+')' : '', c = i>=0 ? B.calls[i] : '';
     html += '<div class="bstep"><button class="bsb" data-bstep="-1" aria-label="Vorig bod"'+(lim<=1 ? ' disabled' : '')+'>‹</button><div class="bstx">'+(stepping
       ? '<b>Bod '+lim+' van '+n+'</b> · '+who+' '+(c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(abWhy(B, i) || AL.has(i) ? '<small class="altxt">'+(AL.has(i) ? '<i class="alc vast">A</i> ' : '')+(abWhy(B, i) || AL.get(i))+'</small>' : '<small>&nbsp;</small>')
       : '<b>Speel de bieding na</b><small>bod voor bod, met uitleg</small>')+'</div><button class="bsb" data-bstep="1" aria-label="Volgend bod"'+(!stepping ? ' disabled' : '')+'>›</button></div>'; }
   const keep = B.done && $('bidsum') ? $('bidsum').innerHTML : null;
   if(KLAS()) html = kbhHTML(B, AL, turn) + html;
-  $('gbid').innerHTML = html + alh + (alh ? '' : pw) + (B.done ? '<div id="bidsum"></div>' : box);
+  $('gbid').innerHTML = html + alh + (AL.size && !B.done ? '' : pw) + (B.done ? '<div id="bidsum"></div>' : box);
   if(keep!==null) $('bidsum').innerHTML = keep;
   klasFit();
   $('gstatus').innerHTML = (B.club ? B.club+' · ' : '')+'Gever '+NM[B.dealer]+' · '+VULTXT(B.vul)+'<br'+(B.done && B.ask ? '>'+B.ask : ' class="gturn"><span class="gturn">'+(B.done ? 'De bieding is klaar.' : turn===2 ? 'Jij bent aan de beurt.' : NM[turn]+' is aan de beurt…')+'</span>');      // v533: op de laptop toont het ? in het biedverloop wie aan de beurt is
@@ -20840,7 +20847,7 @@ $('convs').addEventListener('click', e=>{
   if(d.loff){ state.learn.on = false; save(); top(); return; }
   if(d.tstart){ testStart(); save(); renderModes(); shut(); next(true); return; }
   if(d.tresume){ testArm(); save(); renderModes(); shut(); next(true); return; }
-  if(d.tplan || d.tone){ testPractice(d.tone ? [d.tone] : testPlan().map(r=>r.k)); save(); renderModes(); shut(); next(true); return; }
+  if(d.tplan || d.tone || d.tall){ testPractice(d.tone ? [d.tone] : d.tall ? testKeys() : testPlan().map(r=>r.k)); save(); renderModes(); shut(); next(true); return; }
   if(d.oppgo){ nav = ['heel','opp']; top(); return; }
   if(d.oppg){ nav = ['heel','opp',d.oppg]; top(); return; }
   if(d.oppset){ state.oppSys = 'p:'+d.oppset; save(); nav = ['heel']; top(); try{ gDefRender(); }catch(err){} return; }
