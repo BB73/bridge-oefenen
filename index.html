@@ -17774,7 +17774,16 @@ function rlBody(e, b, RI){ const H = glHDec(e.H), S = [rlSide(H, 0), rlSide(H, 1
   h += '<div class="gaov gapar rlpar"><span class="gawho par">Par</span><div><b>'+(R.pass ? 'rondpas' : hsCt(R.lv, R.tr, R.dbl)+' door '+NM4[R.dc])+'</b><small>'+(R.pass ? 'geen kant verwacht winst' : 'maakt '+R.pct+'%')+dd+'</small></div><span class="gaovs">'+scoreTxt(R.pv)+'</span></div>';
   return h; }
 // rekenen met de bewaarde uitkomst
-function rlX(b, sd, tr){ const r = b.rl && b.rl.s[sd] && b.rl.s[sd].find(x=>x[0]===tr); if(!r) return null; const h = r[2].split('.').map(Number), n = h.reduce((a, c)=>a+c, 0); return n ? {tr, dc:r[1], h, n} : null; }
+function rlX(b, sd, tr){ const r = b.rl && b.rl.s[sd] && b.rl.s[sd].find(x=>x[0]===tr); if(!r) return null; const h = r[2].split('.').map(Number), n = h.reduce((a, c)=>a+c, 0);
+  // v618 (wens Bas): nooit meer slagen dan er met open kaarten in zitten; wat de simulatie hoger heeft, telt als het DDS-aantal
+  const cap = b.dd && b.dd.length===20 ? parseInt(b.dd[r[1]*5+tr], 16) : NaN;
+  if(cap>=0 && cap<13) for(let t=cap+1; t<14; t++){ h[cap] += h[t]; h[t] = 0; }
+  return n ? {tr, dc:r[1], h, n} : null; }
+const RL_C = new WeakMap();      // v618: het realistische par per spel maar één keer uitrekenen
+function rlParC(b){ if(!b || !b.rl) return null; if(!RL_C.has(b)) RL_C.set(b, rlPar(b)); return RL_C.get(b); }
+// v618: de bieding in Mijn voortgang: jullie contract (sd) tegen het par (pv), realistisch als dat er is
+function hsBR(e){ const b = e.b; if(!b) return null; const R = rlParC(b); if(R){ const ce = rlCtEv(b); if(ce!=null) return {sd:ce, pv:R.pv, R}; }
+  return b.pv!=null && b.sd!=null ? {sd:b.sd, pv:b.pv} : null; }
 const rlPct = (x, lv) => Math.round(100*x.h.reduce((a, c, t)=>a+(t>=lv+6 ? c : 0), 0)/x.n);
 const rlEV = (x, lv, dbl, vul) => x.h.reduce((a, c, t)=>a+c*bridgeScore(lv, x.tr, dbl, vul, t), 0)/x.n;
 function rlBest(b, sd){ let m = null; ((b.rl && b.rl.s[sd]) || []).forEach(r=>{ const x = rlX(b, sd, r[0]); if(!x) return;
@@ -17888,7 +17897,7 @@ const hsF1 = v => v==null || isNaN(v) ? '–' : (v>0.049 ? '+' : v<-0.049 ? '−
 const hsI = v => (v>0 ? '+' : v<0 ? '−' : '')+Math.abs(v);
 const hsCls = v => v>0.049 ? 'pos' : v<-0.049 ? 'neg' : '';
 const hsMean = a => a.length ? a.reduce((x,y)=>x+y, 0)/a.length : null;
-const hsRef = e => e.b && e.b.pv!=null ? e.b.pv : e.p.rd;
+const hsRef = e => { const R = e.b && rlParC(e.b); return R ? R.pv : e.b && e.b.pv!=null ? e.b.pv : e.p.rd; };      // v618: realistisch par als dat er is
 const hsImp = e => glImpOf(e.p.sc - hsRef(e));
 const hsCat = tr => tr===4 ? 'sa' : tr<=1 ? 'hoog' : 'laag';
 let hsPer = 'l24';
@@ -17904,7 +17913,7 @@ function hsStats(L){
   S.rol = {l:con(e=>e.p.r==='l'), t:con(e=>e.p.r==='t')}; S.cat = {hoog:con(e=>hsCat(e.p.tr)==='hoog'), laag:con(e=>hsCat(e.p.tr)==='laag'), sa:con(e=>hsCat(e.p.tr)==='sa')};
   S.nRol = {l:P.filter(e=>e.p.r==='l').length, t:P.filter(e=>e.p.r==='t').length};
   const B = L.filter(e=>e.b && e.b.f), c = k => B.filter(e=>e.b.f[k]).length;
-  S.b = {n:B.length, par:B.filter(e=>e.b.sd>=e.b.pv).length, gm:c('gm'), go:c('go'), sm:c('sm'), so:c('so'), ok:c('ok'), on:c('on'), oc:c('oc'),
+  S.b = {n:B.length, par:B.filter(e=>{ const r = hsBR(e); return r && r.sd>=r.pv; }).length, gm:c('gm'), go:c('go'), sm:c('sm'), so:c('so'), ok:c('ok'), on:c('on'), oc:c('oc'),
     adv:[B.reduce((a,e)=>a+e.b.ok, 0), B.reduce((a,e)=>a+e.b.n, 0)]};
   const A = P.filter(e=>e.p.r==='l'), half = f => { const X = A.filter(f), mk = X.filter(e=>e.p.ddL>=e.p.lv+6);
     return {n:X.length, d:hsMean(X.map(e=>e.p.ns-e.p.ddL)), mk:mk.length, made:mk.filter(e=>e.p.ns>=e.p.lv+6).length}; };
@@ -17982,8 +17991,8 @@ function hsConvOf(e){ const b = e.b; if(!b || !b.c) return null; if(b.cv && b.cv
       if(/^2[DHS]$/.test(c) && pre.every(x=>x==='pas') && !/multi|flannery|muiderberg/i.test(why)) why += ' zwakke twee';
       const k = (HSCV.find(([, re])=>re.test(why)) || [])[0], L = s%2===0 ? cv.w : cv.z; if(k && !L.includes(k)) L.push(k); });
     b.cv = cv; return cv; }catch(err){ return null; } }
-const hsGood = e => e.p && !e.p.nc ? e.p.sc>=hsRef(e) : e.b && e.b.pv!=null ? e.b.sd>=e.b.pv : null;
-const hsImpAny = e => e.p && !e.p.nc ? hsImp(e) : e.b && e.b.pv!=null ? glImpOf(e.b.sd-e.b.pv) : null;
+const hsGood = e => { if(e.p && !e.p.nc) return e.p.sc>=hsRef(e); const r = hsBR(e); return r ? r.sd>=r.pv : null; };
+const hsImpAny = e => { if(e.p && !e.p.nc) return hsImp(e); const r = hsBR(e); return r ? glImpOf(r.sd - r.pv) : null; };
 let hsCk = '';
 function hsConvRows(L, side){ const M = {};
   L.forEach(e=>{ const cv = hsConvOf(e), g = hsGood(e); if(!cv || g==null) return; cv[side].forEach(k=>{ const m = M[k] || (M[k] = {k, n:0, g:0, imp:0}); m.n++; if(g) m.g++; m.imp += hsImpAny(e)||0; }); });
@@ -18070,11 +18079,11 @@ function hsDetail(kind){
   const L = hsList().slice().reverse(), S = hsStats(hsList()); let h = '', rows = [];
   if(kind==='hsT'){ const P = L.filter(e=>e.p);
     h = '<div class="vgsw"><button data-hs="hsT" aria-pressed="true">Heel spel</button><button data-hs="hsP" aria-pressed="false">Probleem van de dag</button></div>'+'<div class="hsstrip"><span><b class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+'</b> IMP '+(S.n>24 ? 'per 24' : 'totaal')+'</span><span><b>'+(S.pct==null ? '–' : S.pct+'%')+'</b> tegen par</span><span><b>'+S.n+'</b> gespeeld</span></div>' + hsWeekChart(); setTimeout(hsWSync, 300);
-    rows = P.map(e=>hsRow(e, hsRole(e)+' · '+(e.b && e.b.pv!=null ? 'par '+scoreTxt(e.b.pv) : 'DDS '+scoreTxt(e.p.rd)), hsI(hsImp(e)), hsCls(hsImp(e)))); }
+    rows = P.map(e=>hsRow(e, hsRole(e)+' · '+(e.b && e.b.pv!=null ? 'par '+scoreTxt(hsRef(e)) : 'DDS '+scoreTxt(e.p.rd)), hsI(hsImp(e)), hsCls(hsImp(e)))); }
   if(kind==='hsB'){ const B = L.filter(e=>e.b && e.b.f);
     const why = e => glBidWhat(e, 'constructief overboden');
     h = '<div class="hsstrip"><span><b>'+(S.b.n ? Math.round(100*S.b.par/S.b.n)+'%' : '–')+'</b> op par</span><span><b>'+(S.b.adv[1] ? Math.round(100*S.b.adv[0]/S.b.adv[1])+'%' : '–')+'</b> biedingen zoals je systeemkaart</span><button class="hscvlink" data-hs="hsF">Per biedfase ›</button><button class="hscvlink" data-hs="hsC">Per conventie ›</button></div>';
-    rows = B.map(e=>hsRow(e, why(e)+' · '+glParTxt(e.b), e.b.sd>=e.b.pv ? '✓' : hsI(glImpOf(e.b.sd-e.b.pv)), e.b.sd>=e.b.pv ? 'pos' : 'neg')); }
+    rows = B.map(e=>{ const r = hsBR(e) || {sd:e.b.sd, pv:e.b.pv}, ok = r.sd>=r.pv; return hsRow(e, why(e)+' · '+(r.R ? rlParTxt(r.R) : glParTxt(e.b)), ok ? '✓' : hsI(glImpOf(r.sd - r.pv)), ok ? 'pos' : 'neg'); }); }
   if(kind==='hsA'){ const A = L.filter(e=>e.p && e.p.r==='l' && (hsSub==='sa' ? e.p.tr===4 : e.p.tr<4));
     h = '<div class="vgsw"><button data-hssub="tr" aria-pressed="'+(hsSub!=='sa')+'">Troef · '+S.a.tr.n+'</button><button data-hssub="sa" aria-pressed="'+(hsSub==='sa')+'">SA · '+S.a.sa.n+'</button><button data-hs="hsX" data-side="l" class="hsxl">Technieken ›</button></div>' + hsChart(A.slice().reverse().map(e=>e.p.ns-e.p.ddL));
     rows = A.map(e=>{ const d = e.p.ns-e.p.ddL; return hsRow(e, hsErrTxt(e), hsI(d), hsCls(d)); }); }
@@ -18206,7 +18215,7 @@ $('resbody').addEventListener('click', e=>{ const b = e.target.closest('[data-hs
 // ---------- v539 (tip): biedstatistieken per biedfase en vaakste afwijkingen; afspeeltechnieken als leider en in het tegenspel ----------
 let hsFs = 'f', hsFk = '', hsTs = 'l', hsTk = '', hsXfrom = '';
 const HSFASE = ['Opening','Antwoord','Herbieding','Verder bieden','Volgbod, doublet','Na hun storing','Slem'];
-const hsBidImp = e => e.b && e.b.pv!=null && e.b.sd!=null ? glImpOf(e.b.sd - e.b.pv) : null;
+const hsBidImp = e => { const r = hsBR(e); return r ? glImpOf(r.sd - r.pv) : null; };
 function hsBidCalls(e){ const b = e.b; if(!b || !b.c) return [];
   const C = b.c.split(' '), dl = b.dl, out = [], slam = c => /^(4N|5N|6|7)/.test(c||'');
   C.forEach((c, i)=>{ if((dl+i)%4!==2) return;
@@ -18223,7 +18232,7 @@ function hsBidCalls(e){ const b = e.b; if(!b || !b.c) return [];
   return out; }
 const hsCallTxt = c => c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c);
 function hsFaseAgg(L0){ const L = L0.filter(e=>e.b && e.b.c), M = {}, A = {}; let n = 0, ok = 0, np = 0, pp = 0;
-  L.forEach(e=>{ const im = hsBidImp(e), seen = {}; if(im!=null){ np++; if(e.b.sd>=e.b.pv) pp++; }
+  L.forEach(e=>{ const im = hsBidImp(e), seen = {}; if(im!=null){ np++; if(im>=0) pp++; }
     hsBidCalls(e).forEach(x=>{ n++; if(!x.dv) ok++; const m = M[x.ph] || (M[x.ph] = {n:0, ok:0, g:[], imp:0, ni:0}); m.n++; if(!x.dv) m.ok++;
       if(!seen[x.ph]){ seen[x.ph] = 1; m.g.push(e.id); if(im!=null){ m.imp += im; m.ni++; } }
       if(x.dv){ const k = x.c+'>'+x.dv[1], a = A[k] || (A[k] = {k, c:x.c, adv:x.dv[1], why:String(x.dv[2]||''), n:0, imp:0, ni:0, g:[]}); a.n++; if(!a.g.includes(e.id)){ a.g.push(e.id); if(im!=null){ a.imp += im; a.ni++; } } } }); });
@@ -19271,7 +19280,7 @@ function gImpShow(){ try{
   const el = $('gimp'); if(!el || !G || !G.start) return;
   const sig = glSig(G.start), e = gl().slice().reverse().find(x=>x.p && x.H && glSig(glHDec(x.H))===sig);
   if(!e) return;
-  const v = glImpOf(e.p.sc - hsRef(e)), ref = e.b && e.b.pv!=null ? 'tegen het par'+(e.b.par ? ' ('+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' zij' : '')+', '+(hsRef(e)>0 ? '+' : hsRef(e)<0 ? '−' : '')+Math.abs(hsRef(e))+')' : ' (rondpas, 0)') : 'tegen de computer in hetzelfde contract';      // v537 (tip): laat zien wat het par was
+  const RR = e.b && rlParC(e.b), v = glImpOf(e.p.sc - hsRef(e)), ref = RR ? 'tegen het par ('+(RR.pass ? 'rondpas' : hsCt(RR.lv, RR.tr, RR.dbl)+(RR.sd ? ' zij' : ''))+', '+(RR.pv>0 ? '+' : RR.pv<0 ? '−' : '')+Math.abs(RR.pv)+')' : e.b && e.b.pv!=null ? 'tegen het par'+(e.b.par ? ' ('+hsCt(e.b.par[0], e.b.par[1], e.b.par[3])+(e.b.par[2] ? ' zij' : '')+', '+(hsRef(e)>0 ? '+' : hsRef(e)<0 ? '−' : '')+Math.abs(hsRef(e))+')' : ' (rondpas, 0)') : 'tegen de computer in hetzelfde contract';      // v537 (tip): laat zien wat het par was
   el.innerHTML = ' · <b class="'+(v>0 ? 'pos' : v<0 ? 'neg' : '')+'">'+hsI(v)+' IMP</b> <small>'+ref+'</small>';
   gAnaDraw();
 }catch(err){} }
@@ -19316,12 +19325,13 @@ function gaSysTxt(sy){ if(!sy) return ''; const calls = String(sy.c||'').split('
     + (sy.par==null ? '' : parCmp(sy.sc, sy.par)+(sy.sc<sy.par ? '.' : '')); }
 // de uitlegteksten, alleen uit het bewaarde spel
 function gaTexts(V){ const e = V.e, p = V.p, b = V.b, def = V.def, d = V.ns - V.need, T = {}, mv = (n, w) => n+' '+w+(n===1 ? '' : 'en');
-  const ref = p ? hsRef(e) : null, par = b && b.par ? hsCt(b.par[0], b.par[1], b.par[3])+(b.par[2] ? ' door de tegenpartij' : ' door jullie') : null;
+  const ref = p ? hsRef(e) : null, RR = rlParC(b), par = RR ? (RR.pass ? null : hsCt(RR.lv, RR.tr, RR.dbl)+(RR.sd ? ' door de tegenpartij' : ' door jullie')) : b && b.par ? hsCt(b.par[0], b.par[1], b.par[3])+(b.par[2] ? ' door de tegenpartij' : ' door jullie') : null, pvR = RR ? RR.pv : b && b.pv;
   T.score = 'Score: <b>'+scoreTxt(V.sc)+'</b> voor jullie'+(V.dv===undefined ? '' : V.dv ? ' (leider kwetsbaar)' : ' (leider niet kwetsbaar)')+'.'
-    + (p ? ' Dat is <b>'+hsI(glImpOf(p.sc - ref))+' IMP</b> '+(b && b.pv!=null ? 'tegen het par ('+(par ? par+', '+scoreTxt(b.pv) : 'rondpas, 0')+').' : 'tegen de computer met open kaarten in hetzelfde contract ('+scoreTxt(ref)+').') : '');
-  if(p && V.bid && b && b.pv!=null){ const im = glImpOf(p.sc - ref), iB = glImpOf(b.sd - b.pv), f = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0';      // v596: zo tellen bieding en spel op
-    T.score += ' Bieding '+f(iB)+' (jullie contract met open kaarten tegen het par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging): samen <b>'+f(im)+' IMP</b>.'; }
-  T.par = (b && b.pv!=null ? (par ? 'Par is <b>'+par+'</b>: '+scoreTxt(b.pv)+' voor jullie.' : 'Par is rondpas.')+(b.ct && b.td!=null ? ' '+(b.ct[2]%2 ? 'Het eindcontract' : 'Jullie eindcontract')+' '+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+mv(b.td, 'slag')+': '+scoreTxt(b.sd)+(b.sd>b.pv ? ', '+(b.sd-b.pv)+' beter dan par' : '')+'.' : '') : '')
+    + (p ? ' Dat is <b>'+hsI(glImpOf(p.sc - ref))+' IMP</b> '+(b && b.pv!=null ? 'tegen het '+(RR ? 'realistische ' : '')+'par ('+(par ? par+', '+scoreTxt(pvR) : 'rondpas, 0')+').' : 'tegen de computer met open kaarten in hetzelfde contract ('+scoreTxt(ref)+').') : '');
+  if(p && V.bid && b && b.pv!=null){ const ce = RR ? rlCtEv(b) : null, im = glImpOf(p.sc - ref), iB = ce!=null ? glImpOf(ce - RR.pv) : glImpOf(b.sd - b.pv), f = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0';      // v596: zo tellen bieding en spel op
+    T.score += ' Bieding '+f(iB)+(ce!=null ? ' (wat jullie contract gemiddeld oplevert, tegen het realistische par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging, inclusief de ligging)' : ' (jullie contract met open kaarten tegen het par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging)')+': samen <b>'+f(im)+' IMP</b>.'; }
+  if(RR) T.score += ' Het realistische par rekent met wat je zelf weet: alleen jullie eigen kaarten, de rest '+RL_N+' keer opnieuw verdeeld, en nooit met meer slagen dan er met open kaarten in zitten.';
+  T.par = (b && b.pv!=null ? (par ? (RR ? 'Realistisch par is <b>' : 'Par is <b>')+par+'</b>: '+scoreTxt(pvR)+' voor jullie.' : 'Par is rondpas.')+(b.ct && b.td!=null ? ' '+(b.ct[2]%2 ? 'Het eindcontract' : 'Jullie eindcontract')+' '+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+mv(b.td, 'slag')+': '+scoreTxt(b.sd)+(b.sd>b.pv && !RR ? ', '+(b.sd-b.pv)+' beter dan par' : '')+'.' : '') : '')
     + (e && e.sy ? ' '+gaSysTxt(e.sy) : '');
   T.bied = V.bid && b ? 'Zo werd er geboden (jij was Zuid):'+gAucHTML({calls:b.c.split(' '), dealer:b.dl})+(b.n - b.ok ? 'Je kreeg '+(b.n - b.ok)+' tip'+(b.n - b.ok===1 ? '' : 's')+' bij je biedingen.' : 'Je bood steeds zoals je systeemkaart.')+gConvLine(e)
     : 'Het contract werd voor je gekozen.';
