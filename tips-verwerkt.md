@@ -54,6 +54,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8LpTBOWtvZiBCC6nFu · – · uitleg als aanklikbare blokjes: ontwerpvraag aan Bas
 -P8LqtrFhXbsF250kWz9 · – · 2 over 1 mancheforcing, "waarom 2♥ beter": schermafbeelding nodig
 -P8LsgHlSrghan0DSUMx · – · meer statistieken (ook afspelen): nieuwe functie, voorstel aan Bas
+-P8ioKMFYMJdxU_9TsbA · – · Probleem van de dag: "dezelfde evaluatie als na een heel spel" (nu nog de oude blokjes, bewust sinds v590): ontwerpvraag aan Bas
 -P8Ltph3dbezhkGb7QDr · – · "hoe kan ik hier −7 IMP krijgen": schermafbeelding nodig
 -P8LuG_oyEtf0pXkCPau · – · te vaak "pas was beter": deels opgelost in v534 (DONT/Landy), rest schermafbeelding nodig
 -P8LuZ8frC7XmSDfW2TW · – · robot-partner geeft geen voorkeur terug naar schoppen: spel/bieding nodig
@@ -114,3 +115,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8ZcgBP8WZP-vR9C62S · v604 · auto-tip biedtip 2♥ (app: pas, kwetsbaar ♥JT7542 met 6 punten): advies klopte; zelfcontrole meldt een biedtip pas als jouw bod minstens 2 IMP beter uitkomt dan het advies (hier 3SA −660 tegen −690, één overslag)
 -P8fFxo17IkuUZsKOdWj · v613 · auto-tip biedtip 3♣ (app: pas), +110 tegen par −100: boven par = de tegenstanders lieten iets liggen; zelfcontrole meldt een biedtip alleen nog als jouw contract het par haalt (0 IMP verschil), niet erboven
 -P8fK6mWyQeOVAxKqrSK · v613 · idem (biedtip 3♦, app: pas, +110 tegen par −420: hun manche niet geboden)
+-P8lN3ELLylJnjUKVhDS · v619 · bieden in een heel spel: eerdere alerts (van vóór je laatste bod) achter een uitklapper
+-P8o3cQ_ULtFVCz5S6BC · v619 · na de toets: knop "Hele kaart door elkaar" naast het plan; bij Spelen staat "Alles bij spelen selecteren"
+-P8o2nt0mjSDgVh69eLY · v620 · Actief of passief: de vraag zegt nu dat je alleen de ruiten ziet (die van de dummy en je eigen twee)
