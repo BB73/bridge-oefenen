@@ -14131,10 +14131,10 @@ function brRespond(h, open){
   if(p<6) return {bid:'pas', why:'minder dan 6 punten'};
   if(os==='H' || os==='S'){
     if(L[oi]>=3){
-      const rs = raiseSpec(os);
-      if(p<=9) return {bid:'2'+os, why:'steun en 6–9 punten'};
-      if(p>=rs.lo && p<=rs.hi) return {bid:rs.bid, why:'steun en '+rs.lo+'–'+rs.hi+' punten'};
-      if(onCardK('jac2n') && p>=13) return {bid:'2N', why:'Jacoby 2SA: steun en mancheforcing'};
+      const rs = raiseSpec(os), sp = p + (L[oi]>=5 || BR.t1() ? distPts(h) : 0);      // v624 (tip Bas): steunpunten, zoals bij Steunen (oefeningen met drie of vier troeven zonder 2 over 1 houden hun eigen telling)
+      if(sp<=9) return {bid:'2'+os, why:'steun en 6–9 steunpunten'};
+      if(sp>=rs.lo && (sp<=rs.hi || rs.bid==='2N')) return {bid:rs.bid, why: rs.bid==='2N' ? 'steun en '+sp+' steunpunten: op jullie kaart is 2SA de mancheforcing steun en de sprong naar de manche zwak' : 'steun en '+rs.lo+'–'+rs.hi+' steunpunten'};
+      if(onCardK('jac2n') && sp>=13) return {bid:'2N', why:'Jacoby 2SA: steun en mancheforcing'};
       return {bid:'4'+os, why:'steun en genoeg voor de manche'};
     }
     if(os==='H' && L[0]>=4) return {bid:'1S', why:'vier of meer schoppen'};
@@ -14185,6 +14185,7 @@ function brRebid(h, open, resp){
   if(open[0]==='2' || open[0]==='3') return {bid:'pas', why:'preëmptief geopend: partner beslist'};
   // 1-niveau-openingen
   if(rs===os && resp[0]==='2') return p>=18 ? {bid:'4'+(os==='H'||os==='S' ? os : 'N'), why:'18 of meer: manche'} : p>=15 ? {bid:'3'+os, why:'15–17: uitnodiging'} : {bid:'pas', why:'minimum'};
+  if(resp==='2N' && raiseSpec(os).bid==='2N' && (os==='H'||os==='S')) return {bid:'4'+os, why:'partners 2SA is op jullie kaart de mancheforcing steun (13–15): manche'};      // v624: niet afslaan, het is mancheforcing
   if(resp===raiseSpec(os).bid && (os==='H'||os==='S')) return p>=14 ? {bid:'4'+os, why:'genoeg voor de manche na de limietsteun'} : resp==='3'+os ? {bid:'pas', why:'minimum: uitnodiging afslaan'} : {bid:'3'+os, why:'minimum: afslaan'};
   if(onCardK('bergen') && (os==='H' || os==='S')){
     if(resp==='3'+os) return p>=18 ? {bid:'4'+os, why:'na de storende Bergen-steun: sterk genoeg voor de manche'} : {bid:'pas', why:'na de storende Bergen-steun: partner heeft weinig'};
@@ -14354,10 +14355,11 @@ function brVolgHerbod(h, all, N, S, their, lastC, last, calls){
 }
 // Latere ronden: Noord kiest het eindcontract op basis van zijn hand en wat Zuid liet zien
 function brPlace(h, calls, dealer, last){
-  const m = brModel(calls, dealer), p = h.hcp, mid = Math.round((m.lo + Math.min(m.hi, m.lo+6))/2), tot = p + mid;
+  const m = brModel(calls, dealer), mid = Math.round((m.lo + Math.min(m.hi, m.lo+6))/2);
   const fit = [0,1,2,3].map(i=>h.len[i]+Math.max(m.len[i], h.len[i]>=6 ? 2 : 0));   // eigen zeskaart: reken op twee kaarten bij partner
   const ourLast = [...calls].reverse().find(b=>b!=='pas');
   const major = [0,1].filter(i=>fit[i]>=8).sort((a,b)=>fit[b]-fit[a])[0];
+  const p = h.hcp + (major!==undefined && m.len[major]>=3 && h.len[major]>=3 ? distPts(h) : 0), tot = p + mid;      // v624 (tip Bas): met steun voor partners hoge kleur tellen steunpunten mee
   const minor = [2,3].filter(i=>fit[i]>=8).sort((a,b)=>fit[b]-fit[a])[0];
   let target;
   if(tot>=33 && (major!==undefined || BR.bal(h))){
