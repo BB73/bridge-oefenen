@@ -2890,6 +2890,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
         <li>Met 17–20 punten en een eigen vijfkaart doubleer je eerst en bied je daarna je kleur.</li>
         <li>Pas met te weinig punten, of met vier of meer kaarten in hun kleur.</li>
         <li>Hebben beide tegenstanders een kleur geboden (1<span class="D">♦︎</span> – pas – 1<span class="H">♥︎</span>), dan vraagt je doublet om de twee ongeboden kleuren. Je hebt dan vier of meer kaarten in allebei en 12–16 punten.</li>
+        <li>Heb je al gepast, dan belooft dit doublet 9–11 punten. Met een 5-4 in die kleuren mag het vanaf 7, maar kwetsbaar pas met een 5-5.</li>
       </ul>
       <h3>Informatiedoublet: antwoorden na een opening op 1-niveau</h3>
       <ul>
@@ -14819,7 +14820,10 @@ function brConv2(h, all, bids, calls, dealer){
   if(on('doublet')){
     if((m = /^1:1([CDHS]) 2:pas 3:1([CDHS])$/.exec(key)) && m[1]!==m[2]){
       const oi = SI[m[1]], ri = SI[m[2]], un = [0,1,2,3].filter(i=>i!==oi && i!==ri);
-      if(Math.max(...L)<=5){
+      // v623 (vraag Bas): als gepaste hand 9–11, met vorm lichter (standaardafspraak, staat niet als keuze op de kaart)
+      if(all.slice(0, bids[0].i).some(x=>x.seat===0)){
+        if(un.every(i=>L[i]>=4) && L[ri]<=2 && p>=dblGepastMin(L, un) && p<=11) return {bid:'X', why:'doublet als gepaste hand: de twee ongeboden kleuren, 9–11 punten'};
+      } else if(Math.max(...L)<=5){
         if(p>=12 && p<=16 && un.every(i=>L[i]>=4) && L[ri]<=2) return {bid:'X', why:'doublet: vraagt om de twee ongeboden kleuren'};
         const f = un.filter(i=>i<=1 && L[i]===5);
         if(p>=9 && p<=15 && f.length===1 && un.some(i=>L[i]<=3) && bidRank('1'+SUITS[f[0]])>bidRank('1'+m[2])) return {bid:'1'+SUITS[f[0]], why:'volgbod: maar één goede ongeboden kleur'};
@@ -15668,6 +15672,9 @@ function brUnk(h, calls, dealer){
 }
 function brUnkTxt(k){ const n = (CONVS[k] || k).replace(/︎/g, ''); return k==='antw2' ? 'het antwoord op 2SA na een zwakke twee' : n; }
 // v532: waarom het gekozen bod niet past, als de systeemkaart pas adviseert. Zo krijgt de tip een reden met getallen in plaats van "geen bod".
+// v623: ondergrens voor het doublet van een gepaste hand na 1x – pas – 1y (un = de twee ongeboden kleuren)
+function dblGepastMin(L, un){ const kw = !!(BRV && BRV.we===true), a = L[un[0]], b = L[un[1]], lo = Math.min(a, b), hi = Math.max(a, b);
+  return (lo>=4 && hi>=5 && (!kw || lo>=5)) ? 7 : 9; }
 function brWhyNotV(vul, h, calls, dealer, call){ const o = BRV; BRV = vul; try{ return brWhyNot(h, calls, dealer, call); }catch(e){ return ''; } finally{ BRV = o; } }
 function brWhyNot(h, calls, dealer, call){
   if(!call || call==='pas' || call==='XX') return '';
@@ -15696,15 +15703,16 @@ function brWhyNot(h, calls, dealer, call){
     if(onCardK('dont') && !onCardK('cappelletti')) return 'Bij DONT gaat het om verdeling, niet om punten: een doublet vraagt één zeskaart, '+bidHTML('2C')+', '+bidHTML('2D')+' en '+bidHTML('2H')+' een vijf-vier in die kleur en een hogere, '+bidHTML('2S')+' een zeskaart schoppen (9–14 punten). Jouw hand is '+L+' met '+pt+'.';
     if(onCardK('landy') || onCardK('mlandy')) return 'Tegen hun 1SA bied je met '+(onCardK('mlandy') && !onCardK('landy') ? 'Multi-Landy' : 'Landy')+' alleen met beide hoge kleuren (samen negen kaarten) of een lange kleur, 8–15 punten. Jouw hand is '+L+' met '+pt+'.';
   }
-  // v623 (tip Bas): na 1x – pas – 1y vraagt het doublet de twee ongeboden kleuren (12+), niet het gewone informatiedoublet
+  // v623 (tip Bas): na 1x – pas – 1y vraagt het doublet de twee ongeboden kleuren (12+), niet het gewone informatiedoublet; als gepaste hand 9–11, met vorm lichter
   if(call==='X' && their.length===2 && their[0].seat!==their[1].seat && /^1[CDHS]$/.test(their[0].b) && /^1[CDHS]$/.test(their[1].b) && their[0].b!==their[1].b && onCardK('doublet')){
     const un = [0,1,2,3].filter(i=>!tsi.includes(i)), uN = un.map(i=>SNAME[SUITS[i]]).join(' en '), ri = tsi[1];
-    const no = [];
+    const gepast = all.slice(0, all.findIndex(x=>x.b!=='pas')).some(x=>x.seat===0), min = dblGepastMin(h.len, un), no = [];
     un.filter(i=>h.len[i]<4).forEach(i=>no.push(lenT(i, 'vierkaart')));
-    if(p<12) no.push('je hebt '+pt);
+    if(gepast){ if(p>11) no.push('je hebt '+pt+', meer dan een gepaste hand kan hebben'); else if(p<min) no.push('je hebt '+pt+(min===9 && kw && un.every(i=>h.len[i]>=4) && un.some(i=>h.len[i]>=5) ? '; kwetsbaar rek je dat niet op met een 5-4' : '')); }
+    else if(p<12) no.push('je hebt '+pt);
     if(h.len[ri]>2) no.push('je hebt '+NTAL[h.len[ri]]+' kaarten in hun tweede kleur');
     if(!no.length) return '';
-    return zin('Na '+bidHTML(their[0].b)+' – pas – '+bidHTML(their[1].b)+' vraagt een doublet de twee ongeboden kleuren ('+uN+'), vier of meer in allebei, met 12+ punten', no);
+    return zin('Na '+bidHTML(their[0].b)+' – pas – '+bidHTML(their[1].b)+' vraagt een doublet de twee ongeboden kleuren ('+uN+'), vier of meer in allebei, met '+(gepast ? '9–11 punten omdat je al gepast hebt ('+(kw ? 'kwetsbaar met een 5-5 vanaf 7' : 'met een 5-4 vanaf 7')+')' : '12+ punten'), no);
   }
   if(call==='X'){
     const short = tsi.every(i=>h.len[i]<=2), steun = [0,1,2,3].filter(i=>!tsi.includes(i)).every(i=>h.len[i]>=3);
