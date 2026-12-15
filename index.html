@@ -1542,6 +1542,10 @@ main.table > #hand .void{font-size:calc(var(--H) / .74)!important;line-height:1}
 .altxt{margin:.25rem auto 0;max-width:30rem;font-size:.88rem;line-height:1.3;color:var(--ink, inherit);display:flex;flex-direction:column;gap:.15rem}
 .altxt .alc, .abal .alc{position:static!important;display:inline-flex!important;margin:0 .15rem 0 0!important;vertical-align:-.1em}
 .abal{font-size:.9rem;margin:.15rem 0 .25rem;line-height:1.3}
+#game.abev #gstatus, #game.abev #gbid > .smsq.sqb, #game.abev #gbid > .bstep, #game.abev #gbid > .abwhy, #game.abev #bidsum .abres{display:none!important}
+#game.abev .kbt{position:relative} html.klas body #game.abev #gbid .kbh > .kbx{display:none!important} #abeval.kl{padding:.4rem .7rem .5rem;border-top:1px solid var(--line)} #abeval:not(.kl) .abevbar{margin-right:3.4rem!important} #abeval.kl .abevbar{margin-right:0!important} #abdds{position:absolute;inset:0;z-index:3;background:var(--surface);border-radius:inherit;padding:.6rem .8rem;overflow:hidden} #abdds .gadet{padding:0;border:0;background:none;box-shadow:none}
+#abeval .abevbar{margin:.1rem 3.2rem .35rem 0;cursor:default} #abeval .abevp{margin:.1rem 0 .3rem} #abeval .gacvr[data-gav="conv"]{pointer-events:none} #abeval .gadet{padding:0;border:0;background:none;box-shadow:none}
+.abevdd{margin:.3rem 0 .2rem;font-size:.85rem;color:var(--muted)} .abevdd .navclear{font-size:inherit;padding:0}
 .abold{font-size:.9rem;margin:.1rem 0 .2rem;position:relative} .abold>summary{cursor:pointer;color:var(--muted);font-size:.85rem}
 .aboldl{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.35rem .6rem;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 /* v330: het lampje voor een tip vooraf */
@@ -17898,6 +17902,43 @@ function glGame(g, rows){ try{
 { const pg0 = progGame; progGame = function(g){ const fresh = g && !g.pgDone; const r = pg0.apply(this, arguments);
   if(fresh && g.pgDone && ddsOK()) try{ glGame(g, gReview(g)); }catch(e){} return r; }; }
 { const bs1 = bidSummary; bidSummary = function(){ const B = BIDS, r = bs1.apply(this, arguments); try{ glBid(B); }catch(e){} return r; }; }
+// v621 (tip, mock-up goedgekeurd 15 dec): na "alleen bieden" dezelfde evaluatie als na een heel spel, op één scherm:
+// scorebalk, biedschema met ✓/✗ bij jouw biedingen, Jij en Conventies, het par met een link naar de DDS-tabel. De groene tafel en de statusregels wijken.
+let AB_DD = false, AB_T = 0;
+const abEvalOn = B => !!(B && B.done && state.gonlybid && !B.clubNr && !B.daily);
+function abEvalDraw(B){ try{
+  const g = $('game'), gb = $('gbid'); if(!g || !gb) return;
+  if(!abEvalOn(B) || BIDS!==B){ g.classList.remove('abev'); return; }
+  const e = B.glId ? gl().find(x=>x.id===B.glId) : null, b = e && e.b;
+  if(!b || b.pv==null || !b.dd){ clearTimeout(AB_T); AB_T = setTimeout(()=>abEvalDraw(B), 700); return; }      // het par wordt nog berekend
+  const V = {e, b, p:null, bid:true, def:false, me:2, tips:[], sc:b.sd}, X = {score:'', par:''}, head = t => '<h4>'+t+'</h4>';
+  const keep = GA_STAB; GA_STAB = AB_DD ? 'd' : 'b'; let html = ''; try{ html = gaScore({e, p:null, b, V}, X, head); }catch(err){} GA_STAB = keep;
+  const RI = (()=>{ try{ return rlImps(e, null); }catch(err){ return null; } })(), busy = !!(RI && RI.busy);
+  const imp = RI && RI.R && RI.bied!=null ? RI.bied : glImpOf(b.sd - b.pv), ct = b.ct;
+  const v = (sd, t) => { const c = b.dd[sd*5+t]; return c==null || c==='-' ? null : parseInt(c, 16); };
+  let parS = -1; if(b.par){ const [, t, sd] = b.par, a = v(sd, t), c = v(sd+2, t); parS = (c!=null && (a==null || c>a)) ? sd+2 : sd; }
+  const bar = '<div class="gasc abevbar"><div><small>Jullie</small><b>'+scoreTxt(b.sd)+'</b></div><div><small>'+(ct ? hsCt(ct[0], ct[1], ct[3])+' '+'NOZW'[ct[2]] : 'rondgepast')+'</small><b>'+(ct && v(ct[2], ct[1])!=null ? v(ct[2], ct[1])+' slagen' : '–')+'</b></div>'
+    + '<div class="gaimp '+(imp>0 ? 'pos' : imp<0 ? 'neg' : '')+'"><small>'+(busy ? 'tegen par' : 'bieding, tegen par')+'</small><b>'+hsI(busy ? glImpOf(b.sd - b.pv) : imp)+' <i>IMP</i></b></div></div>';      // het realistische par duurt soms een minuut: tot dan het par met open kaarten
+  const ddl = AB_DD ? '<p class="abevdd"><button class="navclear all" data-abdd="1">‹ Terug naar het biedschema</button></p>' : '<p class="abevdd"><b>Met open kaarten</b> · par '+(b.par ? hsCt(b.par[0], b.par[1], b.par[3])+' '+'NOZW'[parS] : 'rondpas')+' ('+scoreTxt(b.pv)+') · <button class="navclear all" data-abdd="1">'+(AB_DD ? '‹ Biedschema' : 'DDS-tabel ›')+'</button></p>';
+  let el = $('abeval'); if(!el){ el = document.createElement('div'); el.id = 'abeval'; }
+  const klas = KLAS(), kbh = klas ? gb.querySelector('.kbh') : null;      // laptop: de evaluatie onder het biedverloop links, op de plaats van de uitleg; rechts blijven de tips
+  if(klas && !kbh) return;
+  if(klas){ const kbt = kbh.querySelector('.kbt'); if(el.previousElementSibling!==kbt) kbt.insertAdjacentElement('afterend', el); }
+  else if(el.parentNode!==gb || gb.firstChild!==el) gb.insertBefore(el, gb.firstChild);
+  el.classList.toggle('kl', klas);
+  el.innerHTML = bar+'<div class="gana abevp">'+html+'</div>'+ddl;
+  el.querySelectorAll('.gash,.gasum,.gadet > h4'+(klas && !AB_DD ? ',.gatb' : '')).forEach(x=>x.remove());
+  const old = $('abdds'); if(old) old.remove();
+  if(klas && AB_DD){ const kb = kbh.querySelector('.kbt'), pn = el.querySelector('.abevp');      // laptop: de DDS-tabel op de plaats van het biedverloop
+    if(kb && pn){ const d = document.createElement('div'); d.id = 'abdds'; d.className = 'gana'; d.innerHTML = pn.innerHTML; kb.appendChild(d); pn.innerHTML = ''; } }
+  g.classList.add('abev');
+  if(busy){ clearTimeout(AB_T); AB_T = setTimeout(()=>abEvalDraw(B), 1500); }      // het realistische par rekent nog: straks opnieuw
+}catch(err){} }
+{ const bs2 = bidSummary; bidSummary = function(){ const B = BIDS, r = bs2.apply(this, arguments); AB_DD = false; try{ abEvalDraw(B); }catch(e){} return r; }; }
+{ const br2 = bidRender; bidRender = function(){ const r = br2.apply(this, arguments); try{ if(BIDS && BIDS.done && $('game').classList.contains('abev')) abEvalDraw(BIDS); else $('game').classList.remove('abev'); }catch(e){} return r; }; }
+document.addEventListener('click', ev=>{ const x = ev.target.closest && ev.target.closest('#abeval [data-abdd],#abeval [data-gav="tips"]'); if(!x) return;
+  if(x.dataset.abdd){ AB_DD = !AB_DD; abEvalDraw(BIDS); return; }
+  const d = document.querySelector('#bidsum .abtipd'); if(d) d.open = true; else { const t = document.querySelector('#bidsum .abtip'); if(t) t.scrollIntoView({block:'nearest'}); } });
 
 // ---- cijfers ----
 const hsF1 = v => v==null || isNaN(v) ? '–' : (v>0.049 ? '+' : v<-0.049 ? '−' : '')+Math.abs(v).toFixed(1).replace('.', ',');
