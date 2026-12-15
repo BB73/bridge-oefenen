@@ -1696,12 +1696,12 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .pdhead{display:flex;justify-content:space-between;align-items:baseline;margin:.15rem 0 .4rem} .pdhead h3{margin:0;font-size:1.05rem} .pdhead small{color:var(--muted)}
 .pdtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:.4rem}
 .pdtile{border:1.5px solid var(--line);border-radius:12px;padding:8px 8px 7px;background:var(--surface,#fff);text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start}
-.pdtile em{font-style:normal;font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;line-height:1.2}
-.pdtile b{font-size:1.35rem;line-height:1.25;margin:.15rem 0 .05rem} .pdtile span{font-size:.78rem;color:var(--muted);line-height:1.25} .pdtile i{font-style:normal;font-weight:700}
+.pdtile em{font-style:normal;font-size:.76rem;font-weight:700;color:var(--muted);line-height:1.2;min-height:2.4em}
+.pdtile b{font-size:1.35rem;line-height:1.25;margin:.1rem 0 .1rem} .pdtile b.mut{font-size:1.05rem;line-height:1.2;margin:.25rem 0 .3rem} .pdtile span{font-size:.78rem;color:var(--muted);line-height:1.25} .pdtile span+span{margin-top:.15rem} .pdtile i{font-style:normal;font-weight:700} .pdtile .pdplay{margin-top:auto;align-self:flex-start;font-size:.8rem;font-weight:700;color:#fff;background:var(--felt);border-radius:8px;padding:3px 9px}
 .pdwrap .up,.pdwrap .pos{color:#1E6A4E;font-weight:700} .pdwrap .dn,.pdwrap .neg{color:#B3261E;font-weight:700} .pdwrap .mut{color:var(--muted)}
 .pdh4{margin:.35rem 0 .15rem;font-size:.95rem} .pdh4 small{font-weight:400;color:var(--muted)} .pdh4.top{margin-top:.2rem}
 .pdtab{width:100%;border-collapse:collapse;font-size:.88rem}
-.pdtab th{font-size:.7rem;color:var(--muted);text-align:right;font-weight:700;padding:2px 4px;text-transform:uppercase}
+.pdtab th{font-size:.74rem;color:var(--muted);text-align:right;font-weight:700;padding:2px 4px;vertical-align:bottom;line-height:1.15} .pdtab th small{display:block;font-weight:400;font-size:.68rem} .pdtab .c{text-align:center}
 .pdtab th:first-child,.pdtab td:first-child{text-align:left}
 .pdtab td{padding:6px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
 .pdtab tr[data-pdd]{cursor:pointer} .pdtab td.ch{color:var(--muted);width:.8em;padding-left:0}
@@ -1714,6 +1714,7 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .pdline.pdpvd{grid-template-columns:1fr auto;cursor:default} .pdline.pdpvd > small{grid-column:1 / -1;text-align:left;margin-top:-4px}
 .pdlist > :first-child{border-top:0}
 @media (max-height:700px){ .pdtile{padding:6px 7px} .pdtile b{font-size:1.15rem} .pdtab td{padding:5px 4px} }
+@media (max-width:380px){ .pdtab{font-size:.84rem} .pdtab th,.pdtab td{padding-left:2px;padding-right:2px} .pdtab th{font-size:.7rem} }
 /* v506: Mijn voortgang › Hele spellen */
 .resmode{display:flex;border:1.5px solid var(--felt);border-radius:10px;overflow:hidden;margin:6px 0 6px}
 .resmode[hidden]{display:none}
@@ -18538,22 +18539,22 @@ const pdPvdTxt = I => I.pvd==null ? 'nog niet gedaan' : (I.pvd ? 'goed' : 'niet 
 function pdTiles(){ const I = pdInfo(0), q = I.q;
   let pv = 0; for(let i=1;i<=60 && !pv;i++) if(cjDay(i).n>=5) pv = i;
   const pp = pv ? cjDay(pv) : null, dp = q.n && pp ? Math.round(100*q.ok/q.n)-Math.round(100*pp.ok/pp.n) : 0;
-  const t1 = '<button class="pdtile" data-pdd="0"><em>Oefenvragen</em>'+(q.n ? '<b>'+q.ok+'/'+q.n+'</b><span>'+dbPc(q.ok/q.n)+' goed'+(dp ? ' <i class="'+(dp>0 ? 'up">▲ ' : 'dn">▼ ')+Math.abs(dp)+'</i>' : '')+'</span>' : '<b class="mut">–</b><span>nog niet geoefend</span>')+'</button>';
-  const t2 = '<button class="pdtile" data-pdd="0"><em>Hele spellen</em>'+(I.imp!=null ? '<b class="'+hsCls(I.imp)+'">'+hsI(I.imp)+'</b><span>IMP in '+I.nImp+' '+(I.nImp===1 ? 'spel' : 'spellen')+'</span>' : '<b class="mut">–</b><span>'+(I.G.length ? I.G.length+' gespeeld' : 'nog niet gespeeld')+'</span>')+'</button>';
-  const t3 = I.pvd==null ? '<button class="pdtile" data-pdstart="1"><em>Probleem v.d. dag</em><b class="mut">?</b><span>nog niet gedaan · speel hem nu ›</span></button>'
-    : '<button class="pdtile" data-pdd="0"><em>Probleem v.d. dag</em><b class="'+(I.pvd ? 'pos">✓' : 'neg">✗')+'</b><span>'+(I.pvd ? 'goed' : 'niet goed')+(I.oth && I.oth.n ? ' · '+Math.round(100*I.oth.g/I.oth.n)+'% van de bezoekers goed' : '')+'</span></button>';
+  const t1 = '<button class="pdtile" data-pdd="0"><em>Oefenvragen</em>'+(q.n ? '<b>'+dbPc(q.ok/q.n)+'</b><span>'+q.ok+' van '+q.n+' goed</span>'+(dp ? '<span><i class="'+(dp>0 ? 'up">▲ '+dp+'% beter' : 'dn">▼ '+(-dp)+'% minder')+'</i> dan '+pdLab(pv)+'</span>' : '') : '<b class="mut">nog niet</b><span>vandaag nog niet geoefend</span>')+'</button>';
+  const t2 = '<button class="pdtile" data-pdd="0"><em>Hele spellen</em>'+(I.imp!=null ? '<b class="'+hsCls(I.imp)+'">'+hsI(I.imp)+' IMP</b><span>in '+I.nImp+' '+(I.nImp===1 ? 'spel' : 'spellen')+'</span><span>tegen het par</span>' : '<b class="mut">nog niet</b><span>'+(I.G.length ? I.G.length+' gespeeld, zonder score' : 'vandaag nog niet gespeeld')+'</span>')+'</button>';
+  const t3 = I.pvd==null ? '<button class="pdtile" data-pdstart="1"><em>Probleem van de dag</em><b class="mut">nog niet gedaan</b><span class="pdplay">Speel ›</span></button>'
+    : '<button class="pdtile" data-pdd="0"><em>Probleem van de dag</em><b class="'+(I.pvd ? 'pos">✓ goed' : 'neg">✗ fout')+'</b>'+(I.oth && I.oth.n ? '<span>'+Math.round(100*I.oth.g/I.oth.n)+'% van de bezoekers had het goed</span>' : '')+'</button>';
   return '<div class="pdhead"><h3>Vandaag</h3><small>'+pdLong(0)+'</small></div><div class="pdtiles">'+t1+t2+t3+'</div>'; }
 function pdTable(k){ const N = 28, pages = Math.ceil(N/k); pdPage = Math.max(0, Math.min(pdPage, pages-1));
   const cell = (v, c) => '<td class="'+(c||'')+'">'+v+'</td>';
-  let h = '<table class="pdtab"><tr><th>Dag</th><th>Oefenvragen</th><th>Spellen</th><th>Probleem v.d. dag</th><th></th></tr>';
+  let h = '<table class="pdtab"><tr><th>Dag</th><th>Vragen<small>aantal</small></th><th>Goed<small>%</small></th><th>Spellen<small>aantal</small></th><th>IMP<small>totaal</small></th><th class="c">Probleem<small>v.d. dag</small></th><th></th></tr>';
   for(let i=pdPage*k;i<Math.min(N, pdPage*k+k);i++){ const I = pdInfo(i);
-    h += '<tr data-pdd="'+i+'"'+(i ? '' : ' class="now"')+'>'+cell(pdLab(i))+cell(I.q.n ? I.q.n+' <span class="mut">· '+dbPc(I.q.ok/I.q.n)+'</span>' : '<span class="mut">–</span>')
-      + cell(I.imp!=null ? hsI(I.imp) : '–', I.imp!=null ? hsCls(I.imp) : 'mut')+cell(I.pvd==null ? '–' : I.pvd ? '✓' : '✗', I.pvd==null ? 'mut' : I.pvd ? 'pos' : 'neg')+'<td class="ch">›</td></tr>'; }
+    h += '<tr data-pdd="'+i+'"'+(i ? '' : ' class="now"')+'>'+cell(pdLab(i))+cell(I.q.n || '–', I.q.n ? '' : 'mut')+cell(I.q.n ? dbPc(I.q.ok/I.q.n) : '–', I.q.n ? '' : 'mut')
+      + cell(I.nImp || '–', I.nImp ? '' : 'mut')+cell(I.imp!=null ? hsI(I.imp) : '–', I.imp!=null ? hsCls(I.imp) : 'mut')+cell(I.pvd==null ? '–' : I.pvd ? '✓' : '✗', 'c '+(I.pvd==null ? 'mut' : I.pvd ? 'pos' : 'neg'))+'<td class="ch">›</td></tr>'; }
   h += '</table>';
   if(pages>1) h += '<div class="hspg"><button data-pdpg="-1"'+(pdPage ? '' : ' disabled')+'>‹ nieuwer</button><span>'+(pdPage+1)+' / '+pages+'</span><button data-pdpg="1"'+(pdPage<pages-1 ? '' : ' disabled')+'>ouder ›</button></div>';
   return h; }
 function pdMain(){ const lap = LAPTOP(), k = pdK==null ? 7 : pdK;
-  if(!lap) return pdTiles()+'<h4 class="pdh4">Dag voor dag</h4>'+pdTable(k)+(pdK==null || pdK>=7 ? '<p class="pdnote">Tik op een dag of een blok voor de vragen, spellen en het probleem van die dag.</p>' : '');
+  if(!lap) return pdTiles()+'<h4 class="pdh4">Dag voor dag</h4>'+pdTable(k)+(pdK==null || pdK>=7 ? '<p class="pdnote">Goed: deel van de oefenvragen dat je goed had. IMP: winst of verlies tegen het par, opgeteld over de spellen van die dag. Probleem van de dag: ✓ goed, ✗ fout, – niet gedaan.</p>'+'<p class="pdnote">Tik op een dag of een blok voor alles van die dag.</p>' : '');
   const C = pdConvs(0), I = pdInfo(0), worst = I.G.filter(e=>hsImpAny(e)!=null).sort((a,b)=>hsImpAny(a)-hsImpAny(b))[0], bad = C.filter(c=>c[1]<c[2]).map(c=>c[0]).slice(0,3);
   let kort = '';
   if(C.length) kort += 'Je oefende '+C.slice().sort((a,b)=>b[2]-a[2]).slice(0,2).map(c=>'<b>'+pdName(c[0])+'</b> ('+c[1]+'/'+c[2]+')').join(' en ')+(C.length>2 ? ' en nog '+(C.length-2)+' '+(C.length===3 ? 'onderdeel' : 'onderdelen') : '')+'. ';
@@ -18562,7 +18563,7 @@ function pdMain(){ const lap = LAPTOP(), k = pdK==null ? 7 : pdK;
   const go = bad.length ? '<button class="vggo do" data-resks="'+bad.join(',')+'"><span>Oefen wat vandaag misging</span><b>›</b></button>' : '<button class="vggo do" data-resstart="bieden"><span>Oefen bieden</span><b>›</b></button>';
   return '<div class="pdtwo"><div>'+pdTiles()+'<div class="pdbox"><h4>Vandaag in het kort</h4><p>'+kort+'</p>'+go+'</div></div>'
     + '<div><h4 class="pdh4 top">Dag voor dag <small>klik een dag voor de details</small></h4>'+pdTable(k)
-    + '<p class="pdnote">Oefenvragen: aantal en percentage goed. Spellen: IMP tegen het par. Probleem van de dag: goed (✓), niet goed (✗) of niet gedaan (–).</p></div></div>'; }
+    + '<p class="pdnote">Goed: deel van de oefenvragen dat je goed had. IMP: winst of verlies tegen het par, opgeteld over de spellen van die dag. Probleem van de dag: ✓ goed, ✗ fout, – niet gedaan.</p>'+'</div></div>'; }
 function pdDetail(){ const i = pdDay, I = pdInfo(i), C = pdConvs(i), k = pdK==null ? 12 : pdK;
   let h = '<p class="hscrumb"><button data-pdback="1">Per dag</button> › <b>'+pdLong(i)+'</b></p>';
   h += '<div class="hsstrip"><span><b>'+I.q.n+'</b> '+(I.q.n===1 ? 'vraag' : 'vragen')+'</span>'+(I.q.n ? '<span><b>'+dbPc(I.q.ok/I.q.n)+'</b> goed</span>' : '')+'<span><b class="'+(I.imp!=null ? hsCls(I.imp) : '')+'">'+(I.imp!=null ? hsI(I.imp) : '–')+'</b> IMP in '+I.G.length+' '+(I.G.length===1 ? 'spel' : 'spellen')+'</span></div>';
@@ -18580,6 +18581,8 @@ function pdRender(){ $('resbody').innerHTML = '<div class="pdwrap">'+(resTab==='
 function pdDraw(){ const b = $('resbody'); pdK = null; pdRender(); let n = 0;
   const over = () => { const r = $('results').getBoundingClientRect(); return b.scrollHeight>b.clientHeight+1 || r.height>innerHeight-4; };
   while(over() && n++<12){ pdK = (pdK==null ? (resTab==='pdd' ? 12 : 7) : pdK) - 1; if(pdK<2) break; pdRender(); }
+  if(resTab==='pd' && pdK==null && !LAPTOP()){ let k = 7;             // ruimte over op een hoge telefoon: meer dagen tonen
+    while(k<14){ pdK = k+1; pdRender(); if(over()){ pdK = k; pdRender(); break; } k++; } if(pdK===7) pdK = null; }
   const before = Object.keys(HSP.oth).length;
   hsPvdLoad().then(()=>{ if(Object.keys(HSP.oth).length!==before && $('results').open && /^pd/.test(resTab)) pdDraw(); }); }
 { const rr2 = renderResults; renderResults = function(){
