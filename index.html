@@ -1542,6 +1542,7 @@ main.table > #hand .void{font-size:calc(var(--H) / .74)!important;line-height:1}
 .altxt{margin:.25rem auto 0;max-width:30rem;font-size:.88rem;line-height:1.3;color:var(--ink, inherit);display:flex;flex-direction:column;gap:.15rem}
 .altxt .alc, .abal .alc{position:static!important;display:inline-flex!important;margin:0 .15rem 0 0!important;vertical-align:-.1em}
 .abal{font-size:.9rem;margin:.15rem 0 .25rem;line-height:1.3}
+#gresult.pvd > .dverd{display:none!important} #gana .pvdd{margin:.2rem 0;font-size:.92rem;line-height:1.35} #gana .pvdd p{margin:.25em 0}
 #game.abev #gstatus, #game.abev #gbid > .smsq.sqb, #game.abev #gbid > .bstep, #game.abev #gbid > .abwhy, #game.abev #bidsum .abres{display:none!important}
 #game.abev .kbt{position:relative} html.klas body #game.abev #gbid .kbh > .kbx{display:none!important} #abeval.kl{padding:.4rem .7rem .5rem;border-top:1px solid var(--line)} #abeval:not(.kl) .abevbar{margin-right:3.4rem!important} #abeval.kl .abevbar{margin-right:0!important} #abdds{position:absolute;inset:0;z-index:3;background:var(--surface);border-radius:inherit;padding:.6rem .8rem;overflow:hidden} #abdds .gadet{padding:0;border:0;background:none;box-shadow:none}
 #abeval .abevbar{margin:.1rem 3.2rem .35rem 0;cursor:default} #abeval .abevp{margin:.1rem 0 .3rem} #abeval .gacvr[data-gav="conv"]{pointer-events:none} #abeval .gadet{padding:0;border:0;background:none;box-shadow:none}
@@ -19287,7 +19288,7 @@ function gEndHTML(head, full){
   const sc = v => bridgeScore(gLevel(G), G.trump, G.dbl||0, v, G.ns), def = G.role==='tegen' ? -1 : 1;
   $('gresult').innerHTML = '<span class="ghead">'+head+' · score <b>'+scoreTxt(def*sc(G.dvul===undefined ? false : G.dvul))+'</b><span id="gimp"></span></span><span id="gshort"></span>'
     + '<div id="gmore" hidden>'+full+'</div><div class="vgsw gchips" role="tablist"></div><div class="gchipbox" id="gchipbox"></div><div id="gana"></div>';
-  $('gresult').classList.toggle('ganew', !G.daily); G.tEnd = Date.now(); GANA.view = null; GANA.open = !gaSmall();      // v590: het nieuwe overzicht (niet bij het Probleem van de dag)
+  $('gresult').classList.toggle('ganew', true); $('gresult').classList.toggle('pvd', !!G.daily); PVD_OPEN = false; G.tEnd = Date.now(); GANA.view = null; GANA.open = !gaSmall();      // v590: het nieuwe overzicht (niet bij het Probleem van de dag)
   gChip = innerHeight<700 ? null : 'uitleg'; gChipsDraw(); gImpShow();
   { const m = $('gmore'); if(m && window.MutationObserver) new MutationObserver(()=>gChipsDraw()).observe(m, {childList:true, subtree:true}); }
 }
@@ -19801,7 +19802,7 @@ function dailyDef(card){ const g = G, P = DAILY[g.daily], date = (BIDS_LAST_DAIL
   dailyOthers(date, code+(ok ? '1' : '0')).then(v=>{ const o = $('dothers'); if(!o || G!==g) return;
     o.innerHTML = v ? dailyBars(v, a=>lab[a.slice(0,-1)] ? a.slice(0,-1) : 'anders', lab, code) : '<p><small>De vergelijking met andere bezoekers is nog niet beschikbaar.</small></p>'; }); }
 function dailyBid(B, call){ const P = DAILY[B.daily], date = B.ddate || dailyToday().date, ok = P.good.includes(call);
-  B.dAns = {call, ok}; dailyDone(B.daily, date, call+(ok ? '1' : '0'));
+  B.dAns = {call, ok}; PVD_BID[B.daily] = B.dAns; dailyDone(B.daily, date, call+(ok ? '1' : '0'));
   dailyVerdict(ok, ok ? '<b>Goed!</b> '+(call==='X' || call==='pas' ? call : bidHTML(call))+' is het beste bod.' : '<b>Helaas:</b> '+(call==='X' || call==='pas' ? call : bidHTML(call))+' is niet het beste bod. Goed was '+P.good.map(c=>c==='X' || c==='pas' ? c : bidHTML(c)).join(' of ')+'.', P);
   const lab = {}; (P.opts || P.good).forEach(c=>{ lab[c] = c==='X' || c==='pas' ? c : bidHTML(c); }); lab.anders = 'anders';
   dailyOthers(date, call+(ok ? '1' : '0')).then(v=>{ const o = $('dothers'); if(!o) return;
@@ -20042,6 +20043,53 @@ let BIDS_LAST_DAILY = {};
       o.innerHTML = v ? dailyBars(v, a=>a[0], {M:'gemaakt', D:'down'}, ok ? 'M' : 'D') : '<p><small>De vergelijking met andere bezoekers is nog niet beschikbaar.</small></p>'; });
   }
   return r; }; }
+// v622 (tip, mock-up goedgekeurd 15 dec): na het Probleem van de dag hetzelfde overzicht als na een heel spel.
+// Scorebalk met rechts goed/fout, dan de regels Probleem van de dag, Bieding (lag vast), Afspelen of Tegenspel en De uitleg.
+// De uitleg (de pointe, de kansen, het par en hoe de andere bezoekers het deden) staat achter de laatste regel.
+let PVD_OPEN = false; const PVD_BID = {};      // je antwoord op een biedprobleem, ook nadat je het spel bent gaan spelen
+function pvdAns(g){ const P = DAILY[g.daily], t = P.type;
+  if(t==='tegenspel' && g.dailyDef){ const D = g.dailyDef, good = P.good.map(x=>DPH(x)[0]); return {ok:D.ok, row:'slag 1: '+hsCard(D.card)+(D.ok ? ' · goed gevonden' : ' · goed was '+good.map(hsCard).join(' of ')), pic:gaCard(D.card),
+    head:D.ok ? '<b>Goed!</b> '+hsCard(D.card)+' is de beste kaart.' : '<b>Helaas:</b> '+hsCard(D.card)+' is niet de beste kaart. Goed was '+good.map(hsCard).join(' of ')+'.',
+    key:(RANK[gRank(D.card)]||gRank(D.card))+SUITS[gSuit(D.card)], lab:(()=>{ const l = {}; (P.opts || P.good).forEach(x=>{ const c = DPH(x)[0]; l[(RANK[gRank(c)]||gRank(c))+SUITS[gSuit(c)]] = hsCard(c); }); l.anders = 'anders'; return l; })(), kof:'card'}; }
+  if(t==='uitkomen' && g.dailyLead){ const L = g.dailyLead; return {ok:L.ok, row:'uitkomst: '+(L.lab || DSYM[L.su])+(L.ok ? ' · goed gevonden' : ' · niet de goede uitkomst'), pic:g.log && g.log[0] ? gaCard(g.log[0].card) : '',
+    head:'Je kwam uit met '+(L.lab || DSYM[L.su])+(L.ok ? ': <b>goed gevonden.</b>' : ': <b>niet de goede uitkomst.</b>'), key:L.su, lab:DSYM, kof:'first', table:dailyLeadTable(g.daily)}; }
+  if(t==='afspelen'){ const ok = g.ns>=g.need; return {ok, row:ok ? 'gemaakt' : 'net niet: '+(g.need-g.ns)+' down', pic:'<span class="gabid">'+hsCt(gLevel(g), g.trump, g.dbl||0)+'</span>',
+    head:ok ? '<b>Gemaakt!</b>' : '<b>Net niet.</b>', key:ok ? 'M' : 'D', lab:{M:'gemaakt', D:'down'}, kof:'first'}; }
+  if(t==='bieden'){ const A = PVD_BID[g.daily] || (BIDS && BIDS.daily===g.daily ? BIDS.dAns : null); if(!A) return null; const bt = c => c==='X' || c==='pas' ? c : bidHTML(c);
+    return {ok:A.ok, row:'je bood '+bt(A.call)+(A.ok ? ' · het beste bod' : ' · goed was '+P.good.map(bt).join(' of ')), pic:'<span class="gabid">'+bt(A.call)+'</span>',
+      head:A.ok ? '<b>Goed!</b> '+bt(A.call)+' is het beste bod.' : '<b>Helaas:</b> '+bt(A.call)+' is niet het beste bod. Goed was '+P.good.map(bt).join(' of ')+'.',
+      key:A.call, lab:(()=>{ const l = {}; (P.opts || P.good).forEach(c=>{ l[c] = bt(c); }); l.anders = 'anders'; return l; })(), kof:'card'}; }
+  return null; }
+function pvdAnaDraw(){ try{
+  const g = G, el = $('gana'); if(!el || !g || !g.daily || !g.over) return;
+  const P = DAILY[g.daily], A = pvdAns(g), date = (BIDS_LAST_DAILY||{})[g.daily] || dailyToday().date;
+  if(PVD_OPEN){
+    el.innerHTML = '<div class="gadet"><h4 class="gash"><button class="gaback" data-pvdback="1" aria-label="Terug">‹<span class="gabt"> Terug</span></button>Probleem van de dag</h4><div class="dverd pvdd">'
+      + (A ? '<p>'+A.head+'</p>' : '')+(A && A.table ? A.table : '')+'<p>'+P.pointe+'</p>'+(P.odds ? '<p>'+P.odds+'</p>' : '')+(DAILY_DD[g.daily] ? '<p>'+DAILY_DD[g.daily].par+'</p>' : '')+'<div id="pvdoth"></div></div></div>';
+    if(A) dailyOthers(date, A.key+(P.type==='afspelen' ? '' : A.ok ? '1' : '0')).then(v=>{ const o = $('pvdoth'); if(!o || G!==g) return;
+      o.innerHTML = v ? dailyBars(v, A.kof==='first' ? a=>a[0] : a=>A.lab[a.slice(0,-1)] ? a.slice(0,-1) : 'anders', A.lab, A.key) : '<p><small>De vergelijking met andere bezoekers is nog niet beschikbaar.</small></p>'; });
+    return; }
+  const V = gaView(null, true); if(!V) return;
+  const d = document.createElement('div'); d.innerHTML = gaHTML(V, {view:null, open:true, small:false, ctx:'g'});
+  d.querySelectorAll('.gatog,.gatips').forEach(x=>x.remove());
+  const bar = d.querySelector('.gasc'); if(bar){ bar.removeAttribute('data-gav'); bar.removeAttribute('role'); bar.removeAttribute('tabindex'); }
+  const im = d.querySelector('.gaimp'); if(im && A){ im.className = 'gaimp '+(A.ok ? 'pos' : 'neg'); im.innerHTML = '<small>Probleem van de dag</small><b>'+(P.type==='afspelen' ? (A.ok ? 'gemaakt' : 'down') : A.ok ? 'goed' : 'fout')+'</b>'; }
+  const row = (k, pic, lab, sub, vd) => gaRow(k, pic, lab, sub, vd).replace('data-gav="'+k+'"', 'data-pvd="'+k+'"');
+  const ew = 13-g.ns, made = g.ns>=g.need, def = V.def, rows = [];
+  if(A) rows.push(row('ans', A.pic, 'Probleem van de dag', A.row, A.ok ? gaB('g', '✓') : gaB('r', '✗')));
+  if(P.type!=='bieden') rows.push(row('bied', '<span class="gabid">'+hsCt(gLevel(g), g.trump, g.dbl||0)+'</span>', 'Bieding', 'lag vast: hoort bij het probleem', gaB('', '–')));
+  if(P.type!=='afspelen') rows.push(row('afs', g.log && g.log[0] ? gaCard(g.log[0].card) : '', def ? 'Tegenspel' : 'Afspelen',
+    def ? 'jullie '+ew+' slag'+(ew===1 ? '' : 'en')+' · de leider '+(made ? 'maakte het' : 'ging '+(g.need-g.ns)+' down') : 'jij '+g.ns+' slagen · '+(made ? 'gemaakt' : (g.need-g.ns)+' down'),
+    (def ? !made : made) ? gaB('g', '✓') : gaB('r', '✗')));
+  rows.push(row('uitleg', '<span class="gabid">i</span>', 'De uitleg', 'de pointe, de kansen en hoe anderen het deden', gaB('', '›')));
+  const rw = d.querySelector('.garows'); if(rw) rw.innerHTML = rows.join('');
+  const act = d.querySelector('.gaact'); if(act) act.style.gridTemplateColumns = 'repeat(2, 1fr)'; if(act) act.innerHTML = (V.n52 ? '<button data-greview="1">▶ Per slag</button>' : '')+(DEMO_DATA[g.daily] ? '<button data-demo="1">Uitleg op tafel</button>' : '');
+  el.innerHTML = d.innerHTML;
+}catch(err){} }
+{ const ga0 = gAnaDraw; gAnaDraw = function(){ if(G && G.daily && G.over && $('gresult').classList.contains('pvd')) return pvdAnaDraw(); return ga0.apply(this, arguments); }; }
+document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('#gana [data-pvd],#gana [data-pvdback]'); if(!x || !G || !G.daily) return;
+  if(x.dataset.pvdback){ PVD_OPEN = false; pvdAnaDraw(); return; }
+  if(x.dataset.pvd==='uitleg' || x.dataset.pvd==='ans'){ PVD_OPEN = true; pvdAnaDraw(); } });
 // v498: na het probleem van de dag naar het hoofdscherm, en je oefening van daarvoor staat weer klaar (niet stilletjes op Heel spel)
 function dailyHome(){
   const prev = state.dlyPrev; delete state.dlyPrev;
