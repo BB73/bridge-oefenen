@@ -54,7 +54,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8LpTBOWtvZiBCC6nFu · – · uitleg als aanklikbare blokjes: ontwerpvraag aan Bas
 -P8LqtrFhXbsF250kWz9 · – · 2 over 1 mancheforcing, "waarom 2♥ beter": schermafbeelding nodig
 -P8LsgHlSrghan0DSUMx · – · meer statistieken (ook afspelen): nieuwe functie, voorstel aan Bas
--P8ioKMFYMJdxU_9TsbA · – · Probleem van de dag: "dezelfde evaluatie als na een heel spel" (nu nog de oude blokjes, bewust sinds v590): ontwerpvraag aan Bas
+-P8ioKMFYMJdxU_9TsbA · v622 · Probleem van de dag: na afloop hetzelfde overzicht als na een heel spel (goed/fout, regels, De uitleg met pointe, kansen, par en andere bezoekers)
 -P8Ltph3dbezhkGb7QDr · – · "hoe kan ik hier −7 IMP krijgen": schermafbeelding nodig
 -P8LuG_oyEtf0pXkCPau · – · te vaak "pas was beter": deels opgelost in v534 (DONT/Landy), rest schermafbeelding nodig
 -P8LuZ8frC7XmSDfW2TW · – · robot-partner geeft geen voorkeur terug naar schoppen: spel/bieding nodig
