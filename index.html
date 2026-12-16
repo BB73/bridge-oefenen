@@ -4897,7 +4897,7 @@ const tdlV = () => (typeof state!=='undefined' && ['2S','4H'].includes(state.tdl
 const muxV = () => (typeof state!=='undefined' && ['pc','xx'].includes(state.mux)) ? state.mux : 'sys';
 // v463: afspraken die je op de systeemkaart kiest
 const jovV = () => (typeof state!=='undefined' && ['inter','sterk'].includes(state.jov)) ? state.jov : 'zwak';
-// v625 (keuze Bas): nieuwe kleur na partners volgbod: 'nf' niet forcing (standaard), 'f1' één ronde forcing, 'f1n' forcing op 1-niveau, niet op 2-niveau. Een gepaste hand biedt nooit forcing.
+// v626 (keuze Bas): nieuwe kleur na partners volgbod: 'nf' niet forcing (standaard), 'f1' één ronde forcing, 'f1n' forcing op 1-niveau, niet op 2-niveau. Een gepaste hand biedt nooit forcing.
 const nkvV = () => (typeof state!=='undefined' && ['f1','f1n'].includes(state.nkv)) ? state.nkv : 'nf';
 const nkvForcing = (lvl, passed) => !passed && (nkvV()==='f1' || (nkvV()==='f1n' && +lvl===1));
 const ndlV = () => (typeof state!=='undefined' && ['3S','4S'].includes(state.ndl)) ? state.ndl : '2S';
@@ -14279,7 +14279,7 @@ function brModel(calls, dealer){
         if(d===nb[1]){ set(6,9); atLeast(si, 3); return; }               // steun voor Noords volgbod
         if(d===theirOpen[1]){ set(10,37); atLeast(SI[nb[1]], 3); return; } // cuebid: steun met 10+
         if(d==='N'){ set(9,14); m.bal = true; return; }
-        if(nkvForcing(lvl, passedFirst)){ set(10,37); atLeast(si, 5); return; }      // v625: forcing volgens de systeemkaart
+        if(nkvForcing(lvl, passedFirst)){ set(10,37); atLeast(si, 5); return; }      // v626: forcing volgens de systeemkaart
         set(8,12); atLeast(si, 5); return;      // v615: nieuwe kleur na het volgbod is niet forcing (vijfkaart 10+ of zeskaart 8+, tot 12)
       }
       // volgbod van Zuid zelf
@@ -14341,7 +14341,7 @@ function brVolgSprong(h, all, N, S, calls, last){
     const M = nOv.b[1], mi = SI[M], p = h.hcp;
     if(p>=15 && p<=17 && good(mi) && bidRank('3'+M)>bidRank(last)) return {bid:'3'+M, why:(h.len[mi]===5 ? 'A-H-V in de '+SNAME[M]+' (drie vaste slagen)' : 'een zeskaart '+SNAME[M]+' met twee van de drie hoogste')+' en 15–17 punten: uitnodiging; met twee kaarten mee is de kleur bijna altijd goed genoeg'};
     if(p>=18 && h.len[mi]>=6) return {bid:'4'+M, why:'goede zeskaart en 18 of meer punten: manche'};
-    if(nkvForcing(sNew.b[0], all.some(x=>x.seat===2 && x.b==='pas' && x.i<sNew.i))){      // v625: partners nieuwe kleur is forcing (systeemkaart): nog één keer bieden
+    if(nkvForcing(sNew.b[0], all.some(x=>x.seat===2 && x.b==='pas' && x.i<sNew.i))){      // v626: partners nieuwe kleur is forcing (systeemkaart): nog één keer bieden
       const ys = sNew.b[1], yi = SI[ys], yM = ys==='H' || ys==='S', st = h.suits[SI[os]], stop = st.includes(14) || (st.includes(13) && st.length>=2) || (st.includes(12) && st.length>=3);
       const lift = (su, n) => { const c = brCheapest(su, last); return c ? (+c[0]+n)+su : null; };
       if(h.len[yi]>=(yM ? 3 : 4)){ const b = lift(ys, p>=14 ? 1 : 0); if(b && +b[0]<=4) return {bid:b, why:'partners nieuwe kleur is forcing: steun'+(p>=14 ? ' met extra kracht (14+), spring' : '')}; }
@@ -15713,10 +15713,10 @@ const STD_AFSPR = [
     ['Doublet als gepaste hand', 'na {1D} – pas – {1H}: de twee ongeboden kleuren (4+ in allebei), 9–11 punten; 5-4 vanaf 7, kwetsbaar 5-5.', 'v623'],
     ['Volgbieder na partners pas', 'bieden zij verder op 2-niveau, dan bied je met een tweede vijfkaart of een zeskaart nog één keer.', 'v616'] ]],
   ['Na partners volgbod', [
-    ['Steun eerst', 'met drie kaarten steun verhoog je eerst partners kleur.', 'v625'],
-    ['Cuebid', 'hun kleur bieden toont steun en 10+ punten.', 'v625'],
-    ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v625'] ]] ];
-const STD_NIEUW = 'v625';
+    ['Steun eerst', 'met drie kaarten steun verhoog je eerst partners kleur.', 'v626'],
+    ['Cuebid', 'hun kleur bieden toont steun en 10+ punten.', 'v626'],
+    ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'] ]] ];
+const STD_NIEUW = 'v626';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
@@ -15901,7 +15901,7 @@ function brBid(h, calls, dealer){
         }
         if(p>=9 && stops(h, os)>=1 && BR.bal(h)) return legal({bid: p>=13 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'});
         const nw = [0,1,2,3].filter(i=>SUITS[i]!==os && i!==yi && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
-        const nwB = nw!==undefined ? brCheapest(SUITS[nw], last) : null, nwPas = all.some(x=>x.seat===0 && x.b==='pas'), nwF = !!nwB && nkvForcing(nwB[0], nwPas);      // v625: forcing volgens de systeemkaart (een gepaste hand nooit)
+        const nwB = nw!==undefined ? brCheapest(SUITS[nw], last) : null, nwPas = all.some(x=>x.seat===0 && x.b==='pas'), nwF = !!nwB && nkvForcing(nwB[0], nwPas);      // v626: forcing volgens de systeemkaart (een gepaste hand nooit)
         if(nw!==undefined && (p>=10 || (!nwF && p>=8 && h.len[nw]>=6))){      // v615 (vraag Bas): nieuwe kleur na partners volgbod is niet forcing: vijfkaart 10+ of zeskaart 8+      // v543 (tip): een nieuwe kleur hoger dan het 2-niveau vraagt een goede kleur; op 4-niveau niet
           const b = brCheapest(SUITS[nw], last), top3 = h.suits[nw].filter(r=>r>=12).length;
           if(b && (+b[0]<=2 || (+b[0]===3 && top3>=2 && p>=11))) return legal({bid:b, why:(+b[0]<=2 && h.len[nw]>=6 && p<10 ? 'eigen zeskaart' : 'eigen vijfkaart')+(+b[0]<=2 ? (nwF ? ' (forcing: partner biedt nog een keer)' : ' (niet forcing, tot 12 punten)') : '')+(+b[0]===3 ? ' met twee van de drie hoogste honneurs' : '')});
