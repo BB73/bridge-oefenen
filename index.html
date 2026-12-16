@@ -3610,7 +3610,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
         <li>Hij antwoordt in stapjes vanaf het vraagbod, in dezelfde volgorde als na 4SA. Bij 1430: eerste stap 1 of 4, tweede stap 0 of 3, derde stap 2 zonder troefvrouw, vierde stap 2 met troefvrouw. Bij 3014 zijn de eerste twee stappen omgedraaid.</li>
         <li>Let op het niveau: de antwoorden komen hoog uit. Vraag alleen als je elk antwoord aankunt.</li>
       </ul>
-      <p><b>Andere wegen naar Exclusion.</b> Het vraagbod is altijd een onverwachte sprong naar 5 in je renoncekleur, zodra de troefkleur vaststaat. Hoe de troef is vastgelegd, kan verschillen: na een limietsteun (1<span class="S">♠︎</span>–3<span class="S">♠︎</span>), na Jacoby 2SA, na een splinter van partner, na een gewone steun en een hulpkleurvraag (1<span class="S">♠︎</span>–2<span class="S">♠︎</span>–3<span class="H">♥︎</span>–3<span class="S">♠︎</span>–5<span class="D">♦︎</span>), of na een 2-over-1 met fit later in de bieding. In de app geldt het steeds als de troef een hoge kleur is die jullie allebei hebben geboden, de sprong naar 5 boven de manche komt en jullie de renoncekleur zelf nog niet hebben geboden. Sommige paren spreken ook af dat een sprong naar 4 in een nieuwe kleur boven 3 in troef al Exclusion is, maar meestal is dat een splinter of cuebid; spreek het dus af.</p>
+      <p><b>Andere wegen naar Exclusion.</b> Het vraagbod is altijd een onverwachte sprong naar 5 in je renoncekleur, zodra de troefkleur vaststaat. Hoe de troef is vastgelegd, kan verschillen: na een limietsteun (1<span class="S">♠︎</span>–3<span class="S">♠︎</span>), na Jacoby 2SA, na een splinter van partner, na een gewone steun en een hulpkleurvraag (1<span class="S">♠︎</span>–2<span class="S">♠︎</span>–3<span class="H">♥︎</span>–3<span class="S">♠︎</span>–5<span class="D">♦︎</span>), of na een 2-over-1 met fit later in de bieding. Ook na 1SA kan het: met een transfer of Stayman en het antwoord in een hoge kleur staat die kleur vast (1SA–2<span class="H">♥︎</span>–2<span class="S">♠︎</span>–5<span class="D">♦︎</span>, of 1SA–2<span class="C">♣︎</span>–2<span class="S">♠︎</span>–5<span class="D">♦︎</span>). In de app geldt het steeds als de troef een hoge kleur is die jullie allebei hebben geboden (of die na 1SA met Stayman of een transfer vaststaat), de sprong naar 5 boven de manche komt en jullie de renoncekleur zelf nog niet hebben geboden. Sommige paren spreken ook af dat een sprong naar 4 in een nieuwe kleur boven 3 in troef al Exclusion is, maar meestal is dat een splinter of cuebid; spreek het dus af.</p>
       <p>In de app opent één van jullie 1<span class="S">♠︎</span> of 1<span class="H">♥︎</span>, de ander steunt zoals jullie systeem dat doet, en de openaar springt naar 5 in zijn renoncekleur. Met harten als troef zit de renonce in de app in een lage kleur, zodat ook de antwoorden in stappen onder 6<span class="H">♥︎</span> blijven.</p>
       <h3>Grand Slam Force</h3>
       <ul>
@@ -9888,6 +9888,19 @@ function newEXQ(sk){
     if(rnd(2) && tries.length){ const r2 = drawHand(o.rest, h=>(h.len[ti]===3 || h.len[ti]===4) && h.hcp>=6 && h.hcp<=9 && Math.max(...h.len)<=5, 20000);
       if(r2){ const tr = '3'+SUITS[tries[rnd(tries.length)]]; R2 = r2.h; calls2 = ['1'+T,'pas','2'+T,'pas',tr,'pas','3'+T,'pas',ask,'pas']; via = B('2'+T)+', partner vroeg met '+B(tr)+' naar hulp, jij sloeg af met '+B('3'+T); } }
     const RR = R2;
+    if(+sk!==1 && BR.hasJac() && !rnd(3)){      // v640 (vraag Bas): ook na 1SA – transfer – 2M – 5x antwoordt de 1SA-openaar volgens Exclusion
+      const A = drawHand(fullDeck(), h=>{ if(h.len[ti]!==6 || h.hcp<12 || h.hcp>17 || (T==='H' && h.len[0]>=4) || (T==='S' && h.len[1]>=4)) return null; const v = [0,1,2,3].filter(i=>i!==ti && h.len[i]===0); return v.length===1 ? {v:v[0]} : null; }, 400000);
+      if(!A) continue;
+      const Z = drawHand(A.rest, h=>openingBid(h)==='1N' && h.len[ti]>=2, 20000);
+      if(!Z) continue;
+      const Vn = SUITS[A.r.v], askN = '5'+Vn, tr = T==='H' ? '2D' : '2H', zi = Z.h;
+      const kcN = [0,1,2,3].filter(i=>i!==A.r.v && zi.suits[i].includes(14)).length + (zi.suits[ti].includes(13) ? 1 : 0), qN = zi.suits[ti].includes(12);
+      const bN = LADDER.indexOf(askN)+1, XN2 = EXR(), stN = LADDER.slice(bN, bN+(XN2==='stap' ? 5 : 4)), lowN = kcN===1 || kcN===4;
+      const ansN = XN2==='stap' ? stN[kcN] : kcN===2 ? stN[qN ? 3 : 2] : stN[((XN2==='1430') === lowN) ? 0 : 1];
+      const whyN = 'Partner bood eerst de transfer ('+B(tr)+') en springt na jouw '+B('2'+T)+' naar '+B(askN)+': de '+SNAME[T]+' staan als troef vast, dus dit is Exclusion. Hij heeft een renonce in '+SNAME[Vn]+'. Tel je sleutelkaarten zonder de '+SNAME[Vn]+'aas: je hebt er '+['geen','één','twee','drie','vier'][kcN]+'. Dus '+B(ansN)+'.';
+      return {conv:'exclusion', idx:2, d:{why:whyN, kind:'ex-nt'+kcN, prompt:'Je opende '+B('1N')+', partner bood '+B(tr)+' (transfer), jij '+B('2'+T)+' en partner springt naar '+B(askN)+' (Exclusion). Wat antwoord je?'}, me:zi, partner:A.h, answer:ansN, box:'slam', last:askN,
+              auction:{start:0, calls:['1N','pas',tr,'pas','2'+T,'pas',askN,'pas']}, hasNext:false};
+    }
     const kc = [0,1,2,3].filter(i=>i!==o.r.v && RR.suits[i].includes(14)).length + (RR.suits[ti].includes(13) ? 1 : 0), qn = RR.suits[ti].includes(12);
     const base = LADDER.indexOf(ask)+1, X = EXR(), stap = X==='stap', st = LADDER.slice(base, base+(stap ? 5 : 4)), s1430 = X==='1430';
     const low = kc===1 || kc===4, answer = stap ? st[kc] : kc===2 ? st[qn ? 3 : 2] : st[(s1430 === low) ? 0 : 1];
@@ -15390,7 +15403,16 @@ function exclAt(calls, dealer, k){
   const V = b[1], prev = calls.slice(0, k).filter(x=>x!=='pas' && x!=='X' && x!=='XX').pop();
   if(!prev || bidRank(prev)>=bidRank('4'+V)) return null;      // geen sprong
   const ours = calls.slice(0, k).map((x,i)=>({x, s:(dealer+i)%4})).filter(y=>(y.s===0 || y.s===2) && y.x!=='pas');
-  if(ours.some(y=>y.x==='4N' || (y.x[1]===V && /^[1-4]/.test(y.x)))) return null;      // na de azenvraag, of de kleur zelf geboden
+  // v640 (vraag Bas): na 1SA/2SA met Stayman of een transfer en het antwoord in een hoge kleur staat die kleur als troef vast (1SA – 2♥ – 2♠ – 5♦, 1SA – 2♣ – 2♠ – 5♦)
+  let tNT = null, art = -1;
+  if(ours.length===3 && /^[12]N$/.test(ours[0].x) && ours[1].s!==ours[0].s && ours[2].s===ours[0].s && (dealer+k)%4===ours[1].s){
+    const lv = ours[0].x==='1N' ? 2 : 3, r = ours[1].x, a2 = ours[2].x;
+    if(r===lv+'C' && (a2===lv+'H' || a2===lv+'S')) tNT = a2[1];
+    if(BR.hasJac() && ((r===lv+'D' && a2===lv+'H') || (r===lv+'H' && a2===lv+'S'))) tNT = a2[1];
+    if(tNT) art = 1;      // Stayman en de transfer zijn kunstmatig: die kleur mag de renonce zijn
+  }
+  if(ours.some((y,i)=>y.x==='4N' || (i!==art && y.x[1]===V && /^[1-4]/.test(y.x)))) return null;      // na de azenvraag, of de kleur zelf geboden
+  if(tNT) return tNT===V ? null : {k, T:tNT, V};
   const t = brTrump(calls.slice(0, k), dealer); if(t==null || t>1 || SUITS[t]===V) return null;      // alleen met een hoge kleur als troef
   return {k, T:SUITS[t], V};
 }
