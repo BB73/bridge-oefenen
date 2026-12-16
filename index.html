@@ -1547,8 +1547,8 @@ main.table > #hand .void{font-size:calc(var(--H) / .74)!important;line-height:1}
 #game.abev .kbt{position:relative} html.klas body #game.abev #gbid .kbh > .kbx{display:none!important} #abeval.kl{padding:.4rem .7rem .5rem;border-top:1px solid var(--line)} #abeval:not(.kl) .abevbar{margin-right:3.4rem!important} #abeval.kl .abevbar{margin-right:0!important} #abdds{position:absolute;inset:0;z-index:3;background:var(--surface);border-radius:inherit;padding:.6rem .8rem;overflow:hidden} #abdds .gadet{padding:0;border:0;background:none;box-shadow:none}
 #abeval .abevbar{margin:.1rem 3.2rem .35rem 0;cursor:default} #abeval .abevp{margin:.1rem 0 .3rem} #abeval .gacvr[data-gav="conv"]{pointer-events:none} #abeval .gadet{padding:0;border:0;background:none;box-shadow:none}
 .abevdd{margin:.3rem 0 .2rem;font-size:.85rem;color:var(--muted)} .abevdd .navclear{font-size:inherit;padding:0}
-.abold{font-size:.9rem;margin:.1rem 0 .2rem;position:relative} .abold>summary{cursor:pointer;color:var(--muted);font-size:.85rem}
-.aboldl{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.35rem .6rem;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.abold{font-size:.9rem;margin:.1rem 0 .2rem;position:relative} .aboldl > .aball{margin:.2rem 0;line-height:1.35;font-size:.85rem} .aboldl > .aball + .aball{border-top:1px solid var(--line);padding-top:.2rem} .abold>summary{cursor:pointer;color:var(--muted);font-size:.85rem}
+.aboldl{position:absolute;left:0;right:0;top:100%;z-index:30;max-height:min(16rem, 45vh);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.35rem .6rem;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 /* v330: het lampje voor een tip vooraf */
 #game{position:relative}
 .glamp{position:absolute;top:.35rem;right:.35rem;z-index:5;width:2.6rem;height:2.6rem;padding:0;border:0;border-radius:50%;overflow:hidden;background:#FFFFFF;box-shadow:0 0 0 1px var(--line),0 1px 4px rgba(0,0,0,.25);cursor:pointer}
@@ -16134,7 +16134,8 @@ function bidStart(o){ demoClear();
 }
 function bidAdvance(){
   const B = BIDS; if(!B) return;
-  if(brDone(B.calls)){ B.done = true; bidRender(); bidSummary(); return; }
+  const li = B.calls.length - 1, alerted = li>=0 && (B.dealer+li)%4!==2 && (()=>{ try{ return alertSet(B.calls, '').has(li); }catch(e){ return false; } })();      // v632 (Bas): na een alert van een ander 2 seconden de tijd om het te lezen
+  if(brDone(B.calls)){ if(alerted && !B.alWait){ B.alWait = 1; bidRender(); const run = gRun; setTimeout(()=>{ if(run===gRun && BIDS===B) bidAdvance(); }, 2000); return; } B.done = true; bidRender(); bidSummary(); return; }
   const seat = (B.dealer+B.calls.length)%4;
   bidRender();
   if(seat===2) return;
@@ -16145,7 +16146,7 @@ function bidAdvance(){
     if(!bidLegal(B, r.bid)) r = {bid:'pas', why:''};
     B.calls.push(r.bid); B.why.push(r.why || '');
     bidAdvance();
-  }, seat===0 ? 700 : 600);
+  }, alerted ? 2000 : seat===0 ? 700 : 600);
 }
 function bidLegal(B, b){
   if(b==='pas') return true;
@@ -16220,9 +16221,11 @@ function bidRender(){
     if(!GRID7()) box = '<div class="box'+(bidLegal(B,'X') || bidLegal(B,'XX') ? ' withdbl' : '')+'">'+box+'<button class="bid pas" data-abid="pas">Pas</button>'+(bidLegal(B,'X') ? '<button class="bid dbl" data-abid="X">X</button>' : '')+(bidLegal(B,'XX') ? '<button class="bid rdbl" data-abid="XX">XX</button>' : '')+'</div>';
   }
   const alLine = ([i,w]) => '<p class="abwhy abal"><i class="alc vast">A</i> '+(((B.dealer+i)%4)===0 ? 'Partner' : NM[(B.dealer+i)%4])+' '+tblBidTxt(B.calls[i])+': '+(B.why[i] || w)+'.</p>';
-  // v619 (tip): ook de eerdere alerts (van vóór jouw laatste bod) zijn te zien, achter een uitklapper
-  const alOld = B.done ? [] : (()=>{ try{ return [...alertSet(B.calls, '')].filter(([i])=>!AL.has(i) && (B.dealer+i)%4!==2); }catch(e){ return []; } })();
-  const alh = B.done ? '' : [...AL].map(alLine).join('') + (alOld.length ? '<details class="abold"><summary>'+(AL.size ? 'Eerdere alerts' : 'Alerts in deze bieding')+' ('+alOld.length+')</summary><div class="aboldl">'+alOld.map(alLine).join('')+'</div></details>' : '');
+  // v632 (Bas): alle biedingen tot nu toe terug te lezen, met hun uitleg en alerts, achter één uitklapper
+  const alAll = (()=>{ try{ return alertSet(B.calls, ''); }catch(e){ return new Map(); } })();
+  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = abWhy(B, i) || (alAll.has(i) && s!==2 ? alAll.get(i) : '');
+    return '<p class="aball"><b>'+(s===2 ? 'Jij' : s===0 ? 'Partner' : NM[s])+' '+tblBidTxt(c)+'</b>'+(alAll.has(i) && s!==2 ? ' <i class="alc vast">A</i>' : '')+(w ? ' – '+w : '')+'</p>'; };
+  const alh = B.done ? '' : [...AL].map(alLine).join('') + (B.calls.length ? '<details class="abold"><summary>Alle biedingen ('+B.calls.length+')</summary><div class="aboldl">'+B.calls.map(allRow).join('')+'</div></details>' : '');
   if(B.done){ const n = B.calls.length, i = lim-1, who = i>=0 ? seatNm((B.dealer+i)%4)+' ('+'NOZW'[(B.dealer+i)%4]+')' : '', c = i>=0 ? B.calls[i] : '';
     html += '<div class="bstep"><button class="bsb" data-bstep="-1" aria-label="Vorig bod"'+(lim<=1 ? ' disabled' : '')+'>‹</button><div class="bstx">'+(stepping
       ? '<b>Bod '+lim+' van '+n+'</b> · '+who+' '+(c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(abWhy(B, i) || AL.has(i) ? '<small class="altxt">'+(AL.has(i) ? '<i class="alc vast">A</i> ' : '')+(abWhy(B, i) || AL.get(i))+'</small>' : '<small>&nbsp;</small>')
@@ -16236,6 +16239,9 @@ function bidRender(){
   $('gstatus').classList.toggle('gsq', !B.club && !(B.done && B.ask));      // v631: op de telefoon weg; gever (G), beurt (?) en kwetsbaar (rood) staan op de tafel      // v533: op de laptop toont het ? in het biedverloop wie aan de beurt is
 }
 // tip 9 dec: de uitleg bij een pas van een ander verklapt niets over zijn hand; alleen wat een pas in het algemeen betekent
+// v632: de lijst met alle biedingen loopt nooit buiten het scherm; is hij langer, dan scroll je erin
+document.addEventListener('toggle', e=>{ const d = e.target; if(!d.classList || !d.classList.contains('abold') || !d.open) return; const l = d.querySelector('.aboldl'); if(!l) return;
+  l.style.maxHeight = ''; const g = $('game'), lim = Math.min(innerHeight, g ? g.getBoundingClientRect().bottom : innerHeight) - l.getBoundingClientRect().top - 24; l.style.maxHeight = Math.max(90, lim)+'px'; }, true);
 function abWhy(B, i){ const c = B.calls[i], s = (B.dealer+i)%4; if(c!=='pas' || s===2) return B.why[i];
   const before = B.calls.slice(0, i).some(b=>b!=='pas');
   return before ? 'geen bod dat volgens de systeemkaart past; wat hij precies heeft, zie je pas na het spel' : 'geen openingsbod: meestal minder dan 12 punten en geen geschikte preëmptieve opening'; }
