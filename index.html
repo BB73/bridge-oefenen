@@ -1557,13 +1557,20 @@ main.table > #hand .void{font-size:calc(var(--H) / .74)!important;line-height:1}
 #game:has(#gend:not([hidden])) .glamp{display:none}
 /* v631: op de telefoon geen regels boven de biedtafel; kwetsbaar staat in de tafel, het lampje in de hoek van de tafel, alerts tussen je kaarten en de biedbox */
 .sqleg{display:none}
+.abpane{display:none}
+.abtog{flex:none;align-self:flex-start;background:none;border:0;padding:.1rem 0;margin:0;color:var(--muted);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;text-align:left}
+.ablist{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line)}
+.ablist > .aball{margin:0;padding:.25rem 0;font-size:.85rem;line-height:1.35;color:var(--muted)} .ablist > .aball + .aball{border-top:1px solid var(--line)}
+.ablist > .aball:first-child{color:var(--ink)}
 @media not ((min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px)){
   #game.bidmode > #gstatus.gsq{display:none!important}
   #game.bidmode #gbid > .smsq > .sqleg{display:block;position:absolute;left:9px;top:8px;margin:0;z-index:3;text-align:left;font-size:10px!important;line-height:1.5!important;font-weight:600;color:#E4EEE8}
   #game.bidmode #gbid > .smsq > .sqleg .sqv{background:#C0392B;color:#fff;border-radius:6px;padding:0 4px;font-size:10px!important}
-  #game.bidmode #gbid > :is(.abwhy, .abold){order:4!important}
-  #game.bidmode #gbid > .smsq + :is(.abwhy, .abold){margin-top:auto!important}
-  #game.bidmode #gbid > :is(.abwhy, .abold) ~ .box{margin-top:.35rem!important}
+  #game.bidmode #gbid > :is(.abwhy, .abold){display:none!important}
+  #game.bidmode #gbid > .abpane{display:flex;flex-direction:column;order:4!important;flex:1 1 0!important;min-height:3.2rem;margin:.3rem 0 .35rem!important;width:100%;max-width:none}
+  #game.bidmode #gbid > .abpane ~ .box{margin-top:0!important}
+  #game.bidmode #gbid > .abpane.open ~ .box{display:none!important}
+  #game.bidmode #gbid > .abpane.open{margin-bottom:0!important}
 }
 #game > .glamp.glamp{width:2.6rem!important;height:2.6rem!important;min-width:0!important;max-width:none!important;flex:none!important;margin:0!important;position:absolute!important}
 #game .card.hint{outline:3px solid #F2B705!important;outline-offset:1px;box-shadow:0 0 0 5px rgba(242,183,5,.35)!important}
@@ -16223,16 +16230,22 @@ function bidRender(){
   const alLine = ([i,w]) => '<p class="abwhy abal"><i class="alc vast">A</i> '+(((B.dealer+i)%4)===0 ? 'Partner' : NM[(B.dealer+i)%4])+' '+tblBidTxt(B.calls[i])+': '+(B.why[i] || w)+'.</p>';
   // v632 (Bas): alle biedingen tot nu toe terug te lezen, met hun uitleg en alerts, achter één uitklapper
   const alAll = (()=>{ try{ return alertSet(B.calls, ''); }catch(e){ return new Map(); } })();
-  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = abWhy(B, i) || (alAll.has(i) && s!==2 ? alAll.get(i) : '');
+  // v633 (Bas): een pas krijgt geen uitleg, behalve de pas die partners doublet laat staan (dan is het voor straf)
+  const penPas = i => { if(B.calls[i]!=='pas') return false; let j = i-1; while(j>=0 && B.calls[j]==='pas') j--; return j>=0 && B.calls[j]==='X' && (i-j)===2; };
+  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? (penPas(i) ? 'laat partners doublet staan: nu voor straf' : '') : abWhy(B, i) || (alAll.has(i) && s!==2 ? alAll.get(i) : '');
     return '<p class="aball"><b>'+(s===2 ? 'Jij' : s===0 ? 'Partner' : NM[s])+' '+tblBidTxt(c)+'</b>'+(alAll.has(i) && s!==2 ? ' <i class="alc vast">A</i>' : '')+(w ? ' – '+w : '')+'</p>'; };
-  const alh = B.done ? '' : [...AL].map(alLine).join('') + (B.calls.length ? '<details class="abold"><summary>Alle biedingen ('+B.calls.length+')</summary><div class="aboldl">'+B.calls.map(allRow).join('')+'</div></details>' : '');
+  const rowsW = B.calls.map((c, i)=>allRow(c, i)).filter(r=>r.includes(' – '));      // alleen biedingen met uitleg: geen kale passen en geen eigen biedingen zonder uitleg
+  const alh = B.done ? '' : [...AL].map(alLine).join('') + (rowsW.length ? '<details class="abold"><summary>Uitleg bij de bieding ('+rowsW.length+')</summary><div class="aboldl">'+rowsW.join('')+'</div></details>' : '');
   if(B.done){ const n = B.calls.length, i = lim-1, who = i>=0 ? seatNm((B.dealer+i)%4)+' ('+'NOZW'[(B.dealer+i)%4]+')' : '', c = i>=0 ? B.calls[i] : '';
     html += '<div class="bstep"><button class="bsb" data-bstep="-1" aria-label="Vorig bod"'+(lim<=1 ? ' disabled' : '')+'>‹</button><div class="bstx">'+(stepping
       ? '<b>Bod '+lim+' van '+n+'</b> · '+who+' '+(c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(abWhy(B, i) || AL.has(i) ? '<small class="altxt">'+(AL.has(i) ? '<i class="alc vast">A</i> ' : '')+(abWhy(B, i) || AL.get(i))+'</small>' : '<small>&nbsp;</small>')
       : '<b>Speel de bieding na</b><small>bod voor bod, met uitleg</small>')+'</div><button class="bsb" data-bstep="1" aria-label="Volgend bod"'+(!stepping ? ' disabled' : '')+'>›</button></div>'; }
   const keep = B.done && $('bidsum') ? $('bidsum').innerHTML : null;
   if(KLAS()) html = kbhHTML(B, AL, turn) + html;
-  $('gbid').innerHTML = html + alh + (AL.size && !B.done ? '' : pw) + (B.done ? '<div id="bidsum"></div>' : box);
+  // v633 (Bas): op de telefoon een vast vak tussen je kaarten en de biedbox, nieuwste bod bovenaan; uitklappen legt de lijst over de biedbox
+  if(!B.calls.length) ABOPEN = false;
+  const pane = B.done || !rowsW.length ? '' : '<div class="abpane'+(ABOPEN ? ' open' : '')+'"><button type="button" class="abtog" data-abtog="1">'+(ABOPEN ? '▾' : '▸')+' Uitleg bij de bieding ('+rowsW.length+')</button><div class="ablist">'+rowsW.slice().reverse().join('')+'</div></div>';
+  $('gbid').innerHTML = html + alh + (AL.size && !B.done ? '' : pw) + pane + (B.done ? '<div id="bidsum"></div>' : box);
   if(keep!==null) $('bidsum').innerHTML = keep;
   klasFit();
   $('gstatus').innerHTML = (B.club ? B.club+' · ' : '')+'Gever '+NM[B.dealer]+' · '+VULTXT(B.vul)+'<br'+(B.done && B.ask ? '>'+B.ask : ' class="gturn"><span class="gturn">'+(B.done ? 'De bieding is klaar.' : turn===2 ? 'Jij bent aan de beurt.' : NM[turn]+' is aan de beurt…')+'</span>');
@@ -19389,6 +19402,8 @@ function gFit(){
   if(Math.abs(w - base) < 1){ sq.style.removeProperty('zoom'); delete sq.dataset.fit; }
 }
 let gFitM = {key:null, vp:'', w:Infinity};
+let ABOPEN = false;      // v633: is 'Alle biedingen' uitgeklapt
+document.addEventListener('click', e=>{ const t = e.target.closest && e.target.closest('[data-abtog]'); if(!t) return; ABOPEN = !ABOPEN; bidRender(); });
 // v631: op de telefoon staat het lampje tijdens het bieden in de hoek rechtsboven van de tafel
 function glampAt(){ const L = $('glamp'), g = $('game'); if(!L || !g) return;
   const sq = g.classList.contains('bidmode') && !LAPTOP() && $('gstatus').classList.contains('gsq') ? g.querySelector('#gbid > .smsq') : null;
