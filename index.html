@@ -2483,7 +2483,8 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
 }
 .sdl ul{margin:.2em 0 .3em 1.1em;padding:0}.sdl .tdet{margin:.3rem 0 0}.sdl li{margin:.25em 0;font-size:.92em;line-height:1.35}.sdl summary small{color:var(--muted)}.sdl li.nw{background:#FFF6D6;border-radius:6px;padding:.25em .4em;margin-left:-.4em;list-style-position:inside}.nwb{background:#1D6A4B;color:#fff;border-radius:8px;font-size:.75em;padding:0 .45em;margin-left:.3em;white-space:nowrap}
 @media (prefers-color-scheme: dark){ .sdl li.nw{background:#3A3420} .sdl summary small{color:var(--muted)} }
-@media (max-height:700px){ .sdl .tdet{margin:0} .sdl .tdet summary{padding:.2rem 0} .sdl li{margin:.1em 0;line-height:1.24} .sdl li.nw{padding:.12em .4em} }      /* v627: vier groepen passen ook op 360×640 en 1280×551 */
+@media (max-height:700px){ .sdl .tdet{margin:0} .sdl .tdet summary{padding:.2rem 0} .sdl li{margin:.1em 0;line-height:1.24} .sdl li.nw{padding:.12em .4em} .sdl .tdet summary{line-height:1.25} }      /* v627: vier groepen passen ook op 360×640 en 1280×551 */
+.sdlh{display:none}      /* v629: met vijf groepen past de uitlegregel niet meer; het kruimelpad zegt al Standaardafspraken */
 </style>
 </head>
 <body>
@@ -15716,16 +15717,19 @@ const STD_AFSPR = [
     ['Regel van 15', 'twijfel je in de vierde hand, open dan als punten plus schoppen 15 of meer is.', 'v627'],
     ['Nieuwe kleur', 'op partners opening is die forcing: partner mag niet passen.', 'v627'],
     ['Na een eigen pas', 'is je nieuwe kleur niet forcing.', 'v627'] ]],
+  ['Herbod van de openaar', [
+    ['Reverse', 'een tweede kleur hoger dan de eerste op 2-niveau: 16+, de eerste kleur langer, forcing.', 'v629'],
+    ['Na de reverse', 'eigen kleur, 2SA of voorkeur is zwak (6–8); de rest is mancheforcing.', 'v629'] ]],
   ['Na een opening van de tegenpartij', [
     ['Doublet als gepaste hand', 'na {1D} – pas – {1H}: de twee ongeboden kleuren (4+ in allebei), 9–11 punten; 5-4 vanaf 7, kwetsbaar 5-5.', 'v623'],
     ['Volgbieder na partners pas', 'bieden zij verder op 2-niveau, dan bied je met een tweede vijfkaart of een zeskaart nog één keer.', 'v616'] ]],
   ['Na partners volgbod', [
     ['Steun eerst', 'met drie kaarten steun verhoog je eerst partners kleur.', 'v626'],
     ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'] ]] ];
-const STD_NIEUW = 'v627';
+const STD_NIEUW = 'v629';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
-  return '<p class="hint">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
+  return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
     + STD_AFSPR.map(([g, L], gi)=>'<details class="tdet" name="sdl"'+(gi===STD_AFSPR.findIndex(([, M])=>M.some(x=>x[2]===STD_NIEUW)) ? ' open' : '')+'><summary>'+g+' <small>('+L.length+')</small></summary><ul>'
       + L.map(([n, t, v])=>'<li'+(v===STD_NIEUW ? ' class="nw"' : '')+'><b>'+n+'</b>: '+fx(t)+(v===STD_NIEUW ? ' <span class="nwb">nieuw</span>' : '')+'</li>').join('')+'</ul></details>').join('')
     + '</div>';
