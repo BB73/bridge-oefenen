@@ -1555,6 +1555,16 @@ main.table > #hand .void{font-size:calc(var(--H) / .74)!important;line-height:1}
 .glamp img{width:100%;height:100%;display:block}
 #game > .gstatus{padding-right:3rem}
 #game:has(#gend:not([hidden])) .glamp{display:none}
+/* v631: op de telefoon geen regels boven de biedtafel; kwetsbaar staat in de tafel, het lampje in de hoek van de tafel, alerts tussen je kaarten en de biedbox */
+.sqleg{display:none}
+@media not ((min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px)){
+  #game.bidmode > #gstatus.gsq{display:none!important}
+  #game.bidmode #gbid > .smsq > .sqleg{display:block;position:absolute;left:9px;top:8px;margin:0;z-index:3;text-align:left;font-size:10px!important;line-height:1.5!important;font-weight:600;color:#E4EEE8}
+  #game.bidmode #gbid > .smsq > .sqleg .sqv{background:#C0392B;color:#fff;border-radius:6px;padding:0 4px;font-size:10px!important}
+  #game.bidmode #gbid > :is(.abwhy, .abold){order:4!important}
+  #game.bidmode #gbid > .smsq + :is(.abwhy, .abold){margin-top:auto!important}
+  #game.bidmode #gbid > :is(.abwhy, .abold) ~ .box{margin-top:.35rem!important}
+}
 #game > .glamp.glamp{width:2.6rem!important;height:2.6rem!important;min-width:0!important;max-width:none!important;flex:none!important;margin:0!important;position:absolute!important}
 #game .card.hint{outline:3px solid #F2B705!important;outline-offset:1px;box-shadow:0 0 0 5px rgba(242,183,5,.35)!important}
 /* Oost is het spiegelbeeld van West: de bovenste kaart ligt over de onderste, het zichtbare deel zit onderaan */
@@ -16194,7 +16204,7 @@ function bidRender(){
     if(!B.done) cl.push('<td>'+(turn===2 ? '<span class="sbk sbq">?</span>' : '<span class="sbp">…</span>')+'</td>');
     const rows = []; for(let k=0;k<cl.length;k+=4) rows.push('<tr>'+cl.slice(k,k+4).join('')+'</tr>');
     return '<div class="bsch" style="--r:'+Math.max(4, rows.length)+'"><table><tr>'+['W','N','O','Z'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.join('')+'</table></div>'; };
-  let html = '<div class="smsq sqb">'+tblPills({N:Object.assign({name:seatNm(0)}, pl(0)), O:Object.assign({name:seatNm(1)}, pl(1)), Z:Object.assign({name:seatNm(2)}, pl(2)), W:Object.assign({name:seatNm(3)}, pl(3))})+sch()+'</div>';
+  let html = '<div class="smsq sqb">'+tblPills({N:Object.assign({name:seatNm(0)}, pl(0)), O:Object.assign({name:seatNm(1)}, pl(1)), Z:Object.assign({name:seatNm(2)}, pl(2)), W:Object.assign({name:seatNm(3)}, pl(3))})+sch()+'<p class="sqleg">'+(sideVul(B.vul,0) || sideVul(B.vul,1) ? '<span class="sqv">rood</span> =<br>kwetsbaar' : 'niemand<br>kwetsbaar')+'</p></div>';      // v631: op de telefoon vervangt dit de regel 'Gever … · … kwetsbaar'
   // laatste uitleg van partner
   const explain = who => { const ni = B.calls.map((b,i)=>who.includes((B.dealer+i)%4) && b!=='pas' ? i : -1).filter(i=>i>=0).pop(); if(ni===undefined || !B.why[ni]) return ''; const sn = NM[(B.dealer+ni)%4]; return '<p class="abwhy">'+(who.length===1 ? 'Partner' : sn)+': '+bidHTML(B.calls[ni])+' – '+B.why[ni]+'.</p>'; };
   const pw = explain([0]) + explain([1,3]);
@@ -16222,7 +16232,8 @@ function bidRender(){
   $('gbid').innerHTML = html + alh + (AL.size && !B.done ? '' : pw) + (B.done ? '<div id="bidsum"></div>' : box);
   if(keep!==null) $('bidsum').innerHTML = keep;
   klasFit();
-  $('gstatus').innerHTML = (B.club ? B.club+' · ' : '')+'Gever '+NM[B.dealer]+' · '+VULTXT(B.vul)+'<br'+(B.done && B.ask ? '>'+B.ask : ' class="gturn"><span class="gturn">'+(B.done ? 'De bieding is klaar.' : turn===2 ? 'Jij bent aan de beurt.' : NM[turn]+' is aan de beurt…')+'</span>');      // v533: op de laptop toont het ? in het biedverloop wie aan de beurt is
+  $('gstatus').innerHTML = (B.club ? B.club+' · ' : '')+'Gever '+NM[B.dealer]+' · '+VULTXT(B.vul)+'<br'+(B.done && B.ask ? '>'+B.ask : ' class="gturn"><span class="gturn">'+(B.done ? 'De bieding is klaar.' : turn===2 ? 'Jij bent aan de beurt.' : NM[turn]+' is aan de beurt…')+'</span>');
+  $('gstatus').classList.toggle('gsq', !B.club && !(B.done && B.ask));      // v631: op de telefoon weg; gever (G), beurt (?) en kwetsbaar (rood) staan op de tafel      // v533: op de laptop toont het ? in het biedverloop wie aan de beurt is
 }
 // tip 9 dec: de uitleg bij een pas van een ander verklapt niets over zijn hand; alleen wat een pas in het algemeen betekent
 function abWhy(B, i){ const c = B.calls[i], s = (B.dealer+i)%4; if(c!=='pas' || s===2) return B.why[i];
@@ -19372,7 +19383,13 @@ function gFit(){
   if(Math.abs(w - base) < 1){ sq.style.removeProperty('zoom'); delete sq.dataset.fit; }
 }
 let gFitM = {key:null, vp:'', w:Infinity};
-{ let sqT = 0; const kick = ()=>{ cancelAnimationFrame(sqT); sqT = requestAnimationFrame(sqFit); };
+// v631: op de telefoon staat het lampje tijdens het bieden in de hoek rechtsboven van de tafel
+function glampAt(){ const L = $('glamp'), g = $('game'); if(!L || !g) return;
+  const sq = g.classList.contains('bidmode') && !LAPTOP() && $('gstatus').classList.contains('gsq') ? g.querySelector('#gbid > .smsq') : null;
+  if(!sq || !sq.offsetParent){ L.style.removeProperty('top'); L.style.removeProperty('right'); return; }
+  const r = sq.getBoundingClientRect(), gr = g.getBoundingClientRect();
+  L.style.top = (r.top - gr.top - g.clientTop + 8)+'px'; L.style.right = (gr.right - r.right - (gr.width - g.clientWidth - g.clientLeft) + 8)+'px'; }
+{ let sqT = 0; const kick = ()=>{ cancelAnimationFrame(sqT); sqT = requestAnimationFrame(()=>{ sqFit(); glampAt(); }); };
   const mo = new MutationObserver(kick);
   { const m = document.querySelector('main.table'); if(m) mo.observe(m, {childList:true, subtree:true, attributes:true, attributeFilter:['class','hidden']}); }
   { const g = document.getElementById('game'); if(g) mo.observe(g, {childList:true, subtree:true, attributes:true, attributeFilter:['hidden','class']}); }
