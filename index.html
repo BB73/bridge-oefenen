@@ -3610,7 +3610,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
         <li>Hij antwoordt in stapjes vanaf het vraagbod, in dezelfde volgorde als na 4SA. Bij 1430: eerste stap 1 of 4, tweede stap 0 of 3, derde stap 2 zonder troefvrouw, vierde stap 2 met troefvrouw. Bij 3014 zijn de eerste twee stappen omgedraaid.</li>
         <li>Let op het niveau: de antwoorden komen hoog uit. Vraag alleen als je elk antwoord aankunt.</li>
       </ul>
-      <p><b>Andere wegen naar Exclusion.</b> Het vraagbod is altijd een onverwachte sprong naar 5 in je renoncekleur, zodra de troefkleur vaststaat. Hoe de troef is vastgelegd, kan verschillen: na een limietsteun (1<span class="S">♠︎</span>–3<span class="S">♠︎</span>), na Jacoby 2SA, na een splinter van partner, of na een 2-over-1 met fit later in de bieding. Sommige paren spreken ook af dat een sprong naar 4 in een nieuwe kleur boven 3 in troef al Exclusion is, maar meestal is dat een splinter of cuebid; spreek het dus af.</p>
+      <p><b>Andere wegen naar Exclusion.</b> Het vraagbod is altijd een onverwachte sprong naar 5 in je renoncekleur, zodra de troefkleur vaststaat. Hoe de troef is vastgelegd, kan verschillen: na een limietsteun (1<span class="S">♠︎</span>–3<span class="S">♠︎</span>), na Jacoby 2SA, na een splinter van partner, na een gewone steun en een hulpkleurvraag (1<span class="S">♠︎</span>–2<span class="S">♠︎</span>–3<span class="H">♥︎</span>–3<span class="S">♠︎</span>–5<span class="D">♦︎</span>), of na een 2-over-1 met fit later in de bieding. In de app geldt het steeds als de troef een hoge kleur is die jullie allebei hebben geboden, de sprong naar 5 boven de manche komt en jullie de renoncekleur zelf nog niet hebben geboden. Sommige paren spreken ook af dat een sprong naar 4 in een nieuwe kleur boven 3 in troef al Exclusion is, maar meestal is dat een splinter of cuebid; spreek het dus af.</p>
       <p>In de app opent één van jullie 1<span class="S">♠︎</span> of 1<span class="H">♥︎</span>, de ander steunt zoals jullie systeem dat doet, en de openaar springt naar 5 in zijn renoncekleur. Met harten als troef zit de renonce in de app in een lage kleur, zodat ook de antwoorden in stappen onder 6<span class="H">♥︎</span> blijven.</p>
       <h3>Grand Slam Force</h3>
       <ul>
@@ -9882,15 +9882,21 @@ function newEXQ(sk){
       return {conv:'exclusion', idx:1, d:{why, kind:'ex-vraag', prompt:tn+' is troef: je opende '+B('1'+T)+' en partner bood '+B(RS)+'. Je wilt sleutelkaarten vragen met Exclusion. Wat bied je?'}, me:O, partner:R, answer:ask, box:'slam', last:RS,
               auction:{start:3, calls:['1'+T,'pas',RS,'pas']}, hasNext:false};
     }
-    const kc = [0,1,2,3].filter(i=>i!==o.r.v && R.suits[i].includes(14)).length + (R.suits[ti].includes(13) ? 1 : 0), qn = R.suits[ti].includes(12);
+    // v639 (vraag Bas): ook na 1M – 2M – hulpkleur – 3M – 5x: de troef staat vast, dus de sprong is Exclusion
+    let R2 = R, calls2 = ['1'+T,'pas',RS,'pas',ask,'pas'], via = B(RS);
+    const tries = [3,2,1].filter(i=>i!==ti && i!==o.r.v && O.len[i]>=3 && bidRank('3'+SUITS[i])<bidRank('3'+T));
+    if(rnd(2) && tries.length){ const r2 = drawHand(o.rest, h=>(h.len[ti]===3 || h.len[ti]===4) && h.hcp>=6 && h.hcp<=9 && Math.max(...h.len)<=5, 20000);
+      if(r2){ const tr = '3'+SUITS[tries[rnd(tries.length)]]; R2 = r2.h; calls2 = ['1'+T,'pas','2'+T,'pas',tr,'pas','3'+T,'pas',ask,'pas']; via = B('2'+T)+', partner vroeg met '+B(tr)+' naar hulp, jij sloeg af met '+B('3'+T); } }
+    const RR = R2;
+    const kc = [0,1,2,3].filter(i=>i!==o.r.v && RR.suits[i].includes(14)).length + (RR.suits[ti].includes(13) ? 1 : 0), qn = RR.suits[ti].includes(12);
     const base = LADDER.indexOf(ask)+1, X = EXR(), stap = X==='stap', st = LADDER.slice(base, base+(stap ? 5 : 4)), s1430 = X==='1430';
     const low = kc===1 || kc===4, answer = stap ? st[kc] : kc===2 ? st[qn ? 3 : 2] : st[(s1430 === low) ? 0 : 1];
     const m0 = s1430 ? '1 of 4' : '0 of 3', m1 = s1430 ? '0 of 3' : '1 of 4', XN = stap ? '0-1-2-3' : X;
     const why = 'Partners sprong naar '+B(ask)+' is Exclusion: hij heeft een renonce in '+vn+' en vraagt naar je sleutelkaarten buiten die kleur. Tel de azen in de andere drie kleuren en troefheer; '+vn+'aas telt niet mee. Je hebt er '+['geen','één','twee','drie','vier'][kc]+'. '
       + (stap ? 'Jullie antwoorden met één stap per aantal (0-1-2-3): '+B(st[0])+' 0, '+B(st[1])+' 1, '+B(st[2])+' 2, '+B(st[3])+' 3, '+B(st[4])+' 4. Over troefvrouw zeg je nog niets.'
               : 'Je antwoordt in stapjes volgens '+X+': '+B(st[0])+' '+m0+', '+B(st[1])+' '+m1+', '+B(st[2])+' 2 zonder troefvrouw, '+B(st[3])+' 2 met troefvrouw.')+' Dus '+B(answer)+'.';
-    return {conv:'exclusion', idx:2, d:{why, kind:'ex-antw'+kc+(stap ? 's' : ''), prompt:tn+' is troef. Partner opende '+B('1'+T)+', jij bood '+B(RS)+' en partner springt naar '+B(ask)+' (Exclusion, '+XN+'). Wat antwoord je?'}, me:R, partner:O, answer, box:'slam', last:ask,
-            auction:{start:1, calls:['1'+T,'pas',RS,'pas',ask,'pas']}, hasNext:false};
+    return {conv:'exclusion', idx:2, d:{why, kind:'ex-antw'+kc+(stap ? 's' : ''), prompt:tn+' is troef. Partner opende '+B('1'+T)+', jij bood '+via+', en partner springt naar '+B(ask)+' (Exclusion, '+XN+'). Wat antwoord je?'}, me:RR, partner:O, answer, box:'slam', last:ask,
+            auction:{start:1, calls:calls2}, hasNext:false};
   }
 }
 NEWCONV.exclusion = newEXQ;
@@ -12560,6 +12566,10 @@ function alertSet(calls, conv){
   const at = k => calls[o+k], mark = (k, w) => { if(o+k<calls.length && !out.has(o+k)) out.set(o+k, w || 'Kunstmatig bod'); };
   const O = at(0), lho = at(1), resp = at(2), reb = at(4), rr = at(6);
   const quiet = lho==='pas' || lho===undefined;
+  const exk = new Set();
+  { const dl = ((-o)%4+4)%4;      // v639: Exclusion overal waar de troef vaststaat (opener = zitplaats 0)
+    for(let k=o+3; k<calls.length; k++){ let e = null; try{ e = exclAt(calls, dl, k); }catch(x){}
+      if(e){ exk.add(k); exk.add(k+2); mark(k-o, 'Exclusion: renonce in '+SYM[e.V]+', vraagt sleutelkaarten buiten die kleur'); if(k+2<calls.length) mark(k+2-o, 'Antwoord op Exclusion: sleutelkaarten buiten '+SYM[e.V]); } } }
   const RK = 'CDHSN', higher = (a,b) => lv(a)*5+RK.indexOf(su(a)) > lv(b)*5+RK.indexOf(su(b));
   // openingen
   if(O==='2C'){ mark(0, C2==='ruiten' ? 'Sterk, óf een zwakke twee in ruiten' : 'Sterk en kunstmatig, forcing'); if(quiet && resp==='2D') mark(2, 'Wachtbod, kunstmatig'); }
@@ -12623,7 +12633,7 @@ function alertSet(calls, conv){
   }
   // vanaf het vierde niveau: alleen nog kunstmatige biedingen in de eerste biedronde
   const f = calls.findIndex(b=>lv(b)>=4);
-  [...out.keys()].forEach(i=>{ if(f>=0 && i>=f && i>o+3) out.delete(i); if(calls[i]==='XX') out.delete(i); });
+  [...out.keys()].forEach(i=>{ if(f>=0 && i>=f && i>o+3 && !exk.has(i)) out.delete(i); if(calls[i]==='XX') out.delete(i); });
   return out;
 }
 // Een biedkaartje zoals uit de biedbox: het niveau groot, de kleur eronder, in de kleur van die kleur getint
@@ -14432,6 +14442,9 @@ function brPlace(h, calls, dealer, last){
   let target;
   if(tot>=33 && (major!==undefined || BR.bal(h))){
     const asked = calls.some((x,i)=>x==='4N' && ((dealer+i)%4===0 || (dealer+i)%4===2));
+    if(!asked && major!==undefined && onCardK('exclusion') && brAskConv()==='rkc'){      // v639: met een renonce buiten troef: Exclusion in plaats van 4SA
+      const v = [0,1,2,3].filter(i=>i!==major && h.len[i]===0), oc = calls.filter((x,i)=>(dealer+i)%2===0 && x!=='pas');
+      if(v.length===1 && bidRank(last||'pas')<bidRank('4'+SUITS[v[0]]) && !oc.some(x=>x[1]===SUITS[v[0]])) return {bid:'5'+SUITS[v[0]], why:'Exclusion: een renonce in '+SNAME[SUITS[v[0]]]+', vraag naar sleutelkaarten buiten die kleur'}; }
     if(!asked && bidRank('4N')>bidRank(last||'pas') && (major!==undefined || minor!==undefined)) return {bid:'4N', why: brAskConv()==='rkc' ? 'RKC: vraagt naar sleutelkaarten' : 'Blackwood: vraagt naar azen'};
     target = major!==undefined ? '6'+SUITS[major] : '6N';
   }
@@ -15369,6 +15382,37 @@ function brResp1(h, all, bids){
   if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && on('bergen'))){ let r = null; try{ r = on('twee1') && /^1[HS]$/.test(m[1]) ? resp21(h, m[1]) : respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak om te antwoorden'})[r.kind] || 'antwoord volgens jullie systeemkaart'}; }
   return null;
 }
+// v639 (vraag Bas): Exclusion overal waar de troefkleur vaststaat: een sprong naar 5 in een andere kleur (boven de manche, niet eerder door ons geboden) vraagt sleutelkaarten buiten die kleur.
+// Geeft {k, T, V} als calls[k] zo'n vraag is (k = index in calls), anders null. Onze kant = de zitplaatsen 0 en 2 bij deze dealer.
+function exclAt(calls, dealer, k){
+  if(!onCardK('exclusion') || !(onCardK('rkcb') || !onCardK('blackwood'))) return null;
+  const b = calls[k], sk = (dealer+k)%4; if(!/^5[CDHS]$/.test(b) || (sk!==0 && sk!==2)) return null;
+  const V = b[1], prev = calls.slice(0, k).filter(x=>x!=='pas' && x!=='X' && x!=='XX').pop();
+  if(!prev || bidRank(prev)>=bidRank('4'+V)) return null;      // geen sprong
+  const ours = calls.slice(0, k).map((x,i)=>({x, s:(dealer+i)%4})).filter(y=>(y.s===0 || y.s===2) && y.x!=='pas');
+  if(ours.some(y=>y.x==='4N' || (y.x[1]===V && /^[1-4]/.test(y.x)))) return null;      // na de azenvraag, of de kleur zelf geboden
+  const t = brTrump(calls.slice(0, k), dealer); if(t==null || t>1 || SUITS[t]===V) return null;      // alleen met een hoge kleur als troef
+  return {k, T:SUITS[t], V};
+}
+function brExcl(h, calls, dealer){
+  const LAD = ['5C','5D','5H','5S','5N','6C','6D','6H','6S','6N'], X = EXR(), n = calls.length;
+  // partner vraagt: antwoord met de stappen van de kaart
+  if(n>=2 && calls[n-1]==='pas'){ const e = exclAt(calls, dealer, n-2);
+    if(e && (dealer+e.k)%4===2){ const vi = SI[e.V], ti = SI[e.T];
+      const kc = [0,1,2,3].filter(i=>i!==vi && h.suits[i].includes(14)).length + (h.suits[ti].includes(13) ? 1 : 0), qn = h.suits[ti].includes(12);
+      const st = LAD.slice(LAD.indexOf('5'+e.V)+1), low = kc===1 || kc===4;
+      const b = X==='stap' ? st[kc] : kc===2 ? st[qn ? 3 : 2] : st[((X==='1430') === low) ? 0 : 1];
+      return {bid:b, why:'Exclusion: sleutelkaarten buiten '+SNAME[e.V]+' ('+kc+')'}; } }
+  // ik vroeg, partner antwoordde: kies het eindcontract
+  if(n>=4 && calls[n-1]==='pas' && calls[n-3]==='pas'){ const e = exclAt(calls, dealer, n-4), ans = calls[n-2];
+    if(e && (dealer+e.k)%4===0 && LAD.includes(ans)){ const ti = SI[e.T], vi = SI[e.V], k = LAD.indexOf(ans) - LAD.indexOf('5'+e.V) - 1;
+      const mine = [0,1,2,3].filter(i=>i!==vi && h.suits[i].includes(14)).length + (h.suits[ti].includes(13) ? 1 : 0);
+      const one4 = (k===0) === (X==='1430'), his = X==='stap' ? k : k>=2 ? 2 : one4 ? (mine>=1 ? 1 : 4) : (mine>=2 ? 0 : 3), miss = 4 - mine - his, T = e.T;
+      if(miss<=0) return {bid:bidRank('7'+T)>bidRank(ans) ? '7'+T : 'pas', why:'Exclusion: alle sleutelkaarten buiten de renonce, groot slem'};
+      if(miss===1) return {bid:bidRank('6'+T)>bidRank(ans) ? '6'+T : 'pas', why:'Exclusion: één sleutelkaart mist, klein slem'};
+      return {bid:bidRank('5'+T)>bidRank(ans) ? '5'+T : 'pas', why:'Exclusion: twee sleutelkaarten missen, stop op 5-niveau'}; } }
+  return null;
+}
 function brConv(h, all, bids, calls, dealer){
   const A = all.slice(bids[0].i), key = A.map(x=>x.seat+':'+x.b).join(' '), M = x => x==='H' || x==='S', p = h.hcp;
   let m;
@@ -15876,6 +15920,7 @@ function brBid(h, calls, dealer){
         return {bid:'pas', why:'partner heeft al gepast, dus zijn nieuwe kleur is niet forcing: met een minimum en steun pas je', ok: alt && alt!=='pas' ? [alt] : undefined}; }
     }
   }
+  { let ex = null; try{ ex = brExcl(h, calls, dealer); }catch(e){} if(ex) return legal(ex); }      // v639
   { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer) || brResp1(h, all, bids); }catch(e){} if(cv) return legal(cv); }
   { const sm = brSterkLaag(h, all, bids, N, S, last); if(sm) return legal(sm); }
   // azen vragen en beantwoorden
