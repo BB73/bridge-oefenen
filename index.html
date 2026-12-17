@@ -22538,7 +22538,7 @@ function smGameHTML(g){
       : 'slag '+(Math.floor(h.n/4)+1)+', advies '+ct(h.sug)+(played[h.n]!=null ? (played[h.n]===h.sug ? ', gevolgd' : ', gespeeld '+ct(played[h.n])) : ''))+'</li>').join('');
   const AL = Object.keys(g.al || {}).map(Number).sort((a,b)=>a-b).map(i=>'<li><i class="alc vast">A</i> '+lb((g.dealer+i)%4)+' '+(g.calls[i]==='pas' ? 'pas' : g.calls[i]==='X' || g.calls[i]==='XX' ? g.calls[i] : bidHTML(g.calls[i]))+': '+esc(g.al[i])+'</li>').join('');
   const auc = g.calls && g.calls.length ? '<details class="smauc2"><summary>Bieding'+(H.length ? ' en hulp ('+H.length+'×)' : '')+' bekijken</summary>'+smAucTbl(g, null, hb)+(AL ? '<ul class="smhlist">'+AL+'</ul>' : '')+(H.length ? '<p class="hint">* met hulp</p>' : '')+(H.length ? '<ul class="smhlist">'+hl+'</ul>' : '')+'</details>' : '';
-  return head + res + all + '<div class="sm-row">'+(R.passed ? '' : '<button class="gview" id="smana">Analyse</button>')+'<button class="gview" id="smnext"'+(smSysReady() ? '' : ' disabled')+'>Volgend spel</button><button class="gview" id="smsysbtn">Systeemkaart</button></div>' + (SM.sysView || !smSysReady() ? smSysHTML() : '') + auc;
+  return head + res + all + '<div class="sm-row">'+'<button class="gview" id="smov">Overzicht</button>'+(R.passed ? '' : '<button class="gview" id="smana">Clubanalyse</button>')+'<button class="gview" id="smnext"'+(smSysReady() ? '' : ' disabled')+'>Volgend spel</button><button class="gview" id="smsysbtn">Systeemkaart</button></div>' + (SM.sysView || !smSysReady() ? smSysHTML() : '') + auc;
 }
 // Direct feedback tijdens het bieden (alleen in de oefenstand, en alleen op je eigen telefoon)
 function smSuggest(g, me){ let r = smWith(g, me%2, ()=>brBidV({we:smVul(g, me), they:smVul(g, me+1)}, makeHand(g.hands[me]), g.calls, (g.dealer-me+4)%4)) || {bid:'pas', why:''}; if(!bidLegal({dealer:g.dealer, calls:g.calls}, r.bid)) r = {bid:'pas', why:''}; return r; }
@@ -22583,7 +22583,7 @@ function smBidBox(g, oef){      // v646 (Bas): dezelfde biedbox als bij Heel spe
   return '<div class="smbb">'+alt+'<div class="smbx"><button data-smalt="1" class="'+(SM.alOn ? 'alon' : '')+'" aria-pressed="'+!!SM.alOn+'">Alert</button>'+smHelpBtn(g)+'</div></div>'+box;
 }
 document.addEventListener('click', e=>{
-  const x = e.target.closest && e.target.closest('[data-smauc],[data-smtab],[data-smlvl],[data-smbid],[data-smtip],[data-smask],[data-smook],[data-smcall],[data-smcard],[data-smalt],[data-smclaim],[data-smclx],[data-smclc],[data-smclgo],[data-smclok],[data-smprev],#smnext,#smana'); if(!x || !$('samen').open) return;
+  const x = e.target.closest && e.target.closest('[data-smauc],[data-smtab],[data-smlvl],[data-smbid],[data-smtip],[data-smask],[data-smook],[data-smcall],[data-smcard],[data-smalt],[data-smclaim],[data-smclx],[data-smclc],[data-smclgo],[data-smclok],[data-smprev],#smnext,#smana,#smov'); if(!x || !$('samen').open) return;
   const g = SM.game;
   const keepTxt = () => { const i = $('smaltxt'); if(i) SM.alTxt = i.value; const w = $('smclwhy'); if(w && SM.claimUI) SM.claimUI.why = w.value; };
   if(x.dataset.smalt){ keepTxt(); SM.alOn = !SM.alOn; samenDraw(); if(SM.alOn && $('smaltxt')) $('smaltxt').focus(); return; }
@@ -22604,9 +22604,31 @@ document.addEventListener('click', e=>{
   if(x.dataset.smcard && g && g.phase==='play'){ smAct({type:'card', v:x.dataset.smcard, game:g.id, n:g.st.played.length}); x.disabled = true; return; }
   if(x.id==='smnext'){ smAct({type:'deal', after:g ? g.id : null}); x.disabled = true; return; }
   if(x.id==='smana' && g){ samenAnalyse(g); return; }
+  if(x.id==='smov' && g){ x.disabled = true; x.textContent = 'Even rekenen…'; samenOverzicht(g); return; }
 });
 document.addEventListener('input', e=>{ const t = e.target; if(!t || !t.id) return; if(t.id==='smaltxt') SM.alTxt = t.value; if(t.id==='smclwhy' && SM.claimUI) SM.claimUI.why = t.value; });
 // ---------- Analyse van een samen gespeeld spel: hetzelfde scherm als bij een clubspel, alleen zonder andere tafels ----------
+// v648 (Bas): na een spel bij samen spelen ook het overzicht van Heel spel spelen (Bieding, Conventies, Afspelen/Tegenspel, Technieken),
+// vanuit jouw stoel; het spel telt mee in Mijn voortgang
+const SM_OV = {};
+async function samenOverzicht(g){ try{
+  const me = SM_SEAT[SM.seat], rb = (2 - me + 4) % 4, R = g.result || {};
+  let id = SM_OV[g.id];
+  if(!id || !gl().find(x=>x.id===id)){
+    const vul = rb%2 ? ({NZ:'OW', OW:'NZ'})[g.vul] || g.vul : g.vul, adv = {};
+    g.calls.forEach((c, i)=>{ const s = (g.dealer+i)%4; if(s!==me) return;
+      try{ const r = smWith(g, me%2, ()=>brBidV({we:smVul(g, me), they:smVul(g, me+1)}, makeHand(g.orig[me]), g.calls.slice(0, i), (g.dealer-me+4)%4)); if(r && r.bid) adv[i] = {bid:r.bid, why:r.why||'', ok:r.ok||[], no:r.no}; }catch(e){} });
+    const B = {done:true, calls:g.calls.slice(), dealer:(g.dealer+rb)%4, vul, hands:[0,1,2,3].map(i=>g.orig[(i-rb+4)%4].slice()), adv};
+    await glBid(B); id = SM_OV[g.id] = B.glId;
+    const cards = (g.st && g.st.played) || [];
+    if(!R.passed && cards.length===52){ await ddsLoad();
+      const def = me%2!==g.decl%2, pg = {start:[0,1,2,3].map(i=>g.orig[(i+g.rot)%4].slice()), log:glLog(cards, g.trump), trump:g.trump, level:g.level, dbl:g.dbl||0,
+        role:def ? 'tegen' : 'leider', me:def ? (me - g.rot + 4) % 4 : 2, ns:R.tricks, ew:13-R.tricks, dvul:smVul(g, g.decl), ovul:smVul(g, g.decl+1), glId:id, tipL:[]};
+      glGame(pg, null); } }
+  $('samen').close(); hsFrom = 'hs'; hsG = id; openResults(); resTab = 'hsG'; renderResults(); RES_SAMEN = true;
+}catch(e){ const b = $('smov'); if(b){ b.disabled = false; b.textContent = 'Overzicht'; } } }
+let RES_SAMEN = false;
+$('results').addEventListener('close', ()=>{ if(RES_SAMEN){ RES_SAMEN = false; setTimeout(()=>samenOpen(), 50); } });
 function samenAnalyse(g){
   if(CLUB_OVR) return;
   const R = g.result || {}, SYMR = ['♠','♥','♦','♣'], us = SM_SEAT[SM.seat]%2, P = SM.players || {};
