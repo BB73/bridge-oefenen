@@ -1061,6 +1061,7 @@ button.smc[data-smcard]{border-color:var(--felt);box-shadow:0 1px 0 var(--felt);
 .smsysw{margin:.4rem 0}.smsyl{margin:.2rem 0;font-size:.9rem}.smsyl .ok{color:#1F8A4C;font-weight:800}.smsyed{font:inherit;font-size:.8rem;border:0;background:none;color:#1E3A5F;text-decoration:underline;padding:0 .2rem}.smsys{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem;margin:.35rem 0}.smsys h4{margin:0 0 .35rem;font-size:.95rem}.smsys h4 span{font-weight:600;font-size:.75rem;background:#2E6B4F;color:#fff;border-radius:999px;padding:.05rem .45rem;margin-left:.3rem}
 .smso{display:flex;align-items:center;gap:.5rem;width:100%;text-align:left;font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;padding:.4rem .6rem;margin:.25rem 0}.smso i{width:16px;height:16px;border-radius:50%;border:2px solid #1E3A5F;flex:none}.smso.on{border-color:#1E3A5F;background:#EAF0F7}.smso.on i{background:radial-gradient(#1E3A5F 45%,transparent 50%)}.smso small{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
 .smsys select{width:100%;font:inherit;padding:.3rem;border-radius:8px;margin:.25rem 0}.smsyst{font-size:.82rem;margin:.25rem 0}.smsyst .ok{color:#1F8A4C;font-weight:700}.smsyst .wait{color:#A06A00;font-weight:700}.smsyn{font-size:.78rem;color:var(--muted);margin:.1rem 0 .2rem}.smsyok{width:100%;margin-top:.2rem}
+#gclaim{position:fixed;left:.6rem;right:.6rem;bottom:.6rem;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.25);margin:0 auto;max-width:30rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem;font-size:.92rem}#gclaim h4{margin:0 0 .2rem}#gclaim.ok{border-left:5px solid #1F8A4C}#gclaim.no{border-left:5px solid #C0392B}.gcln{display:flex;gap:.3rem;margin:.4rem 0;flex-wrap:wrap}.gcln button{flex:1;min-width:2rem;font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:inherit;padding:.3rem 0}.gcln button.on{background:#1E3A5F;color:#fff;border-color:#1E3A5F}#gclwhy{width:100%;box-sizing:border-box;font:inherit;padding:.3rem;border-radius:8px;border:1px solid var(--line)}.gcl2{display:flex;gap:.4rem;margin-top:.4rem}.gcl2 button{flex:1;font:inherit;font-weight:800;border-radius:10px;padding:.45rem;border:1.5px solid #1E3A5F;background:var(--surface);color:#1E3A5F}.gcl2 button.p{background:#1E3A5F;color:#fff}
 .smbb{display:flex;flex-direction:column;gap:.3rem} .smbb button{font:inherit;font-weight:700;min-height:2.2rem;border-radius:8px;border:1.5px solid var(--felt);background:var(--surface);color:var(--ink);flex:1} .smbb button.on{background:var(--felt);color:var(--on-felt)} .smbb button:disabled{opacity:.35} .smbl,.smbd,.smbx{display:flex;gap:.25rem}
 .small4.rot{grid-template-columns:auto 1fr auto;grid-template-areas:"l t r" "l b r";gap:.3rem .3rem} .small4.rot .pt{grid-area:t;justify-self:center} .small4.rot .pl{grid-area:l;align-self:center} .small4.rot .pr{grid-area:r;align-self:center} .small4.rot .pb{grid-area:b;justify-self:center} .small4{display:grid;grid-template-columns:1fr 1fr;gap:.15rem .6rem} .small4 .smh{gap:0} .small4 .smr{min-height:1.15rem;gap:.05rem} .small4 .smr > i{font-size:.85rem;width:1rem} .small4 .smc{min-width:auto;height:auto;padding:0 .08rem;border:none;background:none;font-size:.82rem} .small4 .smlab{margin:0;font-weight:700;color:var(--ink)}
 .sm-empty{color:var(--muted);font-size:.9rem;text-align:center;margin:auto 0}
@@ -19474,7 +19475,9 @@ function gRender(){
       : 'Tel eerst je verliezers: in je hand zijn het er '+G.los+', met de hoge kaarten van de dummy meegeteld. Je mag er '+(13-G.need)+' hebben.'+(G.los>13-G.need ? ' Kun je er '+(G.los-13+G.need)+' introeven in de dummy of wegwerken?' : '')+' Denk aan troef trekken.';
     else who = G.turn===0 ? 'Speel een kaart uit de dummy' : 'Speel een kaart uit je hand';
   }
-  $('gstatus').innerHTML = (def ? 'Jullie '+G.ew+', leider '+G.ns+' · down bij '+(14-G.need) : 'Jij '+G.ns+', zij '+G.ew+' · nodig '+G.need)+(GAUC ? ' · <button class="gaucbtn" data-gauc="1">Bieding</button>' : '')+(who ? '<br>'+who : '');
+  const clb = gClaimOk() && !(GCL && GCL.open) ? ' <button class="tipb" data-gclaim="1">Claimen</button>' : '';      // v649 (Bas): claimen, net als bij samen spelen
+  $('gstatus').innerHTML = (def ? 'Jullie '+G.ew+', leider '+G.ns+' · down bij '+(14-G.need) : 'Jij '+G.ns+', zij '+G.ew+' · nodig '+G.need)+(GAUC ? ' · <button class="gaucbtn" data-gauc="1">Bieding</button>' : '')+(who ? '<br>'+who+clb : clb ? '<br>'+clb : '');
+  try{ gClaimDraw(); }catch(e){}
   $('gcontract').innerHTML = '';
   { const t = s => !G.over && G.turn===s;
     const O = {N:{name:gSeatNm(0), d:1, turn:t(0)}, O:{name:gSeatNm(1), turn:t(1)}, Z:{name:gSeatNm(2), l:1, turn:t(2), c:ctrBadge(gLevel(G)+(G.trump===4 ? 'SA' : SUITS[G.trump]), G.dbl)}, W:{name:gSeatNm(3), turn:t(3)}};
@@ -20567,6 +20570,52 @@ function gAdvance(){
     }, 80);
   }
 }
+// ===== v649 (Bas, mock-up goedgekeurd 17 dec): claimen bij Heel spel spelen =====
+// Je claimt een aantal van de resterende slagen. De app rekent met open kaarten na of jouw kant dat haalt, ook als de tegenspelers zo goed mogelijk spelen.
+// Klopt het, dan speelt de app de rest uit (beste spel aan beide kanten), zodat alle 52 kaarten gespeeld zijn en het overzicht compleet is.
+let GCL = null;
+const gClaimSide = () => G.role==='tegen' ? G.me%2 : 0;
+function gClaimOk(){ return !!(G && !G.over && !gBusy && !G.daily && G.played && G.played.length>0 && gMine(G.turn) && 13-(G.ns+G.ew)>=1 && !(GCL && GCL.busy)); }
+function gClaimDD(st, side){ const R = 13-(st.ns+st.ew); if(R<=0) return 0; const lead = st.trick.length ? st.trick[0].seat : st.turn;
+  const v = window.DDS.solve(st.hands.map(h=>h.slice()), st.trump, lead, st.trick.map(t=>t.card)); if(typeof v!=='number' || v<0) throw new Error('dds');
+  return st.turn%2===side ? v : R-v; }      // de rekenhulp geeft de slagen voor de kant die nu aan zet is
+function gClaimDraw(){ let el = $('gclaim'); const show = GCL && (GCL.open || GCL.msg) && G && !G.over;
+  if(!show){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement('div'); el.id = 'gclaim'; $('gstatus').insertAdjacentElement('afterend', el); }
+  const R = 13-(G.ns+G.ew), x = Math.min(GCL.x==null ? R : GCL.x, R);
+  if(GCL.msg){ el.className = 'gclm '+(GCL.ok ? 'ok' : 'no'); el.innerHTML = GCL.msg + (GCL.ok ? '' : ' <button class="tipb" data-gclx="1">Verder spelen</button>'); return; }
+  el.className = 'gclp';
+  el.innerHTML = '<h4>Claimen</h4>Hoeveel van de laatste '+R+' slag'+(R===1 ? '' : 'en')+' claim je?'
+    + '<div class="gcln">'+Array.from({length:R+1}, (_, i)=>'<button data-gcln="'+i+'" class="'+(i===x ? 'on' : '')+'">'+i+'</button>').join('')+'</div>'
+    + '<input id="gclwhy" maxlength="80" placeholder="Uitleg (mag leeg)" value="'+esc(GCL.why || '')+'">'
+    + '<div class="gcl2"><button data-gclx="1">Annuleren</button><button class="p" data-gclgo="'+x+'"'+(GCL.busy ? ' disabled' : '')+'>'+(GCL.busy ? 'Even rekenen…' : 'Claim '+x)+'</button></div>'; }
+async function gClaimGo(x){ const run = gRun; GCL.busy = true; gClaimDraw();
+  try{ await ddsLoad(); }catch(e){}
+  if(run!==gRun || !G || G.over) return;
+  if(!ddsOK()){ GCL = {msg:'De rekenhulp laadt nu niet, dus claimen lukt niet. Speel verder.', ok:false}; gRender(); return; }
+  const side = gClaimSide(); let mine;
+  try{ mine = gClaimDD(G, side); }catch(e){ GCL = {msg:'Claimen lukte nu niet. Speel verder.', ok:false}; gRender(); return; }
+  if(x>mine){ const R = 13-(G.ns+G.ew), m = R-mine;
+    GCL = {msg:'<b>✗ Claim afgewezen.</b> De tegenspelers kunnen nog '+(m===1 ? 'een slag' : m+' slagen')+' maken. Speel verder; je kunt later opnieuw claimen.', ok:false}; gRender(); return; }
+  G.claimed = {x, why:GCL.why || '', at:G.played.length};
+  GCL = {msg:'<b>✓ Claim geaccepteerd: '+x+(x===1 ? ' slag' : ' slagen')+'.</b> De app speelt de rest uit…', ok:true}; gClaimDraw();
+  gBusy = true;
+  // de rest uitspelen: elke speler de kaart die met open kaarten het beste is voor zijn kant
+  try{ let guard = 0;
+    while(!G.over && guard++<60){ const seat = G.turn, legal = gLegal(G, seat); let best = legal[0];
+      if(legal.length>1){ let bv = null;
+        for(const c of legal){ const C = JSON.parse(JSON.stringify(G)); gPlay(C, seat, c);
+          const v = (side ? C.ew : C.ns) + (C.over || 13-(C.ns+C.ew)<=0 ? 0 : gClaimDD(C, side));
+          if(bv==null || (seat%2===side ? v>bv : v<bv)){ bv = v; best = c; } } }
+      gPlay(G, seat, best); await new Promise(r=>setTimeout(r, 0)); if(run!==gRun) return; }
+  }catch(e){}
+  gShown = [null,null,null,null]; gBusy = false; GCL = null; gAdvance(); }
+document.addEventListener('click', e=>{ const t = e.target.closest && e.target.closest('[data-gclaim],[data-gcln],[data-gclx],[data-gclgo]'); if(!t || !G) return;
+  if(t.dataset.gclaim){ GCL = {open:true, x:null, why:''}; gRender(); return; }
+  if(t.dataset.gclx){ GCL = null; gRender(); return; }
+  const w = $('gclwhy'); if(w && GCL) GCL.why = w.value;
+  if(t.dataset.gcln!=null){ GCL.x = +t.dataset.gcln; gClaimDraw(); return; }
+  if(t.dataset.gclgo!=null && !GCL.busy) gClaimGo(+t.dataset.gclgo); });
 function gDo(seat, card){
   const res = gPlay(G, seat, card);
   if(!res) return;
@@ -20688,7 +20737,7 @@ document.addEventListener('click', e=>{ const b = e.target.closest && e.target.c
 function gAucHTML(A){ if(!A) return ''; const ord = [3,0,1,2], cells = []; for(let i=0; i<ord.indexOf(A.dealer); i++) cells.push('<span></span>');
   A.calls.forEach(b=>cells.push('<span>'+(b==='pas' ? 'pas' : b==='X' || b==='XX' ? b : bidHTML(b))+'</span>'));
   return '<div class="gauc"><div class="gauch"><b>W</b><b>N</b><b>O</b><b>Z</b></div><div class="gaucb">'+cells.join('')+'</div></div>'; }
-function gStart(){ demoClear(); if(GAUC && GAUC.fresh) GAUC.fresh = 0; else GAUC = null;
+function gStart(){ GCL = null; demoClear(); if(GAUC && GAUC.fresh) GAUC.fresh = 0; else GAUC = null;
   gcEvent('heel-spel');
   if(!CLUB_PRESET && state.gbid==='ja'){ dealHide(); $('gtip').hidden = true; $('gend').hidden = true; bidStartRandom(); return; }      // v457: de uitslag van het vorige spel weg voor je opnieuw biedt
   if(BIDS){ BIDS = null; bidRender(); }
@@ -22351,7 +22400,7 @@ function smStandHTML(){
 function smClaimOpp(g, C){ return C.s%2===g.decl%2 ? [(g.decl+1)%4, (g.decl+3)%4] : [g.decl]; }
 function smClaimDD(g, C){ try{ if(!ddsOK()) return true; const st = g.st, R = 13-(st.ns+st.ew);
     const lead = st.trick.length ? st.trick[0].seat : st.turn, v = window.DDS.solve(st.hands.map(h=>h.slice()), g.trump, lead, st.trick.map(x=>x.card));
-    const ci = (C.s-g.rot+4)%4, mine = lead%2===ci%2 ? v : R-v; return C.x<=mine; }catch(e){ return true; } }
+    const ci = (C.s-g.rot+4)%4, mine = st.turn%2===ci%2 ? v : R-v; return C.x<=mine; }catch(e){ return true; } }      // v649: de rekenhulp telt voor de kant die aan zet is
 function smClaimCheck(g){ const C = g.claim; if(!C) return false;
   const hum = smClaimOpp(g, C).filter(i=>smHuman(g, i) && !smAway(i));
   const no = hum.find(i=>C.ok[i]===false);
