@@ -22395,7 +22395,7 @@ function smGameHTML(g){
   const vs = s => smVul(g, s), us = vs(me), them = vs((me+1)%4), vulTxt = us && them ? 'Allen kwetsbaar' : us ? 'Jullie kwetsbaar' : them ? 'Zij kwetsbaar' : 'Niemand kwetsbaar';
   const LET = ['N','O','Z','W'], inPlay = g.phase!=='bid' && g.contract;
   const badges = s => (!inPlay && s===g.dealer ? '<i class="bd">G</i>' : '')+(inPlay && s===g.decl ? ctrBadge(g.level+(g.trump===4 ? 'SA' : SUITS[g.trump]), g.dbl, 1) : '')+(inPlay && s===g.dummy ? '<i class="bd d">D</i>' : '');
-  const alV = i => g.al && g.al[i]!=null && (g.phase==='done' || (g.dealer+i)%4===me || ((g.dealer+i)%4)%2!==me%2);
+  const alV = i => g.al && g.al[i]!=null;      // v646 (Bas): alle alerts zien, ook die van partner, net als bij Heel spel spelen
   const alS = s => g.phase==='bid' && g.calls.some((b,i)=>(g.dealer+i)%4===s && alV(i)) ? '<i class="alc vast smsq-alc" aria-label="Alert">A</i>' : '';
   const seat = (s, cls) => '<span class="sml'+(vs(s) ? ' vul' : '')+(cls ? ' '+cls : '')+'">'+'<span class="nmx">'+lb(s)+'</span> <span class="smw">('+LET[s]+')</span>'+badges(s)+alS(s)+'</span>';
   const tricks = g.phase==='play' ? ' · slagen: '+(g.decl%2===me%2 ? 'jullie '+g.declTricks+', zij '+g.defTricks : 'jullie '+g.defTricks+', zij '+g.declTricks) : '';
@@ -22417,7 +22417,14 @@ function smGameHTML(g){
       return '<button class="bc '+k+(k==='n' ? ' d-'+b[1] : '')+' bg2'+(i===last ? ' new' : '')+'" data-smcall="'+i+'">'+bcFace(b)+'</button>'; };
     const stacks = [0,1,2,3].map(s=>{ const mine = g.calls.map((b,i)=>i).filter(i=>(g.dealer+i)%4===s); return mine.length ? '<div class="bst '+pos(s)+'"'+(mine.length>1 ? ' style="--n:'+mine.length+'"' : '')+'>'+mine.map(bcard).join('')+'</div>' : ''; }).join('');
     const oef = smHelpMe(), fb = smBidFeedback(g, me, ptn, nm, hu), ask = smAskLine(g, pn);
-    const sq = '<div class="smsq sqb">'+labels(turn)+stacks+'</div>';
+    // v646 (Bas): het biedverloop als schema W N O Z midden op tafel, net als bij Heel spel spelen
+    const sch = (()=>{ const cl = [], c0 = [3,0,1,2].indexOf(g.dealer); for(let k=0;k<c0;k++) cl.push('<td></td>');
+      g.calls.forEach((b,i)=>{ const cur = i===last, al = alV(i) ? '<i class="alc vast mini" aria-label="Alert">A</i>' : '';
+        cl.push('<td data-smcall="'+i+'">'+(b==='pas' ? '<span class="sbp'+(cur ? ' new' : '')+'">pas</span>' : '<span class="sbk'+(b==='X' || b==='XX' ? ' sbx' : '')+(cur ? ' new' : '')+'">'+(b==='X' || b==='XX' ? b : bidHTML(b))+al+'</span>')+'</td>'); });
+      cl.push('<td>'+(turn===me ? '<span class="sbk sbq">?</span>' : '<span class="sbp">…</span>')+'</td>');
+      const rows = []; for(let k=0;k<cl.length;k+=4) rows.push('<tr>'+cl.slice(k,k+4).join('')+'</tr>');
+      return '<div class="bsch" style="--r:'+Math.max(4, rows.length)+'"><table><tr>'+['W','N','O','Z'].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.join('')+'</table></div>'; })();
+    const sq = '<div class="smsq sqb">'+labels(turn)+sch+'</div>';
     return head + sq + fb + mrows(g.hands[me], null) + (!hu(me) ? '<p class="smwait">Je doet mee vanaf het volgende spel; nu speelt de computer jouw stoel.</p>' : turn===me ? smBidBox(g, oef) : ask || '<p class="smwait">'+(hu(turn) ? pn(turn)+' denkt na…'+((P[SM_KEY[turn]]||{}).online ? '' : ' (even weg; na 30 seconden biedt de computer voor '+pn(turn)+')') : SM_NM[turn]+' biedt…')+'</p>');
   }
   if(g.phase==='play'){
@@ -22501,12 +22508,20 @@ function smHelpBtn(g){ const R = SM.oreq, c = smNow(g);
 function smAskLine(g, pn){ const R = SM.oreq;
   if(!R || R.no || R.granted || !smReqLive(R, g) || R.k===SM.seat || !SM.seat || (R.ok||{})[SM.seat]) return '';
   return '<div class="smreq sm1"><span><b>'+pn(SM_SEAT[R.k])+'</b> vraagt hulp bij '+(R.kind==='bid' ? 'dit bod' : 'deze kaart')+'. Akkoord?</span><span><button data-smook="1">Ja</button><button data-smook="0">Nee</button></span></div>'; }
-function smBidBox(g, oef){
-  const sel = SM.lvl || 0, ok = b => bidLegal({dealer:g.dealer, calls:g.calls}, b);
-  const lv = [1,2,3,4,5,6,7].map(l=>'<button data-smlvl="'+l+'"'+(['C','D','H','S','N'].some(d=>ok(l+d)) ? '' : ' disabled')+(sel===l ? ' class="on"' : '')+'>'+l+'</button>').join('');
-  const dn = sel ? ['C','D','H','S','N'].map(d=>'<button data-smbid="'+sel+d+'"'+(ok(sel+d) ? '' : ' disabled')+'>'+bidHTML(sel+d)+'</button>').join('') : '<span class="hint">Kies eerst een niveau</span>';
+function smBidBox(g, oef){      // v646 (Bas): dezelfde biedbox als bij Heel spel spelen; het alert-invulveld blijft
+  const B = {dealer:g.dealer, calls:g.calls}, ok = b => bidLegal(B, b);
+  const last = [...g.calls].reverse().find(x=>x!=='pas' && x!=='X' && x!=='XX'), from = last ? Math.max(1, +last[0] + (last[1]==='N' ? 1 : 0)) : 1;
+  let box = '';
+  if(false){      // het laptopraster (grid7) hangt aan de maten van Heel spel spelen; in het venster van Samen spelen de gewone biedbox
+    for(let l=1; l<=7; l++) for(const d of DEN){ const b = l+d; box += '<button class="bid d-'+d+'" data-smbid="'+b+'" aria-label="'+b+'"'+(ok(b) ? '' : ' disabled')+'>'+bidFace(b)+'</button>'; }
+    box += '<button class="bid pas" data-smbid="pas" aria-label="Pas">'+bidFace('pas')+'</button><button class="bid dbl" data-smbid="X" aria-label="Doublet"'+(ok('X') ? '' : ' disabled')+'>'+bidFace('X')+'</button><button class="bid rdbl" data-smbid="XX" aria-label="Redoublet"'+(ok('XX') ? '' : ' disabled')+'>'+bidFace('XX')+'</button>';
+    box = '<div class="box grid7">'+box+'</div>';
+  } else {
+    for(let l=from; l<=Math.min(7, from+3); l++) for(const d of DEN){ const b = l+d; box += '<button class="bid d-'+d+'" data-smbid="'+b+'"'+(ok(b) ? '' : ' disabled')+'>'+bidHTML(b)+'</button>'; }
+    box = '<div class="box'+(ok('X') || ok('XX') ? ' withdbl' : '')+'">'+box+'<button class="bid pas" data-smbid="pas">Pas</button>'+(ok('X') ? '<button class="bid dbl" data-smbid="X">X</button>' : '')+(ok('XX') ? '<button class="bid rdbl" data-smbid="XX">XX</button>' : '')+'</div>';
+  }
   const alt = SM.alOn ? '<div class="smalt"><i class="alc vast">A</i><input id="smaltxt" maxlength="80" placeholder="Uitleg voor de tegenstanders" value="'+esc(SM.alTxt || '')+'"></div>' : '';
-  return '<div class="smbb">'+alt+'<div class="smbl">'+lv+'</div><div class="smbd">'+dn+'</div><div class="smbx"><button data-smbid="pas">Pas</button><button data-smbid="X"'+(ok('X') ? '' : ' disabled')+'>X</button><button data-smbid="XX"'+(ok('XX') ? '' : ' disabled')+'>XX</button><button data-smalt="1" class="'+(SM.alOn ? 'alon' : '')+'" aria-pressed="'+!!SM.alOn+'">Alert</button>'+smHelpBtn(g)+'</div></div>';
+  return '<div class="smbb">'+alt+'<div class="smbx"><button data-smalt="1" class="'+(SM.alOn ? 'alon' : '')+'" aria-pressed="'+!!SM.alOn+'">Alert</button>'+smHelpBtn(g)+'</div></div>'+box;
 }
 document.addEventListener('click', e=>{
   const x = e.target.closest && e.target.closest('[data-smauc],[data-smtab],[data-smlvl],[data-smbid],[data-smtip],[data-smask],[data-smook],[data-smcall],[data-smcard],[data-smalt],[data-smclaim],[data-smclx],[data-smclc],[data-smclgo],[data-smclok],[data-smprev],#smnext,#smana'); if(!x || !$('samen').open) return;
