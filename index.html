@@ -2117,8 +2117,12 @@ html[data-kleur="2"][data-theme="dark"] .gdeal .dsy.S, html[data-kleur="2"][data
 #gana button{font:inherit;color:inherit}
 .hsgana,.smgana{display:block;font-size:.92rem;line-height:1.25}.hsgana button,.smgana button{font:inherit;color:inherit}
 .gdeal.smdeal{position:relative!important;--dH:13px;margin:.3rem auto .5rem!important;width:100%}
-.smgana{margin:0 0 .5rem} .smnextb{width:100%;margin:.6rem 0 0}
-@media (min-width:900px){ dialog#samen:has(.smend){width:min(1060px,94vw);max-width:min(1060px,94vw)} .smend{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.2rem;align-items:center;min-height:100%} .smendr .gaact{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.smendl{overflow-x:hidden} .smgana{margin:0 0 .5rem} #samenbody .smnextb{width:100%;margin:.7rem 0 0}
+#samenbody .smendr .gaact button{margin:0;padding:.4rem .1rem;border-radius:9px;border:2px solid var(--felt, #1E6A4E);background:var(--surface, #fff);color:var(--felt, #1E6A4E);font-weight:700;font-size:.8rem;min-height:0;height:auto;width:auto;box-shadow:none}
+#samenbody .smendr .gaact button:disabled{opacity:.45}
+@media (min-width:900px){ dialog#samen:has(.smend){width:min(1060px,94vw);max-width:min(1060px,94vw)} .smend{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.2rem;align-items:center;min-height:100%} .smendr{border:1px solid var(--line, #D5DDD8);border-radius:12px;padding:.7rem;background:var(--surface, #fff)} }
+@media (min-width:900px) and (max-height:720px){ .smendr{padding:.45rem .6rem!important} #samenbody .smendr .gaact{grid-template-columns:repeat(4,minmax(0,1fr))} #samenbody .smnextb{margin-top:.45rem;height:2.5rem} .smendr .garow{padding-top:.15rem;padding-bottom:.15rem} }
+@media (min-width:900px) and (max-height:600px){ #samenbody .smnextb{height:2.2rem} #samenbody .smendr .gaact button{padding:.25rem .1rem} #samenbody .smendr .gatips{padding-top:.2rem;padding-bottom:.2rem} .smfoot{display:grid;grid-template-columns:4fr 1.4fr;gap:.3rem;align-items:stretch} .smfoot .gaact{margin:0} #samenbody .smfoot .smnextb{margin:0;height:auto;min-height:2rem} }
 /* v593 (Bas: de 4♥ was niet duidelijk): witte kaartjes houden donkere inkt en de kaartkleuren, ook in het donkere thema; de tipbalk houdt donkere tekst */
 .gabid,.gacard{color:#14211C;--s:var(--kS);--h:var(--kH);--d:var(--kD);--c:var(--kC)}
 #gana .gatips,.hsgana .gatips,.smgana .gatips{color:#14211C}
@@ -22635,7 +22639,7 @@ function smGameHTML(g){
   const AL = Object.keys(g.al || {}).map(Number).sort((a,b)=>a-b).map(i=>'<li><i class="alc vast">A</i> '+lb((g.dealer+i)%4)+' '+(g.calls[i]==='pas' ? 'pas' : g.calls[i]==='X' || g.calls[i]==='XX' ? g.calls[i] : bidHTML(g.calls[i]))+': '+esc(g.al[i])+'</li>').join('');
   const auc = g.calls && g.calls.length ? '<details class="smauc2"><summary>Bieding'+(H.length ? ' en hulp ('+H.length+'×)' : '')+' bekijken</summary>'+smAucTbl(g, null, hb)+(AL ? '<ul class="smhlist">'+AL+'</ul>' : '')+(H.length ? '<p class="hint">* met hulp</p>' : '')+(H.length ? '<ul class="smhlist">'+hl+'</ul>' : '')+'</details>' : '';
   const acts = '<div class="gaact">'+(g.calls && g.calls.length ? '<button id="smaucb">Bieding'+(H.length ? ' · hulp' : '')+'</button>' : '<button disabled>Bieding</button>')+(R.passed ? '<button disabled>▶ Per slag</button><button disabled>Club</button>' : '<button id="smov">▶ Per slag</button><button id="smana">Club</button>')+'<button id="smsysbtn">Systeem</button></div>';
-  return '<div class="smend"><div class="smendl">'+(R.passed ? head + res : '')+smDealHTML(g)+'</div><div class="smendr">'+ana + acts + (SM.aucOpen ? auc.replace('<details class="smauc2">', '<details class="smauc2" open>') : '') + (SM.sysView || !smSysReady() ? smSysHTML() : '') + '<button class="gview smnextb" id="smnext"'+(smSysReady() ? '' : ' disabled')+'>Volgend spel</button></div></div>';
+  return '<div class="smend"><div class="smendl">'+(R.passed ? head + res : '')+smDealHTML(g)+'</div><div class="smendr">'+ana + '<div class="smfoot">' + acts + '<button class="next smnextb" id="smnext"'+(smSysReady() ? '' : ' disabled')+'>Volgend spel</button></div>' + (SM.aucOpen ? auc.replace('<details class="smauc2">', '<details class="smauc2" open>') : '') + (SM.sysView || !smSysReady() ? smSysHTML() : '') + '</div></div>';
 }
 // Direct feedback tijdens het bieden (alleen in de oefenstand, en alleen op je eigen telefoon)
 function smSuggest(g, me){ let r = smWith(g, me%2, ()=>brBidV({we:smVul(g, me), they:smVul(g, me+1)}, makeHand(g.hands[me]), g.calls, (g.dealer-me+4)%4)) || {bid:'pas', why:''}; if(!bidLegal({dealer:g.dealer, calls:g.calls}, r.bid)) r = {bid:'pas', why:''}; return r; }
@@ -22741,7 +22745,7 @@ function smAnaDraw(){ try{ const el = $('smgana'); if(el && $('samen').open){ el
 function smDealFit(){ const d = document.querySelector('#samenbody .smdeal'); if(!d) return; const body = $('samenbody'), wide = innerWidth>=900;
   const n = +getComputedStyle(d).getPropertyValue('--dn') || 4, w = d.parentElement.clientWidth;
   const wu = 3 * (1.1 + .35 + n * 1.0 + 1.0) + 2 * .6, hu = 3 * (4 * 1.45 + 1.0 + 1.0) + 2 * .5;
-  let h; if(wide) h = body.clientHeight - 16; else { d.style.setProperty('--dH', '7px'); const end = d.closest('.smend') || d, used = end.getBoundingClientRect().bottom - body.getBoundingClientRect().top + body.scrollTop; h = body.clientHeight - (used - d.offsetHeight) - 6; }
+  let h; if(wide) h = body.clientHeight - 40; else { d.style.setProperty('--dH', '7px'); const end = d.closest('.smend') || d, used = end.getBoundingClientRect().bottom - body.getBoundingClientRect().top + body.scrollTop; h = body.clientHeight - (used - d.offsetHeight) - 6; }
   d.style.setProperty('--dH', Math.max(7, Math.min(20, w / wu, h / hu))+'px'); }
 addEventListener('resize', ()=>{ try{ smDealFit(); }catch(e){} });
 { const ga0 = gAnaDraw; gAnaDraw = function(){ const r = ga0.apply(this, arguments); smAnaDraw(); return r; }; }
