@@ -22021,9 +22021,23 @@ async function accInviteFriend(id){
 // telefoons plakken na twee spaties vanzelf een punt achter het adres: die halen we weg
 const accMail = m => String(m||'').replace(/\s+/g,'').replace(/[.,;:]+$/,'');
 const accMailOk = m => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(m);
+// v653 (Bas): een flauwekulnaam? Dan eerst vragen of je die naam echt wilt gebruiken (anderen zien hem aan tafel)
+function nameOdd(n){ n = String(n||'').trim(); const l = n.toLowerCase(), let_ = l.replace(/[^a-zà-ÿ]/g, '');
+  if(let_.length<2) return true;                                              // alleen cijfers of tekens
+  if(!/[aeiouyà-æè-ïò-öø-ÿ]/.test(let_)) return true;                        // geen klinker
+  if(/(.)\1\1/.test(l)) return true;                                          // aaa, xxx
+  if(/[bcdfghjklmnpqrstvwxz]{5}/.test(let_)) return true;                     // toetsenbordgeram
+  if(/\d{3}/.test(l)) return true;
+  if(/^(.{1,2})\1+$/.test(let_) && let_.length>=4) return true;               // abab, hahaha
+  if(/qwert|asdf|zxcv|azert|hjkl|abcd/.test(l)) return true;
+  if(/^(test|tester|testje|naam|name|geen|niemand|iemand|anoniem|anonymous|gast|guest|speler|player|user|admin|computer|robot|jij|ik|ikke|mij|me|noord|oost|zuid|west|north|east|south|partner|dummy|leider|bridge|hoi|hallo|xx|nvt)\d*$/.test(l)) return true;
+  return false; }
+function nameSure(n){ return new Promise(res=>{ if(!nameOdd(n)){ res(true); return; }
+  askConfirm('Wil je deze naam gebruiken?', '<p>Je vulde <b>'+esc(String(n).trim())+'</b> in. Anderen zien deze naam aan tafel en in de chat. Wil je echt deze naam gebruiken?</p>', 'Ja, deze naam', ()=>res(true), 'Andere naam', ()=>res(false)); }); }
 async function accCreate(name, mail, pw){
   mail = accMail(mail); if(!accMailOk(mail)) throw {message:'Vul een geldig e-mailadres in.'};
   if(!accOk(name)) throw {message:'Kies een naam van 2 tot 20 letters of cijfers.'};
+  if(!(await nameSure(name))) throw {message:'Kies een andere naam.'};
   const {db} = await fbLoad(), key = accKey(name);
   if((await db.ref('names/'+key).once('value')).exists()) throw {message:'De naam '+name.trim()+' is al bezet. Kies een andere.'};
   const auth = firebase.auth(), cur = auth.currentUser;
@@ -22181,7 +22195,7 @@ function samenDraw(){
       + '<button class="gview" id="smgo">'+(join ? 'Naar de tafel' : 'Tafel openen')+'</button>'
       + (join || SAMEN_TEST ? '' : ACC.unver && ACC.name ? '<p class="acfoot">Je account ('+esc(ACC.name)+') is nog niet bevestigd. <button class="navclear" data-acv="verify">E-mailadres bevestigen</button></p>' : '<p class="acfoot">Met een account zie je welke vrienden online zijn en nodig je ze direct uit. <button class="navclear" data-acv="login">Inloggen of account maken</button></p>');
     accBind(el);
-    $('smgo').onclick = () => { const n = $('smname').value.trim(); if(!n){ $('smname').focus(); return; } SM.note = ''; state.myName = n; save(); join ? samenJoin(join) : samenCreate(); };
+    $('smgo').onclick = async () => { const n = $('smname').value.trim(); if(!n){ $('smname').focus(); return; } if(n!==state.myName && !(await nameSure(n))){ const f = $('smname'); if(f){ f.focus(); f.select(); } return; } SM.note = ''; state.myName = n; save(); join ? samenJoin(join) : samenCreate(); };
     return;
   }
   const P = SM.players || {}, host = SM.seat==='Z', mi = SM.seat ? SM_SEAT[SM.seat] : 2, order = [mi, (mi+2)%4, (mi+1)%4, (mi+3)%4].map(i=>SM_KEY[i]);
@@ -22897,6 +22911,7 @@ function accCropData(){ const C = ACC.crop, im = $('accropimg'), S = 96, c = doc
 async function accReauth(pw){ const u = firebase.auth().currentUser; if(!pw) throw {message:'Vul je huidige wachtwoord in.'}; await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw)); return u; }
 async function accRename(name){
   if(!accOk(name)) throw {message:'Kies een naam van 2 tot 20 letters of cijfers.'};
+  if(name.trim()!==ACC.name && !(await nameSure(name))) throw {message:'Kies een andere naam.'};
   const {db} = await fbLoad(), u = firebase.auth().currentUser, nw = name.trim(), key = accKey(nw), old = accKey(ACC.name || '');
   if(nw===ACC.name) return 'Dat is al je naam.';
   if(key!==old){
