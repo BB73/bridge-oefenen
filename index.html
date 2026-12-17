@@ -2515,7 +2515,7 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
 @media (max-height:700px){ .sdl .tdet{margin:0} .sdl .tdet summary{padding:.2rem 0} .sdl li{margin:.1em 0;line-height:1.24} .sdl li.nw{padding:.12em .4em} .sdl .tdet summary{line-height:1.25} }      /* v627: vier groepen passen ook op 360×640 en 1280×551 */
 .sdlh{display:none}      /* v629: met vijf groepen past de uitlegregel niet meer; het kruimelpad zegt al Standaardafspraken */
 
-/* v656 (Bas): laptop, vast paneel rechts van de tafel tijdens het spelen */
+/* v657 (Bas): laptop, vast paneel rechts van de tafel tijdens het spelen */
 .gpanel{display:none}
 html.klas #game.gpan:not(.bidmode):not(.demo) > #gstatus{display:none!important}
 html.klas #game.gpan:not(.bidmode):not(.demo) > .gpanel:not([hidden]){display:flex;flex-direction:column;gap:.8rem;position:absolute!important;left:calc(var(--c3) - 3vw)!important;right:calc(2% + 3.8rem)!important;width:auto!important;max-width:none!important;margin:0!important;top:1.6vh;max-height:calc(100% - 3.2vh);box-sizing:border-box;z-index:6;font-size:1rem;line-height:1.35;color:var(--ink)}
@@ -2552,7 +2552,7 @@ html.klas #game.gpan:not(.bidmode):not(.demo) > .gpanel:not([hidden]){display:fl
 .gpanel:has(> #gtip:not([hidden])) .gpauc, .gpanel:has(> #gtip:not([hidden])) .gpprev, .gpanel:has(> #gclaim) .gpauc, .gpanel:has(> #gclaim) .gpprev{display:none}
 .gpanel > .gpinfo{flex:none}
 html.klas #game.gpan:not(.bidmode) #gsq .cbd{display:none!important}
-/* v656 (Bas): op de laptop staat het contract na het spel in de kop van het uitslagvak, niet meer als wit kaartje op de tafel naast de uitkomst */
+/* v657 (Bas): op de laptop staat het contract na het spel in de kop van het uitslagvak, niet meer als wit kaartje op de tafel naast de uitkomst */
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ html.klas #game .gdeal .dct{display:none} }
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ html.klas #game.gpan:not(.bidmode):not(.demo) #gsq{width:auto!important;height:min(100%, calc(var(--kh) * 2.1))!important;aspect-ratio:1} }
 </style>
@@ -16465,7 +16465,7 @@ document.addEventListener('toggle', e=>{ const d = e.target; if(!d.classList || 
   l.style.maxHeight = ''; const g = $('game'), lim = Math.min(innerHeight, g ? g.getBoundingClientRect().bottom : innerHeight) - l.getBoundingClientRect().top - 24; l.style.maxHeight = Math.max(90, lim)+'px'; }, true);
 // v637 (Bas): een pas krijgt nergens uitleg, behalve de pas die partners doublet laat staan (dan is het voor straf)
 function abPenPas(B, i){ if(B.calls[i]!=='pas') return false; let j = i-1; while(j>=0 && B.calls[j]==='pas') j--; return j>=0 && B.calls[j]==='X' && (i-j)===2; }
-function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(B.why[i]);      // v656 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
+function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(B.why[i]);      // v657 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
   return abPenPas(B, i) ? 'laat partners doublet staan: nu voor straf' : ''; }
 function kbhHTML(B, AL, turn){
   const ord = [3,0,1,2], nm = s => seatNm(s)+' <small>('+'NOZW'[s]+')</small>', vulOf = s => B.vul==='Allen' || (s%2===0 ? B.vul==='NZ' : B.vul==='OW');
@@ -19561,7 +19561,7 @@ function gRender(){
     $('gsqnm').innerHTML = [['N',0],['O',1],['Z',2],['W',3]].map(([k,s])=>tblPill(['t','r','b','l'][rot(s)], O[k].name, gLt(s), O[k])).join(''); }
   try{ gPanel(who, clb); }catch(e){}
 }
-// v656 (Bas, mock-up goedgekeurd): op de laptop een vast paneel rechts van de tafel: contract, bieding, slagen, vorige slag, beurt, claimen en tips
+// v657 (Bas, mock-up goedgekeurd): op de laptop een vast paneel rechts van de tafel: contract, bieding, slagen, vorige slag, beurt, claimen en tips
 const gPanelOn = () => !gFlat && document.documentElement.classList.contains('klas') && !!G && !G.over && !DEMO;
 function gPanel(who, clb){
   let P = $('gpanel'); const on = gPanelOn(), tip = $('gtip'), gm = $('game');
@@ -20322,7 +20322,7 @@ function demoRender(){ dealHide();
   const st = D.steps[D.i], at = st.at, hl = new Set((st.hl||'').split(/\s+/).filter(Boolean).map(dmCard));
   const left = D.start.map(h=>h.slice()); D.plays.slice(0, at).forEach(p=>{ const h = left[p.seat]; h.splice(h.indexOf(p.c), 1); });
   const t0 = at>0 && !st.cl ? Math.floor((at-1)/4)*4 : at, trick = D.plays.slice(t0, at).map(p=>({pos:p.seat, c:p.c}));
-  const nav = tvNav(D.i, D.steps.length, 'stap'), lap = LAPTOP();      // v656: op de laptop de pijlen bovenaan, op een vaste plek
+  const nav = tvNav(D.i, D.steps.length, 'stap'), lap = LAPTOP();      // v657: op de laptop de pijlen bovenaan, op een vaste plek
   tvDraw(left, trick, hl, new Set(), (lap ? nav.replace('class="dmnav"', 'class="dmnav dmtop"') : '')+'<div class="dmst">Uitleg met kaarten · stap '+(D.i+1)+' van '+D.steps.length+'</div><h3>'+st.h+'</h3><p class="dmt">'+st.t+'</p><!--side-->'+(lap ? '' : nav));
 }
 // v498 (tip): laat zien waarom een kaart een slag kost. Vanaf die kaart spelen beide lijnen verder met open kaarten (iedereen perfect):
@@ -20417,7 +20417,7 @@ function revRender(){
   const errs = R.rows.map((r, k)=>r.plays.some(p=>p.loss>0 && (def ? p.seat===R.me : p.seat%2===0)) ? k : -1).filter(k=>k>=0);
   const tiny = innerHeight<700 && !LAPTOP();      // v582: op een kleine telefoon (360×640) past alles zonder scrollen: de foutslagen in de kopregel, geen kleurenuitleg
   const jump = errs.length ? (tiny ? ' · fout in slag ' : '<p class="dmjump">Slagen met een fout van jou: ')+errs.map(k=>'<button data-rvgo="'+k+'"'+(k===R.i ? ' aria-current="true"' : '')+'>'+(k+1)+'</button>').join('')+(tiny ? '' : '</p>') : '';
-  const lap = LAPTOP(), nav = tvNav(R.i, R.rows.length, 'slag');      // v656 (Bas): op de laptop staan de pijlen bovenaan, zodat ze niet verschuiven als de uitleg langer of korter is
+  const lap = LAPTOP(), nav = tvNav(R.i, R.rows.length, 'slag');      // v657 (Bas): op de laptop staan de pijlen bovenaan, zodat ze niet verschuiven als de uitleg langer of korter is
   tvDraw(H, trick, hl, bad, (lap ? nav.replace('class="dmnav"', 'class="dmnav dmtop"') : '')+'<div class="dmst'+(tiny ? ' dmjump' : '')+'">Terugkijken · slag '+t.n+' van '+R.rows.length+(tiny ? jump : '')+'</div>'
     + (R.i===0 || !R.shown ? '<p class="dmsum">'+R.sum+'</p>' : '')
     + (notes ? '<ul class="dmnotes">'+notes+'</ul>' : '<p class="dmt">In deze slag kostte geen enkele kaart een slag.</p>')
@@ -20697,7 +20697,7 @@ function gClaimDD(st, side){ const R = 13-(st.ns+st.ew); if(R<=0) return 0; cons
   return st.turn%2===side ? v : R-v; }      // de rekenhulp geeft de slagen voor de kant die nu aan zet is
 function gClaimDraw(){ let el = $('gclaim'); const show = GCL && (GCL.open || GCL.msg) && G && !G.over;
   if(!show){ if(el) el.remove(); return; }
-  const pan = gPanelOn() && $('gpanel');      // v656: op de laptop staat het claimen in het paneel
+  const pan = gPanelOn() && $('gpanel');      // v657: op de laptop staat het claimen in het paneel
   if(el && pan && el.parentNode!==pan){ el.remove(); el = null; }
   if(el && !pan && el.parentNode===$('gpanel')){ el.remove(); el = null; }
   if(!el){ el = document.createElement('div'); el.id = 'gclaim'; if(pan) pan.insertBefore(el, $('gtip')); else $('gstatus').insertAdjacentElement('afterend', el); }
