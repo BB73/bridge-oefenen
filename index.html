@@ -14636,10 +14636,11 @@ function twoSuitOk(h, i0, i1, bal2){
   const pts = [i0, i1].reduce((a, i)=>a + hcpOf(h.suits[i]), 0) + [0,1,2,3].filter(i=>i!==i0 && i!==i1 && h.suits[i].includes(14)).length*4;
   const lo = bal2 ? 11 : we && !they ? 10 : we===they ? 8 : 6, hi = bal2 ? 15 : we && !they ? 13 : we===they ? 12 : 11;
   const good = i => h.suits[i].filter(r=>r>=10).length>=2;      // twee van de vijf hoogste honneurs in allebei de kleuren
-  if(pts<lo) return {no:'je hebt maar '+pts+' punten in je twee lange kleuren'+(bal2 ? ' en in de uitpaspositie heb je er '+lo+' nodig' : ', en bij deze kwetsbaarheid heb je er '+lo+' nodig'), k:pts+'p in de lange kleuren, '+lo+'+ nodig'};
-  if(pts>hi) return {no:'met '+pts+' punten ben je hiervoor te sterk: begin met een doublet of met je hoogste kleur en bied daarna de tweede', k:pts+'p, te sterk → X of hoogste kleur'};
-  if(!good(i0) || !good(i1)) return {no:'je kleuren zijn niet goed genoeg: in elke kleur horen twee van de vijf hoogste honneurs, want partner moet straks kiezen op 3-niveau', k:'kleuren te zwak (2 van de 5 hoogste nodig)'};
-  return {ok:true, pts};
+  const cond = bal2 ? 'uitpaspositie' : we && !they ? 'kwetsbaar tegen niet' : we===they ? 'gelijke kwetsbaarheid' : 'niet kwetsbaar tegen wel', rng = lo+'–'+hi+'p ('+cond+')';      // v644 (Bas): bereik onder de condities, zoals in de theorie
+  if(pts<lo) return {no:'je hebt maar '+pts+' punten in je twee lange kleuren'+(bal2 ? ' en in de uitpaspositie heb je er '+lo+' nodig' : ', en bij deze kwetsbaarheid heb je er '+lo+' nodig'), k:'te weinig p, nodig '+rng, rng};
+  if(pts>hi) return {no:'met '+pts+' punten ben je hiervoor te sterk: begin met een doublet of met je hoogste kleur en bied daarna de tweede', k:'te sterk, max '+rng.replace(lo+'–', ''), rng};
+  if(!good(i0) || !good(i1)) return {no:'je kleuren zijn niet goed genoeg: in elke kleur horen twee van de vijf hoogste honneurs, want partner moet straks kiezen op 3-niveau', k:'kleuren te zwak (2 van de 5 hoogste nodig)', rng};
+  return {ok:true, pts, rng};
 }
 function brOverOpen(h, open, bal2){
   if(open!=='1N' && +open[0]>=2){
@@ -14662,8 +14663,8 @@ function brOverOpen(h, open, bal2){
       const r = twoSuitOk(h, a, b, bal2); if(r.ok) return r;
       twoNo = c.replace(/^Met (een )?/, '')+' ('+nm(a,b)+'): '+(r.k || r.no)+' → volgbod of pas'; return false; };
     let r;
-    if(onCardK('uppercue') && (r = two(U[0], U[1], 'Met een Upper cuebid'))) return {bid:'2'+open[1], why:'Upper cuebid: 5-5 in '+nm(U[0],U[1])+' | '+r.pts+'p in de lange kleuren'};
-    if(onCardK('unusual') && (r = two(U[1], U[2], 'Met Unusual 2SA'))) return {bid:'2N', why:'Unusual 2SA: 5-5 in '+nm(U[1],U[2])+' | '+r.pts+'p in de lange kleuren'};
+    if(onCardK('uppercue') && (r = two(U[0], U[1], 'Met een Upper cuebid'))) return {bid:'2'+open[1], why:'Upper cuebid: 5-5 '+nm(U[0],U[1])+' | '+r.rng};
+    if(onCardK('unusual') && (r = two(U[1], U[2], 'Met Unusual 2SA'))) return {bid:'2N', why:'Unusual 2SA: 5-5 '+nm(U[1],U[2])+' | '+r.rng};
   }
   { const oi7 = SI[open[1]], sv = [0,1,2,3].filter(i=>i!==oi7 && h.len[i]>=7).sort((a,b)=>h.len[b]-h.len[a])[0];      // v537 (tip): zevenkaart en weinig punten: storend sprongvolgbod op 3-niveau
     if(+open[0]===1 && sv!==undefined && h.hcp>=5 && h.hcp<=10){
