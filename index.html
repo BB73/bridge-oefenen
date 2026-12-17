@@ -14573,6 +14573,12 @@ function brPlace(h, calls, dealer, last){
   else if(tot>=23) target = major!==undefined ? '3'+SUITS[major] : (minor!==undefined && !BR.bal(h)) ? '3'+SUITS[minor] : '2N';      // v615: met een fit in een lage kleur en onevenwichtig 3m, niet 2SA
   else target = major!==undefined ? '2'+SUITS[major] : minor!==undefined ? '2'+SUITS[minor] : null;      // tip 9 dec: deelcontract in een lage kleur zo laag mogelijk (1♦–1SA–2♦: pas)
   // al op of boven het doel en in een redelijke denominatie: passen
+  // v656 (vraag Bas, 4♣ bleef ongedoubleerd 5 down): de tegenpartij biedt over ons doel heen terwijl wij samen de manche hebben (25+).
+  // Dan is een doublet voor straf: hun bod is een opoffering of een gok, en hoger bieden past niet bij het doel.
+  { const li = calls.map(b=>b!=='pas').lastIndexOf(true);
+    if(target && tot>=25 && li>=0 && (dealer+li)%2===1 && calls[li]===last && /^[2-7]/.test(last) && bidRank(last)>=bidRank(target)
+      && !calls.some((x,i)=>x==='X' && (dealer+i)%2===0 && i>li-4))
+      return {bid:'X', why:'samen '+tot+'p (manche) en zij bieden '+last[0]+(last[1]==='N' ? 'SA' : SYM[last[1]])+' eroverheen → doublet voor straf'}; }
   if(!target) return {bid:'pas', why:'samen te weinig p'};
   if(bidRank(ourLast)>=bidRank(target)) {
     if(ourLast[1]===target[1] || ourLast[1]==='N' || +ourLast[0]>=+target[0]) return {bid:'pas', why: (()=>{ const i = calls.map(b=>b!=='pas').lastIndexOf(true); return i>=0 && (dealer+i)%2===1 && calls[i]===last; })() ? 'samen te weinig → '+last[0]+(last[1]==='N' ? 'SA' : SYM[last[1]])+' laten spelen' : 'contract is goed → pas', ok: h.hcp>=16 && /^4[HS]$/.test(ourLast) && ourLast===last ? ['4N'] : undefined};      // v539 (tip): met 16+ mag een slempoging ook
