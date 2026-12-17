@@ -2555,6 +2555,28 @@ html.klas #game.gpan:not(.bidmode) #gsq .cbd{display:none!important}
 /* v657 (Bas): op de laptop staat het contract na het spel in de kop van het uitslagvak, niet meer als wit kaartje op de tafel naast de uitkomst */
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ html.klas #game .gdeal .dct{display:none} }
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ html.klas #game.gpan:not(.bidmode):not(.demo) #gsq{width:auto!important;height:min(100%, calc(var(--kh) * 2.1))!important;aspect-ratio:1} }
+
+/* v658 (Bas): biedscherm op de laptop met een uitlegpaneel rechts; het A-kaartje staat bij het bod */
+.bpanel{display:none}
+html.klas body #game.bidmode.bpan #gbid > .bpanel{display:flex;flex-direction:column;gap:calc(var(--bT) * .025);position:absolute!important;left:calc(100% + var(--bG))!important;right:auto!important;top:0;width:var(--bPW)!important;min-width:0!important;max-width:var(--bPW)!important;margin:0!important;max-height:calc(var(--bT) + var(--bKh) + var(--bT) * .06);box-sizing:border-box;font-size:max(14px, .95rem, calc(var(--bT) * .046));line-height:1.35;color:var(--ink);text-align:left;z-index:3}
+.bpanel *{box-sizing:border-box}
+.bpanel .bpc{background:var(--surface);border:1px solid #D5DBE3;border-radius:12px;padding:.7em .9em;min-width:0}
+.bpanel .bplab{font-size:.72em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 .3em}
+.bpanel .bpal{background:#FFF6D6;border:2px solid #E0A100;color:#1F2A37} .bpanel .bpal .bplab{color:#7A5B00}
+.bpanel .bpsel:not(.bpal){border:2px solid #2F7BEA}
+.bpanel .bpc h4{margin:0 0 .25em;font-size:1.25em;display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
+.bpanel .bpc > p:last-child{margin:0;font-size:1.08em}
+.bpanel .bpa{display:inline-flex;flex:none;width:1.15em;height:1.45em;border-radius:.2em;background:#1D4FA3;color:#fff;font-weight:800;font-style:normal;align-items:center;justify-content:center;font-size:.85em;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.bpanel .bplist{overflow:auto;min-height:0;flex:0 1 auto}
+.bpanel .bprow{display:grid;grid-template-columns:3.9em 3.1em minmax(0, 1fr);gap:.1em .4em;align-items:baseline;width:100%;padding:.35em .4em;margin:0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:0}
+.bpanel .bprow:first-of-type{border-top:0} .bpanel .bprow small{color:var(--muted);font-size:.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .bpanel .bprow b{white-space:nowrap} .bpanel .bprow b .bpa{font-size:.6em;margin-left:.3em;vertical-align:middle}
+.bpanel .bprow.al{background:#FFF6D6;color:#1F2A37;border-top-color:transparent;border-radius:8px} .bpanel .bprow.sel{box-shadow:inset 0 0 0 2px #2F7BEA;border-radius:8px}
+.bpanel .bpnone{margin:0;color:var(--muted)}
+html.klas body #game.bidmode.bpan #gbid > .kbh .kbx, html.klas body #game.bidmode.bpan #gbid > .abold{display:none!important}
+html.klas body #game.bidmode.bpan #gbid > .kbh{grid-template-rows:minmax(0, 1fr)!important}
+html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al{background:#FFE9A8;box-shadow:inset 0 0 0 2px #E0A100;border-radius:8px;position:relative;overflow:visible;color:#1F2A37}
+html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al.sel{background:#F4D35E}
+html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al::after{content:'A';position:absolute;right:-.85em;top:-.5em;width:1.2em;height:1.5em;border-radius:.2em;background:#1D4FA3;color:#fff;font-size:.6em;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4);transform:rotate(8deg)}
 </style>
 </head>
 <body>
@@ -12329,15 +12351,17 @@ tab = tabOf(state.conv);
 let CLUB_OVR = null;      // tijdens de analyse van een samen gespeeld spel staat hier de echte clubavond
 function kleurApply(){ try{ const h = document.documentElement; h.dataset.kleur = state.kleur==='4' ? '4' : '2'; h.classList.toggle('klas', state.lay!=='tafel'); h.classList.toggle('kimg', state.lay!=='tafel' && state.kaart!=='modern'); }catch(e){} }
 // klassiek bieden: de hand precies even breed als het blok met het biedverloop
-const KLAS_BV = ['--bKh','--bT','--bTop0','--bTop','--bHand','--bW','--bHW','--bBW','--bG','--bGap','--bL'];
+const KLAS_BV = ['--bKh','--bT','--bTop0','--bTop','--bHand','--bW','--bHW','--bBW','--bG','--bGap','--bL','--bPW'];
 function klasBidFit(g){      // v533: rustiger biedscherm op de laptop: alle maten volgen uit de hoogte van het speelvlak
   if(!g.classList.contains('bidmode')){ KLAS_BV.forEach(v=>g.style.removeProperty(v)); return; }
   const H = g.clientHeight, Wg = g.clientWidth; if(!H || !Wg) return;
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, m = Math.round(H * .03), top0 = m, top = m + Math.round(2.1 * rem);
   const kh = Math.round(H * .29), T = Math.max(160, H - top - kh - 2 * m), G = Math.round(Math.max(14, Wg * .018));
-  let BW = T * 1.25, HW = T * 1.19; const maxW = Wg - 2 * 4.2 * rem; if(BW + HW + G > maxW){ const f = (maxW - G) / (BW + HW); BW *= f; HW *= f; }
+  let BW = T * 1.25, HW = T * 1.19; const pan = g.classList.contains('bpan'), PMIN = pan ? Math.max(220, Wg * .235) : 0;      // v658 (Bas): met het uitlegpaneel rechts vult het biedscherm de hele breedte
+  const maxW = pan ? Wg - Wg * .02 - 4.4 * rem - PMIN - G : Wg - 2 * 4.2 * rem; if(BW + HW + G > maxW){ const f = (maxW - G) / (BW + HW); BW *= f; HW *= f; }
   const W = Math.round(BW + HW + G), px = n => Math.round(n)+'px';
-  [['--bKh',kh],['--bT',T],['--bTop0',top0],['--bTop',top],['--bHand',top + T + m],['--bW',W],['--bHW',HW],['--bBW',BW],['--bG',G],['--bGap',Math.max(4, T * .018)],['--bL',(Wg - W) / 2]].forEach(([k,v])=>g.style.setProperty(k, px(v)));
+  const PW = pan ? Math.min(Math.max(PMIN, Wg - Wg * .02 - 4.4 * rem - W - G), 34 * rem) : 0, L = pan ? Math.max(Wg * .02, (Wg - W - G - PW) / 2 - 1.2 * rem) : (Wg - W) / 2;
+  [['--bKh',kh],['--bT',T],['--bTop0',top0],['--bTop',top],['--bHand',top + T + m],['--bW',W],['--bHW',HW],['--bBW',BW],['--bG',G],['--bGap',Math.max(4, T * .018)],['--bL',L],['--bPW',PW]].forEach(([k,v])=>g.style.setProperty(k, px(v)));
 }
 function klasFit(){ try{ const g = $('game'); if(!KLAS()){ g.style.removeProperty('--hw'); KLAS_BV.forEach(v=>g.style.removeProperty(v)); return; } klasBidFit(g); const kb = g.classList.contains('bidmode') ? $('gbid') : document.querySelector('#gbid > .kbh .kbt') || $('gbid'), w = kb.getBoundingClientRect().width; if(w > 0) g.style.setProperty('--hw', w+'px');
   const n = document.querySelectorAll('#gsrow .rc').length, k = document.querySelectorAll('#gsrow .rc.g').length; if(n > 1) g.style.setProperty('--hd', ((n-1) + .3*k).toFixed(2)); }catch(e){} }
@@ -16449,6 +16473,18 @@ function bidRender(){
   const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '');
     return '<p class="aball"><b>'+(s===2 ? 'Jij' : s===0 ? 'Partner' : NM[s])+' '+tblBidTxt(c)+'</b>'+(alAll.has(i) ? ' <i class="alc vast">A</i>' : '')+(w ? ' – '+w : '')+'</p>'; };
   const rowsW = B.calls.map((c, i)=>[allRow(c, i), (B.dealer+i)%4===2 && c!=='pas']).filter(([r, mine])=>mine || r.includes(' – ')).map(x=>x[0]);      // alleen biedingen met uitleg: geen kale passen en geen eigen biedingen zonder uitleg
+  // v658 (Bas, mock-up goedgekeurd): op de laptop een paneel rechts met de alert groot en alle uitleg open; het A-kaartje staat bij het bod zelf
+  const bpanOn = KLAS() && !B.done; $('game').classList.toggle('bpan', bpanOn);
+  let bpan = '';
+  if(bpanOn){ const who = i => seatNm((B.dealer+i)%4), bh = c => c==='pas' ? 'Pas' : c==='X' || c==='XX' ? c : bidHTML(c), A = '<i class="bpa">A</i>';
+    const expl = i => { const c = B.calls[i], s = (B.dealer+i)%4; return c==='pas' ? abWhy(B, i) : abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || (AL.has(i) ? suitTxtHTML(AL.get(i)) : ''); };
+    const isAl = i => AL.has(i) || alAll.has(i);
+    const sel = B.ksel!=null && B.ksel<B.calls.length ? B.ksel : null, la = [...AL.keys()].sort((a,b)=>a-b).pop();
+    const top = sel!=null ? '<div class="bpc bpsel'+(isAl(sel) ? ' bpal' : '')+'"><p class="bplab">'+(isAl(sel) ? 'Alert' : 'Uitleg')+'</p><h4>'+(isAl(sel) ? A : '')+who(sel)+': '+bh(B.calls[sel])+'</h4><p>'+(expl(sel) || 'Geen uitleg bij dit bod.')+'</p></div>'
+      : la!=null ? '<div class="bpc bpal"><p class="bplab">Alert</p><h4>'+A+who(la)+': '+bh(B.calls[la])+'</h4><p>'+(expl(la) || '')+'</p></div>' : '';
+    const rows = B.calls.map((c, i)=>{ const w = expl(i), s = (B.dealer+i)%4; if(!w && !(s===2 && c!=='pas')) return '';
+      return '<button type="button" class="bprow'+(isAl(i) ? ' al' : '')+(i===sel ? ' sel' : '')+'" data-kbsel="'+i+'"><small>'+who(i)+'</small><b>'+bh(c)+(isAl(i) ? A : '')+'</b><span>'+w+'</span></button>'; }).join('');
+    bpan = '<div class="bpanel">'+top+'<div class="bpc bplist"><p class="bplab">Uitleg bij de bieding</p>'+(rows || '<p class="bpnone">Hier komt de uitleg bij elk bod en elke alert.</p>')+'</div></div>'; }
   const alh = B.done ? '' : [...AL].map(alLine).join('') + (rowsW.length ? '<details class="abold"><summary>Uitleg bij de bieding ('+rowsW.length+')</summary><div class="aboldl">'+rowsW.join('')+'</div></details>' : '');
   if(B.done){ const n = B.calls.length, i = lim-1, who = i>=0 ? seatNm((B.dealer+i)%4)+' ('+'NOZW'[(B.dealer+i)%4]+')' : '', c = i>=0 ? B.calls[i] : '';
     html += '<div class="bstep"><button class="bsb" data-bstep="-1" aria-label="Vorig bod"'+(lim<=1 ? ' disabled' : '')+'>‹</button><div class="bstx">'+(stepping
@@ -16459,7 +16495,7 @@ function bidRender(){
   // v637 (Bas): op de telefoon een vast vak tussen je kaarten en de biedbox, nieuwste bod bovenaan; uitklappen legt de lijst over de biedbox
   if(!B.calls.length) ABOPEN = false;
   const pane = B.done || !rowsW.length ? '' : '<div class="abpane'+(ABOPEN ? ' open' : '')+'"><button type="button" class="abtog" data-abtog="1">'+(ABOPEN ? '▾' : '▸')+' Uitleg bij de bieding ('+rowsW.length+')</button><div class="ablist">'+rowsW.slice().reverse().join('')+'</div></div>';
-  $('gbid').innerHTML = html + alh + (AL.size && !B.done ? '' : pw) + pane + (B.done ? '<div id="bidsum"></div>' : box);
+  $('gbid').innerHTML = html + alh + (AL.size && !B.done ? '' : pw) + pane + (B.done ? '<div id="bidsum"></div>' : box) + bpan;
   if(keep!==null) $('bidsum').innerHTML = keep;
   klasFit();
   $('gstatus').innerHTML = (B.club ? B.club+' · ' : '')+'Gever '+NM[B.dealer]+' · '+VULTXT(B.vul)+'<br'+(B.done && B.ask ? '>'+B.ask : ' class="gturn"><span class="gturn">'+(B.done ? 'De bieding is klaar.' : turn===2 ? 'Jij bent aan de beurt.' : NM[turn]+' is aan de beurt…')+'</span>');
