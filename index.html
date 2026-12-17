@@ -4456,6 +4456,17 @@ function dblAction(h, open){
   return null;
 }
 // Antwoord van de partner van de doubleerder na een opening op 1-niveau (de tegenpartij past)
+// v642 (Bas): korte uitleg bij het antwoord op een informatiedoublet, in systeemkaartnotatie
+function dblWhy(a, open, heropen){      // heropen: partner paste al op hun opening, dus met een vijfkaart en 9+ had hij een volgbod gedaan
+  const k = a.kind, S = x => SYM[x], o = S(open[1]);
+  if(k==='min') return '4+k '+S(a.suit)+' | 0–8p';
+  if(k==='sprong') return (heropen ? '4k ' : '4+k ')+S(a.suit)+' | 9–11p';
+  if(k==='1N') return 'verdeeld, stop '+o+' | 8–10p';
+  if(k==='2N') return 'verdeeld, stop '+o+' | 11–12p';
+  if(k==='3N') return 'verdeeld, 2 stops '+o+' | 13–16p';
+  if(k==='cue') return '4k '+S('H')+' + 4k '+S('S')+' | 12+p';
+  return 'antwoord op partners informatiedoublet';
+}
 function dblAnswer(h, open){
   const os = open[1], oi = SI[os], p = h.hcp, lo = h.len[oi];
   const un = [0,1,2,3].filter(i=>i!==oi);
@@ -16034,7 +16045,7 @@ function brBid(h, calls, dealer){
       if(sb==='X'){
         if(lastC.seat===3 && lastC.b!=='pas' && p<9) return {bid:'pas', why:'zwak, en partner hoeft niet meer te horen: de tegenpartij bood'};
         const a = open[0]==='1' && open[1]!=='N' && p<=16 ? dblAnswer(h, open) : null;
-        if(a && a.bid) return legal({bid:a.bid, why:'antwoord op partners informatiedoublet'});
+        if(a && a.bid) return legal({bid:a.bid, why:dblWhy(a, open, S[0].i===bids[0].i+3)});      // v642 (Bas): uitleg was te summier
         return legal(brAnsTO(h, open, last));
       }
       if(open[0]==='1' && open[1]!=='N' && (sb==='2'+os || sb==='2N')){
