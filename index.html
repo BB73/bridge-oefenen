@@ -2115,13 +2115,16 @@ html[data-kleur="2"][data-theme="dark"] .gdeal .dsy.S, html[data-kleur="2"][data
 #gresult.ganew > .ghead, #gresult.ganew > #gshort, #gresult.ganew > .gchips, #gresult.ganew > .gchipbox, #gresult.ganew .gselfchk{display:none!important}
 #gana{display:block;font-size:.92rem;line-height:1.25}
 #gana button{font:inherit;color:inherit}
-.hsgana{display:block;font-size:.92rem;line-height:1.25}.hsgana button{font:inherit;color:inherit}
+.hsgana,.smgana{display:block;font-size:.92rem;line-height:1.25}.hsgana button,.smgana button{font:inherit;color:inherit}
+.gdeal.smdeal{position:relative!important;--dH:13px;margin:.3rem auto .5rem!important;width:100%}
+.smgana{margin:0 0 .5rem} .smnextb{width:100%;margin:.6rem 0 0}
+@media (min-width:900px){ dialog#samen:has(.smend){width:min(1060px,94vw);max-width:min(1060px,94vw)} .smend{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.2rem;align-items:center;min-height:100%} .smendr .gaact{grid-template-columns:repeat(4,minmax(0,1fr))} }
 /* v593 (Bas: de 4♥ was niet duidelijk): witte kaartjes houden donkere inkt en de kaartkleuren, ook in het donkere thema; de tipbalk houdt donkere tekst */
 .gabid,.gacard{color:#14211C;--s:var(--kS);--h:var(--kH);--d:var(--kD);--c:var(--kC)}
-#gana .gatips,.hsgana .gatips{color:#14211C}
+#gana .gatips,.hsgana .gatips,.smgana .gatips{color:#14211C}
 .galmbox{border:1.5px solid var(--felt,#1E6A4E);border-radius:10px;padding:.5rem .6rem;margin:.2rem 0 .5rem}.galmbox p{margin:.3rem 0 .45rem}
-#gana .galmb,.hsgana .galmb{display:block;width:100%;text-align:left;margin:.25rem 0 0;padding:.4rem .6rem;border-radius:8px;border:1.5px solid var(--felt,#1E6A4E);background:transparent;color:var(--felt,#1E6A4E);font-weight:700}
-#gana .galmb.p,.hsgana .galmb.p{background:var(--felt,#1E6A4E);color:#fff}
+#gana .galmb,.hsgana .galmb,.smgana .galmb{display:block;width:100%;text-align:left;margin:.25rem 0 0;padding:.4rem .6rem;border-radius:8px;border:1.5px solid var(--felt,#1E6A4E);background:transparent;color:var(--felt,#1E6A4E);font-weight:700}
+#gana .galmb.p,.hsgana .galmb.p,.smgana .galmb.p{background:var(--felt,#1E6A4E);color:#fff}
 .hscv .d small.afl{display:block;font-weight:400;color:var(--muted,#5E6B65);font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gasc{display:grid;grid-template-columns:1fr 1fr auto;column-gap:.6rem;align-items:center;background:var(--bg, #E9EFEA);border-radius:10px;padding:.3rem .6rem;margin-bottom:.2rem}
 .gasc small{display:block;color:var(--muted, #56655E);font-size:.8rem} .gasc b{font-size:.98rem}
@@ -18490,9 +18493,11 @@ function afOefGo(ks){ if(!ks.length) return; if(state.prog) state.prog.herk = nu
 document.addEventListener('click', ev=>{ const x = ev.target.closest && ev.target.closest('[data-afoef],[data-afkaart],[data-afdeel]'); if(!x) return; ev.stopPropagation();
   if(x.dataset.afoef){ afOefGo(x.dataset.afoef.split(',').filter(Boolean)); return; }
   if(x.dataset.afkaart){ try{ closeResults(); }catch(err){} openMenu(); nav = ['kaart']; renderModes(); return; }
-  if(x.dataset.afdeel){ const e = x.closest('.hsgana') ? gl().find(y=>y.id===hsG) : gaEntry(), it = e && afOf(e).find(y=>y.k===x.dataset.afdeel);
+  if(x.dataset.afdeel){ const e = x.closest('.smgana') ? smAnaEntry() : x.closest('.hsgana') ? gl().find(y=>y.id===hsG) : gaEntry(), it = e && afOf(e).find(y=>y.k===x.dataset.afdeel);
     if(it) shareUrl(APP_URL, afShareTxt(e, it), 'Bridge: wat zou jij doen?', t=>{ x.textContent = t; }, 'Vraag het partner'); } }, true);
 const HSANA = {id:null, view:null};
+document.addEventListener('click', ev=>{ const x = ev.target.closest && ev.target.closest('.smgana [data-gav],.smgana [data-gaback],.smgana [data-gatog]'); if(!x) return;
+  if(x.dataset.gatog){ SMANA.open = !SMANA.open; SMANA.view = null; } else { SMANA.view = x.dataset.gaback ? null : x.dataset.gav; SMANA.open = true; } smAnaDraw(); });
 document.addEventListener('click', ev=>{ const x = ev.target.closest && ev.target.closest('.hsgana [data-gav],.hsgana [data-gaback]'); if(!x) return; HSANA.id = hsG; HSANA.view = x.dataset.gaback ? null : x.dataset.gav; try{ renderResults(); }catch(err){} });
 function hsGameBid(){ const e = gl().find(x=>x.id===hsG); if(!e || !e.b) return hsGame();
   const b = e.b, C = b.c.split(' ');
@@ -19712,7 +19717,7 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   const ctH = hsCt(V.lv, V.tr, V.dbl), d = V.ns - V.need, small = st.small, lead = V.lead, RI = V.bid ? rlImps(e, p) : null, rb = !!(RI && RI.busy), im = rb ? null : RI && RI.R ? RI.tot : p ? glImpOf(p.sc - hsRef(e)) : null;      // v617: tegen het realistische par
   // v596: één eenheid. Totaal = bieding + spel, alle drie in IMP; het spel is wat er aan tafel bij of af ging ten opzichte van de bieding
   const imB = RI && RI.R && RI.bied!=null ? RI.bied : V.bid && b && b.pv!=null ? glImpOf(b.sd - b.pv) : 0, imS = im==null ? null : im - imB;
-  const bar = '<div class="gasc" data-gav="score" role="button" tabindex="0"><div><small>Jullie</small><b>'+scoreTxt(V.sc)+'</b></div><div><small>'+ctH+' '+POS[rot(2)][0]+' '+(d===0 ? 'C' : d>0 ? '+'+d : '−'+(-d))+'</small><b>'+(def ? 'jullie '+V.ew : V.ns)+((def ? V.ew : V.ns)===1 ? ' slag' : ' slagen')+'</b></div>'
+  const bar = '<div class="gasc" data-gav="score" role="button" tabindex="0"><div><small>Jullie</small><b>'+scoreTxt(V.sc)+'</b></div><div><small>'+ctH+' '+(V.dl || POS[rot(2)][0])+' '+(d===0 ? 'C' : d>0 ? '+'+d : '−'+(-d))+'</small><b>'+(def ? 'jullie '+V.ew : V.ns)+((def ? V.ew : V.ns)===1 ? ' slag' : ' slagen')+'</b></div>'
     + '<div class="gaimp '+(im>0 ? 'pos' : im<0 ? 'neg' : '')+'"><small>jullie, tegen par</small><b>'+(im==null ? (V.fail && !rb ? '–' : '…') : hsI(im))+' <i>IMP</i></b></div></div>';      // v593 (tip): zeg voor wie de IMP's zijn
   // de regels
   const rows = [], tally = {r:0, g:0}, vd = (cls, t) => { if(cls==='r') tally.r++; else if(cls==='g') tally.g++; return gaB(cls, t); };
@@ -19735,7 +19740,7 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   if(AK.length){ const nb = AK.filter(it=>!it.ok).length;
     rows.push(gaRow('afsp', AK.slice(0, 2).map(it=>'<span class="gacv'+(it.ok ? '' : ' no')+'">'+(it.c==='u' ? 'Uitk.' : 'Signaal')+'</span>').join(''), 'Afspraken',
       AK.map(it=>(it.c==='u' ? 'uitkomst' : 'signaal')+(it.ok ? ' ✓ zoals jullie kaart' : ' ✗')).join(' · '), nb ? vd('r', '✗ '+nb) : vd('g', '✓'))); }
-  const afsLab = def ? 'Tegenspel' : 'Afspelen';
+  const afsLab = V.afsLab || (def ? 'Tegenspel' : 'Afspelen');
   if(!p) rows.push(gaRow('afs', lead!=null ? gaCard(lead) : '', afsLab, V.fail ? 'kon niet worden nagerekend' : 'wordt met open kaarten nagerekend…', gaB('', V.fail ? '–' : '…')));
   else { const RE = glErrReal(p).filter(r=>r.c>0), x = RE.length ? glErrMain({er:RE.map(r=>r.x)}) : null, ne = RE.length, fr = (p.er||[]).length && !ne;      // v609: alleen fouten die je echt slagen kostten
     rows.push(gaRow('afs', x ? gaCard(x[2]) : '<span class="gacard" style="color:#1F8A4C">✓</span>', afsLab, x ? glErrTxt(e, x)+(ne>1 ? ' (+'+(ne-1)+')' : '') : (pr => pr ? 'jij geen slag verloren · partner '+(pr===1 ? 'gaf een slag weg' : 'gaf '+pr+' slagen weg') : '')(glPaReal(p)) || (fr ? 'geen slag verloren: wat je weggaf, kwam terug' : 'geen slag verloren'), imS<0 ? vd('r', hsI(imS)) : imS>0 ? vd('g', '+'+imS) : ne ? vd('', '0') : vd('g', '✓'))); }
@@ -19748,7 +19753,7 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   const tp = gaTips(V), nt = tp.pl.length + tp.bd.length, lm = (p || (b && b.pv!=null)) ? afLm(e) : null;
   const tips = lm ? '<button class="gatips galm" data-gav="tips"><span aria-hidden="true">💡</span><span class="gatt"><b>Leermoment</b> <small>· '+trEsc(lm.nm)+' ging '+lm.nf+'× mis'+(nt ? ' · '+nt+' tip'+(nt===1 ? '' : 's') : '')+'</small></span><span class="gach" aria-hidden="true">›</span></button>'
     : '<button class="gatips" data-gav="tips"><span aria-hidden="true">💡</span><span class="gatt">'+(nt ? '<b>'+nt+' tip'+(nt===1 ? '' : 's')+'</b> <small>· '+[tp.bd.length ? tp.bd.length+' bij het bieden' : '', tp.pl.length ? tp.pl.length+' bij het spelen' : ''].filter(Boolean).join(', ')+'</small>' : 'Geen tips nodig tijdens het spel')+'</span><span class="gach" aria-hidden="true">›</span></button>';
-  const act = st.ctx==='hs' ? ((V.bid && b) || p ? '<div class="gaact">'+(V.bid && b ? '<button data-hsto="hsGb">Bieding</button>' : '')+(p ? '<button data-hsto="hsGs">▶ Per slag</button>' : '')+'</div>' : '')
+  const act = st.ctx==='sm' ? '' : st.ctx==='hs' ? ((V.bid && b) || p ? '<div class="gaact">'+(V.bid && b ? '<button data-hsto="hsGb">Bieding</button>' : '')+(p ? '<button data-hsto="hsGs">▶ Per slag</button>' : '')+'</div>' : '')
     : '<div class="gaact"><button data-gaact="bied">↻ Bieden</button><button data-gaact="spel">↻ Spelen</button>'+(V.n52 ? '<button data-greview="1">▶ Per slag</button>' : '<button disabled>▶ Per slag</button>')+'<button data-gaact="swap">'+(def ? 'Als leider' : 'Tegenspel')+'</button></div>';
   const tog = small ? '<button class="gatog" data-gatog="1" aria-expanded="'+st.open+'">'+(st.open ? '▾' : '▴')+' <b>Analyse</b>'+(tally.r ? gaB('r', tally.r) : '')+(tally.g ? gaB('g', tally.g) : '')+(nt ? '<span>💡 '+nt+'</span>' : '')+'</button>' : '';
   let body = '';
@@ -19888,9 +19893,9 @@ function gaAct(k){ const g = G; if(!g || !g.start) return;
   if(GAUC) GAUC.fresh = 1;
   state.grole = role; save(); gStart(); }
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-gastab]'); if(!x) return; GA_STAB = ({o:'o', d:'d', r:'r'})[x.dataset.gastab] || 'b';      // v608: tabbladen bij Score
-  if(x.closest('#gana')){ gAnaDraw(); setTimeout(dealRender, 30); } else { try{ renderResults(); }catch(err){} } });
+  if(x.closest('#gana')){ gAnaDraw(); setTimeout(dealRender, 30); } else if(x.closest('.smgana')) smAnaDraw(); else { try{ renderResults(); }catch(err){} } });
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-gaauc]'); if(!x) return; GA_AUC = !GA_AUC;      // v605: biedverloop open- en dichtklappen
-  if(x.closest('#gana')){ gAnaDraw(); setTimeout(dealRender, 30); } else { try{ renderResults(); }catch(err){} } });
+  if(x.closest('#gana')){ gAnaDraw(); setTimeout(dealRender, 30); } else if(x.closest('.smgana')) smAnaDraw(); else { try{ renderResults(); }catch(err){} } });
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('#gana [data-gav],#gana [data-gaback],#gana [data-gatog],#gana [data-gaact]'); if(!x || !G) return;
   if(x.dataset.gaact){ gaAct(x.dataset.gaact); return; }
   if(x.dataset.gatog){ GANA.open = !GANA.open; GANA.view = null; }
@@ -22242,6 +22247,7 @@ function samenDraw(){
   el.querySelectorAll('[data-smfree]').forEach(b=>b.onclick = ()=>smFree(b.dataset.smfree));
   if($('smdeal')) $('smdeal').onclick = () => smAct({type:'deal'});
   if($('smmode')) $('smmode').onclick = e => { const b = e.target.closest('button'); if(b) SM.tr.update('meta', {mode:b.dataset.v}); };
+  try{ smDealFit(); }catch(e){}
   if(tab==='chat'){ const c = $('smchat'); if(c) c.scrollTop = c.scrollHeight; }
 }
 function smHelpMe(){ const p = (SM.players||{})[SM.seat]; return !!(p && p.help); }
@@ -22620,14 +22626,16 @@ function smGameHTML(g){
   else { const need = g.level+6, d = R.tricks-need;
     res = '<p><b>'+bidHTML(g.contract)+(g.dbl===2 ? 'xx' : g.dbl ? 'x' : '')+' door '+(g.decl===me ? 'jou' : lb(g.decl))+' '+(d===0 ? 'C' : d>0 ? '+'+d : d)+'</b> · '+R.tricks+' slagen'+(g.claimed ? ' (geclaimd)' : '')+' · '+(g.decl%2===me%2 ? 'jullie' : 'zij')+' scoren <b>'+scoreTxt(R.score)+'</b></p>'
       + (R.dd!=null ? '<p class="hint">Open kaarten: '+R.dd+' slagen voor '+SM_NM[g.decl]+'. '+(R.dd===R.tricks ? 'Precies gehaald.' : R.tricks<R.dd ? (g.decl%2===me%2 ? 'Jullie lieten er '+(R.dd-R.tricks)+' liggen.' : (hu(g.decl) ? 'De leider' : 'De computer')+' liet er '+(R.dd-R.tricks)+' liggen.') : (g.decl%2===me%2 ? 'Jullie haalden er '+(R.tricks-R.dd)+' meer.' : 'Let op jullie tegenspel.'))+'</p>' : ''); }
-  const all = '<div class="small4 rot">'+[[ptn,'t'],[(me+1)%4,'l'],[(me+3)%4,'r'],[me,'b']].map(([s,p])=>'<div class="p'+p+'"><p class="smlab">'+seat(s)+'</p>'+smHandRows(g.orig[s], null)+'</div>').join('')+'</div>';
+  smAnaStart(g);
+  const ana = R.passed ? '' : '<div class="smgana" id="smgana">'+smAnaHTML(g)+'</div>';
   const H = g.helps || [], hb = {}; H.forEach(h=>{ if(h.kind==='bid') hb[h.n] = 1; });
   const ct = c => cardHTML(SUITS[gSuit(c)]+gRank(c)), played = (g.st && g.st.played) || [];
   const hl = H.map(h=>'<li>'+lb(h.s)+(h.ask ? ' (gevraagd)' : '')+': '+(h.kind==='bid' ? 'bij '+(g.calls[h.n]==null ? 'het bod' : g.calls[h.n]==='pas' ? 'pas' : bidHTML(g.calls[h.n]))+', advies '+(h.sug==='pas' ? 'pas' : bidHTML(h.sug))+(g.calls[h.n]!=null && g.calls[h.n]!==h.sug ? ' — anders geboden' : '')
       : 'slag '+(Math.floor(h.n/4)+1)+', advies '+ct(h.sug)+(played[h.n]!=null ? (played[h.n]===h.sug ? ', gevolgd' : ', gespeeld '+ct(played[h.n])) : ''))+'</li>').join('');
   const AL = Object.keys(g.al || {}).map(Number).sort((a,b)=>a-b).map(i=>'<li><i class="alc vast">A</i> '+lb((g.dealer+i)%4)+' '+(g.calls[i]==='pas' ? 'pas' : g.calls[i]==='X' || g.calls[i]==='XX' ? g.calls[i] : bidHTML(g.calls[i]))+': '+esc(g.al[i])+'</li>').join('');
   const auc = g.calls && g.calls.length ? '<details class="smauc2"><summary>Bieding'+(H.length ? ' en hulp ('+H.length+'×)' : '')+' bekijken</summary>'+smAucTbl(g, null, hb)+(AL ? '<ul class="smhlist">'+AL+'</ul>' : '')+(H.length ? '<p class="hint">* met hulp</p>' : '')+(H.length ? '<ul class="smhlist">'+hl+'</ul>' : '')+'</details>' : '';
-  return head + res + all + '<div class="sm-row">'+'<button class="gview" id="smov">Overzicht</button>'+(R.passed ? '' : '<button class="gview" id="smana">Clubanalyse</button>')+'<button class="gview" id="smnext"'+(smSysReady() ? '' : ' disabled')+'>Volgend spel</button><button class="gview" id="smsysbtn">Systeemkaart</button></div>' + (SM.sysView || !smSysReady() ? smSysHTML() : '') + auc;
+  const acts = '<div class="gaact">'+(g.calls && g.calls.length ? '<button id="smaucb">Bieding'+(H.length ? ' · hulp' : '')+'</button>' : '<button disabled>Bieding</button>')+(R.passed ? '<button disabled>▶ Per slag</button><button disabled>Club</button>' : '<button id="smov">▶ Per slag</button><button id="smana">Club</button>')+'<button id="smsysbtn">Systeem</button></div>';
+  return '<div class="smend"><div class="smendl">'+(R.passed ? head + res : '')+smDealHTML(g)+'</div><div class="smendr">'+ana + acts + (SM.aucOpen ? auc.replace('<details class="smauc2">', '<details class="smauc2" open>') : '') + (SM.sysView || !smSysReady() ? smSysHTML() : '') + '<button class="gview smnextb" id="smnext"'+(smSysReady() ? '' : ' disabled')+'>Volgend spel</button></div></div>';
 }
 // Direct feedback tijdens het bieden (alleen in de oefenstand, en alleen op je eigen telefoon)
 function smSuggest(g, me){ let r = smWith(g, me%2, ()=>brBidV({we:smVul(g, me), they:smVul(g, me+1)}, makeHand(g.hands[me]), g.calls, (g.dealer-me+4)%4)) || {bid:'pas', why:''}; if(!bidLegal({dealer:g.dealer, calls:g.calls}, r.bid)) r = {bid:'pas', why:''}; return r; }
@@ -22672,7 +22680,7 @@ function smBidBox(g, oef){      // v646 (Bas): dezelfde biedbox als bij Heel spe
   return '<div class="smbb">'+alt+'<div class="smbx"><button data-smalt="1" class="'+(SM.alOn ? 'alon' : '')+'" aria-pressed="'+!!SM.alOn+'">Alert</button>'+smHelpBtn(g)+'</div></div>'+box;
 }
 document.addEventListener('click', e=>{
-  const x = e.target.closest && e.target.closest('[data-smauc],[data-smtab],[data-smlvl],[data-smbid],[data-smtip],[data-smask],[data-smook],[data-smcall],[data-smcard],[data-smalt],[data-smclaim],[data-smclx],[data-smclc],[data-smclgo],[data-smclok],[data-smprev],#smnext,#smana,#smov'); if(!x || !$('samen').open) return;
+  const x = e.target.closest && e.target.closest('[data-smauc],[data-smtab],[data-smlvl],[data-smbid],[data-smtip],[data-smask],[data-smook],[data-smcall],[data-smcard],[data-smalt],[data-smclaim],[data-smclx],[data-smclc],[data-smclgo],[data-smclok],[data-smprev],#smnext,#smana,#smov,#smaucb'); if(!x || !$('samen').open) return;
   const g = SM.game;
   const keepTxt = () => { const i = $('smaltxt'); if(i) SM.alTxt = i.value; const w = $('smclwhy'); if(w && SM.claimUI) SM.claimUI.why = w.value; };
   if(x.dataset.smalt){ keepTxt(); SM.alOn = !SM.alOn; samenDraw(); if(SM.alOn && $('smaltxt')) $('smaltxt').focus(); return; }
@@ -22693,14 +22701,16 @@ document.addEventListener('click', e=>{
   if(x.dataset.smcard && g && g.phase==='play'){ smAct({type:'card', v:x.dataset.smcard, game:g.id, n:g.st.played.length}); x.disabled = true; return; }
   if(x.id==='smnext'){ smAct({type:'deal', after:g ? g.id : null}); x.disabled = true; return; }
   if(x.id==='smana' && g){ samenAnalyse(g); return; }
-  if(x.id==='smov' && g){ x.disabled = true; x.textContent = 'Even rekenen…'; samenOverzicht(g); return; }
+  if(x.id==='smaucb'){ SM.aucOpen = !SM.aucOpen; samenDraw(); return; }
+  if(x.id==='smov' && g){ x.disabled = true; x.textContent = 'Even rekenen…'; samenOverzicht(g, 'hsGs'); return; }
 });
 document.addEventListener('input', e=>{ const t = e.target; if(!t || !t.id) return; if(t.id==='smaltxt') SM.alTxt = t.value; if(t.id==='smclwhy' && SM.claimUI) SM.claimUI.why = t.value; });
 // ---------- Analyse van een samen gespeeld spel: hetzelfde scherm als bij een clubspel, alleen zonder andere tafels ----------
 // v648 (Bas): na een spel bij samen spelen ook het overzicht van Heel spel spelen (Bieding, Conventies, Afspelen/Tegenspel, Technieken),
 // vanuit jouw stoel; het spel telt mee in Mijn voortgang
 const SM_OV = {};
-async function samenOverzicht(g){ try{
+// v654 (Bas): na een spel bij samen spelen hetzelfde eindscherm als bij Heel spel spelen: de vier handen rond de tafel en direct de analyse
+async function smEntry(g){
   const me = SM_SEAT[SM.seat], rb = (2 - me + 4) % 4, R = g.result || {};
   let id = SM_OV[g.id];
   if(!id || !gl().find(x=>x.id===id)){
@@ -22714,8 +22724,46 @@ async function samenOverzicht(g){ try{
       const def = me%2!==g.decl%2, pg = {start:[0,1,2,3].map(i=>g.orig[(i+g.rot)%4].slice()), log:glLog(cards, g.trump), trump:g.trump, level:g.level, dbl:g.dbl||0,
         role:def ? 'tegen' : 'leider', me:def ? (me - g.rot + 4) % 4 : 2, ns:R.tricks, ew:13-R.tricks, dvul:smVul(g, g.decl), ovul:smVul(g, g.decl+1), glId:id, tipL:[]};
       glGame(pg, null); } }
-  $('samen').close(); hsFrom = 'hs'; hsG = id; openResults(); resTab = 'hsG'; renderResults(); RES_SAMEN = true;
-}catch(e){ const b = $('smov'); if(b){ b.disabled = false; b.textContent = 'Overzicht'; } } }
+  return id; }
+const SMANA = {g:null, id:null, view:null, busy:false, open:null};
+function smAnaStart(g){ if(!g || g.phase!=='done' || !SM.seat || (g.result||{}).passed || SMANA.busy || (SMANA.g===g.id && SMANA.id)) return;
+  SMANA.busy = true; SMANA.g = g.id; SMANA.id = null; SMANA.view = null; SMANA.open = null;
+  smEntry(g).then(id=>{ SMANA.busy = false; if(SMANA.g===g.id){ SMANA.id = id; smAnaDraw(); } }, ()=>{ SMANA.busy = false; }); }
+function smAnaEntry(){ const g = SM.game; return g && SMANA.g===g.id && SMANA.id ? gl().find(x=>x.id===SMANA.id) : null; }
+function smAnaHTML(g){ const e = smAnaEntry(), V = e ? gaView(e, false) : null;
+  if(!V) return '<p class="hint">De analyse wordt gemaakt…</p>';
+  const me = SM_SEAT[SM.seat], P = SM.players || {}; V.dl = 'NOZW'[g.decl];      // de echte plaats van de leider, ook als partner speelde
+  if(g.decl===(me+2)%4) V.afsLab = 'Afspelen · '+(smHuman(g, g.decl) && (P[SM_KEY[g.decl]]||{}).name ? esc(P[SM_KEY[g.decl]].name) : 'partner');
+  const small = gaSmall(); if(SMANA.open==null) SMANA.open = !small;
+  return gaHTML(V, {view:SMANA.view, open:SMANA.open, small, ctx:'sm'}); }
+function smAnaDraw(){ try{ const el = $('smgana'); if(el && $('samen').open){ el.innerHTML = smAnaHTML(SM.game); smDealFit(); } }catch(e){} }
+// de handen zo groot als past: op de laptop links van de analyse, op de telefoon erboven
+function smDealFit(){ const d = document.querySelector('#samenbody .smdeal'); if(!d) return; const body = $('samenbody'), wide = innerWidth>=900;
+  const n = +getComputedStyle(d).getPropertyValue('--dn') || 4, w = d.parentElement.clientWidth;
+  const wu = 3 * (1.1 + .35 + n * 1.0 + 1.0) + 2 * .6, hu = 3 * (4 * 1.45 + 1.0 + 1.0) + 2 * .5;
+  let h; if(wide) h = body.clientHeight - 16; else { d.style.setProperty('--dH', '7px'); const end = d.closest('.smend') || d, used = end.getBoundingClientRect().bottom - body.getBoundingClientRect().top + body.scrollTop; h = body.clientHeight - (used - d.offsetHeight) - 6; }
+  d.style.setProperty('--dH', Math.max(7, Math.min(20, w / wu, h / hu))+'px'); }
+addEventListener('resize', ()=>{ try{ smDealFit(); }catch(e){} });
+{ const ga0 = gAnaDraw; gAnaDraw = function(){ const r = ga0.apply(this, arguments); smAnaDraw(); return r; }; }
+// de vier handen rond de tafel, zoals na Heel spel spelen (jij onderaan)
+function smDealHTML(g){ const me = SM_SEAT[SM.seat], P = SM.players || {}, pos = s => (s - me + 6) % 4;      // plek 0 boven, 1 rechts, 2 onder, 3 links
+  const FULL = ['Noord','Oost','Zuid','West'], LET = ['N','O','Z','W'], nm = s => s===me ? 'Jij ('+LET[s]+')' : smHuman(g, s) && (P[SM_KEY[s]]||{}).name ? esc(P[SM_KEY[s]].name)+' ('+LET[s]+')' : FULL[s];
+  const RL = s => !g.contract ? '' : s===g.decl ? ' · leider' : s===g.dummy ? ' · dummy' : '';
+  const maxN = Math.max(4, ...g.orig.flatMap(h=>[0,1,2,3].map(si=>h.filter(c=>gSuit(c)===si).length)));
+  const hand = s => { const h = g.orig[s];
+    return '<div class="dh p'+pos(s)+'"><b'+(smVul(g, s) ? ' class="kw"' : '')+'>'+nm(s)+RL(s)+'</b>'
+      + [0,1,2,3].map(si=>{ const cs = h.filter(c=>gSuit(c)===si).sort((a,b)=>gRank(b)-gRank(a));
+        return '<div class="dr"><i class="dsy '+SUITS[si]+'">'+glyph(SYM[SUITS[si]])+'</i>'+(cs.length ? cs.map(c=>'<i class="drk">'+glyph(String(RANK[gRank(c)]||gRank(c)), 400)+'</i>').join('') : '<i class="drk dash">'+glyph('–', 400)+'</i>')+'</div>'; }).join('')+'</div>'; };
+  const at = s => [0,1,2,3].find(x=>pos(x)===s);
+  let ctr = '';
+  if(g.contract){ const ct = g.level+(g.trump===4 ? 'SA' : '<span class="'+SUITS[g.trump]+'">'+SYM[SUITS[g.trump]]+'</span>')+(g.dbl===2 ? 'XX' : g.dbl ? 'X' : ''), lc = g.st && g.st.played && g.st.played.length ? g.st.played[0] : null, ld = (g.decl+1)%4;
+    ctr = '<span class="dct at'+pos(g.decl)+'">'+ct+' '+LET[g.decl]+'</span>'+(lc==null ? '' : '<span class="dlead at'+pos(ld)+' '+SUITS[gSuit(lc)]+'"><b>'+(RANK[gRank(lc)]||gRank(lc))+'</b><i>'+SYM[SUITS[gSuit(lc)]]+'</i></span>'); }
+  else ctr = '<span class="dct at2">rondpas</span>';
+  return '<div class="gdeal smdeal" style="--dn:'+maxN+'">'+hand(at(0))+hand(at(3))+'<div class="dctr">'+ctr+'</div>'+hand(at(1))+hand(at(2))+'</div>'; }
+async function samenOverzicht(g, tab){ try{
+  const id = SMANA.g===g.id && SMANA.id ? SMANA.id : await smEntry(g);
+  $('samen').close(); hsFrom = 'hs'; hsG = id; openResults(); resTab = tab || 'hsG'; renderResults(); RES_SAMEN = true;
+}catch(e){} }
 let RES_SAMEN = false;
 $('results').addEventListener('close', ()=>{ if(RES_SAMEN){ RES_SAMEN = false; setTimeout(()=>samenOpen(), 50); } });
 function samenAnalyse(g){
