@@ -16074,7 +16074,7 @@ function brBid(h, calls, dealer){
           if(p>=10){ const cue = brCheapest(os, last); if(cue && +cue[0]<=3) return legal({bid:cue, why:'cuebid: steun | 10+p'}); }
           if(p>=6) return legal({bid: brCheapest(ys, last), why:'steun volgbod'});
         }
-        if(p>=9 && stops(h, os)>=1 && BR.bal(h)) return legal({bid: p>=13 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'});
+        if(p>=9 && stops(h, os)>=1 && BR.bal(h) && bidRank(brCheapest('N', last))<=bidRank('3N')) return legal({bid: p>=13 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'});
         const nw = [0,1,2,3].filter(i=>SUITS[i]!==os && i!==yi && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
         const nwB = nw!==undefined ? brCheapest(SUITS[nw], last) : null, nwPas = all.some(x=>x.seat===0 && x.b==='pas'), nwF = !!nwB && nkvForcing(nwB[0], nwPas);      // v626: forcing volgens de systeemkaart (een gepaste hand nooit)
         if(nw!==undefined && (p>=10 || (!nwF && p>=8 && h.len[nw]>=6))){      // v615 (vraag Bas): nieuwe kleur na partners volgbod is niet forcing: vijfkaart 10+ of zeskaart 8+      // v543 (tip): een nieuwe kleur hoger dan het 2-niveau vraagt een goede kleur; op 4-niveau niet
@@ -16122,7 +16122,7 @@ function brBid(h, calls, dealer){
     if(unM.length && onCardK('negatief') && (open!=='1N' || state.rubd==='neg') && bidRank(ob)<=bidRank(ndlV()) && p>=(lvl<=1 ? 6 : lvl===2 ? 8 : lvl===3 ? 10 : 12)) return legal({bid:'X', why:'neg. X: 4k ongeboden hoge kleur'});
     const nw = [0,1,2,3].filter(i=>SUITS[i]!==o && SUITS[i]!==os && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
     if(nw!==undefined){ const b = brCheapest(SUITS[nw], last); if(+b[0]===1 && p>=6) return {bid:b, why:'nieuwe kleur'}; if(+b[0]===2 && p>=10) return legal({bid:b, why:'nieuwe kleur: 2-niveau | 10+p'}); }
-    if(stops(h, os)>=1 && p>=8){ const b = p>=13 ? '3N' : p>=11 ? '2N' : brCheapest('N', last); return legal({bid:b, why:'stop in hun kleur'}); }
+    if(stops(h, os)>=1 && p>=8 && bidRank(brCheapest('N', last))<=bidRank('3N')){ const b = p>=13 ? '3N' : p>=11 ? '2N' : brCheapest('N', last); return legal({bid:b, why:'stop in hun kleur'}); }
     return {bid:'pas', why:'geen bod'};
   }
   // Noord opende; herbieding (ook als de tegenpartij tussenbeide kwam)
@@ -16131,9 +16131,10 @@ function brBid(h, calls, dealer){
     if(sb==='X'){
       const ob = their.length ? their[their.length-1].b : null, os = ob ? ob[1] : null;
       if(os==='N') return {bid:'pas', why:'X straf → pas'};
+      if(last && +last[0]>=4 && p<17) return {bid:'pas', why:'min, zij op '+last[0]+'-niveau → pas'};      // v650 (Bas): na hun sprong naar de manche biedt een minimale opening niet door (was: 4SA 'met een stop', dat partner als azenvraag las)
       const unM = [0,1].find(i=>SUITS[i]!==open[1] && SUITS[i]!==os && h.len[i]>=4);
       if(unM!==undefined) return legal({bid: p>=17 ? (+brCheapest(SUITS[unM], last)[0]+1)+SUITS[unM] : brCheapest(SUITS[unM], last), why:'neg. X: 4k ongeboden hoge kleur'});
-      if(os && stops(h, os)>=1) return legal({bid: p>=18 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'});
+      if(os && stops(h, os)>=1 && bidRank(brCheapest('N', last))<=bidRank('3N')) return legal({bid: p>=18 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'});
       return legal({bid: brCheapest(open[1], last), why:'kleur herhalen'});
     }
     const ppN = all.slice(0, N[0].i).some(x=>x.seat===2);      // v633: na 2SA van een gepaste partner is het geen Jacoby: 10–11 natuurlijk (met 12 had hij geopend)
@@ -16369,9 +16370,10 @@ function bidRender(){
   const alLine = ([i,w]) => '<p class="abwhy abal"><i class="alc vast">A</i> '+(((B.dealer+i)%4)===0 ? 'Partner' : NM[(B.dealer+i)%4])+' '+tblBidTxt(B.calls[i])+': '+(B.why[i] || w)+'.</p>';
   // v632 (Bas): alle biedingen tot nu toe terug te lezen, met hun uitleg en alerts, achter één uitklapper
   const alAll = (()=>{ try{ return alertSet(B.calls, ''); }catch(e){ return new Map(); } })();
-  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abWhy(B, i) || (alAll.has(i) && s!==2 ? alAll.get(i) : '');
-    return '<p class="aball"><b>'+(s===2 ? 'Jij' : s===0 ? 'Partner' : NM[s])+' '+tblBidTxt(c)+'</b>'+(alAll.has(i) && s!==2 ? ' <i class="alc vast">A</i>' : '')+(w ? ' – '+w : '')+'</p>'; };
-  const rowsW = B.calls.map((c, i)=>allRow(c, i)).filter(r=>r.includes(' – '));      // alleen biedingen met uitleg: geen kale passen en geen eigen biedingen zonder uitleg
+  const myWhy = i => { const a = (B.adv||{})[i]; return a && a.why && (a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ? a.why : ''; };      // v650 (Bas): je eigen bod staat er altijd bij; de uitleg als het bod bij je systeemkaart past
+  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? alAll.get(i) : '');
+    return '<p class="aball"><b>'+(s===2 ? 'Jij' : s===0 ? 'Partner' : NM[s])+' '+tblBidTxt(c)+'</b>'+(alAll.has(i) ? ' <i class="alc vast">A</i>' : '')+(w ? ' – '+w : '')+'</p>'; };
+  const rowsW = B.calls.map((c, i)=>[allRow(c, i), (B.dealer+i)%4===2 && c!=='pas']).filter(([r, mine])=>mine || r.includes(' – ')).map(x=>x[0]);      // alleen biedingen met uitleg: geen kale passen en geen eigen biedingen zonder uitleg
   const alh = B.done ? '' : [...AL].map(alLine).join('') + (rowsW.length ? '<details class="abold"><summary>Uitleg bij de bieding ('+rowsW.length+')</summary><div class="aboldl">'+rowsW.join('')+'</div></details>' : '');
   if(B.done){ const n = B.calls.length, i = lim-1, who = i>=0 ? seatNm((B.dealer+i)%4)+' ('+'NOZW'[(B.dealer+i)%4]+')' : '', c = i>=0 ? B.calls[i] : '';
     html += '<div class="bstep"><button class="bsb" data-bstep="-1" aria-label="Vorig bod"'+(lim<=1 ? ' disabled' : '')+'>‹</button><div class="bstx">'+(stepping
