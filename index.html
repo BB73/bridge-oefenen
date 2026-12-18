@@ -6897,7 +6897,7 @@ function newIMQ(){
 }
 // ---------- Upper cuebid en Unusual 2SA ----------
 // Na een opening van 1 in een kleur, met een 5-5: het cuebod toont de twee hoogste ongeboden kleuren, 2SA de twee laagste.
-// v682 (keuze Bas): Unusual 4SA over hun 4♥/4♠ hoort bij Unusual 2SA. Stap 1: zelf 4SA (of pas, kwetsbaar tegen niet met maar 5-5); stap 2: partner koos 4SA.
+// v683 (keuze Bas): Unusual 4SA over hun 4♥/4♠ hoort bij Unusual 2SA. Stap 1: zelf 4SA (of pas, kwetsbaar tegen niet met maar 5-5); stap 2: partner koos 4SA.
 function newU4Q(step){
   const B = bidHTML, os = rnd(2) ? 'H' : 'S', oi = SI[os], open = '1'+os, game = '4'+os;
   if(step===1){
@@ -12823,7 +12823,7 @@ function alertSet(calls, conv){
   { const dl = ((-o)%4+4)%4;      // v639: Exclusion overal waar de troef vaststaat (opener = zitplaats 0)
     for(let k=o+3; k<calls.length; k++){ let e = null; try{ e = exclAt(calls, dl, k); }catch(x){}
       if(e){ exk.add(k); exk.add(k+2); mark(k-o, 'Exclusion: renonce in '+SYM[e.V]+', vraagt sleutelkaarten buiten die kleur ('+SYM[e.T]+' troef)'); if(k+2<calls.length) mark(k+2-o, 'Antwoord op Exclusion: sleutelkaarten buiten '+SYM[e.V]); } } }
-  for(let k=o+1; k<calls.length; k++) if(u4At(calls, k, has('unusual'))) mark(k-o, 'Unusual 4SA: beide lage kleuren, minstens 5-5');      // v682 (keuze Bas)
+  for(let k=o+1; k<calls.length; k++) if(u4At(calls, k, has('unusual'))) mark(k-o, 'Unusual 4SA: beide lage kleuren, minstens 5-5');      // v683 (keuze Bas)
   const RK = 'CDHSN', higher = (a,b) => lv(a)*5+RK.indexOf(su(a)) > lv(b)*5+RK.indexOf(su(b));
   // openingen
   if(O==='2C'){ mark(0, C2==='ruiten' ? 'Sterk, óf een zwakke twee in ruiten' : 'Sterk en kunstmatig, forcing'); if(quiet && resp==='2D') mark(2, 'Wachtbod, kunstmatig'); }
@@ -14808,7 +14808,7 @@ function brSterkLaag(h, all, bids, N, S, last){
   if(bidRank(last)>=bidRank('4N')) return null;
   return {bid:'4N', why:(rkc ? 'RKC' : 'Blackwood')+': fit '+SYM[os]+' | 16+p → '+(rkc ? 'sleutelkaartvraag' : 'azenvraag')};
 }
-// v682 (keuze Bas): Unusual 4SA over hun 4♥/4♠ (zie u4At). Bieden: 5-5+ lage kleuren, hooguit één kaart in hun kleur; kwetsbaar tegen niet 6-5. Antwoord: langste lage kleur, gelijk → 5♣.
+// v683 (keuze Bas): Unusual 4SA over hun 4♥/4♠ (zie u4At). Bieden: 5-5+ lage kleuren, hooguit één kaart in hun kleur; kwetsbaar tegen niet 6-5. Antwoord: langste lage kleur, gelijk → 5♣.
 function brU4(h, calls, all, our){
   if(!onCardK('unusual')) return null;
   const L = h.len;
@@ -16260,7 +16260,7 @@ function brBid(h, calls, dealer){
         return {bid:'pas', why:'gepaste hand: nieuwe kleur niet forcing → steun + min, pas', ok: alt && alt!=='pas' ? [alt] : undefined}; }
     }
   }
-  { const u = brU4(h, calls, all, our); if(u) return legal(u); }      // v682 (keuze Bas): Unusual 4SA
+  { const u = brU4(h, calls, all, our); if(u) return legal(u); }      // v683 (keuze Bas): Unusual 4SA
   { let fp = null; try{ fp = brFP(h, calls, dealer); }catch(e){} if(fp) return legal(fp); }      // v681 forcing pas
   { let ex = null; try{ ex = brExcl(h, calls, dealer); }catch(e){} if(ex) return legal(ex); }      // v639
   { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer) || brResp1(h, all, bids); }catch(e){} if(cv) return legal(cv); }
@@ -16703,7 +16703,7 @@ function q4N(calls, dealer, i){
   return ours.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(pl.b) && ours.some(x=>x.s===s);
 }
 // v670 (tip Bas): 4SA met een afgesproken troefkleur kreeg geen uitleg als het je eigen bod was en de robot iets anders adviseerde. De robot leest het altijd als azenvraag (brAnswer4N), dus zo staat het er ook.
-// v682 (keuze Bas): 4SA direct over hun 4♥/4♠, terwijl jullie nog niet geboden hebben, is met Unusual 2SA op de kaart ook beide lage kleuren
+// v683 (keuze Bas): 4SA direct over hun 4♥/4♠, terwijl jullie nog niet geboden hebben, is met Unusual 2SA op de kaart ook beide lage kleuren
 function u4At(calls, i, on){ if(calls[i]!=='4N' || !(on===undefined ? onCardK('unusual') : on)) return false;
   let pv = -1; for(let j=i-1; j>=0; j--) if(calls[j]!=='pas'){ pv = j; break; }
   if(pv<0 || !/^4[HS]$/.test(calls[pv]) || (i-pv)%2===0) return false;
