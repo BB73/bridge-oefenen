@@ -2131,7 +2131,13 @@ html[data-kleur="2"][data-theme="dark"] .gdeal .dsy.S, html[data-kleur="2"][data
 #gana button{font:inherit;color:inherit}
 .hsgana,.smgana{display:block;font-size:.92rem;line-height:1.25}.hsgana button,.smgana button{font:inherit;color:inherit}
 .gdeal.smdeal{position:relative!important;--dH:13px;margin:.3rem auto .5rem!important;width:100%}
-.smendl{overflow-x:hidden} .smgana{margin:0 0 .5rem} #samenbody .smnextb{width:100%;margin:.7rem 0 0}
+.smendl{overflow-x:hidden}
+.smhdr{display:none} body.samenon .smhdr{display:contents} body.samenon #score, body.samenon #info, body.samenon #menu{display:none!important}
+.smhn{display:inline-block;min-width:1.1em;background:#C0392B;color:#fff;border-radius:9px;padding:0 .3em;font-size:.78em;line-height:1.35;text-align:center}
+.smbx{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;justify-content:center;margin:.15rem 0 .25rem;width:100%;order:4} .smbx .smwt{margin:0;color:var(--muted, #56655E);font-size:.9rem}
+.smalb{font:inherit;font-size:.82rem;font-weight:700;padding:.2rem .7rem;border-radius:999px;border:1.5px solid #B7950B;background:var(--surface, #fff);color:#7D6608;cursor:pointer} .smalb.on{background:#F4D03F;color:#14211C}
+.smbx .smreq, #gstatus .smreq, .gpturn .smreq{display:flex;gap:.4rem;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.88rem;margin:.15rem 0}
+#game .card.tipc{outline:3px solid #F4D03F;outline-offset:1px} .smgana{margin:0 0 .5rem} #samenbody .smnextb{width:100%;margin:.7rem 0 0}
 #samenbody .smendr .gaact button{margin:0;padding:.4rem .1rem;border-radius:9px;border:2px solid var(--felt, #1E6A4E);background:var(--surface, #fff);color:var(--felt, #1E6A4E);font-weight:700;font-size:.8rem;min-height:0;height:auto;width:auto;box-shadow:none}
 #samenbody .smendr .gaact button:disabled{opacity:.45}
 @media (min-width:900px){ dialog#samen:has(.smend){width:min(1060px,94vw);max-width:min(1060px,94vw)} .smend{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.2rem;align-items:center;min-height:100%} .smendr{border:1px solid var(--line, #D5DDD8);border-radius:12px;padding:.7rem;background:var(--surface, #fff)} }
@@ -22531,6 +22537,12 @@ function samenLink(){ return APP_URL+'#samen='+SM.code; }
 function smMine(m){ return m.uid ? m.uid===(SM.tr||{}).uid : m.seat===SM.seat; }
 function samenDraw(){
   try{ smCardPublish(); }catch(e){}      // v647: je eigen systeemkaart aan tafel beschikbaar, om af te stemmen
+  if(smMainCan()){ const g = SM.game;      // v674: bieden en spelen in het scherm van Heel spel spelen; het venster alleen voor chat, stand en claimen
+    if(SM.dlg==='claim' && !g.claim && !(SM.claimUI && SM.claimUI.g===g.id)) SM.dlg = false;
+    if(g.claim && SM.dlg!=='claim'){ SM.dlg = 'claim'; SM.tab = 'spel'; if(!$('samen').open){ const d = $('samen'); d.showModal ? d.showModal() : d.setAttribute('open',''); } }
+    try{ smMainSync(); }catch(err){ console.error(err); }
+    if(!SM.dlg){ if($('samen').open) $('samen').close(); return; } }
+  else if(SMV.on){ smMainExit(); SM.dlg = false; if(SM.code && !$('samen').open){ const d = $('samen'); d.showModal ? d.showModal() : d.setAttribute('open',''); } SM.tab = 'spel'; }
   const el = $('samenbody'), ready = FB_CONFIG || SAMEN_TEST;
   if(!ready){ el.innerHTML = '<p>Samen spelen werkt zodra de database is gekoppeld. Dat komt binnenkort.</p>'; return; }
   if(!SM.code && !ACC.view && !ACC.skipVer && ACC.unver && ACC.user && !ACC.user.isAnonymous && !SM.joinCode) ACC.view = 'verify';
@@ -23036,7 +23048,7 @@ function smBidBox(g, oef){      // v646 (Bas): dezelfde biedbox als bij Heel spe
   return '<div class="smbb">'+alt+'<div class="smbx"><button data-smalt="1" class="'+(SM.alOn ? 'alon' : '')+'" aria-pressed="'+!!SM.alOn+'">Alert</button>'+smHelpBtn(g)+'</div></div>'+box;
 }
 document.addEventListener('click', e=>{
-  const x = e.target.closest && e.target.closest('[data-smauc],[data-smtab],[data-smlvl],[data-smbid],[data-smtip],[data-smask],[data-smook],[data-smcall],[data-smcard],[data-smalt],[data-smclaim],[data-smclx],[data-smclc],[data-smclgo],[data-smclok],[data-smprev],#smnext,#smana,#smov,#smaucb'); if(!x || !$('samen').open) return;
+  const x = e.target.closest && e.target.closest('[data-smauc],[data-smtab],[data-smlvl],[data-smbid],[data-smtip],[data-smask],[data-smook],[data-smcall],[data-smcard],[data-smalt],[data-smclaim],[data-smclx],[data-smclc],[data-smclgo],[data-smclok],[data-smprev],#smnext,#smana,#smov,#smaucb'); if(!x || !($('samen').open || SMV.on)) return;
   const g = SM.game;
   const keepTxt = () => { const i = $('smaltxt'); if(i) SM.alTxt = i.value; const w = $('smclwhy'); if(w && SM.claimUI) SM.claimUI.why = w.value; };
   if(x.dataset.smalt){ keepTxt(); SM.alOn = !SM.alOn; samenDraw(); if(SM.alOn && $('smaltxt')) $('smaltxt').focus(); return; }
@@ -23047,7 +23059,7 @@ document.addEventListener('click', e=>{
   if(x.dataset.smclok!=null && g && g.claim){ smAct({type:'claimok', v:x.dataset.smclok==='1', cid:g.claim.id, game:g.id}); x.disabled = true; return; }
   if(x.dataset.smprev && g && g.phase==='play'){ const n = g.st.played.length; SM.prev = SM.prev===n ? null : n; samenDraw(); return; }
   if(x.dataset.smauc){ SM.showAuc = !SM.showAuc; samenDraw(); return; }
-  if(x.dataset.smtab){ SM.tab = x.dataset.smtab; samenDraw(); return; }
+  if(x.dataset.smtab){ SM.tab = x.dataset.smtab; if(SM.tab==='spel' && smMainCan() && SM.dlg!=='claim'){ SM.dlg = false; $('samen').close(); } samenDraw(); return; }
   if(x.dataset.smlvl){ keepTxt(); SM.lvl = +x.dataset.smlvl; samenDraw(); return; }
   if(x.dataset.smbid && g){ keepTxt(); const al = SM.alOn ? ((SM.alTxt || '').trim() || 'Alert') : null; SM.alOn = false; SM.alTxt = ''; SM.lvl = 0; const me = SM_SEAT[SM.seat]; if(smHelpMe()){ const s = smSuggest(g, me); SM.fb = {g:g.id, mine:x.dataset.smbid, sug:s.bid, why:s.why}; } SM.tip = null; SM.info = null; gcEvent('samen-bod'); smAct(Object.assign({type:'bid', v:x.dataset.smbid, game:g.id, n:g.calls.length}, al ? {al} : {})); x.disabled = true; return; }
   if(x.dataset.smtip && g){ smGiveTip(false); return; }
@@ -23120,6 +23132,100 @@ async function samenOverzicht(g, tab){ try{
   const id = SMANA.g===g.id && SMANA.id ? SMANA.id : await smEntry(g);
   $('samen').close(); hsFrom = 'hs'; hsG = id; openResults(); resTab = tab || 'hsG'; renderResults(); RES_SAMEN = true;
 }catch(e){} }
+// ---------- v674 (Bas, mock-up goedgekeurd 18 dec 2026): samen spelen in het scherm van Heel spel spelen ----------
+// Bieden en spelen gebeuren in het gewone spelscherm: de bieding via BIDS, het kaartspel via G, allebei alleen om te tonen.
+// De gastheer houdt het echte spel bij (SMH); hier zetten we SM.game om naar jouw kijk (jij onderaan). Chat en Stand openen het venster.
+const SMV = {on:false, conv:null, tn:null, gid:null, at:-1, hold:0, alOn:false};
+function smMainCan(){ const g = SM.game; return !!(SM.code && SM.seat && g && (g.phase==='bid' || (g.phase==='play' && g.st)) && smHuman(g, SM_SEAT[SM.seat])); }
+function smNmOf(g, s){ const P = SM.players || {}, p = P[SM_KEY[s]]; return smHuman(g, s) && p && p.name ? p.name : SEATNAME[s]; }
+function smMainEnter(){ if(SMV.on) return; SMV.on = true; SMV.conv = state.conv; SMV.tn = TNAMES; gRun++; G = null; BIDS = null; GAUC = null; GCL = null;
+  document.body.classList.add('samenon'); state.conv = 'spel';
+  $('game').hidden = false; document.querySelector('main.table').hidden = true; $('feedback').hidden = true; $('gend').hidden = true; $('gtip').hidden = true; try{ dealHide(); }catch(e){}
+  if($('settings').open) $('settings').close(); smHdr(); }
+function smMainExit(){ if(!SMV.on) return; SMV.on = false; SMV.gid = null; gRun++; document.body.classList.remove('samenon');
+  BIDS = null; G = null; GAUC = null; GCL = null; TNAMES = SMV.tn; state.conv = SMV.conv || state.conv; $('gtip').hidden = true;
+  try{ bidRender(); }catch(e){} $('game').classList.remove('gpan', 'bidmode', 'bpan');
+  try{ next(false); }catch(e){} }
+// de knoppen bovenaan: Chat (met nieuwe berichten), Stand en Samen spelen
+function smHdr(){ let h = $('smhdr'); if(!h){ h = document.createElement('span'); h.id = 'smhdr'; h.className = 'smhdr'; $('topnav').before(h); }
+  const unread = Math.max(0, (SM.chat || []).length - (SM.seen || 0)), hasH = Object.keys(SM.hist || {}).length>0;
+  h.innerHTML = '<button class="score" data-smv="chat">Chat'+(unread ? ' <b class="smhn">'+unread+'</b>' : '')+'</button>'+(hasH ? '<button class="score" data-smv="stand">Stand</button>' : '')+'<button class="score smhsp" data-smv="tafel">Samen spelen</button>'; }
+// Het spelscherm rekent met jou op Zuid (bieden) of de leider op Zuid (spelen); de letters en windstreken op het scherm zetten we terug naar de echte plaatsen.
+const SMV_SEEN = new WeakSet();
+function smRelabel(){ const map = SMV.map; if(!SMV.on || !map || map.every((v, i)=>v===i)) return; const L = 'NOZW', FULL = ['Noord','Oost','Zuid','West'], todo = [];
+  const w = document.createTreeWalker($('game'), NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ if(!SMV_SEEN.has(n)){ SMV_SEEN.add(n); todo.push(n); } }
+  todo.forEach(t=>{ const o = t.nodeValue; let v = o.replace(/(^|[^A-Za-z\u00C0-\u00FF])([NOZW])(?=$|[^A-Za-z\u00C0-\u00FF])/g, (m, a, x)=>a+L[map[L.indexOf(x)]]);
+    v = v.replace(/(Gever |[Gg]ever: )(Noord|Oost|Zuid|West)/g, (m, a, x)=>a+FULL[map[FULL.indexOf(x)]]); if(v!==o) t.nodeValue = v; }); }
+let SMV_MO = null;
+function smRelabelWatch(){ if(SMV_MO || !window.MutationObserver) return; let q = false; SMV_MO = new MutationObserver(()=>{ if(q || !SMV.on) return; q = true; Promise.resolve().then(()=>{ q = false; smRelabel(); }); }); SMV_MO.observe($('game'), {childList:true, subtree:true}); }
+function smMainSync(){ const g = SM.game, me = SM_SEAT[SM.seat];
+  smMainEnter(); smHdr();
+  TNAMES = {key:String(state.oppSys||''), p:smNmOf(g, (me+2)%4), o1:smNmOf(g, (me+3)%4), o3:smNmOf(g, (me+1)%4)};
+  SMV.map = g.phase==='bid' ? [0,1,2,3].map(i=>(i + me + 2) % 4) : [0,1,2,3].map(i=>(i + g.rot) % 4); smRelabelWatch();
+  if(g.phase==='bid') smBidSync(g, me); else smPlaySync(g, me);
+  smTipShow(g); smRelabel(); }
+// ---- bieden: jij zit op plaats 2 (Zuid), zoals bij Heel spel spelen
+function smBidSync(g, me){ const k = (2 - me + 4) % 4, vul = me%2 ? ({NZ:'OW', OW:'NZ'})[g.vul] || g.vul : g.vul;
+  G = null; GAUC = null;
+  if(!BIDS || !BIDS.samen || BIDS.smId!==g.id){ gRun++; BIDS = {samen:true, smId:g.id, calls:[], why:[], done:false, dealer:(g.dealer+k)%4, vul, hands:[0,1,2,3].map(i=>g.hands[(i-k+4)%4].slice())}; $('gtip').hidden = true; }
+  const B = BIDS; B.calls = g.calls.slice(); B.why = g.calls.map((c, i)=>(g.al && g.al[i]) || (g.why && g.why[i]) || ''); B.done = brDone(B.calls);
+  bidRender(); smBidExtra(g); }
+function smBidExtra(g){ const gb = $('gbid'); if(!gb) return; const me = SM_SEAT[SM.seat], turn = (g.dealer+g.calls.length)%4, pn = s => esc(smNmOf(g, s));
+  let x = $('smbx'); if(!x){ x = document.createElement('div'); x.id = 'smbx'; x.className = 'smbx'; }
+  const box = gb.querySelector('.box'); if(box && x.nextSibling!==box) box.before(x); else if(!box && x.parentNode!==gb) gb.appendChild(x);
+  const ask = smAskLine(g, pn);
+  x.innerHTML = turn===me ? ask+'<button class="smalb'+(SMV.alOn ? ' on' : '')+'" data-smval="1" aria-pressed="'+SMV.alOn+'">'+(SMV.alOn ? 'Alert aan: je volgende bod krijgt een alert' : 'Alert')+'</button>'
+    : ask+'<p class="smwt">'+(smHuman(g, turn) ? pn(turn)+' denkt na…'+(((SM.players||{})[SM_KEY[turn]]||{}).online ? '' : ' (even weg; na 30 seconden biedt de computer)') : SEATNAME[turn]+' biedt…')+'</p>';
+  gb.querySelectorAll('[data-abid]').forEach(b=>{ if(turn!==me) b.disabled = true; }); }
+// ---- spelen: de leider zit op plaats 2 (zoals in g.st). Als tegenspeler zit jij onderaan; ben jij dummy, dan kijk je vanaf jouw plaats mee.
+function smPlaySync(g, me){ const st = g.st, my = (me - g.rot + 4) % 4, dum = my===0, def = my%2===1;
+  if(BIDS){ BIDS = null; try{ bidRender(); }catch(e){} }
+  const start = [0,1,2,3].map(i=>g.orig[(i+g.rot)%4].slice()), r = {hands:start.map(h=>h.slice()), turn:3, trick:[], ns:0, ew:0, played:[], voids:[{},{},{},{}], trump:g.trump}, log = [];
+  st.played.forEach(c=>{ const s = r.turn; if(gPlay(r, s, c)) log.push({seat:s, card:c}); });
+  const fresh = !G || !G.samen || G.smId!==g.id;
+  if(fresh){ gRun++; G = {samen:true, smId:g.id, rs:{}, start, contract:g.contract, level:g.level, need:g.level+6, top:st.top, los:st.los, dbl:g.dbl||0, dvul:sideVul(g.vul, g.decl%2), ovul:sideVul(g.vul, 1-g.decl%2)};
+    GAUC = {calls:g.calls.slice(), dealer:(g.dealer - g.rot + 4) % 4, vul:g.rot%2 ? ({NZ:'OW', OW:'NZ'})[g.vul] || g.vul : g.vul, k:0}; SMV.at = -1; $('gtip').hidden = true; }
+  Object.assign(G, {hands:st.hands.map(h=>h.slice()), trick:st.trick.slice(), played:st.played.slice(), turn:st.turn, voids:st.voids, trump:g.trump, lead:st.lead, defSuit:st.defSuit, log, over:false,
+    role:def || dum ? 'tegen' : 'leider', me:def || dum ? my : 2, smDum:dum, ns:dum ? st.ew : st.ns, ew:dum ? st.ns : st.ew});
+  if(dum) G.need = 14 - (g.level+6); else G.need = g.level+6;
+  // de slag op tafel; een volle slag blijft even liggen
+  const n = st.played.length; gShown = [null,null,null,null];
+  if(st.trick.length) st.trick.forEach(t=>{ gShown[t.seat] = t.card; });
+  else if(n && g.lastTrick && (SMV.at!==n || Date.now()<SMV.hold)){ if(SMV.at!==n){ SMV.at = n; SMV.hold = Date.now()+1200; const run = gRun; setTimeout(()=>{ if(run===gRun && SMV.on) samenDraw(); }, 1250); }
+    g.lastTrick.cards.forEach(t=>{ gShown[(t.seat - g.rot + 4) % 4] = t.card; }); }
+  const real = (st.turn+g.rot)%4, ctrl = smController(g, real), hold = Date.now()<SMV.hold;
+  gBusy = hold || ctrl!==me || !!g.claim;
+  gRender(); smPlayExtra(g, me, real, ctrl, dum); }
+function smPlayExtra(g, me, real, ctrl, dum){ const pn = s => esc(smNmOf(g, s)), st = g.st, s = $('gstatus');
+  const us = g.decl%2===me%2, ourT = us ? st.ns : st.ew, theirT = us ? st.ew : st.ns, need = us ? g.level+6 : 14-(g.level+6);
+  const who = ctrl===me ? '' : g.claim ? 'Er wordt geclaimd…' : (dum ? 'Jij bent dummy · ' : '')+(ctrl!=null ? pn(ctrl)+(real===g.dummy && ctrl!==real ? ' speelt uit de dummy' : ' is aan de beurt')+(((SM.players||{})[SM_KEY[ctrl]]||{}).online ? '' : ' (even weg; na 30 seconden speelt de computer)') : SEATNAME[real]+' speelt…');
+  const ask = smAskLine(g, pn);
+  if(dum || ctrl!==me){ s.innerHTML = (us ? 'Jullie ' : 'Jullie ')+ourT+', zij '+theirT+' · nodig '+need+(GAUC ? ' · <button class="gaucbtn" data-gauc="1">Bieding</button>' : '')+(who ? '<br>'+who : ''); }
+  if(ask) s.insertAdjacentHTML('beforeend', ask);
+  if(dum){ const P = $('gpanel'); if(P && !P.hidden){ const t = P.querySelector('.gpturn'); if(t){ t.hidden = !who; t.innerHTML = '<p>'+who+'</p>'; } P.querySelectorAll('.gpsc small').forEach((x, i)=>{ x.textContent = ['jullie', 'zij', 'nodig'][i] || x.textContent; }); } }
+  else if(ctrl!==me){ const P = $('gpanel'); if(P && !P.hidden){ const t = P.querySelector('.gpturn'); if(t){ t.hidden = !who; t.innerHTML = '<p>'+who+'</p>'; } } }
+  if(ask){ const P = $('gpanel'); const t = P && !P.hidden && P.querySelector('.gpturn'); if(t){ t.hidden = false; t.insertAdjacentHTML('beforeend', ask); } } }
+// een tip (hulp) laten zien zoals bij Heel spel spelen
+function smTipShow(g){ const c = smNow(g); if(!c) return; let t = '';
+  if(c.kind==='bid' && SM.tip && SM.tip.g===g.id && SM.tip.n===c.n) t = '<b>Tip:</b> de app zou '+(SM.tip.bid==='pas' ? 'pas' : bidHTML(SM.tip.bid))+' bieden'+(SM.tip.why ? ': '+esc(SM.tip.why) : '.');
+  else if(c.kind==='bid' && SM.fb && SM.fb.g===g.id && SM.fb.n===c.n-1 && SM.fb.mine!==SM.fb.sug) t = 'Jij bood '+(SM.fb.mine==='pas' ? 'pas' : bidHTML(SM.fb.mine))+'; de app had '+(SM.fb.sug==='pas' ? 'pas' : bidHTML(SM.fb.sug))+' geboden'+(SM.fb.why ? ': '+esc(SM.fb.why) : '.');
+  else if(c.kind==='card' && SM.ctip && SM.ctip.g===g.id && SM.ctip.n===c.n){ t = '<b>Tip:</b> speel '+cardHTML(SUITS[gSuit(SM.ctip.card)]+gRank(SM.ctip.card))+'.'; document.querySelectorAll('#gsrow [data-c="'+SM.ctip.card+'"],#gnorth [data-c="'+SM.ctip.card+'"],#gdl [data-c="'+SM.ctip.card+'"],#gdr [data-c="'+SM.ctip.card+'"]').forEach(b=>b.classList.add('tipc')); }
+  if(t && SMV.tipK!==g.id+'|'+c.kind+'|'+c.n+'|'+t.length){ SMV.tipK = g.id+'|'+c.kind+'|'+c.n+'|'+t.length; $('gtiptext').innerHTML = t; gTipMode(true); $('gtip').hidden = false; }
+  else if(!t && SMV.tipK && SMV.tipK.split('|')[2]!==String(c.n)){ SMV.tipK = null; if($('gtipok') && !$('gtipok').hidden) $('gtip').hidden = true; } }
+// klikken in het spelscherm gaan naar de gastheer in plaats van naar de computer
+document.addEventListener('click', e=>{ if(!SMV.on) return; const t = e.target.closest && e.target.closest('[data-abid],#gsrow .card,#gnorth .card,#gdl .card,#gdr .card,#glamp,[data-gclaim],[data-smv],[data-smval],#topnav [data-rb]'); if(!t) return;
+  const g = SM.game; if(!g) return; e.stopPropagation(); e.preventDefault();
+  if(t.dataset.smv){ SM.dlg = t.dataset.smv; SM.tab = t.dataset.smv==='stand' ? 'stand' : 'chat'; samenOpen(); return; }
+  if(t.closest('#topnav')){ SM.dlg = 'tafel'; SM.tab = 'chat'; samenOpen(); return; }
+  if(t.dataset.smval){ SMV.alOn = !SMV.alOn; samenDraw(); return; }
+  if(t.id==='glamp'){ if(smHelpMe()) smGiveTip(false); else { const R = SM.oreq; if(!(R && R.k===SM.seat && smReqLive(R, g))) smAskHelp(); $('gtiptext').innerHTML = 'Hulp gevraagd: de anderen aan tafel moeten akkoord gaan.'; gTipMode(true); $('gtip').hidden = false; } return; }
+  if(t.dataset.gclaim){ SM.dlg = 'claim'; SM.tab = 'spel'; SM.claimUI = {g:g.id, x:null, why:''}; samenOpen(); return; }
+  if(t.dataset.abid!==undefined){ if(g.phase!=='bid' || (g.dealer+g.calls.length)%4!==SM_SEAT[SM.seat] || !bidLegal({dealer:g.dealer, calls:g.calls}, t.dataset.abid)) return;
+    const v = t.dataset.abid, al = SMV.alOn ? 'Alert' : null; SMV.alOn = false;
+    if(smHelpMe()){ const s = smSuggest(g, SM_SEAT[SM.seat]); SM.fb = {g:g.id, n:g.calls.length, mine:v, sug:s.bid, why:s.why}; }
+    SM.tip = null; gcEvent('samen-bod'); smAct(Object.assign({type:'bid', v, game:g.id, n:g.calls.length}, al ? {al} : {})); t.disabled = true; return; }
+  if(t.classList.contains('card')){ if(t.disabled || g.phase!=='play' || !G || gBusy) return; gcEvent('samen-kaart'); smAct({type:'card', v:t.dataset.c, game:g.id, n:g.st.played.length}); t.disabled = true; gBusy = true; return; }
+}, true);
 let RES_SAMEN = false;
 $('results').addEventListener('close', ()=>{ if(RES_SAMEN){ RES_SAMEN = false; setTimeout(()=>samenOpen(), 50); } });
 function samenAnalyse(g){
@@ -23150,6 +23256,7 @@ function samenOpen(){ const d = $('samen'); if(!d.open){ if($('settings').open) 
   samenDraw(); }
 // stoppen: via het kruisje (dan mag je ook alleen het venster sluiten) of via de knop onderaan
 function samenStopAsk(fromX){
+  if(fromX && smMainCan()){ SM.dlg = false; SM.claimUI = null; $('samen').close(); samenDraw(); return; }      // v674: terug naar het spelscherm
   const shut = () => { $('samen').close(); openMenu(); };
   if(!SM.code){ if(fromX) shut(); return; }
   const g = SM.game, busy = g && g.phase!=='done', host = SM.seat==='Z', yes = host ? 'Tafel sluiten' : 'Tafel verlaten';
@@ -23158,6 +23265,7 @@ function samenStopAsk(fromX){
     yes, ()=>{ samenLeave(); if(fromX) shut(); }, fromX ? 'Alleen sluiten' : 'Annuleren', fromX ? shut : null);
 }
 $('samenclose').addEventListener('click', ()=>samenStopAsk(true));
+$('samen').addEventListener('close', ()=>{ if(SMV.on && SM.dlg && SM.dlg!=='claim'){ SM.dlg = false; setTimeout(samenDraw, 0); } });
 document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('[data-samen]')){ gcEvent('samen-open'); samenOpen(); } });
 { const m = /^#samen=([a-z0-9]{6,12})$/.exec(location.hash);
   if(m){ try{ history.replaceState(null, '', location.pathname+location.search); }catch(e){}
