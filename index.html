@@ -6601,7 +6601,7 @@ function gAI(st, seat){
       return gLeadCard(bySuit(best), true);
     }
     const ds = bySuit(st.defSuit);
-    // v675 (Bas: 1SA +3, de robot liet zijn ruiten liggen): in SA loopt je kleur soms vast op een stopper van de leider; zonder ingang erbuiten wissel je dan van kleur
+    // v676 (Bas: 1SA +3, de robot liet zijn ruiten liggen): in SA loopt je kleur soms vast op een stopper van de leider; zonder ingang erbuiten wissel je dan van kleur
     if(tr===4){ const sw = gNTSwitch(st, seat, ds); if(sw!=null) return sw; }
     if(ds.length) return isMaster(ds[0]) ? ds[0] : (ds.length<=2 ? ds[0] : ds[ds.length-1]);
     const masters = hand.filter(c=>isMaster(c) && (tr===4 || gSuit(c)!==tr));
@@ -6636,14 +6636,14 @@ function gAI(st, seat){
     if(!beat.length || (partnerWins && (isMaster(win.card) || gRank(win.card)>=11))) return low();
     return lowOfRun(mine);
   }
-  // v675: tweede hand in SA: dek een honneur met een honneur, tenzij de dummy de kaart eronder heeft (dan dek je de laatste van de reeks)
+  // v676: tweede hand in SA: dek een honneur met een honneur, tenzij de dummy de kaart eronder heeft (dan dek je de laatste van de reeks)
   if(tr===4 && pos===1 && gRank(st.trick[0].card)>=10 && beat.length){
     const lc = st.trick[0].card, dum = st.hands[0] || [];
     if(!dum.includes(lc-1)) return beat[beat.length-1];
   }
   return lowest(mine);
 }
-// v675: tegenspel in SA, aan slag na de eerste slag. Geeft een kaart als je beter van kleur wisselt, anders null.
+// v676: tegenspel in SA, aan slag na de eerste slag. Geeft een kaart als je beter van kleur wisselt, anders null.
 // Vuistregels: derde hand speelt de laagste van een reeks (dus de kaart eronder zit niet bij partner); speel je kleur alleen door als hij nog kan lopen of je een ingang hebt;
 // anders speel je naar de zwakte van de dummy: de kleur waar de dummy geen honneurs heeft, met lengte of een honneur bij jezelf.
 function gNTSwitch(st, seat, ds){
