@@ -2543,7 +2543,7 @@ html.klas #game.gpan:not(.bidmode):not(.demo) > .gpanel:not([hidden]){display:fl
 .gpanel .gpturn{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
 .gpanel .gpturn[hidden]{display:none}
 .gpanel .gpturn p{margin:0;font-size:1.05rem}
-.gpanel .gpclb{flex:none;border:1.5px solid #1E3A5F;background:var(--surface);color:var(--ink);border-radius:10px;padding:.4rem 1rem;font:inherit;font-weight:700;cursor:pointer}
+.gpanel .gphd{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-right:0;min-height:1.9rem} .gpanel .gpclb{flex:none;border:1.5px solid #1E3A5F;background:var(--surface);color:var(--ink);border-radius:999px;padding:.2rem .8rem;font:inherit;font-size:.86rem;font-weight:700;letter-spacing:0;text-transform:none;cursor:pointer}
 .gpanel > #gclaim{position:static;box-shadow:none;max-width:none;font-size:1rem;overflow:auto;flex:0 1 auto;min-height:0}
 .gpanel > #gtip:not([hidden]){position:static!important;display:block!important;left:auto!important;right:auto!important;top:auto!important;width:auto!important;max-height:none!important;transform:none!important;border-left:6px solid #C8102E;overflow:auto;flex:0 1 auto;min-height:0;font-size:1rem}
 .gpanel > #gtip.dok{border-left-color:#1F8A4C}
@@ -19627,15 +19627,15 @@ function gPanel(who, clb){
   if(nt){ const T = L.slice((nt-1)*4, nt*4), w = gWinner(T, G.trump===undefined ? 4 : G.trump);
     prev = '<div class="gpprev"><span class="gplab">Vorige slag</span>'+T.map(x=>'<span class="gppc'+(x.seat===w.seat ? ' w' : '')+'"><small>'+gLt(x.seat)+'</small>'+ct(x.card)+'</span>').join('')+'</div>'; }
   const lead = L.length ? '<span class="gplead">Uitkomst: '+ct(L[0].card)+'</span>' : '';
-  P.querySelector('.gpinfo').innerHTML = '<div class="gptop"><div><p class="gplab">Contract'+(G.club ? ' · '+esc(G.club) : '')+'</p><div class="gpct"><b>'+gLevel(G)+tr+dbl+'</b><span>door <b>'+gSeatNm(2)+'</b> ('+gLt(2)+')</span></div></div>'
+  P.querySelector('.gpinfo').innerHTML = '<div class="gptop"><div><p class="gplab gphd"><span>Contract'+(G.club ? ' · '+esc(G.club) : '')+'</span>'+(clb && !(GCL && (GCL.open || GCL.msg)) ? '<button class="gpclb" data-gclaim="1">Claimen</button>' : '')+'</p><div class="gpct"><b>'+gLevel(G)+tr+dbl+'</b><span>door <b>'+gSeatNm(2)+'</b> ('+gLt(2)+')</span></div></div>'
     + (side ? '<div class="gpvul">'+side+'</div>' : '')+'</div>'+auc
     + '<hr><div class="gprow"><p class="gplab">Slagen</p>'+lead+'</div>'
     + '<div class="gpsc"><div class="us"><b>'+us+'</b><small>'+(def ? 'jullie' : 'jij')+'</small></div><div><b>'+th+'</b><small>'+(def ? 'leider' : 'zij')+'</small></div><div><b>'+need+'</b><small>'+(def ? 'nodig voor down' : 'nodig')+'</small></div></div>'
     + '<div class="gpbar">'+bar+'</div>'+prev;
   if(!P.dataset.cl){ P.dataset.cl = 1; try{ gClaimDraw(); }finally{ delete P.dataset.cl; } }
   const t = P.querySelector('.gpturn'), showT = !(GCL && (GCL.open || GCL.msg)) && tip.hidden;
-  t.hidden = !showT || !(who || clb);
-  t.innerHTML = '<p>'+(who || '')+'</p>'+(clb ? '<button class="gpclb" data-gclaim="1">Claimen</button>' : '');
+  t.hidden = !showT || !who;      // v659 (Bas): Claimen is een apart knopje bovenin het paneel, zodat de tekst hier de hele breedte heeft
+  t.innerHTML = '<p>'+(who || '')+'</p>';
 }
 // Dummy opzij op een smal scherm: past de rij (dummy + tafel) niet, dan wordt alleen de tafel iets kleiner; de kaarten houden hun maat.
 function sqFit(){
