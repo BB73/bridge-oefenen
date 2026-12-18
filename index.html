@@ -16633,8 +16633,8 @@ function kvLeadSuit(cs, tr){
   const by = s => cs.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a)), side = [0,1,2,3].filter(s=>s!==tr && by(s).length);
   const hp = s => by(s).reduce((t,c)=>t+Math.max(0, gRank(c)-10), 0), lng = (a,b) => by(b).length-by(a).length || hp(b)-hp(a);      // v672 (Bas): bij even lange kleuren de sterkste (de meeste honneurpunten)
   const tie = (L, pool) => { const eq = pool.filter(s=>s!==L && by(s).length===by(L).length); return {eq, same:eq.filter(s=>hp(s)===hp(L))}; };
-  const hon = s => { const h = by(s).filter(c=>gRank(c)>=11).map(c=>RANK[gRank(c)]); return h.length ? h.join(' ') : 'geen honneur'; };
-  const tieTxt = (L, t) => t.same.length ? '; even lang en even sterk, dus '+[L].concat(t.same).map(kvS).join(' en ')+' zijn allebei goed' : t.eq.length ? '; bij even lange kleuren de sterkste: '+kvS(L)+' '+hon(L)+' tegen '+t.eq.map(s=>kvS(s)+' '+hon(s)).join(', ') : '';
+  const hon = s => { const h = by(s).filter(c=>gRank(c)>=11).map(c=>RANK[gRank(c)]); return h.length ? h.join('') : ' geen honneur'; };
+  const tieTxt = (L, t) => t.same.length ? '; even lang en even sterk, dus allebei goed' : t.eq.length ? ', bij gelijke lengte de sterkste ('+kvS(L)+hon(L)+' tegen '+t.eq.map(s=>kvS(s)+hon(s)).join(', ')+')' : '';
   if(tr===4){ const L = side.slice().sort(lng)[0]; if(L===undefined) return null; const t = tie(L, side);
     return {s:L, alt:t.same, why:'Vuistregel tegen SA: je langste kleur'+tieTxt(L, t)+'.'}; }
   const R = s => by(s).map(gRank), seq = side.filter(s=>{ const r = R(s); return r.length>=2 && r[0]-r[1]===1 && (r[0]>=12 || (r[0]>=11 && r.length>=3 && r[1]-r[2]===1)); }).sort((a,b)=>gRank(by(b)[0])-gRank(by(a)[0]))[0];
@@ -16681,11 +16681,11 @@ function kvAsk(B, ct){
       if(hi-lo>=2 && hi-lo<=6){
         const g = lo+'–'+hi, o = [lo>=3 ? Math.max(0, lo-6)+'–'+(lo-1) : null, g, (hi+1)+'–'+(hi+4)].filter(Boolean);
         return {lab:'Uitkomst', q:'Partner paste '+(B.calls.filter((b,i)=>seat(i)===0).length===1 ? '' : 'steeds')+'. Hoeveel punten heeft partner ongeveer?', opts:o, good:o.indexOf(g),
-          why:'Jij '+me.hcp+', '+seatNm(opener)+' 12–19, '+seatNm((opener+2)%4)+' 0–5 en partner paste vóór de opening (hooguit 11). '+L.why.replace(/^Vuistregel( tegen SA)?: (kom uit in )?je/, 'Kom uit in je').replace(', niet onder een losse aas', '').replace(/; even lang.*$/, '').replace(/\.$/, '')+': '+kvC(good)+'.'};
+          why:'Jij '+me.hcp+', '+seatNm(opener)+' 12–19, '+seatNm((opener+2)%4)+' 0–5 en partner paste vóór de opening (hooguit 11). '+L.why.replace(/^Vuistregel( tegen SA)?: (kom uit in )?je/, 'Kom uit in je').replace(', niet onder een losse aas', '').replace(/(; even lang|, bij gelijke lengte).*$/, '').replace(/\.$/, '')+': '+kvC(good)+'.'};
       }
     }
     return {lab:'Uitkomst', q:'Je komt uit tegen '+kvBid(ct.bid)+'. Waarmee?', opts:opts.map(kvC), good:opts.indexOf(good), alt,
-      why:(()=>{ const w = L.why.replace(/\.$/, ''), k = alt.length ? [good].concat(alt.map(i=>opts[i])).map(kvC).join(' of ') : kvC(good); return /;/.test(w) ? w+'. '+(tr===4 ? 'Volgens je uitkomstafspraak: ' : 'Dus: ')+k+'.' : w+(tr===4 ? ', met de kaart van je uitkomstafspraak' : '')+': '+k+'.'; })()};
+      why:(()=>{ const w = L.why.replace(/\.$/, ''), k = alt.length ? [good].concat(alt.map(i=>opts[i])).map(kvC).join(' of ') : kvC(good); return /;|gelijke lengte/.test(w) ? w+'. '+(tr===4 ? 'Uitkomstafspraak: ' : 'Dus: ')+k+'.' : w+(tr===4 ? ', met de kaart van je uitkomstafspraak' : '')+': '+k+'.'; })()};
   }
   // jullie spelen het: waar zitten de punten van de tegenpartij?
   const oppOpen = opener===1 || opener===3, other = (opener+2)%4;
