@@ -14706,7 +14706,7 @@ function brSterkLaag(h, all, bids, N, S, last){
 function brAnswer4N(h, calls, dealer){
   const tr = brTrump(calls, dealer), conv = brAskConv();
   if(conv==='rkc' && tr!=null){
-    const kc = brKeys(h, tr), q = h.suits[tr].includes(12) || h.len[tr]>=5;
+    const kc = brKeys(h, tr), q = h.suits[tr].includes(12);      // v670 (tip Bas): alleen met de echte troefvrouw, zoals de oefening RKC (een vijfkaart telde mee, terwijl partner de vrouw kon hebben)
     if(kc===2 || kc===5) return {bid: q ? '5S' : '5H', why: 'RKC: twee sleutelkaarten '+(q ? 'met' : 'zonder')+' troefvrouw'};
     const low = kc===1 || kc===4;
     return {bid: (RKC==='1430')===low ? '5C' : '5D', why:'RKC '+RKC+': '+(low ? '1 of 4' : '0 of 3')+' sleutelkaarten'};
@@ -15557,7 +15557,7 @@ function brResp1(h, all, bids){
   if(on('twee1') && key==='2:1D 3:pas' && bids[0].i<2 && state.t1d!=='tien' && L[3]>=5 && L[3]<=6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && h.hcp>=10 && h.hcp<=11){      // v573: zoals de oefening 2 over 1 (2♣ na 1♦ is mancheforcing)
     const cl = h.suits[3], upg = L[3]===6 && (cl.includes(14) || cl.includes(13)) && cl.filter(r=>r>=10).length>=2 && L.some(l=>l<=1);
     return upg ? {bid:'2C', why:'2/1: goede 6k ♣︎ + korte kleur → mancheforcing'} : {bid:'1N', why:'2/1: 2♣ mancheforcing, dus 1SA | 10–11p'}; }
-  if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && on('bergen'))){ let r = null; try{ r = on('twee1') && /^1[HS]$/.test(m[1]) ? resp21(h, m[1]) : respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak'})[r.kind] || 'antwoord'}; }
+  if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && on('bergen'))){ let r = null; try{ r = on('twee1') && /^1[HS]$/.test(m[1]) ? resp21(h, m[1]) : respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak', jac:'Jacoby 2SA: 4+k steun | mancheforcing'})[r.kind] || 'antwoord'}; }      // v670 (tip Bas): Jacoby 2SA via de oefenregels kreeg alleen 'antwoord'
   return null;
 }
 // v639 (vraag Bas): Exclusion overal waar de troefkleur vaststaat: een sprong naar 5 in een andere kleur (boven de manche, niet eerder door ons geboden) vraagt sleutelkaarten buiten die kleur.
@@ -16551,7 +16551,10 @@ function q4N(calls, dealer, i){
   const pl = ours[ours.length-1]; if(pl.s===s) return false;
   return ours.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(pl.b) && ours.some(x=>x.s===s);
 }
-function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(B.why[i]) || (q4N(B.calls, B.dealer, i) ? '4SA kwantitatief: een uitnodiging voor 6SA, geen azenvraag (er is geen troefkleur afgesproken). Partner past met een minimum en biedt 6SA met een maximum.' : '');      // v657 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
+// v670 (tip Bas): 4SA met een afgesproken troefkleur kreeg geen uitleg als het je eigen bod was en de robot iets anders adviseerde. De robot leest het altijd als azenvraag (brAnswer4N), dus zo staat het er ook.
+function ab4N(B, i){ if(B.calls[i]!=='4N') return ''; const s = (B.dealer+i)%4, dl = s%2 ? (B.dealer+3)%4 : B.dealer; let tr = null; try{ tr = brTrump(B.calls.slice(0, i+1), dl); }catch(e){}
+  if(tr==null) return ''; return suitTxtHTML(brAskConv()==='rkc' ? 'RKC: vraagt naar de sleutelkaarten ('+SYM[SUITS[tr]]+' troef)' : 'Blackwood: vraagt naar de azen'); }
+function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(B.why[i]) || (q4N(B.calls, B.dealer, i) ? '4SA kwantitatief: een uitnodiging voor 6SA, geen azenvraag (er is geen troefkleur afgesproken). Partner past met een minimum en biedt 6SA met een maximum.' : ab4N(B, i));      // v657 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
   return abPenPas(B, i) ? 'laat partners doublet staan: nu voor straf' : ''; }
 // v659 (Bas): bij de uitleg ook het aantal punten. Slim: de app trekt honderden handen en houdt alleen die waarmee de biedrobot (volgens de systeemkaart van die speler)
 // precies dezelfde biedingen had gedaan als deze speler tot nu toe, passen meegeteld. Zo nemen de vorige biedingen de range vanzelf mee, en is hij overal gelijk aan wat de robot speelt.
