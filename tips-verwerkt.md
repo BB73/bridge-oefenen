@@ -118,3 +118,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8lN3ELLylJnjUKVhDS · v619 · bieden in een heel spel: eerdere alerts (van vóór je laatste bod) achter een uitklapper
 -P8o3cQ_ULtFVCz5S6BC · v619 · na de toets: knop "Hele kaart door elkaar" naast het plan; bij Spelen staat "Alles bij spelen selecteren"
 -P8o2nt0mjSDgVh69eLY · v620 · Actief of passief: de vraag zegt nu dat je alleen de ruiten ziet (die van de dummy en je eigen twee)
+-P98bk6UUHuTrnWENdME · v675 · 2♥ na partners cuebid (steun, 10+p) klopt; uitleg zegt nu: met een minimum je kleur terug, partner beslist over de manche
+-P98coJFF8EPEW7KvHtO · v675 · grijze "Speel het": tik laat de Spelplan-vraag oplichten met "Kies eerst een antwoord hierboven"
+-P99w1bLCeuYLyRCZupR · v675 · samen spelen eindscherm: tafel blijft bovenaan als het blok Systeemkaart afstemmen open staat
