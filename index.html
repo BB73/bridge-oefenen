@@ -2137,7 +2137,7 @@ html[data-kleur="2"][data-theme="dark"] .gdeal .dsy.S, html[data-kleur="2"][data
 .hsgana,.smgana{display:block;font-size:.92rem;line-height:1.25}.hsgana button,.smgana button{font:inherit;color:inherit}
 .gdeal.smdeal{position:relative!important;--dH:13px;margin:.3rem auto .5rem!important;width:100%}
 .smendl{overflow-x:hidden}
-.smhdr{display:none} body.samenon .smhdr{display:contents} body.samenon #score, body.samenon #info, body.samenon #menu{display:none!important}
+.smhdr{display:none} body.samenon .smhdr{display:contents} body.samenon #score, body.samenon #info, body.samenon #menu, body.samenon #bidsum [data-abnew], body.samenon #bidsum [data-aball]{display:none!important}
 .smhn{display:inline-block;min-width:1.1em;background:#C0392B;color:#fff;border-radius:9px;padding:0 .3em;font-size:.78em;line-height:1.35;text-align:center}
 .smbx{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;justify-content:center;margin:.15rem 0 .25rem;width:100%;order:4} .smbx .smwt{margin:0;color:var(--muted, #56655E);font-size:.9rem}
 .smalb{font:inherit;font-size:.82rem;font-weight:700;padding:.2rem .7rem;border-radius:999px;border:1.5px solid #B7950B;background:var(--surface, #fff);color:#7D6608;cursor:pointer} .smalb.on{background:#F4D03F;color:#14211C}
@@ -23154,7 +23154,7 @@ async function smEntry(g){
     const cards = (g.st && g.st.played) || [];
     if(!R.passed && cards.length===52){ await ddsLoad();
       const def = me%2!==g.decl%2, pg = {start:[0,1,2,3].map(i=>g.orig[(i+g.rot)%4].slice()), log:glLog(cards, g.trump), trump:g.trump, level:g.level, dbl:g.dbl||0,
-        role:def ? 'tegen' : 'leider', me:def ? (me - g.rot + 4) % 4 : 2, ns:R.tricks, ew:13-R.tricks, dvul:smVul(g, g.decl), ovul:smVul(g, g.decl+1), glId:id, tipL:[]};
+        role:def ? 'tegen' : 'leider', me:def ? (me - g.rot + 4) % 4 : 2, ns:R.tricks, ew:13-R.tricks, dvul:smVul(g, g.decl), ovul:smVul(g, g.decl+1), glId:id, tipL:(SMV.tipL[g.id] || []).slice()};
       glGame(pg, null); } }
   return id; }
 const SMANA = {g:null, id:null, view:null, busy:false, open:null};
@@ -23199,7 +23199,9 @@ async function samenOverzicht(g, tab){ try{
 // ---------- v674 (Bas, mock-up goedgekeurd 18 dec 2026): samen spelen in het scherm van Heel spel spelen ----------
 // Bieden en spelen gebeuren in het gewone spelscherm: de bieding via BIDS, het kaartspel via G, allebei alleen om te tonen.
 // De gastheer houdt het echte spel bij (SMH); hier zetten we SM.game om naar jouw kijk (jij onderaan). Chat en Stand openen het venster.
-const SMV = {on:false, conv:null, tn:null, gid:null, at:-1, hold:0, alOn:false};
+const SMV = {on:false, conv:null, tn:null, gid:null, at:-1, hold:0, alOn:false, pendAl:null, tipL:{}, sumOk:{}, sumR:null};
+// v679 (Bas, 18 dec): in de stand Oefenen dezelfde tips, uitleg en kernvragen als bij Heel spel spelen; in de stand Wedstrijd alleen hulp met akkoord van de anderen
+const smOef = () => (SM.mode || 'oefen')!=='wedstrijd';
 function smMainCan(){ const g = SM.game; return !!(SM.code && SM.seat && g && (g.phase==='bid' || (g.phase==='play' && g.st)) && smHuman(g, SM_SEAT[SM.seat])); }
 function smNmOf(g, s){ const P = SM.players || {}, p = P[SM_KEY[s]]; return smHuman(g, s) && p && p.name ? p.name : SEATNAME[s]; }
 function smMainEnter(){ if(SMV.on) return; SMV.on = true; SMV.conv = state.conv; SMV.tn = TNAMES; gRun++; G = null; BIDS = null; GAUC = null; GCL = null;
@@ -23219,7 +23221,7 @@ const SMV_SEEN = new WeakSet();
 function smRelabel(){ const map = SMV.map; if(!SMV.on || !map || map.every((v, i)=>v===i)) return; const L = 'NOZW', FULL = ['Noord','Oost','Zuid','West'], todo = [];
   const w = document.createTreeWalker($('game'), NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ if(!SMV_SEEN.has(n)){ SMV_SEEN.add(n); todo.push(n); } }
   todo.forEach(t=>{ const o = t.nodeValue; let v = o.replace(/(^|[^A-Za-z\u00C0-\u00FF])([NOZW])(?=$|[^A-Za-z\u00C0-\u00FF])/g, (m, a, x)=>a+L[map[L.indexOf(x)]]);
-    v = v.replace(/(Gever |[Gg]ever: )(Noord|Oost|Zuid|West)/g, (m, a, x)=>a+FULL[map[FULL.indexOf(x)]]); if(v!==o) t.nodeValue = v; }); }
+    v = v.replace(/(Gever |[Gg]ever: |door )(Noord|Oost|Zuid|West)/g, (m, a, x)=>a+FULL[map[FULL.indexOf(x)]]); if(v!==o) t.nodeValue = v; }); }
 let SMV_MO = null;
 function smRelabelWatch(){ if(SMV_MO || !window.MutationObserver) return; let q = false; SMV_MO = new MutationObserver(()=>{ if(q || !SMV.on) return; q = true; Promise.resolve().then(()=>{ q = false; smRelabel(); }); }); SMV_MO.observe($('game'), {childList:true, subtree:true}); }
 function smMainSync(){ const g = SM.game, me = SM_SEAT[SM.seat];
@@ -23243,6 +23245,7 @@ function smBidExtra(g){ const gb = $('gbid'); if(!gb) return; const me = SM_SEAT
   gb.querySelectorAll('[data-abid]').forEach(b=>{ if(turn!==me) b.disabled = true; }); }
 // ---- spelen: de leider zit op plaats 2 (zoals in g.st). Als tegenspeler zit jij onderaan; ben jij dummy, dan kijk je vanaf jouw plaats mee.
 function smPlaySync(g, me){ const st = g.st, my = (me - g.rot + 4) % 4, dum = my===0, def = my%2===1;
+  if(smOef() && !SMV.sumOk[g.id] && smSumShow(g, me)) return;
   if(BIDS){ BIDS = null; try{ bidRender(); }catch(e){} }
   const start = [0,1,2,3].map(i=>g.orig[(i+g.rot)%4].slice()), r = {hands:start.map(h=>h.slice()), turn:3, trick:[], ns:0, ew:0, played:[], voids:[{},{},{},{}], trump:g.trump}, log = [];
   st.played.forEach(c=>{ const s = r.turn; if(gPlay(r, s, c)) log.push({seat:s, card:c}); });
@@ -23269,6 +23272,26 @@ function smPlayExtra(g, me, real, ctrl, dum){ const pn = s => esc(smNmOf(g, s)),
   if(dum){ const P = $('gpanel'); if(P && !P.hidden){ const t = P.querySelector('.gpturn'); if(t){ t.hidden = !who; t.innerHTML = '<p>'+who+'</p>'; } P.querySelectorAll('.gpsc small').forEach((x, i)=>{ x.textContent = ['jullie', 'zij', 'nodig'][i] || x.textContent; }); } }
   else if(ctrl!==me){ const P = $('gpanel'); if(P && !P.hidden){ const t = P.querySelector('.gpturn'); if(t){ t.hidden = !who; t.innerHTML = '<p>'+who+'</p>'; } } }
   if(ask){ const P = $('gpanel'); const t = P && !P.hidden && P.querySelector('.gpturn'); if(t){ t.hidden = false; t.insertAdjacentHTML('beforeend', ask); } } }
+// na de bieding (stand Oefenen): het overzicht van Heel spel met de tips bij je biedingen en de kernvraag, als er iets te zeggen valt
+function smSumShow(g, me){ const k = (2 - me + 4) % 4;
+  if(SMV.sumR===g.id && BIDS && BIDS.samen && BIDS.smId===g.id){ G = null; SMV.map = [0,1,2,3].map(i=>(i + me + 2) % 4); return true; }
+  let B = BIDS && BIDS.samen && BIDS.smId===g.id ? BIDS : null;
+  if(!B) B = {samen:true, smId:g.id, why:[], dealer:(g.dealer+k)%4, vul:me%2 ? ({NZ:'OW', OW:'NZ'})[g.vul] || g.vul : g.vul, hands:[0,1,2,3].map(i=>g.orig[(i-k+4)%4].slice())};
+  B.calls = g.calls.slice(); B.why = g.calls.map((c, i)=>(g.al && g.al[i]) || (g.why && g.why[i]) || ''); B.done = true; BIDS = B; G = null; GAUC = null;
+  SMV.map = [0,1,2,3].map(i=>(i + me + 2) % 4);
+  if((g.decl+2)%4===me) B.kvq = null;      // dummy: geen kernvraag, je speelt niet en verdedigt niet
+  bidRender(); bidSummary();
+  if(!B.kvq && !B.tipN){ SMV.sumOk[g.id] = true; BIDS = null; bidRender(); return false; }
+  SMV.sumR = g.id; return true; }
+{ const ba0 = bidAdvance; bidAdvance = function(){ const B = BIDS;      // v679: je eigen bod (met de controles van Heel spel) gaat naar de gastheer
+  if(B && B.samen){ const g = SM.game;
+    if(g && g.phase==='bid' && g.id===B.smId && B.calls.length===g.calls.length+1){ const v = B.calls[B.calls.length-1], al = SMV.pendAl; SMV.pendAl = null; gcEvent('samen-bod'); smAct(Object.assign({type:'bid', v, game:g.id, n:g.calls.length}, al ? {al} : {})); }
+    bidRender(); try{ if(g && g.phase==='bid') smBidExtra(g); smRelabel(); }catch(e){} return; }
+  return ba0.apply(this, arguments); }; }
+{ const gd0 = gDo; gDo = function(seat, card){      // v679: je kaart (na de tip van Heel spel) gaat naar de gastheer
+  if(G && G.samen){ const g = SM.game; if(!g || g.phase!=='play' || g.id!==G.smId) return; gBusy = true; SMV.tipL[g.id] = (G.tipL || []).slice(); gcEvent('samen-kaart'); smAct({type:'card', v:card, game:g.id, n:g.st.played.length}); return; }
+  return gd0.apply(this, arguments); }; }
+{ const kd0 = kvDummy; kvDummy = function(){ if(G && G.samen && !smOef()) return null; return kd0.apply(this, arguments); }; }
 // een tip (hulp) laten zien zoals bij Heel spel spelen
 function smTipShow(g){ const c = smNow(g); if(!c) return; let t = '';
   if(c.kind==='bid' && SM.tip && SM.tip.g===g.id && SM.tip.n===c.n) t = '<b>Tip:</b> de app zou '+(SM.tip.bid==='pas' ? 'pas' : bidHTML(SM.tip.bid))+' bieden'+(SM.tip.why ? ': '+esc(SM.tip.why) : '.');
@@ -23277,11 +23300,16 @@ function smTipShow(g){ const c = smNow(g); if(!c) return; let t = '';
   if(t && SMV.tipK!==g.id+'|'+c.kind+'|'+c.n+'|'+t.length){ SMV.tipK = g.id+'|'+c.kind+'|'+c.n+'|'+t.length; $('gtiptext').innerHTML = t; gTipMode(true); $('gtip').hidden = false; }
   else if(!t && SMV.tipK && SMV.tipK.split('|')[2]!==String(c.n)){ SMV.tipK = null; if($('gtipok') && !$('gtipok').hidden) $('gtip').hidden = true; } }
 // klikken in het spelscherm gaan naar de gastheer in plaats van naar de computer
-document.addEventListener('click', e=>{ if(!SMV.on) return; const t = e.target.closest && e.target.closest('[data-abid],#gsrow .card,#gnorth .card,#gdl .card,#gdr .card,#glamp,[data-gclaim],[data-smv],[data-smval],#topnav [data-rb]'); if(!t) return;
-  const g = SM.game; if(!g) return; e.stopPropagation(); e.preventDefault();
+document.addEventListener('click', e=>{ if(!SMV.on) return; const t = e.target.closest && e.target.closest('[data-abid],#gsrow .card,#gnorth .card,#gdl .card,#gdr .card,#glamp,[data-gclaim],[data-smv],[data-smval],#topnav [data-rb],#bidsum [data-abplay],#bidsum [data-abnew],#bidsum [data-aball]'); if(!t) return;
+  const g = SM.game; if(!g) return;
+  if(t.dataset.abplay!==undefined && t.getAttribute('aria-disabled')==='true') return;      // de kernvraag eerst: Heel spel zegt waarom
+  if(smOef()){ if(t.dataset.abid!==undefined){ SMV.pendAl = SMV.alOn ? 'Alert' : null; SMV.alOn = false; return; }      // v679: Heel spel handelt het af (controle, tip), bidAdvance stuurt het door
+    if(t.id==='glamp' || t.classList.contains('card')) return; }
+  e.stopPropagation(); e.preventDefault();
   if(t.dataset.smv){ SM.dlg = t.dataset.smv; SM.tab = t.dataset.smv==='stand' ? 'stand' : 'chat'; samenOpen(); return; }
   if(t.closest('#topnav')){ SM.dlg = 'tafel'; SM.tab = 'chat'; samenOpen(); return; }
   if(t.dataset.smval){ SMV.alOn = !SMV.alOn; samenDraw(); return; }
+  if(t.closest('#bidsum')){ if(t.dataset.abplay!==undefined && t.getAttribute('aria-disabled')!=='true'){ SMV.sumOk[g.id] = true; SMV.sumR = null; BIDS = null; bidRender(); samenDraw(); } return; }
   if(t.id==='glamp'){ if(smHelpMe()) smGiveTip(false); else { const R = SM.oreq; if(!(R && R.k===SM.seat && smReqLive(R, g))) smAskHelp(); $('gtiptext').innerHTML = 'Hulp gevraagd: de anderen aan tafel moeten akkoord gaan.'; gTipMode(true); $('gtip').hidden = false; } return; }
   if(t.dataset.gclaim){ SM.dlg = 'claim'; SM.tab = 'spel'; SM.claimUI = {g:g.id, x:null, why:''}; samenOpen(); return; }
   if(t.dataset.abid!==undefined){ if(g.phase!=='bid' || (g.dealer+g.calls.length)%4!==SM_SEAT[SM.seat] || !bidLegal({dealer:g.dealer, calls:g.calls}, t.dataset.abid)) return;
