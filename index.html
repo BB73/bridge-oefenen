@@ -3346,6 +3346,7 @@ html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al::after{content:'A';position
         <li>In de uitpaspositie (1 in een kleur – pas – pas) heb je 11–15 punten in je lange kleuren.</li>
         <li>Voor de hoogste en de laagste ongeboden kleur samen is er geen bod: doe een gewoon volgbod in je hoogste kleur.</li>
         <li>Partner kiest zijn langste van de twee kleuren, zo laag mogelijk. Bij gelijke lengte het goedkoopste bod. Hij moet kiezen, ook met 0 punten.</li>
+        <li>Unusual 4SA: bieden zij 4<span class="H">♥︎</span> of 4<span class="S">♠︎</span> en heb jij nog niet geboden, dan toont 4SA ook beide lage kleuren, minstens 5-5, met hooguit één kaart in hun kleur. Op dat niveau telt de verdeling, niet de punten. Kwetsbaar tegen niet kwetsbaar alleen met 6-5 of meer. Partner biedt 5<span class="C">♣︎</span> of 5<span class="D">♦︎</span>.</li>
       </ul>
       <p>Dit is het Upper cuebid zoals Berry Westra het beschrijft: op een lage kleur altijd harten met schoppen, op een hoge kleur de andere hoge kleur met ruiten. In de app heb je 8–11 punten voor een tweekleurenbod; die grens is een eigen invulling.</p>
       <h3>Ballumer: het idee in één zin</h3>
@@ -6892,8 +6893,32 @@ function newIMQ(){
 }
 // ---------- Upper cuebid en Unusual 2SA ----------
 // Na een opening van 1 in een kleur, met een 5-5: het cuebod toont de twee hoogste ongeboden kleuren, 2SA de twee laagste.
+// v679 (keuze Bas): Unusual 4SA over hun 4♥/4♠ hoort bij Unusual 2SA. Stap 1: zelf 4SA (of pas, kwetsbaar tegen niet met maar 5-5); stap 2: partner koos 4SA.
+function newU4Q(step){
+  const B = bidHTML, os = rnd(2) ? 'H' : 'S', oi = SI[os], open = '1'+os, game = '4'+os;
+  if(step===1){
+    const vul = {we:rnd(2)===0, they:rnd(2)===0}, risky = vul.we && !vul.they, six = !risky || rnd(2)===0;
+    const me = drawHand(fullDeck(), h=>h.len[2]>=5 && h.len[3]>=5 && h.len[oi]<=1 && h.hcp>=4 && h.hcp<=11 && (h.len[2]+h.len[3]>=11)===(risky && six), 200000);
+    if(!me) return null;
+    const o = drawHand(me.rest, h=>openingBid(h)===open, 4000); if(!o) return null;
+    const e = drawHand(o.rest, h=>h.len[oi]>=4, 4000); if(!e) return null;
+    const partner = makeHand(e.rest.slice(0,13)), L = me.h.len, ok = !risky || six;
+    const answer = ok ? '4N' : 'pas';
+    const vtxt = risky ? 'Jullie zijn kwetsbaar en zij niet' : !vul.we && vul.they ? 'Jullie zijn niet kwetsbaar en zij wel' : vul.we ? 'Beide partijen zijn kwetsbaar' : 'Beide partijen zijn niet kwetsbaar';
+    const why = 'Je hebt '+NTAL[L[3]]+' klaveren en '+NTAL[L[2]]+' ruiten, en '+(L[oi] ? 'maar één kaart' : 'geen kaart')+' in '+SNAME[os]+'. Met Unusual 2SA op je kaart toont '+B('4N')+' over hun '+B(game)+' beide lage kleuren. Op 5-niveau telt de verdeling, niet de punten. '+vtxt+'. '+(ok ? 'Bied '+B('4N')+': partner kiest 5♣︎ of 5♦︎, en vaak kost 5 gedoubleerd minder dan hun manche.' : 'Kwetsbaar tegen niet kwetsbaar kost down gaan veel. Dan bied je 4SA alleen met 6-5 of meer. Met deze 5-5 pas je.');
+    const q = mkQ('unusual', 1, {why, kind:'u4', prompt:'West opent '+B(open)+', partner past en Oost springt naar '+B(game)+'. Let op de kwetsbaarheid. Wat doe je?'}, me.h, partner, answer, 'dbl', game, {start:0, calls:[open, 'pas', game]});
+    q.vul = vul; return q;
+  }
+  const pa = drawHand(fullDeck(), h=>h.len[2]>=5 && h.len[3]>=5 && h.len[oi]<=1 && h.hcp<=12, 60000); if(!pa) return null;
+  const o = drawHand(pa.rest, h=>openingBid(h)===open, 4000); if(!o) return null;
+  const w = drawHand(o.rest, h=>h.len[oi]>=4, 4000); if(!w) return null;
+  const me = makeHand(w.rest.slice(0,13)), a = me.len[3], b = me.len[2], answer = a>=b ? '5C' : '5D';
+  const why = 'Partners '+B('4N')+' over hun '+B(game)+' is Unusual 4SA: beide lage kleuren, minstens 5-5. Je moet kiezen, ook met een zwakke hand. Je hebt '+NTAL[a]+' klaveren en '+NTAL[b]+' ruiten: '+(a===b ? 'even lang, dus je kiest het goedkoopste bod' : 'kies je langste van de twee')+', '+B(answer)+'.';
+  return mkQ('unusual', 2, {why, kind:'u4a', prompt:'Oost opent '+B(open)+', jij past, West springt naar '+B(game)+', partner biedt '+B('4N')+' en Oost past. Wat bied je?'}, me, pa.h, answer, 'dbl', '4N', {start:2, calls:[open, 'pas', game, '4N', 'pas']});
+}
 function newTSQ(mode, stepKey){
   const B = bidHTML, step = sk12(stepKey, 0.65), conv = mode==='cue' ? 'uppercue' : 'unusual';
+  if(mode==='nt' && rnd(5)===0){ const q = newU4Q(step); if(q) return q; }
   const cheapest = (su, last) => { for(let lvl=1;lvl<=4;lvl++) if(bidRank(lvl+su)>bidRank(last)) return lvl+su; };
   for(;;){
     const os = SUITS[rnd(4)], open = '1'+os;
@@ -12794,6 +12819,7 @@ function alertSet(calls, conv){
   { const dl = ((-o)%4+4)%4;      // v639: Exclusion overal waar de troef vaststaat (opener = zitplaats 0)
     for(let k=o+3; k<calls.length; k++){ let e = null; try{ e = exclAt(calls, dl, k); }catch(x){}
       if(e){ exk.add(k); exk.add(k+2); mark(k-o, 'Exclusion: renonce in '+SYM[e.V]+', vraagt sleutelkaarten buiten die kleur ('+SYM[e.T]+' troef)'); if(k+2<calls.length) mark(k+2-o, 'Antwoord op Exclusion: sleutelkaarten buiten '+SYM[e.V]); } } }
+  for(let k=o+1; k<calls.length; k++) if(u4At(calls, k, has('unusual'))) mark(k-o, 'Unusual 4SA: beide lage kleuren, minstens 5-5');      // v679 (keuze Bas)
   const RK = 'CDHSN', higher = (a,b) => lv(a)*5+RK.indexOf(su(a)) > lv(b)*5+RK.indexOf(su(b));
   // openingen
   if(O==='2C'){ mark(0, C2==='ruiten' ? 'Sterk, óf een zwakke twee in ruiten' : 'Sterk en kunstmatig, forcing'); if(quiet && resp==='2D') mark(2, 'Wachtbod, kunstmatig'); }
@@ -14778,6 +14804,20 @@ function brSterkLaag(h, all, bids, N, S, last){
   if(bidRank(last)>=bidRank('4N')) return null;
   return {bid:'4N', why:(rkc ? 'RKC' : 'Blackwood')+': fit '+SYM[os]+' | 16+p → '+(rkc ? 'sleutelkaartvraag' : 'azenvraag')};
 }
+// v679 (keuze Bas): Unusual 4SA over hun 4♥/4♠ (zie u4At). Bieden: 5-5+ lage kleuren, hooguit één kaart in hun kleur; kwetsbaar tegen niet 6-5. Antwoord: langste lage kleur, gelijk → 5♣.
+function brU4(h, calls, all, our){
+  if(!onCardK('unusual')) return null;
+  const L = h.len;
+  if(!our.length && u4At(calls.concat('4N'), calls.length, true)){
+    const oi = SI[[...calls].reverse().find(b=>b!=='pas')[1]];
+    if(L[2]<5 || L[3]<5 || L[oi]>1) return null;
+    if(BRV && BRV.we && !BRV.they && L[2]+L[3]<11) return null;
+    return {bid:'4N', why:'Unusual 4SA: '+L[3]+' klaveren en '+L[2]+' ruiten | over hun manche'};
+  }
+  if(our.length===1 && our[0].seat===2 && u4At(calls, our[0].i, true) && !all.some(x=>x.seat===0 && x.i>our[0].i))
+    return {bid: L[3]>=L[2] ? '5C' : '5D', why:'antwoord op Unusual 4SA: langste lage kleur'};
+  return null;
+}
 function brAnswer4N(h, calls, dealer){
   const tr = brTrump(calls, dealer), conv = brAskConv();
   if(conv==='rkc' && tr!=null){
@@ -16187,12 +16227,13 @@ function brBid(h, calls, dealer){
         return {bid:'pas', why:'gepaste hand: nieuwe kleur niet forcing → steun + min, pas', ok: alt && alt!=='pas' ? [alt] : undefined}; }
     }
   }
+  { const u = brU4(h, calls, all, our); if(u) return legal(u); }      // v679 (keuze Bas): Unusual 4SA
   { let ex = null; try{ ex = brExcl(h, calls, dealer); }catch(e){} if(ex) return legal(ex); }      // v639
   { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer) || brResp1(h, all, bids); }catch(e){} if(cv) return legal(cv); }
   { const sm = brSterkLaag(h, all, bids, N, S, last); if(sm) return legal(sm); }
   // azen vragen en beantwoorden
   if(S.length && S[S.length-1].b==='4N' && (!N.length || N[N.length-1].i<S[S.length-1].i)){
-    const myN = N.length ? N[N.length-1].b : '', quant = !brTrump(calls, dealer) && (our.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(myN) && S[S.length-2] && S[S.length-2].i<N[N.length-1].i);      // v541 (tip): ook na jouw natuurlijke SA-bod zonder troeffit
+    const myN = N.length ? N[N.length-1].b : '', quant = !brTrump(calls, dealer) && (our.length>1 && our.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(myN) && S[S.length-2] && S[S.length-2].i<N[N.length-1].i);      // v541 (tip): ook na jouw natuurlijke SA-bod zonder troeffit
     const qMax = N.length && N[0].i===bids[0].i ? (N.length>1 ? (myN==='1N' ? 14 : myN==='2N' ? Math.max(19, N2LO-1) : 15) : myN==='1N' ? 16 : N2LO+1) : (myN==='1N' ? 9 : myN==='2N' ? 12 : 15);      // v660 (vraag Bas): na een herbod 1SA (12–14) of 2SA (18–19) telt dat bereik, niet dat van de opening
     if(quant) return legal(h.hcp>=qMax ? {bid:'6N', why:'4SA kwantitatief + max → 6SA'} : {bid:'pas', why:'4SA kwantitatief + min → pas'});
     return legal(brAnswer4N(h, calls, dealer));
@@ -16628,7 +16669,13 @@ function q4N(calls, dealer, i){
   return ours.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(pl.b) && ours.some(x=>x.s===s);
 }
 // v670 (tip Bas): 4SA met een afgesproken troefkleur kreeg geen uitleg als het je eigen bod was en de robot iets anders adviseerde. De robot leest het altijd als azenvraag (brAnswer4N), dus zo staat het er ook.
-function ab4N(B, i){ if(B.calls[i]!=='4N') return ''; const s = (B.dealer+i)%4, dl = s%2 ? (B.dealer+3)%4 : B.dealer; let tr = null; try{ tr = brTrump(B.calls.slice(0, i+1), dl); }catch(e){}
+// v679 (keuze Bas): 4SA direct over hun 4♥/4♠, terwijl jullie nog niet geboden hebben, is met Unusual 2SA op de kaart ook beide lage kleuren
+function u4At(calls, i, on){ if(calls[i]!=='4N' || !(on===undefined ? onCardK('unusual') : on)) return false;
+  let pv = -1; for(let j=i-1; j>=0; j--) if(calls[j]!=='pas'){ pv = j; break; }
+  if(pv<0 || !/^4[HS]$/.test(calls[pv]) || (i-pv)%2===0) return false;
+  for(let j=i-2; j>=0; j-=2) if(calls[j]!=='pas') return false;
+  return true; }
+function ab4N(B, i){ if(B.calls[i]!=='4N') return ''; if(u4At(B.calls, i)) return 'Unusual 4SA: beide lage kleuren, minstens 5-5. Partner kiest 5♣︎ of 5♦︎.'; const s = (B.dealer+i)%4, dl = s%2 ? (B.dealer+3)%4 : B.dealer; let tr = null; try{ tr = brTrump(B.calls.slice(0, i+1), dl); }catch(e){}
   if(tr==null) return ''; return suitTxtHTML(brAskConv()==='rkc' ? 'RKC: vraagt naar de sleutelkaarten ('+SYM[SUITS[tr]]+' troef)' : 'Blackwood: vraagt naar de azen'); }
 function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(B.why[i]) || (q4N(B.calls, B.dealer, i) ? '4SA kwantitatief: een uitnodiging voor 6SA, geen azenvraag (er is geen troefkleur afgesproken). Partner past met een minimum en biedt 6SA met een maximum.' : ab4N(B, i));      // v657 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
   return abPenPas(B, i) ? 'laat partners doublet staan: nu voor straf' : ''; }
@@ -17018,7 +17065,7 @@ const INFO = {
   steundbl:{n:'Gemiddeld', g:'Veel', w:'Jij opent, partner biedt {1H} of {1S} en rechts wordt gevolgd. Doublet = precies drie kaarten steun; verhogen = vier; pas of iets anders = minder dan drie.', v:'Partner weet meteen of er een 5-3 of 4-4 fit is. Het geldt zolang hun bod onder 2 in partners kleur blijft. Na een doublet van rechts doet het redoublet hetzelfde. Je geeft er het strafdoublet in deze positie voor op.'},
   michaels:{n:'Gemiddeld', g:'Veel', w:'Na hun opening van 1 in een kleur toont 2 in hún kleur een 5-5. Na een lage kleur: beide hoge kleuren. Na een hoge kleur: de andere hoge kleur en een lage kleur; partner vraagt met 2SA welke.', v:'Wereldwijd het meest gespeelde tweekleurenbod. Je biedt het zwak (8–12 punten) of sterk (vanaf 16); met 13–15 bied je eerst je hoogste kleur. Het gebruikt hetzelfde bod als het Upper cuebid, dus je kiest één van de twee.'},
   uppercue:{n:'Gemiddeld', g:'Regelmatig', w:'Na hun opening van 1 in een kleur toont 2 in hún kleur de twee hoogste ongeboden kleuren, minstens 5-5.', v:'Samen met Unusual 2SA (de twee laagste kleuren) dek je de tweekleurenspelen af. Het lijkt op Michaels, waar het cuebid net andere kleuren toont. Je moet het alerteren.'},
-  unusual:{n:'Gemiddeld', g:'Veel', w:'Na hun opening van 1 in een kleur toont een sprong naar 2SA de twee laagste ongeboden kleuren, minstens 5-5.', v:'Zonder deze afspraak zou 2SA een zeer sterke evenwichtige hand zijn, maar die doubleert eerst. Heel gangbaar.'},
+  unusual:{n:'Gemiddeld', g:'Veel', w:'Na hun opening van 1 in een kleur toont een sprong naar 2SA de twee laagste ongeboden kleuren, minstens 5-5.', v:'Zonder deze afspraak zou 2SA een zeer sterke evenwichtige hand zijn, maar die doubleert eerst. Heel gangbaar. Hetzelfde idee geldt voor 4SA over hun 4♥︎/4♠︎: beide lage kleuren (Unusual 4SA).'},
   responsive:{n:'Gemiddeld', g:'Regelmatig', w:'Links opent, partner doubleert informatief en rechts steunt. Jouw doublet is dan niet voor straf: het toont punten zonder duidelijke kleur.', v:'Na een lage kleur toont het beide hoge kleuren; na een hoge kleur de twee lage. Partner kiest. Met een duidelijke eigen kleur bied je die gewoon.'},
   cappelletti:{n:'Gemiddeld', g:'Regelmatig', w:'Tegen hun 1SA: doublet is straf, {2C} één lange kleur, {2D} beide hoge kleuren, {2H} of {2S} die kleur met een lage kleur, 2SA beide lage.', v:'Ook bekend als Hamilton. Je houdt het strafdoublet, en met {2C} kun je elke lange kleur tonen. Je kiest één verdediging tegen 1SA: dit, DONT, Landy of Multi-Landy.'},
   dopi:{n:'Gevorderd', g:'Soms', w:'De tegenpartij komt tussen jullie azenvraag van 4SA. DOPI: doublet = 0, pas = 1, het volgende bod = 2. Na hun doublet ROPI: redoublet = 0, pas = 1.', v:'Zonder afspraak weet je niet meer wat je antwoorden betekenen. De naam is de ezelsbrug: D0P1 en R0P1. De app telt sleutelkaarten als RKC op je kaart staat, en anders azen.'},
@@ -17407,7 +17454,7 @@ function cardSheetHTML0(flat){
   if(on('responsive')) vb.push(['Responsief doublet', 'Na partners doublet en hun steun: punten, geen duidelijke kleur']);
   if(on('uppercue')) vb.push(['Upper cuebid', '5-5 in de hoogste ongeboden kleuren']);
   if(on('michaels')) vb.push(['Michaels cuebid', '5-5: na een lage kleur beide hoge; na een hoge kleur de andere hoge en een lage (2SA vraagt welke); 8–12 of 16+']);
-  if(on('unusual')) vb.push(['Unusual 2SA', '5-5 in de laagste ongeboden kleuren']);
+  if(on('unusual')) vb.push(['Unusual 2SA', '5-5 in de laagste ongeboden kleuren; ook 4SA over hun 4'+B('4H').slice(1)+'/'+B('4S').slice(1)+' (beide lage kleuren)']);
   if(on('leaping')) vb.push(['Wereldconventie', 'Na hun zwakke twee'+(state.lm3 ? ' of 3-opening' : '')+': sprong naar '+B('4C')+'/'+B('4D').slice(1)+' = sterk 5-5, die lage kleur en een hoge, mancheforcing']);
   const t1 = on('dont') ? 'DONT' : on('landy') ? 'Landy' : on('mlandy') ? 'Multi-Landy' : on('cappelletti') ? 'Cappelletti' : '';
   if(t1) vb.push(['Tegen hun 1SA', t1]);
