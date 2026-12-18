@@ -3800,7 +3800,7 @@ html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al::after{content:'A';position
       <h3>Spelen: de kernvraag</h3>
       <ul>
         <li>Na de bieding stelt de app één vraag aan wie uitkomt of het spel speelt. Pas na je antwoord ga je spelen. Komt partner uit, dan krijg je geen vraag.</li>
-        <li>Uitkomen: heeft partner een kleur geboden, kom daarin uit. Tegen SA je langste kleur. Tegen een troefcontract eerst een honneurreeks, dan een singleton, en niet onder een losse aas.</li>
+        <li>Uitkomen: heeft partner een kleur geboden, kom daarin uit. Tegen SA je langste kleur; zijn er twee even lang, dan de sterkste (de meeste honneurs). Tegen een troefcontract eerst een honneurreeks, dan een singleton, en niet onder een losse aas.</li>
         <li>Weinig geboden? Tel dan eerst wat partner heeft: 40 punten min die van jou en wat de anderen met hun biedingen beloofden.</li>
         <li>Heeft een tegenstander geopend en paste zijn partner, dan zitten bijna alle ontbrekende heren en vrouwen bij de openaar.</li>
         <li>Speel je SA, dan komt de tegenpartij meestal uit in de kleur die niemand bood.</li>
@@ -16631,15 +16631,20 @@ const kvOn = () => state.gtips!=='uit';
 // Uitkomen tegen een kleurcontract zonder bod van partner: een honneurreeks, anders een singleton, anders de langste kleur zonder losse aas (zoals de theorie en de robot het doen)
 function kvLeadSuit(cs, tr){
   const by = s => cs.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a)), side = [0,1,2,3].filter(s=>s!==tr && by(s).length);
-  if(tr===4){ const L = side.sort((a,b)=>by(b).length-by(a).length || gRank(by(b)[0])-gRank(by(a)[0]))[0]; return L===undefined ? null : {s:L, why:''}; }
+  const hp = s => by(s).reduce((t,c)=>t+Math.max(0, gRank(c)-10), 0), lng = (a,b) => by(b).length-by(a).length || hp(b)-hp(a);      // v672 (Bas): bij even lange kleuren de sterkste (de meeste honneurpunten)
+  const tie = (L, pool) => { const eq = pool.filter(s=>s!==L && by(s).length===by(L).length); return {eq, same:eq.filter(s=>hp(s)===hp(L))}; };
+  const hon = s => { const h = by(s).filter(c=>gRank(c)>=11).map(c=>RANK[gRank(c)]); return h.length ? h.join(' ') : 'geen honneur'; };
+  const tieTxt = (L, t) => t.same.length ? '; even lang en even sterk, dus '+[L].concat(t.same).map(kvS).join(' en ')+' zijn allebei goed' : t.eq.length ? '; bij even lange kleuren de sterkste: '+kvS(L)+' '+hon(L)+' tegen '+t.eq.map(s=>kvS(s)+' '+hon(s)).join(', ') : '';
+  if(tr===4){ const L = side.slice().sort(lng)[0]; if(L===undefined) return null; const t = tie(L, side);
+    return {s:L, alt:t.same, why:'Vuistregel tegen SA: je langste kleur'+tieTxt(L, t)+'.'}; }
   const R = s => by(s).map(gRank), seq = side.filter(s=>{ const r = R(s); return r.length>=2 && r[0]-r[1]===1 && (r[0]>=12 || (r[0]>=11 && r.length>=3 && r[1]-r[2]===1)); }).sort((a,b)=>gRank(by(b)[0])-gRank(by(a)[0]))[0];
   if(seq!==undefined) return {s:seq, why:'Vuistregel: kom uit met de top van een honneurreeks.'};
   const single = side.find(s=>by(s).length===1 && gRank(by(s)[0])<14 && tr!==4 && by(tr).length>=1);
   if(single!==undefined && tr!==4) return {s:single, why:'Vuistregel: een singleton is een goede uitkomst, dan kun je later introeven.'};
   const ok = side.filter(s=>gRank(by(s)[0])!==14 || (by(s).length>1 && gRank(by(s)[1])===13));
-  const pick = (ok.length ? ok : side).sort((a,b)=>by(b).length-by(a).length || gRank(by(b)[0])-gRank(by(a)[0]))[0];
-  if(pick===undefined) return null;
-  return {s:pick, why:'Vuistregel: kom uit in je langste kleur'+(side.some(s=>gRank(by(s)[0])===14 && !(by(s).length>1 && gRank(by(s)[1])===13)) ? ', niet onder een losse aas' : '')+'.'};
+  const pool = ok.length ? ok : side, pick = pool.slice().sort(lng)[0];
+  if(pick===undefined) return null; const t = tie(pick, pool);
+  return {s:pick, alt:t.same, why:'Vuistregel: kom uit in je langste kleur'+(side.some(s=>gRank(by(s)[0])===14 && !(by(s).length>1 && gRank(by(s)[1])===13)) ? ', niet onder een losse aas' : '')+tieTxt(pick, t)+'.'};
 }
 // Twee andere kaarten als keuze: een losse aas, een kaart uit een andere kleur, een troef
 function kvOpts(cs, good, tr){
@@ -16668,6 +16673,7 @@ function kvAsk(B, ct){
     }
     const L = kvLeadSuit(cs, tr); if(!L) return null;
     const good = gLeadCard(by(L.s), tr===4), opts = kvOpts(cs, good, tr); if(!opts) return null;
+    const alt = (L.alt||[]).map(s=>opts.findIndex(c=>gSuit(c)===s)).filter(i=>i>=0);
     // Weinig geboden: eerst tellen wat partner heeft. Alleen als de opening een kleur op 1-niveau was, de partner van de openaar steeds paste en partner al vóór de opening paste.
     const oi = first, ob = oi>=0 ? B.calls[oi] : '';
     if(opener===ct.decl && /^1[SHDC]$/.test(ob) && passes((opener+2)%4) && passes(0) && seat(0)!==opener && B.calls.slice(0, oi).some((b,i)=>seat(i)===0) && ct.level<=2){
@@ -16675,11 +16681,11 @@ function kvAsk(B, ct){
       if(hi-lo>=2 && hi-lo<=6){
         const g = lo+'–'+hi, o = [lo>=3 ? Math.max(0, lo-6)+'–'+(lo-1) : null, g, (hi+1)+'–'+(hi+4)].filter(Boolean);
         return {lab:'Uitkomst', q:'Partner paste '+(B.calls.filter((b,i)=>seat(i)===0).length===1 ? '' : 'steeds')+'. Hoeveel punten heeft partner ongeveer?', opts:o, good:o.indexOf(g),
-          why:'Jij '+me.hcp+', '+seatNm(opener)+' 12–19, '+seatNm((opener+2)%4)+' 0–5 en partner paste vóór de opening (hooguit 11). '+(tr===4 ? 'Kom uit in je langste kleur' : L.why.replace('Vuistregel: kom', 'Kom').replace(', niet onder een losse aas', '').replace(/\.$/, ''))+': '+kvC(good)+'.'};
+          why:'Jij '+me.hcp+', '+seatNm(opener)+' 12–19, '+seatNm((opener+2)%4)+' 0–5 en partner paste vóór de opening (hooguit 11). '+L.why.replace(/^Vuistregel( tegen SA)?: (kom uit in )?je/, 'Kom uit in je').replace(', niet onder een losse aas', '').replace(/; even lang.*$/, '').replace(/\.$/, '')+': '+kvC(good)+'.'};
       }
     }
-    return {lab:'Uitkomst', q:'Je komt uit tegen '+kvBid(ct.bid)+'. Waarmee?', opts:opts.map(kvC), good:opts.indexOf(good),
-      why:(tr===4 ? 'Vuistregel tegen SA: je langste kleur, met de kaart van je uitkomstafspraak' : L.why.replace(/\.$/, ''))+': '+kvC(good)+'.'};
+    return {lab:'Uitkomst', q:'Je komt uit tegen '+kvBid(ct.bid)+'. Waarmee?', opts:opts.map(kvC), good:opts.indexOf(good), alt,
+      why:(()=>{ const w = L.why.replace(/\.$/, ''), k = alt.length ? [good].concat(alt.map(i=>opts[i])).map(kvC).join(' of ') : kvC(good); return /;/.test(w) ? w+'. '+(tr===4 ? 'Volgens je uitkomstafspraak: ' : 'Dus: ')+k+'.' : w+(tr===4 ? ', met de kaart van je uitkomstafspraak' : '')+': '+k+'.'; })()};
   }
   // jullie spelen het: waar zitten de punten van de tegenpartij?
   const oppOpen = opener===1 || opener===3, other = (opener+2)%4;
@@ -16700,7 +16706,7 @@ function kvAsk(B, ct){
 }
 function kvHTML(Q, pick, attr){
   if(!Q) return '';
-  const ok = pick===Q.good;
+  const ok = pick===Q.good || (Q.alt||[]).includes(pick);
   return '<div class="kvq"><p class="kvt"><span class="kvl">'+Q.lab+'</span>'+Q.q+'</p>'+(pick==null
     ? '<div class="kvo">'+Q.opts.map((o,i)=>'<button '+attr+'="'+i+'">'+o+'</button>').join('')+'</div>'
     : '<p class="kva"><b class="'+(ok ? 'g' : 'f')+'">'+Q.opts[pick]+(ok ? ': goed.' : ': niet de beste. Goed is '+Q.opts[Q.good]+'.')+'</b> '+Q.why+'</p>')+'</div>';
