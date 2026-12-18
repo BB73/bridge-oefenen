@@ -265,7 +265,8 @@ table.clubsum.wzt td.none{text-align:left !important;font-weight:400 !important;
 .kvq .kvo button:hover{background:#EEF2F7}
 .kvq .kva{font-size:.92rem;line-height:1.4;margin:.3rem 0 0;font-weight:400}
 .kvq .kva b.g{color:#2E6B4A} .kvq .kva b.f{color:#C8102E}
-#bidsum [data-abplay]:disabled{opacity:.45;cursor:default}
+#bidsum [data-abplay]:disabled,#bidsum [data-abplay][aria-disabled]{opacity:.45;cursor:default}
+.kvq .kvw{font-size:.88rem;margin:.4rem 0 0;color:#8A5A00;font-weight:600} .kvq.kvpulse{animation:kvpulse .7s ease 2} @keyframes kvpulse{50%{box-shadow:0 0 0 4px #E0A10066}}
 @media (max-width:999px), (max-aspect-ratio:5/4), (max-height:499px){ #game.bidmode:has(#bidsum .kvq) .bstep{display:none} }
 #gstatus .kvq{font-size:1rem;margin:.35rem 0 .2rem}
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ .kvq{max-width:38rem;padding:.6rem 1rem .65rem;margin:.4rem 0} .kvq .kvl{font-size:.6rem} .kvq .kvt{font-size:1.1rem} .kvq .kvo button{font-size:1.1rem;padding:.55rem .4rem} .kvq .kva{font-size:1rem} }
@@ -2140,7 +2141,7 @@ html[data-kleur="2"][data-theme="dark"] .gdeal .dsy.S, html[data-kleur="2"][data
 #game .card.tipc{outline:3px solid #F4D03F;outline-offset:1px} .smgana{margin:0 0 .5rem} #samenbody .smnextb{width:100%;margin:.7rem 0 0}
 #samenbody .smendr .gaact button{margin:0;padding:.4rem .1rem;border-radius:9px;border:2px solid var(--felt, #1E6A4E);background:var(--surface, #fff);color:var(--felt, #1E6A4E);font-weight:700;font-size:.8rem;min-height:0;height:auto;width:auto;box-shadow:none}
 #samenbody .smendr .gaact button:disabled{opacity:.45}
-@media (min-width:900px){ dialog#samen:has(.smend){width:min(1060px,94vw);max-width:min(1060px,94vw)} .smend{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.2rem;align-items:center;min-height:100%} .smendr{border:1px solid var(--line, #D5DDD8);border-radius:12px;padding:.7rem;background:var(--surface, #fff)} }
+@media (min-width:900px){ dialog#samen:has(.smend){width:min(1060px,94vw);max-width:min(1060px,94vw)} .smend{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.2rem;align-items:center;min-height:100%} .smendl{align-self:start;position:sticky;top:0} .smend:not(:has(.smsysw)) .smendl{align-self:center;position:static} .smendr{border:1px solid var(--line, #D5DDD8);border-radius:12px;padding:.7rem;background:var(--surface, #fff)} }
 @media (min-width:900px) and (max-height:720px){ .smendr{padding:.45rem .6rem!important} #samenbody .smendr .gaact{grid-template-columns:repeat(4,minmax(0,1fr))} #samenbody .smnextb{margin-top:.45rem;height:2.5rem} .smendr .garow{padding-top:.15rem;padding-bottom:.15rem} }
 @media (min-width:900px) and (max-height:600px){ #samenbody .smnextb{height:2.2rem} #samenbody .smendr .gaact button{padding:.25rem .1rem} #samenbody .smendr .gatips{padding-top:.2rem;padding-bottom:.2rem} .smfoot{display:grid;grid-template-columns:4fr 1.4fr;gap:.3rem;align-items:stretch} .smfoot .gaact{margin:0} #samenbody .smfoot .smnextb{margin:0;height:auto;min-height:2rem} }
 /* v593 (Bas: de 4♥ was niet duidelijk): witte kaartjes houden donkere inkt en de kaartkleuren, ook in het donkere thema; de tipbalk houdt donkere tekst */
@@ -15631,13 +15632,13 @@ function brConv(h, all, bids, calls, dealer){
   // door de biedtest gevonden: de openaar of de volgbieder paste op partners cuebid in de kleur van de tegenpartij
   if((m = /^0:1([CDHS]) 1:[12]([CDHS]) 2:([23])\2 3:pas$/.exec(key)) && m[1]!==m[2]){ const x = m[1], cue = m[3]+m[2];
     if(p>=15 && M(x)) return {bid:'4'+x, why:'cuebid (steun, 10+p) + extra → manche'};
-    const lv = [2,3,4].find(l=>bidRank(l+x)>bidRank(cue)); return {bid:lv+x, why:'cuebid (steun, 10+p) + min → laag'}; }
+    const lv = [2,3,4].find(l=>bidRank(l+x)>bidRank(cue)); return {bid:lv+x, why:'cuebid (steun, 10+p); met een minimum je kleur terug, partner beslist over de manche'}; }
   // v665 (Bas): na partners cuebid (steun, 10+p) en hun verhoging is er geen 3M meer; niet 3SA zonder stop, maar 4M met openingskracht, anders pas
   if((m = /^0:1([HS]) 1:[12]([CDHS]) 2:([23])\2 3:([34])\2$/.exec(key)) && m[1]!==m[2] && bidRank('4'+m[1])>bidRank(m[4]+m[2]))
     return p>=12 ? {bid:'4'+m[1], why:'cuebid (steun, 10+p) + openingskracht → manche'} : {bid:'pas', why:'cuebid (steun, 10+p) + min → pas'};
   if((m = /^3:1([CDHS]) 0:([12])([CDHS]) 1:pas 2:([23])\1 3:pas$/.exec(key)) && m[1]!==m[3]){ const y = m[3], cue = m[4]+m[1];
     if(p>=14 && M(y)) return {bid:'4'+y, why:'cuebid (steun, 10+p) + extra → manche'};
-    const lv = [2,3,4].find(l=>bidRank(l+y)>bidRank(cue)); return {bid:lv+y, why:'cuebid (steun, 10+p) → laag'}; }
+    const lv = [2,3,4].find(l=>bidRank(l+y)>bidRank(cue)); return {bid:lv+y, why:'cuebid (steun, 10+p); met een minimum je kleur terug, partner beslist over de manche'}; }
   // --- Garbage en Crawling Stayman (v465) ---
   if(stzV()!=='nee' && BR.hasStay()){
     if(p<=7 && (m = /^2:1N 3:pas 0:2C 1:pas 2:(2[DHS]) 3:pas$/.exec(key))) return (m[1]==='2D' && stzV()==='crawl' && h.len[1]>=4 && h.len[0]>=4 && h.len[3]>=2) ? {bid:'2H', why:'Crawling Stayman: 4-4 hoog | zwak'} : {bid:'pas', why:'zwakke Stayman → pas'};
@@ -16748,7 +16749,7 @@ function kvDummy(){
 }
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-kvb],[data-kvd]'); if(!x) return;
   if(x.dataset.kvb!==undefined){ const B = BIDS; if(!B || !B.kvq || B.kvp!=null) return; B.kvp = +x.dataset.kvb; gcEvent(B.kvp===B.kvq.good ? 'kernvraag-goed' : 'kernvraag-fout');
-    const el = document.querySelector('#bidsum .kvq'); if(el) el.outerHTML = kvHTML(B.kvq, B.kvp, 'data-kvb'); const pb = document.querySelector('#bidsum [data-abplay]'); if(pb) pb.disabled = false; return; }
+    const el = document.querySelector('#bidsum .kvq'); if(el) el.outerHTML = kvHTML(B.kvq, B.kvp, 'data-kvb'); const pb = document.querySelector('#bidsum [data-abplay]'); if(pb) pb.removeAttribute('aria-disabled'); return; }
   if(!G || !G.kvd || G.kvp!=null) return; G.kvp = +x.dataset.kvd; gcEvent(G.kvp===G.kvd.good ? 'kernvraag-goed' : 'kernvraag-fout'); gRender(); });
 function bidSummary(){
   gcEvent(BIDS && BIDS.clubNr ? 'clubspel-geboden' : 'spel-geboden');
@@ -16773,7 +16774,7 @@ function bidSummary(){
     // v534 (tip): altijd een knop verder, ook als het spel werd uitgepast of je het niet wilt spelen
     const dct = brContract(B.calls, B.dealer);
     h += '<div class="clubplay">'+(dct ? '<button class="gview prim" data-abplay="1">'+(DAILY[B.daily].type==='uitkomen' ? 'Kies je uitkomst' : DAILY[B.daily].type==='tegenspel' || dct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+'<button class="gview'+(dct ? '' : ' prim')+'" data-abnew="1">Terug naar het hoofdscherm</button></div>'; el.innerHTML = h; return; }
-  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1"'+(B.kvq && B.kvp==null ? ' disabled' : '')+'>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : 'Nieuw spel')+'</button></div>';
+  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1"'+(B.kvq && B.kvp==null ? ' aria-disabled="true"' : '')+'>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : 'Nieuw spel')+'</button></div>';
   el.innerHTML = h;
   const run = gRun;
   ddsLoad().then(()=>{
@@ -16840,6 +16841,7 @@ document.addEventListener('click', e=>{
   }
   if(x.dataset.abplay!==undefined){
     const B = BIDS, ct = B && brContract(B.calls, B.dealer); if(!ct) return;
+    if(B.kvq && B.kvp==null){ const q = document.querySelector('#bidsum .kvq'); if(q){ if(!q.querySelector('.kvw')) q.insertAdjacentHTML('beforeend', '<p class="kvw">Kies eerst een antwoord hierboven, dan kun je spelen.</p>'); q.classList.remove('kvpulse'); void q.offsetWidth; q.classList.add('kvpulse'); } return; }      // v675 (tip): grijze knop zegt waarom hij nog niet werkt
     const k = (2 - ct.decl + 4) % 4, hands = [[],[],[],[]];
     B.hands.forEach((h, s)=>{ hands[(s+k)%4] = h.slice(); });
     CLUB_PRESET = {clubNr: B.clubNr, hands, trump: ct.trump, level: ct.level, dbl: ct.dbl, dvul: sideVul(B.vul, ct.decl%2), ovul: sideVul(B.vul, 1 - ct.decl%2), label: B.club || '', rk: B.clubNr ? 0 : k, daily: B.daily};
