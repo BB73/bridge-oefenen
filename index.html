@@ -256,7 +256,7 @@ table.clubsum.wzt td.none{text-align:left !important;font-weight:400 !important;
 .auct .abw{color:var(--muted)}
 .abtip{margin:.35rem 0;padding:.5rem .65rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:.9rem;line-height:1.35} .abtip{display:flex;gap:.55rem;align-items:flex-start} .abtip .tipmark{flex:none;width:2rem;height:2rem;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.3)} .abtip p{margin:0 0 .2rem} .abtip p:last-child{margin-bottom:0}
 .abwhy{font-size:.88rem;margin:.2rem 0 .4rem;color:var(--muted)} .abres{margin:.3rem 0}
-/* v659: de kernvraag na de bieding en bij de dummy */
+/* v662: de kernvraag na de bieding en bij de dummy */
 .kvq{background:#FFFBEB;border:1px solid #F2D58A;border-left:6px solid #E0A100;border-radius:12px;padding:.55rem .8rem .65rem;margin:.45rem 0 .5rem;color:#1F2A37;text-align:left}
 .kvq .kvl{display:inline-block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:#B07D00;border-radius:6px;padding:.05rem .4rem;margin:0 .35rem .1rem 0;vertical-align:.12em}
 .kvq .kvt{font-size:1rem;line-height:1.35;margin:0 0 .45rem;font-weight:600}
@@ -269,6 +269,7 @@ table.clubsum.wzt td.none{text-align:left !important;font-weight:400 !important;
 @media (max-width:999px), (max-aspect-ratio:5/4), (max-height:499px){ #game.bidmode:has(#bidsum .kvq) .bstep{display:none} }
 #gstatus .kvq{font-size:1rem;margin:.35rem 0 .2rem}
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ .kvq{max-width:38rem;padding:.6rem 1rem .65rem;margin:.4rem 0} .kvq .kvl{font-size:.6rem} .kvq .kvt{font-size:1.1rem} .kvq .kvo button{font-size:1.1rem;padding:.55rem .4rem} .kvq .kva{font-size:1rem} }
+.abpt{display:inline-block;white-space:nowrap;font-size:.78em;font-weight:600;line-height:1.25;padding:0 .4em;border-radius:.7em;background:rgba(31,107,71,.12);color:#1F6B47;vertical-align:.05em} :root[data-theme="dark"] .abpt{background:rgba(120,200,150,.18);color:#9fd8b4}
 #gbid .box{margin-top:.3rem}
 .ddpar{margin:.5rem 0 0;padding:.5rem .7rem;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.9rem;line-height:1.35}
 .ddpar .ddh{display:block;margin-bottom:.15rem}
@@ -2556,8 +2557,8 @@ html.klas #game.gpan:not(.bidmode):not(.demo) > .gpanel:not([hidden]){display:fl
 .gpanel .gpturn{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
 .gpanel .gpturn[hidden]{display:none}
 .gpanel .gpturn p{margin:0;font-size:1.05rem}
-.gpanel .gpturn:has(.kvq){flex-direction:column;align-items:stretch;gap:.4rem} .gpanel .gpturn:has(.kvq) .gpclb{align-self:flex-end} .gpanel .kvq{max-width:none;margin:0;padding:.5rem .8rem .55rem} .gpanel .kvq .kvt{font-size:1rem;margin-bottom:.35rem} .gpanel .kvq .kva{font-size:.95rem;line-height:1.35} .gpanel .kvq .kvo button{padding:.4rem .3rem}      /* v659 */
-.gpanel .gpclb{flex:none;border:1.5px solid #1E3A5F;background:var(--surface);color:var(--ink);border-radius:10px;padding:.4rem 1rem;font:inherit;font-weight:700;cursor:pointer}
+.gpanel .gpturn:has(.kvq){display:block} .gpanel .kvq{max-width:none;margin:0;padding:.5rem .8rem .55rem} .gpanel .kvq .kvt{font-size:1rem;margin-bottom:.35rem} .gpanel .kvq .kva{font-size:.95rem;line-height:1.35} .gpanel .kvq .kvo button{padding:.4rem .3rem}      /* v662: kernvraag in het paneel */
+.gpanel .gphd{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-right:0;min-height:1.9rem} .gpanel .gpclb{flex:none;border:1.5px solid #1E3A5F;background:var(--surface);color:var(--ink);border-radius:999px;padding:.2rem .8rem;font:inherit;font-size:.86rem;font-weight:700;letter-spacing:0;text-transform:none;cursor:pointer}
 .gpanel > #gclaim{position:static;box-shadow:none;max-width:none;font-size:1rem;overflow:auto;flex:0 1 auto;min-height:0}
 .gpanel > #gtip:not([hidden]){position:static!important;display:block!important;left:auto!important;right:auto!important;top:auto!important;width:auto!important;max-height:none!important;transform:none!important;border-left:6px solid #C8102E;overflow:auto;flex:0 1 auto;min-height:0;font-size:1rem}
 .gpanel > #gtip.dok{border-left-color:#1F8A4C}
@@ -16429,6 +16430,7 @@ function bidLegal(B, b){
 }
 function bidRender(){
   const B = BIDS, def = !!B;
+  abPts.busy = 0;
   $('game').classList.remove('allhands');
   $('game').classList.toggle('bidmode', def);
   gClubBack();
@@ -16493,14 +16495,14 @@ function bidRender(){
   // v632 (Bas): alle biedingen tot nu toe terug te lezen, met hun uitleg en alerts, achter één uitklapper
   const alAll = (()=>{ try{ return alertSet(B.calls, ''); }catch(e){ return new Map(); } })();
   const myWhy = i => { const a = (B.adv||{})[i]; return a && a.why && (a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ? a.why : ''; };      // v650 (Bas): je eigen bod staat er altijd bij; de uitleg als het bod bij je systeemkaart past
-  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '');
+  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : ''));
     return '<p class="aball"><b>'+(s===2 ? 'Jij' : s===0 ? 'Partner' : NM[s])+' '+tblBidTxt(c)+'</b>'+(alAll.has(i) ? ' <i class="alc vast">A</i>' : '')+(w ? ' – '+w : '')+'</p>'; };
   const rowsW = B.calls.map((c, i)=>[allRow(c, i), (B.dealer+i)%4===2 && c!=='pas']).filter(([r, mine])=>mine || r.includes(' – ')).map(x=>x[0]);      // alleen biedingen met uitleg: geen kale passen en geen eigen biedingen zonder uitleg
   // v658 (Bas, mock-up goedgekeurd): op de laptop een paneel rechts met de alert groot en alle uitleg open; het A-kaartje staat bij het bod zelf
   const bpanOn = KLAS() && !B.done; $('game').classList.toggle('bpan', bpanOn);
   let bpan = '';
   if(bpanOn){ const who = i => seatNm((B.dealer+i)%4), bh = c => c==='pas' ? 'Pas' : c==='X' || c==='XX' ? c : bidHTML(c), A = '<i class="bpa">A</i>';
-    const expl = i => { const c = B.calls[i], s = (B.dealer+i)%4; return c==='pas' ? abWhy(B, i) : abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || (AL.has(i) ? suitTxtHTML(AL.get(i)) : ''); };
+    const expl = i => { const c = B.calls[i], s = (B.dealer+i)%4; return c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '')); };
     const isAl = i => AL.has(i) || alAll.has(i);
     const sel = B.ksel!=null && B.ksel<B.calls.length ? B.ksel : null, la = [...AL.keys()].sort((a,b)=>a-b).pop();
     const top = sel!=null ? '<div class="bpc bpsel'+(isAl(sel) ? ' bpal' : '')+'"><p class="bplab">'+(isAl(sel) ? 'Alert' : 'Uitleg')+'</p><h4>'+(isAl(sel) ? A : '')+who(sel)+': '+bh(B.calls[sel])+'</h4><p>'+(expl(sel) || 'Geen uitleg bij dit bod.')+'</p></div>'
@@ -16511,7 +16513,7 @@ function bidRender(){
   const alh = B.done ? '' : [...AL].map(alLine).join('') + (rowsW.length ? '<details class="abold"><summary>Uitleg bij de bieding ('+rowsW.length+')</summary><div class="aboldl">'+rowsW.join('')+'</div></details>' : '');
   if(B.done){ const n = B.calls.length, i = lim-1, who = i>=0 ? seatNm((B.dealer+i)%4)+' ('+'NOZW'[(B.dealer+i)%4]+')' : '', c = i>=0 ? B.calls[i] : '';
     html += '<div class="bstep"><button class="bsb" data-bstep="-1" aria-label="Vorig bod"'+(lim<=1 ? ' disabled' : '')+'>‹</button><div class="bstx">'+(stepping
-      ? '<b>Bod '+lim+' van '+n+'</b> · '+who+' '+(c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(abWhy(B, i) || AL.has(i) ? '<small class="altxt">'+(AL.has(i) ? '<i class="alc vast">A</i> ' : '')+(abWhy(B, i) || suitTxtHTML(AL.get(i)))+'</small>' : '<small>&nbsp;</small>')
+      ? '<b>Bod '+lim+' van '+n+'</b> · '+who+' '+(c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(abWhy(B, i) || AL.has(i) || abPts(B, i) ? '<small class="altxt">'+(AL.has(i) ? '<i class="alc vast">A</i> ' : '')+abPtsAdd(B, i, abWhy(B, i) || (AL.has(i) ? suitTxtHTML(AL.get(i)) : ''))+'</small>' : '<small>&nbsp;</small>')
       : '<b>Speel de bieding na</b><small>bod voor bod, met uitleg</small>')+'</div><button class="bsb" data-bstep="1" aria-label="Volgend bod"'+(!stepping ? ' disabled' : '')+'>›</button></div>'; }
   const keep = B.done && $('bidsum') ? $('bidsum').innerHTML : null;
   if(KLAS()) html = kbhHTML(B, AL, turn) + html;
@@ -16521,6 +16523,7 @@ function bidRender(){
   $('gbid').innerHTML = html + alh + (AL.size && !B.done ? '' : pw) + pane + (B.done ? '<div id="bidsum"></div>' : box) + bpan;
   if(keep!==null) $('bidsum').innerHTML = keep;
   klasFit();
+  if(B.calls.some((c, i)=>c!=='pas' && !(B.pts && i in B.pts))){ const run = gRun; clearTimeout(abPts.tm); abPts.tm = setTimeout(()=>{ if(run===gRun && BIDS===B) bidRender(); }, 40); }      // v659: punten die nog niet berekend zijn, komen een tel later
   $('gstatus').innerHTML = (B.club ? B.club+' · ' : '')+'Gever '+NM[B.dealer]+' · '+VULTXT(B.vul)+'<br'+(B.done && B.ask ? '>'+B.ask : ' class="gturn"><span class="gturn">'+(B.done ? 'De bieding is klaar.' : turn===2 ? 'Jij bent aan de beurt.' : NM[turn]+' is aan de beurt…')+'</span>');
   $('gstatus').classList.toggle('gsq', !B.club && !(B.done && B.ask));      // v631: op de telefoon weg; gever (G), beurt (?) en kwetsbaar (rood) staan op de tafel      // v533: op de laptop toont het ? in het biedverloop wie aan de beurt is
 }
@@ -16532,6 +16535,51 @@ document.addEventListener('toggle', e=>{ const d = e.target; if(!d.classList || 
 function abPenPas(B, i){ if(B.calls[i]!=='pas') return false; let j = i-1; while(j>=0 && B.calls[j]==='pas') j--; return j>=0 && B.calls[j]==='X' && (i-j)===2; }
 function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(B.why[i]);      // v657 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
   return abPenPas(B, i) ? 'laat partners doublet staan: nu voor straf' : ''; }
+// v659 (Bas): bij de uitleg ook het aantal punten. Slim: de app trekt honderden handen en houdt alleen die waarmee de biedrobot (volgens de systeemkaart van die speler)
+// precies dezelfde biedingen had gedaan als deze speler tot nu toe, passen meegeteld. Zo nemen de vorige biedingen de range vanzelf mee, en is hij overal gelijk aan wat de robot speelt.
+// Voor de anderen trekt hij uit de kaarten die jij niet hebt. Past je eigen eerdere bod niet bij de systeemkaart, dan telt alleen dit bod.
+function abPtsCalc(B, i){
+  const s = (B.dealer+i)%4, opp = s%2===1, vul = {we:sideVul(B.vul, s%2), they:sideVul(B.vul, 1-s%2)};
+  const mine = B.calls.map((x, j)=>j<=i && (B.dealer+j)%4===s ? j : -1).filter(j=>j>=0);
+  const deck = []; for(let c=0; c<52; c++) if(s===2 || !B.hands || !B.hands[2] || !B.hands[2].includes(c)) deck.push(c);
+  let seed = (i+1)*7919 + B.dealer*104729 + (B.hands && B.hands[s] ? B.hands[s].reduce((a, c)=>a+c*31, 0) : 0);
+  const rand = () => { seed = (seed + 0x6D2B79F5)|0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; };
+  const rob = (h, j) => { try{ return (withSys(opp, ()=>brBidV(vul, h, B.calls.slice(0, j), (B.dealer-s+4)%4)) || {bid:'pas'}).bid; }catch(e){ return 'pas'; } };
+  // de helft van de handen gewoon geschud, de andere helft met een willekeurig aantal honneurs (zodat ook sterke handen meedoen); elk telt mee naar hoe vaak hij echt voorkomt
+  const lc = (n, k) => { let r = 0; for(let q=1; q<=k; q++) r += Math.log(n-k+q) - Math.log(q); return r; };
+  const HI = deck.filter(c=>c%13>=9), LO = deck.filter(c=>c%13<9), mH = Math.min(HI.length, 13), lU = -lc(deck.length, 13);
+  const pick = (a, k) => { a = a.slice(); for(let q=0; q<k; q++){ const j = q+Math.floor(rand()*(a.length-q)), z = a[q]; a[q] = a[j]; a[j] = z; } return a.slice(0, k); };
+  const run = only => { const W = new Array(41).fill(0), t0 = performance.now(); let n = 0, ok = 0;
+    while(ok<200 && n<5000 && (n<300 || performance.now()-t0<60) && !(n>=2000 && ok<3)){ n++;
+      const d = n%2 ? pick(deck, 13) : (()=>{ const nh = Math.floor(rand()*(mH+1)); return LO.length>=13-nh ? pick(HI, nh).concat(pick(LO, 13-nh)) : null; })();
+      if(!d) continue;
+      const h = makeHand(d); if(!only.every(j=>rob(h, j)===B.calls[j])) continue;
+      const nh = d.filter(c=>c%13>=9).length, lB = LO.length>=13-nh ? -Math.log(mH+1) - lc(HI.length, nh) - lc(LO.length, 13-nh) : -Infinity;
+      W[h.hcp] += 1/(.5 + .5*Math.exp(lB - lU)); ok++; }
+    if(ok<12) return null;
+    const tot = W.reduce((a, b)=>a+b, 0); let lo = 0, hi = 40, c = 0;
+    while(lo<40 && (c += W[lo])<=tot*.0025) lo++;
+    c = 0; while(hi>0 && (c += W[hi])<=tot*.0025) hi--;
+    return {lo, hi: Math.max(lo, hi)}; };
+  // lukt het niet met alle biedingen samen (een zeldzame reeks, of jouw eerdere bod week af van de systeemkaart), dan zonder de vroegste: de range wordt dan iets ruimer, maar klopt nog steeds
+  const rev = mine.slice().reverse(); let r = null;
+  for(const k of [...new Set([rev.length, rev.length-1, 1])]) if(k>=1 && !r) r = run(rev.slice(0, k));
+  return r;
+}
+function abPts(B, i){
+  const c = B.calls[i]; if(!c || c==='pas') return '';
+  B.pts = B.pts || {};
+  if(!(i in B.pts)){ if(abPts.busy>90) return ''; const t0 = performance.now(); let r = null; try{ r = abPtsCalc(B, i); }catch(e){} B.pts[i] = r; abPts.busy += performance.now()-t0; }
+  const r = B.pts[i]; if(!r || (r.lo<=3 && (r.hi-r.lo>=12 || r.hi>=30))) return '';      // '0+ punten' zegt niets (bv. een transfer): dan geen punten
+  return '<span class="abpt">'+(r.hi-r.lo>=12 || r.hi>=30 ? r.lo+'+' : r.lo===r.hi ? r.lo : r.lo+'–'+r.hi)+' punten</span>';
+}
+abPts.busy = 0;
+function abPtsAdd(B, i, w){ const p = abPts(B, i); if(!p) return w; const r = B.pts[i], t = String(w||'').replace(/<[^>]*>/g, '');
+  // staat het al in de uitleg (bv. 1SA 15–17p), of telt de uitleg punten op een eigen manier (Unusual 2SA), dan alleen een range die meer zegt
+  let m = [...t.matchAll(/(\d+)\s*[–-]\s*(\d+)\s*p/g)].pop(), a = null;
+  if(m) a = [+m[1], +m[2]]; else if((m = [...t.matchAll(/(\d+)\+\s*p/g)].pop())) a = [+m[1], 37]; else if((m = [...t.matchAll(/(?:^|[^\d–+-])(\d+)p\b/g)].pop())) a = [+m[1], +m[1]];
+  if(a && r.lo<=a[0] && r.hi>=a[1]) return w;
+  return w ? w+' '+p : p; }
 function kbhHTML(B, AL, turn){
   const ord = [3,0,1,2], nm = s => seatNm(s)+' <small>('+'NOZW'[s]+')</small>', vulOf = s => B.vul==='Allen' || (s%2===0 ? B.vul==='NZ' : B.vul==='OW');
   const cells = []; for(let i=0; i<ord.indexOf(B.dealer); i++) cells.push('<span></span>');
@@ -16541,7 +16589,7 @@ function kbhHTML(B, AL, turn){
   let i = sel!=null ? sel : B.calls.length-1;
   if(sel==null) while(i>=0 && B.calls[i]==='pas' && !abWhy(B, i)) i--;      // v637: zonder keuze de laatste uitleg, een kale pas slaat hij over
   let ex = '';
-  if(i>=0){ const c = B.calls[i], s = (B.dealer+i)%4, w = abWhy(B, i) || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '');
+  if(i>=0){ const c = B.calls[i], s = (B.dealer+i)%4, w = abPtsAdd(B, i, abWhy(B, i) || (AL.has(i) ? suitTxtHTML(AL.get(i)) : ''));
     ex = '<h4>'+seatNm(s)+': '+(c==='pas' ? 'Pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(AL.has(i) ? ' <i class="alc vast">A</i>' : '')+'</h4><p>'+(w ? w : '<span class="kmut">Geen uitleg bij dit bod.</span>')+'</p>'; }
   else ex = '<h4 class="kbx0">Bieden</h4><p class="kmut">Klik op een bod in de tabel om de uitleg te zien.</p>';
   return '<div class="kbh"><div class="kbt"><div class="kbhd">'+ord.map(s=>'<span class="'+(vulOf(s) ? 'kv' : '')+(s===B.dealer ? ' kg' : '')+'">'+nm(s)+'</span>').join('')+'</div><div class="kbb">'+cells.join('')+'</div></div><div class="kbx">'+ex+'</div></div>'; }
@@ -16551,7 +16599,7 @@ const LAPTOP = () => matchMedia('(min-width:1000px) and (min-aspect-ratio:5/4) a
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-bstep]'); if(!x || !BIDS || !BIDS.done) return; const B = BIDS, n = B.calls.length, d = +x.dataset.bstep;
   B.step = B.step==null ? (d<0 ? 1 : n) : Math.max(1, Math.min(n, B.step + d)); if(B.step===n && d>0) B.step = null; bidRender(); });
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-abtipx]'); if(x){ const d = x.closest('details'); if(d) d.open = false; } });
-// ---------- v659 (Bas, mock-up goedgekeurd): de kernvraag. Na de bieding één vraag aan de uitkomer of de leider, en de leider krijgt een tweede vraag als de dummy ligt. De uitleg komt uit een vuistregel of de systeemkaart, nooit uit de open kaarten.
+// ---------- v662 (Bas, mock-up goedgekeurd): de kernvraag. Na de bieding één vraag aan de uitkomer of de leider, en de leider krijgt een tweede vraag als de dummy ligt. De uitleg komt uit een vuistregel of de systeemkaart, nooit uit de open kaarten.
 const kvC = c => '<span class="'+SUITS[gSuit(c)]+'">'+SYM[SUITS[gSuit(c)]]+'</span>'+(gRank(c)===10 ? '10' : RANK[gRank(c)] || gRank(c));
 const kvS = si => '<span class="'+SUITS[si]+'">'+SYM[SUITS[si]]+'</span>';
 const kvBid = b => b[1]==='N' ? b[0]+'SA' : b[0]+kvS(SI[b[1]]);
@@ -16662,7 +16710,7 @@ function bidSummary(){
     if(a.no && String(a.why||'').length<40){ tipW.push(a.no); return jb+'; pas was beter. '+a.no; }
     tipW.push(''); return jb+'; volgens je systeemkaart was '+(a.bid==='pas' ? 'pas' : bidHTML(a.bid))+' beter'+(a.why ? ' ('+a.why+')' : '')+'.'; });
   B.tipN = tips.length;
-  if(ct && !B.daily && !B.clubNr && !state.gonlybid && kvOn()){ if(B.kvq===undefined){ try{ B.kvq = kvAsk(B, ct); }catch(e){ B.kvq = null; } } if(B.kvq) h += kvHTML(B.kvq, B.kvp, 'data-kvb'); }      // v659: de kernvraag
+  if(ct && !B.daily && !B.clubNr && !state.gonlybid && kvOn()){ if(B.kvq===undefined){ try{ B.kvq = kvAsk(B, ct); }catch(e){ B.kvq = null; } } if(B.kvq) h += kvHTML(B.kvq, B.kvp, 'data-kvb'); }      // v662: de kernvraag
   if(tips.length && state.gtips!=='uit') h += LAPTOP() ? '<div class="abtip">'+lampMark()+'<div>'+tips.map((t, k)=>tipW[k] ? '<p>'+t.slice(0, t.length-tipW[k].length)+'</p><details class="abwhy"><summary>Waarom?</summary><div class="abtipsheet"><button class="abtipx" data-abtipx="1" aria-label="Sluiten">×</button><p>'+t+'</p></div></details>' : '<p>'+t+'</p>').join('')+'</div></div>'
     : '<details class="abtipd"><summary>'+lampMark()+'<span>'+(tips.length===1 ? '1 tip bij je bieding' : tips.length+' tips bij je biedingen')+'</span></summary><div class="abtipsheet"><button class="abtipx" data-abtipx="1" aria-label="Sluiten">×</button>'+tips.map(t=>'<p>'+t+'</p>').join('')+'</div></details>';      // telefoon: uitklapbaar, het spel blijft staan
   const play = !!(ct && (B.daily || !(state.gonlybid && !B.clubNr))), later = !B.clubNr;      // de open-kaartenuitslag hoort bij de vier handen: na alleen bieden achter een knop, anders na het spelen
@@ -19713,7 +19761,7 @@ function gRender(){
       else who = flat ? 'Jouw beurt.' : 'Jouw beurt. Jullie hebben '+down+' slagen nodig om hem down te spelen.';
     }
     else if(gBusy) who = (G.turn===1 || G.turn===3) && gShown.filter(x=>x!==null).length<4 ? gNm(G.turn)+' is aan de beurt' : '';
-    else if(G.played.length===1 && (()=>{ try{ return kvDummy(); }catch(e){ return null; } })()) who = kvHTML(G.kvd, G.kvp, 'data-kvd');      // v659: de tweede kernvraag, als de dummy ligt
+    else if(G.played.length===1 && (()=>{ try{ return kvDummy(); }catch(e){ return null; } })()) who = kvHTML(G.kvd, G.kvp, 'data-kvd');      // v662: de tweede kernvraag, als de dummy ligt
     else if(G.played.length===1 && flat) who = G.trump===4 ? 'Je hebt '+G.top+' vaste slagen, nodig '+G.need+'. Speel uit de dummy.' : 'Je hebt '+G.los+' verliezer'+(G.los===1 ? '' : 's')+', je mag er '+(13-G.need)+' hebben. Denk aan troef trekken.';
     else if(G.played.length===1) who = G.trump===4 ? 'Tel eerst: je hebt '+G.top+' vaste slagen en hebt er '+G.need+' nodig'+(G.top<G.need ? '. Waar haal je de andere '+(G.need-G.top)+' vandaan?' : '.')+' Speel dan uit de dummy.'
       : 'Tel eerst je verliezers: in je hand zijn het er '+G.los+', met de hoge kaarten van de dummy meegeteld. Je mag er '+(13-G.need)+' hebben.'+(G.los>13-G.need ? ' Kun je er '+(G.los-13+G.need)+' introeven in de dummy of wegwerken?' : '')+' Denk aan troef trekken.';
@@ -19752,15 +19800,15 @@ function gPanel(who, clb){
   if(nt){ const T = L.slice((nt-1)*4, nt*4), w = gWinner(T, G.trump===undefined ? 4 : G.trump);
     prev = '<div class="gpprev"><span class="gplab">Vorige slag</span>'+T.map(x=>'<span class="gppc'+(x.seat===w.seat ? ' w' : '')+'"><small>'+gLt(x.seat)+'</small>'+ct(x.card)+'</span>').join('')+'</div>'; }
   const lead = L.length ? '<span class="gplead">Uitkomst: '+ct(L[0].card)+'</span>' : '';
-  P.querySelector('.gpinfo').innerHTML = '<div class="gptop"><div><p class="gplab">Contract'+(G.club ? ' · '+esc(G.club) : '')+'</p><div class="gpct"><b>'+gLevel(G)+tr+dbl+'</b><span>door <b>'+gSeatNm(2)+'</b> ('+gLt(2)+')</span></div></div>'
+  P.querySelector('.gpinfo').innerHTML = '<div class="gptop"><div><p class="gplab gphd"><span>Contract'+(G.club ? ' · '+esc(G.club) : '')+'</span>'+(clb && !(GCL && (GCL.open || GCL.msg)) ? '<button class="gpclb" data-gclaim="1">Claimen</button>' : '')+'</p><div class="gpct"><b>'+gLevel(G)+tr+dbl+'</b><span>door <b>'+gSeatNm(2)+'</b> ('+gLt(2)+')</span></div></div>'
     + (side ? '<div class="gpvul">'+side+'</div>' : '')+'</div>'+auc
     + '<hr><div class="gprow"><p class="gplab">Slagen</p>'+lead+'</div>'
     + '<div class="gpsc"><div class="us"><b>'+us+'</b><small>'+(def ? 'jullie' : 'jij')+'</small></div><div><b>'+th+'</b><small>'+(def ? 'leider' : 'zij')+'</small></div><div><b>'+need+'</b><small>'+(def ? 'nodig voor down' : 'nodig')+'</small></div></div>'
     + '<div class="gpbar">'+bar+'</div>'+prev;
   if(!P.dataset.cl){ P.dataset.cl = 1; try{ gClaimDraw(); }finally{ delete P.dataset.cl; } }
   const t = P.querySelector('.gpturn'), showT = !(GCL && (GCL.open || GCL.msg)) && tip.hidden;
-  t.hidden = !showT || !(who || clb);
-  t.innerHTML = (/^<div/.test(who||'') ? who : '<p>'+(who || '')+'</p>')+(clb ? '<button class="gpclb" data-gclaim="1">Claimen</button>' : '');
+  t.hidden = !showT || !who;      // v661 (Bas): Claimen is een apart knopje bovenin het paneel, zodat de tekst hier de hele breedte heeft
+  t.innerHTML = /^<div/.test(who||'') ? who : '<p>'+(who || '')+'</p>';      // v662: de kernvraag is een eigen blok
 }
 // Dummy opzij op een smal scherm: past de rij (dummy + tafel) niet, dan wordt alleen de tafel iets kleiner; de kaarten houden hun maat.
 function sqFit(){
