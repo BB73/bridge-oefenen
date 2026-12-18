@@ -6601,6 +6601,8 @@ function gAI(st, seat){
       return gLeadCard(bySuit(best), true);
     }
     const ds = bySuit(st.defSuit);
+    // v674 (Bas: 1SA +3, de robot liet zijn ruiten liggen): in SA loopt je kleur soms vast op een stopper van de leider; zonder ingang erbuiten wissel je dan van kleur
+    if(tr===4){ const sw = gNTSwitch(st, seat, ds); if(sw!=null) return sw; }
     if(ds.length) return isMaster(ds[0]) ? ds[0] : (ds.length<=2 ? ds[0] : ds[ds.length-1]);
     const masters = hand.filter(c=>isMaster(c) && (tr===4 || gSuit(c)!==tr));
     if(masters.length) return masters[0];
@@ -6634,7 +6636,50 @@ function gAI(st, seat){
     if(!beat.length || (partnerWins && (isMaster(win.card) || gRank(win.card)>=11))) return low();
     return lowOfRun(mine);
   }
+  // v674: tweede hand in SA: dek een honneur met een honneur, tenzij de dummy de kaart eronder heeft (dan dek je de laatste van de reeks)
+  if(tr===4 && pos===1 && gRank(st.trick[0].card)>=10 && beat.length){
+    const lc = st.trick[0].card, dum = st.hands[0] || [];
+    if(!dum.includes(lc-1)) return beat[beat.length-1];
+  }
   return lowest(mine);
+}
+// v674: tegenspel in SA, aan slag na de eerste slag. Geeft een kaart als je beter van kleur wisselt, anders null.
+// Vuistregels: derde hand speelt de laagste van een reeks (dus de kaart eronder zit niet bij partner); speel je kleur alleen door als hij nog kan lopen of je een ingang hebt;
+// anders speel je naar de zwakte van de dummy: de kleur waar de dummy geen honneurs heeft, met lengte of een honneur bij jezelf.
+function gNTSwitch(st, seat, ds){
+  const hand = st.hands[seat], dummy = st.hands[0] || [], pard = (seat+2)%4;
+  const bySuit = (h, s) => h.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a));
+  const played = new Set(st.played);
+  const isTop = c => { for(let r=gRank(c)+1;r<=14;r++){ const x = gSuit(c)*13+r-2; if(!played.has(x) && !hand.includes(x)) return false; } return true; };
+  const hidden = (s, r) => { const o = []; for(let q=r+1;q<=14;q++){ const x = s*13+q-2; if(!played.has(x) && !hand.includes(x) && !dummy.includes(x)) o.push(x); } return o; };
+  const mineDs = ds.length ? ds : [], s0 = st.defSuit;
+  if(mineDs.length){
+    // welke hogere kaarten zitten zeker niet bij partner? (partner speelde derde hand de laagste van een reeks, of heeft de kleur niet meer)
+    const notP = new Set(); let lead = 3;
+    for(let t=0;t+4<=st.played.length;t+=4){
+      const tk = [0,1,2,3].map(i=>({seat:(lead+i)%4, card:st.played[t+i]})), p3 = tk[2];
+      if(p3.seat===pard && gSuit(p3.card)===gSuit(tk[0].card) && gRank(p3.card)>=10 && gRank(p3.card)>gRank(tk[0].card) && (gSuit(tk[1].card)!==gSuit(p3.card) || gRank(p3.card)>gRank(tk[1].card))){
+        const before = new Set(st.played.slice(0, t));
+        for(let q=gRank(p3.card)-1;q>=2;q--){ const x = gSuit(p3.card)*13+q-2; if(hand.includes(x) || dummy.includes(x) || before.has(x)) continue; notP.add(x); break; }
+      }
+      lead = gWinner(tk, 4).seat;
+    }
+    const hi = hidden(s0, gRank(mineDs[0]));
+    const alive = isTop(mineDs[0]) || (!st.voids[pard][s0] && (!hi.length || hi.some(x=>!notP.has(x))));
+    if(alive) return null;
+    if(hand.some(c=>gSuit(c)!==s0 && isTop(c))) return null;          // met een ingang erbuiten speel je hem vrij
+  }
+  let best = -1, bs = -1e9;
+  for(let s=0;s<4;s++){
+    const m = bySuit(hand, s); if(!m.length || s===s0) continue;
+    const d = bySuit(dummy, s), dStr = d.filter(c=>gRank(c)>=11).reduce((a,c)=>a+gRank(c)-10, 0);
+    let sc = m.length + 0.5*m.filter(c=>gRank(c)>=11).length - 1.2*dStr - (d.length>=4 ? 1 : 0);
+    if(m.every(isTop)) sc += 1;
+    if(sc>bs){ bs = sc; best = s; }
+  }
+  if(best<0) return null;
+  const m = bySuit(hand, best);
+  return isTop(m[0]) ? m[0] : gLeadCard(m, true);
 }
 // ---------- 2 over 1 mancheforcing ----------
 // Partner opent 1 harten of 1 schoppen. Een nieuwe kleur op 2-niveau is mancheforcing (12+), 1SA is forcing (6-11).
