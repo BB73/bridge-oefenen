@@ -121,3 +121,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P98bk6UUHuTrnWENdME · v675 · 2♥ na partners cuebid (steun, 10+p) klopt; uitleg zegt nu: met een minimum je kleur terug, partner beslist over de manche
 -P98coJFF8EPEW7KvHtO · v675 · grijze "Speel het": tik laat de Spelplan-vraag oplichten met "Kies eerst een antwoord hierboven"
 -P99w1bLCeuYLyRCZupR · v675 · samen spelen eindscherm: tafel blijft bovenaan als het blok Systeemkaart afstemmen open staat
+-P8_MQXwBmmlP201fRYW · v610 · "tip sloeg weer nergens op" (heel spel, zonder plaatje): niet na te spelen; een tip uit een heel spel bewaart voortaan het spel (handen, bieding, gespeelde kaarten, genegeerde tips, tip in beeld)
