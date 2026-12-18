@@ -6893,7 +6893,7 @@ function newIMQ(){
 }
 // ---------- Upper cuebid en Unusual 2SA ----------
 // Na een opening van 1 in een kleur, met een 5-5: het cuebod toont de twee hoogste ongeboden kleuren, 2SA de twee laagste.
-// v680 (keuze Bas): Unusual 4SA over hun 4♥/4♠ hoort bij Unusual 2SA. Stap 1: zelf 4SA (of pas, kwetsbaar tegen niet met maar 5-5); stap 2: partner koos 4SA.
+// v682 (keuze Bas): Unusual 4SA over hun 4♥/4♠ hoort bij Unusual 2SA. Stap 1: zelf 4SA (of pas, kwetsbaar tegen niet met maar 5-5); stap 2: partner koos 4SA.
 function newU4Q(step){
   const B = bidHTML, os = rnd(2) ? 'H' : 'S', oi = SI[os], open = '1'+os, game = '4'+os;
   if(step===1){
@@ -12819,7 +12819,7 @@ function alertSet(calls, conv){
   { const dl = ((-o)%4+4)%4;      // v639: Exclusion overal waar de troef vaststaat (opener = zitplaats 0)
     for(let k=o+3; k<calls.length; k++){ let e = null; try{ e = exclAt(calls, dl, k); }catch(x){}
       if(e){ exk.add(k); exk.add(k+2); mark(k-o, 'Exclusion: renonce in '+SYM[e.V]+', vraagt sleutelkaarten buiten die kleur ('+SYM[e.T]+' troef)'); if(k+2<calls.length) mark(k+2-o, 'Antwoord op Exclusion: sleutelkaarten buiten '+SYM[e.V]); } } }
-  for(let k=o+1; k<calls.length; k++) if(u4At(calls, k, has('unusual'))) mark(k-o, 'Unusual 4SA: beide lage kleuren, minstens 5-5');      // v680 (keuze Bas)
+  for(let k=o+1; k<calls.length; k++) if(u4At(calls, k, has('unusual'))) mark(k-o, 'Unusual 4SA: beide lage kleuren, minstens 5-5');      // v682 (keuze Bas)
   const RK = 'CDHSN', higher = (a,b) => lv(a)*5+RK.indexOf(su(a)) > lv(b)*5+RK.indexOf(su(b));
   // openingen
   if(O==='2C'){ mark(0, C2==='ruiten' ? 'Sterk, óf een zwakke twee in ruiten' : 'Sterk en kunstmatig, forcing'); if(quiet && resp==='2D') mark(2, 'Wachtbod, kunstmatig'); }
@@ -14804,7 +14804,7 @@ function brSterkLaag(h, all, bids, N, S, last){
   if(bidRank(last)>=bidRank('4N')) return null;
   return {bid:'4N', why:(rkc ? 'RKC' : 'Blackwood')+': fit '+SYM[os]+' | 16+p → '+(rkc ? 'sleutelkaartvraag' : 'azenvraag')};
 }
-// v680 (keuze Bas): Unusual 4SA over hun 4♥/4♠ (zie u4At). Bieden: 5-5+ lage kleuren, hooguit één kaart in hun kleur; kwetsbaar tegen niet 6-5. Antwoord: langste lage kleur, gelijk → 5♣.
+// v682 (keuze Bas): Unusual 4SA over hun 4♥/4♠ (zie u4At). Bieden: 5-5+ lage kleuren, hooguit één kaart in hun kleur; kwetsbaar tegen niet 6-5. Antwoord: langste lage kleur, gelijk → 5♣.
 function brU4(h, calls, all, our){
   if(!onCardK('unusual')) return null;
   const L = h.len;
@@ -16116,10 +16116,11 @@ const STD_AFSPR = [
   ['Na een opening van de tegenpartij', [
     ['Doublet als gepaste hand', 'na {1D} – pas – {1H}: de twee ongeboden kleuren (4+ in allebei), 9–11 punten; 5-4 vanaf 7, kwetsbaar 5-5.', 'v623'],
     ['Volgbieder na partners pas', 'bieden zij verder op 2-niveau, dan bied je met een tweede vijfkaart of een zeskaart nog één keer.', 'v616'] ]],
-  ['Na partners volgbod', [
+  ['Na volgbod en in competitie', [
     ['Steun eerst', 'met drie kaarten steun verhoog je eerst partners kleur.', 'v626'],
-    ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'] ]] ];
-const STD_NIEUW = 'v629';
+    ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'],
+    ['Forcing pas', 'jullie boden de manche, zij bieden eroverheen: doublet is straf, pas is forcing.', 'v681'] ]] ];
+const STD_NIEUW = 'v681';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
@@ -16205,6 +16206,34 @@ function brWhyNot(h, calls, dealer, call){
   } else return '';
   return no.length ? zin(eis, no)+duur(kort) : '';
 }
+// v681 (keuze Bas): forcing pas. Wij boden zelf de manche (geen preëmpt) en zij bieden eroverheen: wij bezitten het spel.
+// Doublet = straf, en partner laat het staan. Pas = forcing: partner doubleert of biedt door. Ook: doubleerden wij hun vorige bod (4+) al, dan doubleren we hun vlucht ook.
+function brFP(h, calls, dealer){
+  const all = calls.map((b,i)=>({b, us:(dealer+i)%2===0, me:(dealer+i)%4===0, i}));
+  const ct = all.filter(x=>/^[1-7][CDHSN]$/.test(x.b)); if(!ct.length) return null;
+  const lt = ct[ct.length-1]; if(lt.us) return null;
+  const after = all.slice(lt.i+1); if(after.some(x=>x.b==='X' || x.b==='XX') && !after.some(x=>x.us && x.b==='X')) return null;
+  const nm = lt.b[0]+(lt.b[1]==='N' ? 'SA' : SYM[lt.b[1]]);
+  if(after.some(x=>x.us && !x.me && x.b==='X') && (+lt.b[0]>=5 || all.some(x=>x.us && x.i<lt.i && /^[1-7][CDHSN]$/.test(x.b) && bidRank(x.b)>=bidRank('3N'))))
+    return {bid:'pas', why:'partner doubleerde '+nm+' voor straf → laten staan'};
+  if(after.length && !(after.length===2 && after[0].b==='pas' && after[1].b==='pas')) return null;
+  const oursB = ct.filter(x=>x.us && x.i<lt.i), prev = oursB[oursB.length-1];
+  const oldX = all.some(x=>x.us && x.b==='X' && x.i<lt.i && (()=>{ const t = ct.filter(y=>y.i<x.i).pop(); return t && !t.us && +t.b[0]>=4 && oursB.some(y=>y.i<t.i); })());
+  if(oldX && !after.length) return {bid:'X', why:'wij doubleerden hun vorige bod al; '+nm+' is een vlucht → doublet voor straf'};
+  if(!prev || bidRank(prev.b)<bidRank('3N') || prev.b==='4C' || prev.b==='4D') return null;
+  const op0 = oursB[0], weakOpen = !ct.some(y=>!y.us && y.i<op0.i) && (/^[34][CDHS]$/.test(op0.b) || (/^2[DHS]$/.test(op0.b) && !/^(acol|sterk)/.test(String(D2))));      // preëmptieve opening: geen forcing pas
+  const raise4 = oursB.length===2 && /^1[HS]$/.test(op0.b) && prev.b==='4'+op0.b[1] && (j4Zwak() || ct.some(y=>!y.us && y.i>op0.i && y.i<prev.i));      // directe sprong naar de manche: zwak, of in competitie
+  const preempt = (op0===prev && !ct.some(y=>!y.us && y.i<prev.i)) || weakOpen || raise4;
+  if(preempt) return null;
+  const ts = lt.b[1], tl = ts==='N' ? 0 : h.len[SI[ts]], tr = prev.b[1], tri = tr==='N' ? -1 : SI[tr];
+  const on = tri>=0 ? brCheapest(tr, lt.b) : null, canOn = on && +on[0]<=5;
+  if(!after.length){      // eerste aan de beurt
+    if(canOn && ts!=='N' && tl===0 && h.len[tri]>=4) return {bid:'pas', why:'forcing pas: renonce in '+SYM[ts]+' → partner beslist (doublet of doorbieden)'};
+    return {bid:'X', why:'forcing pas-situatie: wij boden de manche, zij bieden '+nm+' → doublet voor straf'}; }
+  // partner paste forcing: niet passen
+  if(canOn && ts!=='N' && tl<=1) return {bid:on, why:'partner paste forcing en ik ben kort in '+SYM[ts]+' → doorbieden'};
+  return {bid:'X', why:'partner paste forcing → doublet voor straf'};
+}
 function brBid(h, calls, dealer){
   const seat = (dealer+calls.length)%4;
   if(seat!==0) return {bid:'pas', why:''};
@@ -16227,7 +16256,8 @@ function brBid(h, calls, dealer){
         return {bid:'pas', why:'gepaste hand: nieuwe kleur niet forcing → steun + min, pas', ok: alt && alt!=='pas' ? [alt] : undefined}; }
     }
   }
-  { const u = brU4(h, calls, all, our); if(u) return legal(u); }      // v680 (keuze Bas): Unusual 4SA
+  { const u = brU4(h, calls, all, our); if(u) return legal(u); }      // v682 (keuze Bas): Unusual 4SA
+  { let fp = null; try{ fp = brFP(h, calls, dealer); }catch(e){} if(fp) return legal(fp); }      // v681 forcing pas
   { let ex = null; try{ ex = brExcl(h, calls, dealer); }catch(e){} if(ex) return legal(ex); }      // v639
   { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer) || brResp1(h, all, bids); }catch(e){} if(cv) return legal(cv); }
   { const sm = brSterkLaag(h, all, bids, N, S, last); if(sm) return legal(sm); }
@@ -16669,7 +16699,7 @@ function q4N(calls, dealer, i){
   return ours.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(pl.b) && ours.some(x=>x.s===s);
 }
 // v670 (tip Bas): 4SA met een afgesproken troefkleur kreeg geen uitleg als het je eigen bod was en de robot iets anders adviseerde. De robot leest het altijd als azenvraag (brAnswer4N), dus zo staat het er ook.
-// v680 (keuze Bas): 4SA direct over hun 4♥/4♠, terwijl jullie nog niet geboden hebben, is met Unusual 2SA op de kaart ook beide lage kleuren
+// v682 (keuze Bas): 4SA direct over hun 4♥/4♠, terwijl jullie nog niet geboden hebben, is met Unusual 2SA op de kaart ook beide lage kleuren
 function u4At(calls, i, on){ if(calls[i]!=='4N' || !(on===undefined ? onCardK('unusual') : on)) return false;
   let pv = -1; for(let j=i-1; j>=0; j--) if(calls[j]!=='pas'){ pv = j; break; }
   if(pv<0 || !/^4[HS]$/.test(calls[pv]) || (i-pv)%2===0) return false;
