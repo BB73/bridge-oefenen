@@ -14620,7 +14620,7 @@ function brPlace(h, calls, dealer, last){
   }
   else if(tot>=25 && p + m.lo < 25 && m.hi - m.lo <= 6 && !brInvited(calls, dealer)){
     const inv = major!==undefined ? '3'+SUITS[major] : (minor!==undefined && !BR.bal(h)) ? '3'+SUITS[minor] : '2N';      // v615: fit in een lage kleur en onevenwichtig: 3m nodigt uit
-    if(bidRank(inv) > bidRank(last||'pas') && bidRank(inv) > bidRank(ourLast||'pas')) return {bid:inv, why:'uitnodiging manche'};
+    if(bidRank(inv) > bidRank(last||'pas') && bidRank(inv) > bidRank(ourLast||'pas')) return {bid:inv, why:brPlaceWhy(h, m, inv, tot, 'samen ±23–24p → uitnodiging manche')};
     target = major!==undefined ? '4'+SUITS[major] : (minor!==undefined && !BR.bal(h) && tot>=28) ? '5'+SUITS[minor] : '3N';
   }
   else if(tot>=25) target = major!==undefined ? '4'+SUITS[major] : (minor!==undefined && !BR.bal(h) && tot>=28) ? '5'+SUITS[minor] : '3N';
@@ -14639,7 +14639,21 @@ function brPlace(h, calls, dealer, last){
   }
   const b = bidRank(target)>bidRank(last) ? target : brCheapest(target[1], last);
   if(!b || +b[0]>(tot>=33 ? 6 : tot>=25 ? 5 : 3)) return {bid:'pas', why:'hoger te riskant'};
-  return {bid:b, why: tot>=25 ? 'samen manche' : 'samen deelcontract in de fit'};
+  // v673 (vraag Bas over 1♦–1♥–2♦–3♣): een nieuwe kleur op 3-niveau zonder manchekracht is geen deelcontract (partner leest hem als forcing): laat partners bod staan
+  const ourSide = calls.filter((x,i)=>x!=='pas' && x!=='X' && x!=='XX' && (dealer+i)%2===0), newSuit = b[1]!=='N' && !ourSide.some(x=>x[1]===b[1]);
+  const pLastI = calls.map((x,i)=>x!=='pas' && x!=='X' && x!=='XX' && (dealer+i)%2===0).lastIndexOf(true);
+  if(tot<25 && newSuit && +b[0]>=3 && pLastI>=0 && (dealer+pLastI)%4===2 && calls[pLastI]===last && last[1]!=='N')
+    return {bid:'pas', why:'eigen '+h.len[SI[b[1]]]+'k '+SYM[b[1]]+', maar een nieuwe kleur op 3-niveau is forcing | samen ≤ 24p → pas, partners kleur'};
+  return {bid:b, why:brPlaceWhy(h, m, b, tot)};
+}
+// v673 (vraag Bas: "wat wordt met deelcontract in de fit bedoeld?"): de reden zegt concreet welke kleur, hoeveel kaarten en of er manche-interesse is
+function brPlaceWhy(h, m, b, tot, doel0){
+  const d = b[1], lvl = +b[0], doel = doel0 ? doel0 : tot>=33 ? 'samen 33+p → slem' : tot>=25 ? 'samen 25+p → manche' : 'samen ≤ 24p → deelcontract, geen manche-interesse';
+  if(d==='N') return (lvl>=3 ? 'geen fit in een hoge kleur' : 'geen 8k fit')+' | '+doel;
+  const si = SI[d], mine = h.len[si], pl = m.len[si], S = SYM[d];
+  if(pl>=3 && mine+pl>=8) return 'fit '+S+': '+mine+'k + partner '+pl+'+k (samen '+(mine+pl)+'+) | '+doel;
+  if(pl>=1) return mine+'k '+S+' (partner '+pl+'+k) | '+doel;
+  return 'eigen '+mine+'k '+S+', geen fit met partner | '+doel;
 }
 // Was het laatste bod van partner (Zuid) een uitnodiging? 2SA of 3 in de gezamenlijke kleur, als tweede bod, zonder tussenbod ervoor
 function brInviteBid(calls, dealer){
@@ -16335,7 +16349,8 @@ function brBid(h, calls, dealer){
   const opNF = S.length===2 && N.length===1 && S[0].i<N[0].i && sLast===S[1] && /^1/.test(S[0].b) && bidRank(sLast.b)<bidRank('2'+S[0].b[1]);
   if(r.bid==='pas' && !opNF && sLast && sLast.i>(N[N.length-1]||{i:-1}).i && last===sLast.b && +last[0]<=3 && last[1]!=='N' && !N.some(x=>x.b[1]===last[1]) && !S.slice(0, -1).some(x=>x.b[1]===last[1]) && bidRank(last)<bidRank('3N') && !their.length){
     const fitS = h.len[SI[last[1]]]>=(/[CD]/.test(last[1]) ? 4 : 3);      // v593 (tip): een lage kleur kan een driekaart zijn, steun dan met vier
-    return legal(fitS ? {bid: brCheapest(last[1], last), why:'steun nieuwe kleur'} : {bid: brCheapest('N', last) || 'pas', why:'nieuwe kleur forcing'});
+    const own = N.length ? N[0].b[1] : 'N', ownB = own!=='N' && h.len[SI[own]]>=6 ? brCheapest(own, last) : null;      // v673: zonder steun met een zeskaart eerst de eigen kleur herhalen, niet blind SA
+    return legal(fitS ? {bid: brCheapest(last[1], last), why:'steun nieuwe kleur'} : ownB && +ownB[0]<=3 ? {bid:ownB, why:'nieuwe kleur forcing, geen steun → eigen '+h.len[SI[own]]+'k '+SYM[own]+' herhalen'} : {bid: brCheapest('N', last) || 'pas', why:'nieuwe kleur forcing'});
   }
   return legal(r);
 }
@@ -16596,12 +16611,12 @@ function abPts(B, i){
 }
 abPts.busy = 0;
 const abPtsTxt = r => (r.hi-r.lo>=12 || r.hi>=30 ? r.lo+'+' : r.lo===r.hi ? r.lo : r.lo+'–'+r.hi)+'p';      // v663 (Bas): kort, '12–14p'
-function abPtsAdd(B, i, w){ const p = abPts(B, i); if(!p) return w; const r = B.pts[i], t = String(w||'').replace(/<[^>]*>/g, '');
+function abPtsAdd(B, i, w){ const p = abPts(B, i); if(!p) return w; const r = B.pts[i], sam = x => x.replace(/samen\s*[≤±]?\s*[\d–+]+\s*p/g, y=>'§'.repeat(y.length)), t = sam(String(w||'').replace(/<[^>]*>/g, ''));      // v673: 'samen 25+p' gaat over beide spelers, niet over de bieder
   // staat het al in de uitleg (bv. 1SA 15–17p), of telt de uitleg punten op een eigen manier (Unusual 2SA), dan alleen een range die meer zegt
   let m = [...t.matchAll(/(\d+)\s*[–-]\s*(\d+)\s*p/g)].pop(), a = null;
   if(m) a = [+m[1], +m[2]]; else if((m = [...t.matchAll(/(\d+)\+\s*p/g)].pop())) a = [+m[1], 37]; else if((m = [...t.matchAll(/(?:^|[^\d–+-])(\d+)p\b/g)].pop())) a = [+m[1], +m[1]];
   if(a && r.lo<=a[0] && r.hi>=a[1]) return w;
-  if(a && m.index!=null){ const k = String(w).lastIndexOf(m[0].replace(/^[^\d]/, ''));      // v663 (Bas): niet twee keer punten; de range uit de tekst wordt de scherpere range
+  if(a && m.index!=null){ const k = sam(String(w)).lastIndexOf(m[0].replace(/^[^\d]/, ''));      // v663 (Bas): niet twee keer punten; de range uit de tekst wordt de scherpere range
     if(k>=0) return String(w).slice(0, k)+'<b class="abptx">'+abPtsTxt(r)+'</b>'+String(w).slice(k+m[0].replace(/^[^\d]/, '').length); }
   return w ? w+' '+p : p; }
 function kbhHTML(B, AL, turn){
