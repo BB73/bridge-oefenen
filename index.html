@@ -3557,6 +3557,7 @@ html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al::after{content:'A';position
       <h3>Kwantitatief 4SA</h3>
       <ul>
         <li>Direct 4SA na een opening van 1SA of 2SA is geen azenvraag maar een uitnodiging voor 6SA: kwantitatief.</li>
+        <li>Dat geldt ook na een natuurlijk SA-bod later in de bieding, als er nog geen troefkleur is afgesproken. Bijvoorbeeld 1<span class="D">♦︎</span> – 1<span class="S">♠︎</span> – 1SA – 4SA: partner heeft 12–14 punten, dus je hebt 19–20 punten nodig.</li>
         <li>Je biedt het met een evenwichtige hand zonder vierkaart hoog, als jullie samen 31–33 punten hebben: slem als partner maximaal heeft.</li>
         <li>De openaar past met een minimum en biedt 6SA met meer.</li>
         <li>Weet je zeker dat jullie samen minstens 33 punten hebben, bied dan meteen 6SA. Voor groot slem heb je er 37 nodig.</li>
@@ -14582,6 +14583,10 @@ function brPlace(h, calls, dealer, last){
   const p = h.hcp + (major!==undefined && m.len[major]>=3 && h.len[major]>=3 ? distPts(h) : 0), tot = p + mid;      // v624 (tip Bas): met steun voor partners hoge kleur tellen steunpunten mee
   const minor = [2,3].filter(i=>fit[i]>=8).sort((a,b)=>fit[b]-fit[a])[0];
   let target;
+  // v660 (vraag Bas): partner bood net natuurlijk 1SA/2SA en er is geen troefkleur: met slem als partner maximaal heeft 4SA kwantitatief (zoals de theorie)
+  { const pi = calls.map((b,i)=>b!=='pas' && (dealer+i)%4===2).lastIndexOf(true);
+    if(major===undefined && BR.bal(h) && pi>=0 && /^[12]N$/.test(calls[pi]) && ourLast===calls[pi] && last===calls[pi] && brTrump(calls.concat('4N'), dealer)==null && !calls.includes('4N') && calls.slice(0, pi).some((x,i)=>(dealer+i)%4===0 && x!=='pas')){
+      if(h.hcp+m.lo<33 && h.hcp+m.hi>=33) return {bid:'4N', why:'4SA kwantitatief: slem als partner maximaal heeft'}; } }
   if(tot>=33 && (major!==undefined || BR.bal(h))){
     const asked = calls.some((x,i)=>x==='4N' && ((dealer+i)%4===0 || (dealer+i)%4===2));
     if(!asked && major!==undefined && onCardK('exclusion') && brAskConv()==='rkc'){      // v639: met een renonce buiten troef: Exclusion in plaats van 4SA
@@ -16090,7 +16095,7 @@ function brBid(h, calls, dealer){
   // azen vragen en beantwoorden
   if(S.length && S[S.length-1].b==='4N' && (!N.length || N[N.length-1].i<S[S.length-1].i)){
     const myN = N.length ? N[N.length-1].b : '', quant = !brTrump(calls, dealer) && (our.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(myN) && S[S.length-2] && S[S.length-2].i<N[N.length-1].i);      // v541 (tip): ook na jouw natuurlijke SA-bod zonder troeffit
-    const qMax = N.length && N[0].i===bids[0].i ? (myN==='1N' ? 16 : N2LO+1) : (myN==='1N' ? 9 : myN==='2N' ? 12 : 15);
+    const qMax = N.length && N[0].i===bids[0].i ? (N.length>1 ? (myN==='1N' ? 14 : myN==='2N' ? Math.max(19, N2LO-1) : 15) : myN==='1N' ? 16 : N2LO+1) : (myN==='1N' ? 9 : myN==='2N' ? 12 : 15);      // v660 (vraag Bas): na een herbod 1SA (12–14) of 2SA (18–19) telt dat bereik, niet dat van de opening
     if(quant) return legal(h.hcp>=qMax ? {bid:'6N', why:'4SA kwantitatief + max → 6SA'} : {bid:'pas', why:'4SA kwantitatief + min → pas'});
     return legal(brAnswer4N(h, calls, dealer));
   }
@@ -16514,7 +16519,16 @@ document.addEventListener('toggle', e=>{ const d = e.target; if(!d.classList || 
   l.style.maxHeight = ''; const g = $('game'), lim = Math.min(innerHeight, g ? g.getBoundingClientRect().bottom : innerHeight) - l.getBoundingClientRect().top - 24; l.style.maxHeight = Math.max(90, lim)+'px'; }, true);
 // v637 (Bas): een pas krijgt nergens uitleg, behalve de pas die partners doublet laat staan (dan is het voor straf)
 function abPenPas(B, i){ if(B.calls[i]!=='pas') return false; let j = i-1; while(j>=0 && B.calls[j]==='pas') j--; return j>=0 && B.calls[j]==='X' && (i-j)===2; }
-function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(B.why[i]);      // v657 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
+// v660 (vraag Bas): 4SA zonder afgesproken troefkleur, direct na partners natuurlijke SA-bod, is kwantitatief (zoals de robot het leest)
+function q4N(calls, dealer, i){
+  const s = (dealer+i)%4; if(calls[i]!=='4N' || s%2) return false;
+  if(brTrump(calls.slice(0, i+1), dealer)!=null) return false;
+  const ours = calls.slice(0, i).map((b,k)=>({b, s:(dealer+k)%4, k})).filter(x=>x.s%2===0 && x.b!=='pas' && x.b!=='X' && x.b!=='XX');
+  if(!ours.length || ours.some(x=>x.b==='4N')) return false;
+  const pl = ours[ours.length-1]; if(pl.s===s) return false;
+  return ours.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(pl.b) && ours.some(x=>x.s===s);
+}
+function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(B.why[i]) || (q4N(B.calls, B.dealer, i) ? '4SA kwantitatief: een uitnodiging voor 6SA, geen azenvraag (er is geen troefkleur afgesproken). Partner past met een minimum en biedt 6SA met een maximum.' : '');      // v657 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
   return abPenPas(B, i) ? 'laat partners doublet staan: nu voor straf' : ''; }
 // v659 (Bas): bij de uitleg ook het aantal punten. Slim: de app trekt honderden handen en houdt alleen die waarmee de biedrobot (volgens de systeemkaart van die speler)
 // precies dezelfde biedingen had gedaan als deze speler tot nu toe, passen meegeteld. Zo nemen de vorige biedingen de range vanzelf mee, en is hij overal gelijk aan wat de robot speelt.
