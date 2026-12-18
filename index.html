@@ -2552,6 +2552,7 @@ html.klas #game.gpan:not(.bidmode):not(.demo) > .gpanel:not([hidden]){display:fl
 .gpanel > #gtip:not([hidden]){display:flex!important;flex-direction:column} .gpanel > #gtip .gtipbtns{flex:none}
 .gpanel:has(> #gtip:not([hidden])) .gpauc, .gpanel:has(> #gtip:not([hidden])) .gpprev, .gpanel:has(> #gclaim) .gpauc, .gpanel:has(> #gclaim) .gpprev{display:none}
 .gpanel > .gpinfo{flex:none}
+.gpanel.gpx1 .gpprev, .gpanel.gpx2 .gpauc{display:none}
 html.klas #game.gpan:not(.bidmode) #gsq .cbd{display:none!important}
 /* v657 (Bas): op de laptop staat het contract na het spel in de kop van het uitslagvak, niet meer als wit kaartje op de tafel naast de uitkomst */
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ html.klas #game .gdeal .dct{display:none} }
@@ -19684,6 +19685,10 @@ function gPanel(who, clb){
   const t = P.querySelector('.gpturn'), showT = !(GCL && (GCL.open || GCL.msg)) && tip.hidden;
   t.hidden = !showT || !who;      // v661 (Bas): Claimen is een apart knopje bovenin het paneel, zodat de tekst hier de hele breedte heeft
   t.innerHTML = '<p>'+(who || '')+'</p>';
+  // v662 (Bas): past de beurttekst niet meer onder een lange bieding, dan wijkt eerst de vorige slag en dan de bieding
+  P.classList.remove('gpx1', 'gpx2');
+  const over = () => { return t.getBoundingClientRect().bottom > Math.min(P.getBoundingClientRect().bottom, gm.getBoundingClientRect().bottom) + 1; };
+  if(!t.hidden && over()){ P.classList.add('gpx1'); if(over()) P.classList.add('gpx2'); }
 }
 // Dummy opzij op een smal scherm: past de rij (dummy + tafel) niet, dan wordt alleen de tafel iets kleiner; de kaarten houden hun maat.
 function sqFit(){
