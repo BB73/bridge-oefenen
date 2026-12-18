@@ -14581,7 +14581,7 @@ function brPlace(h, calls, dealer, last){
   const p = h.hcp + (major!==undefined && m.len[major]>=3 && h.len[major]>=3 ? distPts(h) : 0), tot = p + mid;      // v624 (tip Bas): met steun voor partners hoge kleur tellen steunpunten mee
   const minor = [2,3].filter(i=>fit[i]>=8).sort((a,b)=>fit[b]-fit[a])[0];
   let target;
-  // v659 (vraag Bas): partner bood net natuurlijk 1SA/2SA en er is geen troefkleur: met slem als partner maximaal heeft 4SA kwantitatief (zoals de theorie)
+  // v660 (vraag Bas): partner bood net natuurlijk 1SA/2SA en er is geen troefkleur: met slem als partner maximaal heeft 4SA kwantitatief (zoals de theorie)
   { const pi = calls.map((b,i)=>b!=='pas' && (dealer+i)%4===2).lastIndexOf(true);
     if(major===undefined && BR.bal(h) && pi>=0 && /^[12]N$/.test(calls[pi]) && ourLast===calls[pi] && last===calls[pi] && brTrump(calls.concat('4N'), dealer)==null && !calls.includes('4N') && calls.slice(0, pi).some((x,i)=>(dealer+i)%4===0 && x!=='pas')){
       if(h.hcp+m.lo<33 && h.hcp+m.hi>=33) return {bid:'4N', why:'4SA kwantitatief: slem als partner maximaal heeft'}; } }
@@ -16090,7 +16090,7 @@ function brBid(h, calls, dealer){
   // azen vragen en beantwoorden
   if(S.length && S[S.length-1].b==='4N' && (!N.length || N[N.length-1].i<S[S.length-1].i)){
     const myN = N.length ? N[N.length-1].b : '', quant = !brTrump(calls, dealer) && (our.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(myN) && S[S.length-2] && S[S.length-2].i<N[N.length-1].i);      // v541 (tip): ook na jouw natuurlijke SA-bod zonder troeffit
-    const qMax = N.length && N[0].i===bids[0].i ? (N.length>1 ? (myN==='1N' ? 14 : myN==='2N' ? Math.max(19, N2LO-1) : 15) : myN==='1N' ? 16 : N2LO+1) : (myN==='1N' ? 9 : myN==='2N' ? 12 : 15);      // v659 (vraag Bas): na een herbod 1SA (12–14) of 2SA (18–19) telt dat bereik, niet dat van de opening
+    const qMax = N.length && N[0].i===bids[0].i ? (N.length>1 ? (myN==='1N' ? 14 : myN==='2N' ? Math.max(19, N2LO-1) : 15) : myN==='1N' ? 16 : N2LO+1) : (myN==='1N' ? 9 : myN==='2N' ? 12 : 15);      // v660 (vraag Bas): na een herbod 1SA (12–14) of 2SA (18–19) telt dat bereik, niet dat van de opening
     if(quant) return legal(h.hcp>=qMax ? {bid:'6N', why:'4SA kwantitatief + max → 6SA'} : {bid:'pas', why:'4SA kwantitatief + min → pas'});
     return legal(brAnswer4N(h, calls, dealer));
   }
@@ -16512,7 +16512,7 @@ document.addEventListener('toggle', e=>{ const d = e.target; if(!d.classList || 
   l.style.maxHeight = ''; const g = $('game'), lim = Math.min(innerHeight, g ? g.getBoundingClientRect().bottom : innerHeight) - l.getBoundingClientRect().top - 24; l.style.maxHeight = Math.max(90, lim)+'px'; }, true);
 // v637 (Bas): een pas krijgt nergens uitleg, behalve de pas die partners doublet laat staan (dan is het voor straf)
 function abPenPas(B, i){ if(B.calls[i]!=='pas') return false; let j = i-1; while(j>=0 && B.calls[j]==='pas') j--; return j>=0 && B.calls[j]==='X' && (i-j)===2; }
-// v659 (vraag Bas): 4SA zonder afgesproken troefkleur, direct na partners natuurlijke SA-bod, is kwantitatief (zoals de robot het leest)
+// v660 (vraag Bas): 4SA zonder afgesproken troefkleur, direct na partners natuurlijke SA-bod, is kwantitatief (zoals de robot het leest)
 function q4N(calls, dealer, i){
   const s = (dealer+i)%4; if(calls[i]!=='4N' || s%2) return false;
   if(brTrump(calls.slice(0, i+1), dealer)!=null) return false;
