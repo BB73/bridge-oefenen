@@ -2289,7 +2289,7 @@ html.klas #game.bidmode #gbid > .smsq, html.klas #game.bidmode #gbid > .bstep, h
 html.klas #game.bidmode #gbid > .kbh{grid-area:1 / 1 / 4 / 2!important;display:grid;grid-template-rows:minmax(0, 1fr) auto;gap:1.2vh;align-content:stretch;min-height:0;min-width:0!important;width:auto!important;max-width:none!important;margin:0!important;overflow:hidden}
 html.klas #game.bidmode #gbid > .box{grid-area:2 / 2 / 3 / 3!important;margin:0!important;align-self:start!important;justify-self:stretch!important;width:100%!important;max-width:none!important;box-sizing:border-box} html.klas #game.bidmode #gbid > #bidsum *{max-width:100%;box-sizing:border-box;font-size:1.25rem!important;line-height:1.3!important} html.klas #game.bidmode #gbid > #bidsum svg, html.klas #game.bidmode #gbid > #bidsum img{font-size:inherit!important} html.klas #game.bidmode #gbid > #bidsum{grid-area:2 / 2 / 4 / 3!important;min-width:0;width:100%!important;max-width:100%!important;box-sizing:border-box;padding-right:0;margin:0!important;align-self:start;min-height:0;overflow:auto}
 html.klas #game{--ks:calc(var(--kw) * .4)} html.klas #game.bidmode{--kh:min(30vh, 15vw);} html.klas #game.bidmode .hrow{--ks:calc((var(--hw, 60rem) - var(--kw)) / var(--hd, 12.9))}
-/* v680 (Bas): op de laptop liggen de kaarten in de hand 15% dichter op elkaar; de kaarten zelf blijven even groot */
+/* v682 (Bas): op de laptop liggen de kaarten in de hand 15% dichter op elkaar; de kaarten zelf blijven even groot */
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){
 html.klas #game, html.klas main.table:is(.play,.lead,.kbid){--ks:calc(var(--kw) * .34)} html.klas #game.bidmode .hrow{--ks:calc((var(--hw, 60rem) - var(--kw)) / var(--hd, 12.9) * .85)}
 }
@@ -16080,10 +16080,11 @@ const STD_AFSPR = [
   ['Na een opening van de tegenpartij', [
     ['Doublet als gepaste hand', 'na {1D} – pas – {1H}: de twee ongeboden kleuren (4+ in allebei), 9–11 punten; 5-4 vanaf 7, kwetsbaar 5-5.', 'v623'],
     ['Volgbieder na partners pas', 'bieden zij verder op 2-niveau, dan bied je met een tweede vijfkaart of een zeskaart nog één keer.', 'v616'] ]],
-  ['Na partners volgbod', [
+  ['Na volgbod en in competitie', [
     ['Steun eerst', 'met drie kaarten steun verhoog je eerst partners kleur.', 'v626'],
-    ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'] ]] ];
-const STD_NIEUW = 'v629';
+    ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'],
+    ['Forcing pas', 'jullie boden de manche, zij bieden eroverheen: doublet is straf, pas is forcing.', 'v681'] ]] ];
+const STD_NIEUW = 'v681';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
@@ -16169,6 +16170,34 @@ function brWhyNot(h, calls, dealer, call){
   } else return '';
   return no.length ? zin(eis, no)+duur(kort) : '';
 }
+// v681 (keuze Bas): forcing pas. Wij boden zelf de manche (geen preëmpt) en zij bieden eroverheen: wij bezitten het spel.
+// Doublet = straf, en partner laat het staan. Pas = forcing: partner doubleert of biedt door. Ook: doubleerden wij hun vorige bod (4+) al, dan doubleren we hun vlucht ook.
+function brFP(h, calls, dealer){
+  const all = calls.map((b,i)=>({b, us:(dealer+i)%2===0, me:(dealer+i)%4===0, i}));
+  const ct = all.filter(x=>/^[1-7][CDHSN]$/.test(x.b)); if(!ct.length) return null;
+  const lt = ct[ct.length-1]; if(lt.us) return null;
+  const after = all.slice(lt.i+1); if(after.some(x=>x.b==='X' || x.b==='XX') && !after.some(x=>x.us && x.b==='X')) return null;
+  const nm = lt.b[0]+(lt.b[1]==='N' ? 'SA' : SYM[lt.b[1]]);
+  if(after.some(x=>x.us && !x.me && x.b==='X') && (+lt.b[0]>=5 || all.some(x=>x.us && x.i<lt.i && /^[1-7][CDHSN]$/.test(x.b) && bidRank(x.b)>=bidRank('3N'))))
+    return {bid:'pas', why:'partner doubleerde '+nm+' voor straf → laten staan'};
+  if(after.length && !(after.length===2 && after[0].b==='pas' && after[1].b==='pas')) return null;
+  const oursB = ct.filter(x=>x.us && x.i<lt.i), prev = oursB[oursB.length-1];
+  const oldX = all.some(x=>x.us && x.b==='X' && x.i<lt.i && (()=>{ const t = ct.filter(y=>y.i<x.i).pop(); return t && !t.us && +t.b[0]>=4 && oursB.some(y=>y.i<t.i); })());
+  if(oldX && !after.length) return {bid:'X', why:'wij doubleerden hun vorige bod al; '+nm+' is een vlucht → doublet voor straf'};
+  if(!prev || bidRank(prev.b)<bidRank('3N') || prev.b==='4C' || prev.b==='4D') return null;
+  const op0 = oursB[0], weakOpen = !ct.some(y=>!y.us && y.i<op0.i) && (/^[34][CDHS]$/.test(op0.b) || (/^2[DHS]$/.test(op0.b) && !/^(acol|sterk)/.test(String(D2))));      // preëmptieve opening: geen forcing pas
+  const raise4 = oursB.length===2 && /^1[HS]$/.test(op0.b) && prev.b==='4'+op0.b[1] && (j4Zwak() || ct.some(y=>!y.us && y.i>op0.i && y.i<prev.i));      // directe sprong naar de manche: zwak, of in competitie
+  const preempt = (op0===prev && !ct.some(y=>!y.us && y.i<prev.i)) || weakOpen || raise4;
+  if(preempt) return null;
+  const ts = lt.b[1], tl = ts==='N' ? 0 : h.len[SI[ts]], tr = prev.b[1], tri = tr==='N' ? -1 : SI[tr];
+  const on = tri>=0 ? brCheapest(tr, lt.b) : null, canOn = on && +on[0]<=5;
+  if(!after.length){      // eerste aan de beurt
+    if(canOn && ts!=='N' && tl===0 && h.len[tri]>=4) return {bid:'pas', why:'forcing pas: renonce in '+SYM[ts]+' → partner beslist (doublet of doorbieden)'};
+    return {bid:'X', why:'forcing pas-situatie: wij boden de manche, zij bieden '+nm+' → doublet voor straf'}; }
+  // partner paste forcing: niet passen
+  if(canOn && ts!=='N' && tl<=1) return {bid:on, why:'partner paste forcing en ik ben kort in '+SYM[ts]+' → doorbieden'};
+  return {bid:'X', why:'partner paste forcing → doublet voor straf'};
+}
 function brBid(h, calls, dealer){
   const seat = (dealer+calls.length)%4;
   if(seat!==0) return {bid:'pas', why:''};
@@ -16191,6 +16220,7 @@ function brBid(h, calls, dealer){
         return {bid:'pas', why:'gepaste hand: nieuwe kleur niet forcing → steun + min, pas', ok: alt && alt!=='pas' ? [alt] : undefined}; }
     }
   }
+  { let fp = null; try{ fp = brFP(h, calls, dealer); }catch(e){} if(fp) return legal(fp); }      // v681 forcing pas
   { let ex = null; try{ ex = brExcl(h, calls, dealer); }catch(e){} if(ex) return legal(ex); }      // v639
   { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer) || brResp1(h, all, bids); }catch(e){} if(cv) return legal(cv); }
   { const sm = brSterkLaag(h, all, bids, N, S, last); if(sm) return legal(sm); }
