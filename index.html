@@ -2244,6 +2244,8 @@ html.klas body #game.bidmode #gbid > .box.grid7, #game #gbid > .box.grid7, main.
 .gastab button{margin:0;padding:.1rem .55rem;border:0;background:transparent;color:inherit;font:inherit;font-size:.8rem;font-weight:700;white-space:nowrap;cursor:pointer} .gastab button.on{background:var(--felt, #1E6A4E)!important;color:#fff!important}
 .gasum{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;text-align:center;gap:.2rem;margin:.1rem 0 .35rem}
 .gasum div{border:1px solid var(--line, #C9D4CD);border-radius:8px;padding:.12rem .2rem;line-height:1.1} .gasum small{display:block;font-size:.66rem;color:var(--muted, #56655E)} .gasum b{font-size:.95rem;white-space:nowrap}
+.gasum.gasum4{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr} .gasum .lig{border-style:dashed} .gasum .lig b{color:var(--muted, #56655E)}
+.hsbar.nt .t i.pos,.hsbar.nt .t i.neg{background:#8A948F} .hsbar.nt b{color:var(--muted, #56655E)}
 .gasum i{font-style:normal;color:var(--muted, #56655E);font-weight:700} .gasum .tot{background:#14211C;color:#fff;border-color:#14211C} .gasum .tot small{color:#C9D4CD}
 .gatb{width:100%;border-collapse:separate;border-spacing:3px 2px;text-align:center;table-layout:fixed}
 .gatb th{font-size:.78rem;font-weight:800;border-radius:6px;padding:1px 0;color:#fff} .gatb th.us{background:#1F8A4C} .gatb th.th{background:#B23A2E}
@@ -18966,6 +18968,12 @@ const hsCls = v => v>0.049 ? 'pos' : v<-0.049 ? 'neg' : '';
 const hsMean = a => a.length ? a.reduce((x,y)=>x+y, 0)/a.length : null;
 const hsRef = e => { const R = e.b && rlParC(e.b); return R ? R.pv : e.b && e.b.pv!=null ? e.b.pv : e.p.rd; };      // v618: realistisch par als dat er is
 const hsImp = e => glImpOf(e.p.sc - hsRef(e));
+// v709 (Bas: "Dit is toch allemaal volgens het boekje?"): ligging = wat het totaal anders is dan bieding + jullie spel. Jullie spel is gemeten tegen
+// het beste spel met open kaarten in dit spel; het verschil met het gemiddelde contract (realistisch par) is pech of geluk, geen fout of verdienste
+function hsLig(e){ const p = e && e.p, b = e && e.b; if(!p || p.nc || p.ddS==null || !b || !b.c || (e.id && RL_BUSY[e.id])) return 0;
+  const R = rlParC(b), ce = R ? rlCtEv(b) : null; if(!R || ce==null) return 0;
+  const rd = (p.r==='t' ? -1 : 1)*bridgeScore(p.lv, p.tr, p.dbl||0, !!(p.vk && p.dv), p.ddS);
+  return glImpOf(rd - R.pv) - glImpOf(ce - R.pv); }      // in stappen: bieding (ce), dan de ligging (rd), dan jullie spel (sc); zo klopt het teken van elk deel
 const hsCat = tr => tr===4 ? 'sa' : tr<=1 ? 'hoog' : 'laag';
 let hsPer = 'l24';
 function hsList(){ if(gl().some(e=>glSusp(e.p))) setTimeout(glFix, 400); const L = gl().map(e=>e.p && e.p.nc ? Object.assign({}, e, {p:undefined}) : e);
@@ -18974,10 +18982,10 @@ function hsList(){ if(gl().some(e=>glSusp(e.p))) setTimeout(glFix, 400); const L
   return L; }
 function hsStats(L){
   const P = L.filter(e=>e.p), n = P.length, S = {n};
-  const imps = P.map(hsImp), k = n>24 ? 24/n : 1, con = f => n ? k*P.reduce((a, e, i)=>a+(f(e) ? imps[i] : 0), 0) : null;      // v508 (tip): onder de 24 spellen de echte som, niet opgeschaald
+  const imps = P.map(hsImp), ligs = P.map(hsLig), k = n>24 ? 24/n : 1, con = f => n ? k*P.reduce((a, e, i)=>a+(f(e) ? imps[i] - ligs[i] : 0), 0) : null;      // v709: leider/tegenspel en de kleuren zonder ligging      // v508 (tip): onder de 24 spellen de echte som, niet opgeschaald
   S.imp = n ? k*imps.reduce((a,b)=>a+b, 0) : null; S.per = n>24 ? 'per 24 spellen' : n===1 ? 'in 1 spel' : 'in '+n+' spellen';
   S.pct = n ? Math.round(100*P.reduce((a, e)=>a+(e.p.sc>hsRef(e) ? 1 : e.p.sc===hsRef(e) ? .5 : 0), 0)/n) : null;
-  S.rol = {l:con(e=>e.p.r==='l'), t:con(e=>e.p.r==='t')}; S.cat = {hoog:con(e=>hsCat(e.p.tr)==='hoog'), laag:con(e=>hsCat(e.p.tr)==='laag'), sa:con(e=>hsCat(e.p.tr)==='sa')};
+  S.rol = {l:con(e=>e.p.r==='l'), t:con(e=>e.p.r==='t')}; S.lig = n ? k*ligs.reduce((a, c)=>a+c, 0) : null; S.cat = {hoog:con(e=>hsCat(e.p.tr)==='hoog'), laag:con(e=>hsCat(e.p.tr)==='laag'), sa:con(e=>hsCat(e.p.tr)==='sa')};
   S.nRol = {l:P.filter(e=>e.p.r==='l').length, t:P.filter(e=>e.p.r==='t').length};
   const B = L.filter(e=>e.b && e.b.f), c = k => B.filter(e=>e.b.f[k]).length;
   S.b = {n:B.length, par:B.filter(e=>{ const r = hsBR(e); return r && r.sd>=r.pv; }).length, gm:c('gm'), go:c('go'), sm:c('sm'), so:c('so'), ok:c('ok'), on:c('on'), oc:c('oc'),
@@ -18998,8 +19006,8 @@ const NM4 = ['Noord','Oost','Zuid','West'];
 function hsWhen(t){ const d = new Date(t), now = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), dd = Math.round((day(now)-day(d))/864e5);
   const hm = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   return dd===0 ? 'vandaag '+hm : dd===1 ? 'gisteren '+hm : d.getDate()+' '+['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][d.getMonth()]; }
-function hsBar(lab, v, max){ const w = v==null ? 0 : Math.min(50, 50*Math.abs(v)/max);
-  return '<div class="hsbar"><span>'+lab+'</span><span class="t"><i class="'+(v<0 ? 'neg' : 'pos')+'" style="'+(v<0 ? 'right:50%' : 'left:50%')+';width:'+w+'%"></i></span><b class="'+hsCls(v)+'">'+hsF1(v)+'</b></div>'; }
+function hsBar(lab, v, max, nt){ const w = v==null ? 0 : Math.min(50, 50*Math.abs(v)/max);      // nt: neutraal (grijs), voor de ligging
+  return '<div class="hsbar'+(nt ? ' nt' : '')+'"><span>'+lab+'</span><span class="t"><i class="'+(v<0 ? 'neg' : 'pos')+'" style="'+(v<0 ? 'right:50%' : 'left:50%')+';width:'+w+'%"></i></span><b class="'+hsCls(v)+'">'+hsF1(v)+'</b></div>'; }
 const hsHead = (t, sub, go, lk) => '<h3'+(lk ? ' class="hl"' : '')+'>'+t+(sub ? ' <small>'+sub+'</small>' : '')+(lk || '')+(go ? '<b class="go">›</b>' : '')+'</h3>';      // v543: lk = link in de kop (Technieken)
 // v589 (Bas): per kaart één regel "Meeste winst te halen" met een knop naar passende oefeningen
 const HSOEF = {'Opening':['openen'], 'Antwoord':['steun','bijbod','twee1','bergen','jac2n'], 'Herbieding':['herhaal','reverse'], 'Verder bieden':['vierde','nmf','checkback','herhaal'],
@@ -19016,10 +19024,10 @@ function hsWorst(L){      // de zwakste biedfase en techniek (leider en tegenspe
     return m ? {key:m.k, nm:m.nm.toLowerCase(), g:m.g, n:m.n, wat:'goed', go:'hsX', side} : null; };
   return {tb:wf ? {key:wf.k, nm:wf.k.toLowerCase(), g:wf.ok, n:wf.n, wat:'zoals je kaart', go:'hsF'} : null, ta:wt('l'), tt:wt('t')}; }
 function hsCards(S){
-  const max = Math.max(6, ...[S.rol.l, S.rol.t, S.cat.hoog, S.cat.laag, S.cat.sa].map(v=>Math.abs(v||0)));
+  const max = Math.max(6, ...[S.rol.l, S.rol.t, S.lig, S.cat.hoog, S.cat.laag, S.cat.sa].map(v=>Math.abs(v||0)));
   const tot = '<div class="hscard" data-hs="hsT" role="button" tabindex="0">'+hsHead('Totaalbeeld', S.per || 'per 24 spellen', 1)
     + '<div class="hsbig"><span class="'+hsCls(S.imp)+'">'+hsF1(S.imp)+' IMP</span><span class="p">'+(S.pct==null ? '–' : S.pct+'%')+'</span><small>tegen par</small></div>'
-    + '<div class="hsbars"><div>'+hsBar('Leider', S.rol.l, max)+hsBar('Tegenspel', S.rol.t, max)+'</div><div>'
+    + '<div class="hsbars"><div>'+hsBar('Leider', S.rol.l, max)+hsBar('Tegenspel', S.rol.t, max)+hsBar('Ligging', S.lig, max, 1)+'</div><div>'
     + hsBar('Hoog <span class="S">'+SYM.S+'</span><span class="H">'+SYM.H+'</span>', S.cat.hoog, max)+hsBar('Laag <span class="C">'+SYM.C+'</span><span class="D">'+SYM.D+'</span>', S.cat.laag, max)+hsBar('SA', S.cat.sa, max)+'</div></div></div>';
   const b = S.b, x = (a, t) => '<b class="'+(a ? 'neg' : '')+'">'+a+'×</b> '+t;
   const bid = '<div class="hscard hscb" data-hs="hsB" role="button" tabindex="0">'+hsHead('Bieden'+(b.n ? ' <span class="hsbs">'+Math.round(100*b.par/b.n)+'% <small>op par</small></span>' : ''), 'tegen het DDS-par', 1, b.n ? '<button class="hscvlink hshl" data-afc="b">Per afspraak ›</button>' : '')
@@ -20548,14 +20556,15 @@ function gaTexts(V){ const e = V.e, p = V.p, b = V.b, def = V.def, d = V.ns - V.
 // v617: tegen het realistische par. v596: totaal = bieding + spel, alle drie in IMP; het spel is wat er aan tafel bij of af ging ten opzichte van de bieding
 function gaImps(V){ const e = V.e, p = V.p, b = V.b, RI = V.bid ? rlImps(e, p) : null, rb = !!(RI && RI.busy), im = rb ? null : RI && RI.R ? RI.tot : p ? glImpOf(p.sc - hsRef(e)) : null;
   const imB = RI && RI.R && RI.bied!=null ? RI.bied : V.bid && b && b.pv!=null ? glImpOf(b.sd - b.pv) : 0;
-  return {RI, rb, im, imB, imS:im==null ? null : im - imB}; }
+  const lig = im==null || !(RI && RI.R && RI.bied!=null) || !p ? 0 : hsLig(e);      // v709: pech of geluk met de ligging hoort niet bij jullie spel
+  return {RI, rb, im, imB, imL:lig, imS:im==null ? null : im - imB - lig}; }
 // v696 (Bas: "waarom −5, waar hebben we het laten liggen?"): het spel-cijfer uit elkaar gelegd in uitkomst, jij, partner, tegenpartij en ligging.
 // lead > 0: de uitkomst kostte jullie slagen; < 0: de uitkomst van de tegenpartij leverde jullie slagen op
 function gaWhere(V){ const p = V.p; if(!p || p.nc || p.ddS==null) return null; const def = V.def, ownLead = def && V.me===3;
   const best = p.ddS, rd = (def ? -1 : 1)*bridgeScore(V.lv, V.tr, V.dbl||0, !!V.dv, best), RE = glErrReal(p), leadE = ownLead ? RE.find(r=>r.x[0]===1) : null;
   const lead = def ? (ownLead ? (leadE ? leadE.c : 0) : p.ll||0) : -(p.ll||0), own = RE.filter(r=>!(ownLead && r.x[0]===1)), pa = def ? glPaReal(p) : 0;
   const lb = leadE && leadE.c ? leadE.x[4] : p.lb, lw = leadE && leadE.c ? leadE.x[5] : p.lw;
-  const I = gaImps(V), tafel = glImpOf(V.sc - rd), lig = I.imS==null ? 0 : I.imS - tafel;
+  const I = gaImps(V), tafel = glImpOf(V.sc - rd), lig = I.imL;
   return {best, rd, lead, lb:lead>0 ? lb : null, lw:lead>0 ? lw : '', own, nOwn:own.reduce((a, r)=>a+r.c, 0), pa, gi:p.gi||0, tafel, lig, imS:I.imS, ownLead}; }
 function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s => def ? (s - V.me + 6) % 4 : s, POS = ['Noord','Oost','Zuid','West'];
   const ctH = hsCt(V.lv, V.tr, V.dbl), d = V.ns - V.need, small = st.small, lead = V.lead, I = gaImps(V), RI = I.RI, rb = I.rb, im = I.im;
@@ -20589,8 +20598,9 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   else { const RE = glErrReal(p).filter(r=>r.c>0), x = RE.length ? glErrMain({er:RE.map(r=>r.x)}) : null, ne = RE.length, fr = (p.er||[]).length && !ne;      // v609: alleen fouten die je echt slagen kostten
     const W = gaWhere(V), mv = n => n+' slag'+(n===1 ? '' : 'en'), plH = W && !W.ownLead && W.lead>0 && lead!=null;      // v696: zeg waar het bleef liggen, ook als het niet aan jou lag
     const oth = W ? [plH ? 'uitkomst partner kostte '+mv(W.lead) : '', W.lead<0 ? 'uitkomst gaf je '+mv(-W.lead) : '', W.pa ? 'partner gaf '+mv(W.pa)+' weg' : '',
-      W.gi && imS>0 ? (def ? 'leider gaf '+mv(W.gi)+' weg' : 'tegenspelers gaven '+mv(W.gi)+' weg') : '', W.lig<0 && imS<0 ? 'de kaarten zaten tegen' : W.lig>0 && imS>0 ? 'de kaarten zaten mee' : ''].filter(Boolean) : [];
-    rows.push(gaRow('afs', x ? gaCard(x[2]) : plH ? gaCard(lead) : '<span class="gacard" style="color:#1F8A4C">✓</span>', afsLab, x ? glErrTxt(e, x)+(ne>1 ? ' (+'+(ne-1)+')' : '')+(plH ? ' · uitkomst partner kostte '+mv(W.lead) : '') : oth.length ? 'jij geen slag verloren · '+oth.join(' · ') : (fr ? 'geen slag verloren: wat je weggaf, kwam terug' : 'geen slag verloren'), imS<0 ? vd('r', hsI(imS)) : imS>0 ? vd('g', '+'+imS) : ne ? vd('', '0') : vd('g', '✓'))); }
+      W.gi && imS>0 ? (def ? 'leider gaf '+mv(W.gi)+' weg' : 'tegenspelers gaven '+mv(W.gi)+' weg') : ''].filter(Boolean) : [];
+    const ligT = W && W.lig ? 'ligging '+(W.lig>0 ? '+' : '−')+Math.abs(W.lig)+(W.lig<0 ? ' (pech, geen fout)' : ' (geluk)') : '';      // v709: de ligging telt niet bij jullie spel
+    rows.push(gaRow('afs', x ? gaCard(x[2]) : plH ? gaCard(lead) : '<span class="gacard" style="color:#1F8A4C">✓</span>', afsLab, (x ? glErrTxt(e, x)+(ne>1 ? ' (+'+(ne-1)+')' : '')+(plH ? ' · uitkomst partner kostte '+mv(W.lead) : '') : oth.length ? 'jij geen slag verloren · '+oth.join(' · ') : (fr ? 'geen slag verloren: wat je weggaf, kwam terug' : 'geen slag verloren'))+(ligT ? ' · '+ligT : ''), imS<0 ? vd('r', hsI(imS)) : imS>0 ? vd('g', '+'+imS) : ne ? vd('', '0') : vd('g', '✓'))); }
   const T = gaTech(e, def, lead);
   if(T){ const srt = T.slice().sort((a, c)=>(c.loss>0)-(a.loss>0)), nb = T.filter(t=>t.loss>0).length;
     rows.push(gaRow('tech', srt.slice(0, 2).map(t=>'<span class="gacv'+(t.loss ? ' no' : '')+'">'+GA_TQ[t.k]+'</span>').join(''), 'Technieken',
@@ -20655,8 +20665,9 @@ function gaScore(o, X, head){ const {e, p, b, V} = o, f = v => v>0 ? '+'+v : v<0
   const h = '<h4 class="gash'+(hasR ? ' gash4' : '')+'"><button class="gaback" data-gaback="1" aria-label="Terug">‹<span class="gabt"> Terug</span></button>'+(TB.length>2 ? '' : 'Score')+tabs+'</h4>';
   // bieding + spel = totaal, in IMP tegen het par
   let sum = '';
-  if(hasB && b.pv!=null){ const rr = RI && RI.R && RI.bied!=null, iB = RI && RI.busy ? null : rr ? RI.bied : glImpOf(b.sd - b.pv), im = RI && RI.busy ? null : rr ? RI.tot : p ? glImpOf(p.sc - hsRef(e)) : null;
-    sum = '<div class="gasum"><div><small>bieding</small><b>'+(iB==null ? '…' : f(iB))+'</b></div><i>+</i><div><small>spel</small><b>'+(im==null ? '…' : f(im - iB))+'</b></div><i>=</i><div class="tot"><small>totaal</small><b>'+(im==null ? '…' : f(im)+' IMP')+'</b></div></div>'; }
+  if(hasB && b.pv!=null){ const I = gaImps(V), iB = I.rb ? null : I.imB, im = I.im, iL = im==null ? 0 : I.imL;      // v709: de ligging als eigen vakje, alleen als die iets uitmaakt
+    sum = '<div class="gasum'+(iL ? ' gasum4' : '')+'"><div><small>bieding</small><b>'+(iB==null ? '…' : f(iB))+'</b></div><i>+</i><div><small>spel</small><b>'+(im==null ? '…' : f(im - iB - iL))+'</b></div>'
+      + (iL ? '<i>+</i><div class="lig"><small>ligging</small><b>'+f(iL)+'</b></div>' : '')+'<i>=</i><div class="tot"><small>totaal</small><b>'+(im==null ? '…' : f(im)+' IMP')+'</b></div></div>'; }
   const bodyOf = tab => { let body = '';      // v655 (wens Bas): alle tabbladen staan klaar, gestapeld; het vak is zo hoog als het hoogste, dus de tafel erboven verspringt niet
   if(tab==='o') body = ov;
   else if(tab==='r') body = rlBody(e, b, RI);
@@ -20728,7 +20739,10 @@ function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = ga
     if(def) h += W.pa ? ((p.pe||[]).length ? p.pe.map(x=>it(gaCard(x[2]), 'Partner, slag '+x[0], hsCard(x[2])+' gespeeld, '+hsCard(x[4])+' was beter.', gaB('r', '−'+x[3]))).join('') : it(okP, 'Partner', 'gaf '+mv(W.pa)+' weg.', gaB('r', '−'+W.pa)))
       : it(okP, 'Partner'+(lead!=null && !W.ownLead ? ', na de uitkomst' : ''), 'geen slag verloren.', okB); }
     if(W.gi) h += it('<span class="gacv">'+(def ? 'L' : 'TP')+'</span>', def ? 'De leider' : 'De tegenspelers', 'gaf'+(def ? '' : 'en')+' jullie '+mv(W.gi)+'.', gaB('g', '+'+W.gi));
-    if(W.lig) h += it('<span class="gacv">Lig.</span>', 'Ligging', W.lig<0 ? 'Dit contract levert gemiddeld meer op; met deze kaartverdeling zat er minder in.' : 'Met deze kaartverdeling zat er meer in dan gemiddeld.', gaB(W.lig<0 ? 'r' : 'g', f(W.lig)));
+    if(W.lig){ const X = b && b.ct ? rlX(b, b.ct[2]%2, b.ct[1]) : null, av = X ? X.h.reduce((a, c, t)=>a+c*t, 0)/X.n : null, avT = av==null ? '' : av.toFixed(1).replace('.', ',').replace(',0', '');      // v709: pech of geluk, los van wat jullie deden
+      const wat = av==null ? (W.lig<0 ? (def ? 'Met deze kaartverdeling zat er voor de leider meer in dan gemiddeld.' : 'Met deze kaartverdeling zat er minder in dan gemiddeld.') : (def ? 'Met deze kaartverdeling zat er voor de leider minder in dan gemiddeld.' : 'Met deze kaartverdeling zat er meer in dan gemiddeld.'))
+        : (def ? 'De leider haalt gemiddeld '+avT+' slagen, met deze kaarten '+W.best+'.' : 'Gemiddeld haal je '+avT+' slagen, met deze kaarten '+W.best+'.');
+      h += it('<span class="gacv">Lig.</span>', 'Ligging: '+(W.lig<0 ? 'pech, geen fout' : 'geluk, geen verdienste'), wat, gaB('', f(W.lig))); }
     return '<div class="gadet">'+head(def ? 'Tegenspel' : 'Afspelen')+top+h+'</div>'; }
   if(v==='afsp'){ const AK = afOf(e).filter(it=>(it.c==='u' && !/^u:keuze/.test(it.k)) || it.k==='t:signaal');
     return '<div class="gadet">'+head('Afspraken')+AK.map(it=>'<div class="gadi"><span class="gapic">'+gaCard(it.c==='u' ? it.ld : it.my)+'</span><div><b>'+trEsc(it.nm)+'</b><br>'
