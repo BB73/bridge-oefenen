@@ -3350,6 +3350,7 @@ html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al::after{content:'A';position
         <li>In de uitpaspositie (1 in een kleur – pas – pas) heb je 11–15 punten in je lange kleuren.</li>
         <li>Voor de hoogste en de laagste ongeboden kleur samen is er geen bod: doe een gewoon volgbod in je hoogste kleur.</li>
         <li>Partner kiest zijn langste van de twee kleuren, zo laag mogelijk. Bij gelijke lengte het goedkoopste bod. Hij moet kiezen, ook met 0 punten.</li>
+        <li>Tegen hun Unusual 2SA (bijvoorbeeld 1<span class="H">♥︎</span> – 2SA): 3 in partners kleur is steun met 6–9, het cuebid in hun laagste kleur (meestal 3<span class="C">♣︎</span>) steun met 10 of meer, 4 in partners hoge kleur de manche. Doublet belooft 10+ zonder steun en strafbelang in hun kleuren. Een vijfkaart in de vierde kleur bied je op 3-niveau, niet forcing.</li>
         <li>Unusual 4SA: bieden zij 4<span class="H">♥︎</span> of 4<span class="S">♠︎</span> en heb jij nog niet geboden, dan toont 4SA ook beide lage kleuren, minstens 5-5, met hooguit één kaart in hun kleur. Op dat niveau telt de verdeling, niet de punten. Kwetsbaar tegen niet kwetsbaar alleen met 6-5 of meer. Partner biedt 5<span class="C">♣︎</span> of 5<span class="D">♦︎</span>.</li>
       </ul>
       <p>Dit is het Upper cuebid zoals Berry Westra het beschrijft: op een lage kleur altijd harten met schoppen, op een hoge kleur de andere hoge kleur met ruiten. In de app heb je 8–11 punten voor een tweekleurenbod; die grens is een eigen invulling.</p>
@@ -6839,6 +6840,7 @@ function gamblingHand(kind){
     if(h.len.reduce((a,b)=>a+b)!==13) continue;
     if(Math.max(...[0,1,2,3].filter(i=>i!==mi).map(i=>h.len[i]))>4) continue;
     if(kind==='preempt' && (h.hcp<5 || h.hcp>9)) continue;
+    if(kind==='preempt' && h.hcp + [...h.len].sort((x,y)=>y-x).slice(0,2).reduce((x,y)=>x+y)>=20) continue;      // v684 (kruistoets): geen preëmpt als de regel van 20 al meedoet, zoals openKind en de biedrobot
     return {h, mi};
   }
   return null;
@@ -12872,6 +12874,7 @@ function alertSet(calls, conv){
   if(lv(O)===1 && lho && lho!=='pas'){
     if(su(O)!=='N'){
       if(lho==='2N') mark(1, 'Unusual 2SA: de twee laagste ongeboden kleuren, minstens 5-5');
+      if(lho==='2N'){ const U = 'SHDC'.split('').filter(x=>x!==su(O)), cue = '3'+(SI[U[1]]>SI[U[2]] ? U[1] : U[2]); if(resp===cue) mark(2, 'Cuebid in hun kleur: steun voor '+SYM[su(O)]+', 10+p'); }      // v684
       if(lho==='2'+su(O)) mark(1, 'Cuebid: een tweekleurenspel, minstens 5-5');
     }else{
       if(has('dont') && (lho==='X' || ['2C','2D','2H'].includes(lho))) mark(1, lho==='X' ? 'DONT: een eenkleurenspel' : lho==='2C' ? 'DONT: klaveren en een hogere kleur' : lho==='2D' ? 'DONT: ruiten en een hoge kleur' : 'DONT: harten en schoppen');
@@ -14822,6 +14825,21 @@ function brU4(h, calls, all, our){
     return {bid: L[3]>=L[2] ? '5C' : '5D', why:'antwoord op Unusual 4SA: langste lage kleur'};
   return null;
 }
+// v684 (vraag Bas): de openaar na 1x – (Unusual 2SA) – antwoord partner. Cuebid = steun 10+: minimum 3 in de kleur, 15+ de manche.
+// Partners doublet (10+, strafbelang) en zijn eigen steun of kleur laat een minimum staan.
+function brU2Open(h, all){
+  if(!oppOn('unusual')) return null;
+  const nz = all.filter(x=>x.b!=='pas');
+  if(nz.length<3 || nz[0].seat!==0 || !/^1[CDHS]$/.test(nz[0].b) || nz[1].seat!==1 || nz[1].b!=='2N' || nz[1].i!==nz[0].i+1) return null;
+  if(all.some(x=>x.seat===0 && x.i>nz[0].i)) return null;      // alleen het eerste herbod van de openaar
+  const pr = all.filter(x=>x.seat===2 && x.b!=='pas'); if(pr.length!==1) return null;
+  const o = nz[0].b[1], pb = pr[0].b, p = h.hcp, maj = o==='H' || o==='S', U = SUITS.filter(x=>x!==o), ts = [U[1], U[2]], cue = '3'+(SI[ts[0]]>SI[ts[1]] ? ts[0] : ts[1]);
+  if(pb===cue) return maj ? {bid: p>=15 ? '4'+o : '3'+o, why:'partners cuebid: steun 10+ | '+(p>=15 ? '15+p → manche' : 'minimum → 3'+SYM[o])} : {bid: p>=15 ? '3N' : '3'+o, why:'partners cuebid: steun 10+ | '+(p>=15 ? '15+p → 3SA' : 'minimum')};
+  if(pb==='3'+o) return maj && p>=18 ? {bid:'4'+o, why:'partners steun 6–9 | 18+p → manche'} : {bid:'pas', why:'partners steun 6–9 | geen manche'};
+  if(pb==='X') return p>=18 ? null : {bid:'pas', why:'partner doubleerde: 10+p, strafbelang | pas'};
+  if(/^3[CDHS]$/.test(pb)) return p>=16 ? null : {bid:'pas', why:'partners eigen kleur, niet forcing | minimum'};
+  return null;
+}
 function brAnswer4N(h, calls, dealer){
   const tr = brTrump(calls, dealer), conv = brAskConv();
   if(conv==='rkc' && tr!=null){
@@ -16260,7 +16278,8 @@ function brBid(h, calls, dealer){
         return {bid:'pas', why:'gepaste hand: nieuwe kleur niet forcing → steun + min, pas', ok: alt && alt!=='pas' ? [alt] : undefined}; }
     }
   }
-  { const u = brU4(h, calls, all, our); if(u) return legal(u); }      // v683 (keuze Bas): Unusual 4SA
+  { const u = brU4(h, calls, all, our); if(u) return legal(u); }
+  { const u = brU2Open(h, all); if(u) return legal(u); }      // v684: opener na hun Unusual 2SA en partners antwoord      // v683 (keuze Bas): Unusual 4SA
   { let fp = null; try{ fp = brFP(h, calls, dealer); }catch(e){} if(fp) return legal(fp); }      // v681 forcing pas
   { let ex = null; try{ ex = brExcl(h, calls, dealer); }catch(e){} if(ex) return legal(ex); }      // v639
   { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer) || brResp1(h, all, bids); }catch(e){} if(cv) return legal(cv); }
@@ -16391,6 +16410,17 @@ function brBid(h, calls, dealer){
     }
     // volgbod van West
     const ob = w.b, os = ob[1], o = open[1], oi = SI[o], lvl = +ob[0];
+    if(ob==='2N' && /^1[CDHS]$/.test(open) && oppOn('unusual')){      // v684 (vraag Bas): hun Unusual 2SA toont de twee laagste ongeboden kleuren, geen sterke SA
+      const U = SUITS.filter(x=>x!==o), ts = [U[1], U[2]], cue = '3'+(SI[ts[0]]>SI[ts[1]] ? ts[0] : ts[1]), maj = o==='H' || o==='S', sp = p + distPts(h), vrij = SUITS.find(x=>x!==o && !ts.includes(x));
+      if(h.len[oi]>=(maj ? 3 : 5)){
+        if(maj && sp>=13) return legal({bid:'4'+o, why:'na hun Unusual 2SA: steun | '+sp+' steunp → manche'});
+        if(sp>=10) return legal({bid:cue, why:'Cuebid in hun kleur: steun voor '+SYM[o]+', 10+p (na hun Unusual 2SA)'});
+        if(sp>=6) return legal({bid:'3'+o, why:'na hun Unusual 2SA: steun | 6–9 steunp'});
+      }
+      if(p>=10) return legal({bid:'X', why:'na hun Unusual 2SA: 10+p, strafbelang in hun kleuren'});
+      if(vrij && h.len[SI[vrij]]>=5 && p>=6) return legal({bid:brCheapest(vrij, last), why:'na hun Unusual 2SA: 5k+ '+SYM[vrij]+' | niet forcing'});
+      return {bid:'pas', why:'na hun Unusual 2SA: te weinig voor een bod'};
+    }
     if(ob==='1N' || os==='N'){ return p>=9 ? legal({bid:'X', why:'straf-X op 1SA | 9+p'}) : {bid:'pas', why:'te weinig p'}; }
     const fitN = (o==='H'||o==='S') ? 3 : 5;
     if(h.len[oi]>=fitN){
