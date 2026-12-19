@@ -3,13 +3,13 @@
 # - een subtiel lichtgrijs lijntje om het middenveld, op alle kaarten (bij boer, vrouw en heer in plaats van het zwarte kader); het houdt op voor de twee hoeken;
 # - 2 t/m 10: kleinere symbolen in kolommen (7 = 2-3-2, 8 = 3-2-3), als blok rond het midden;
 # - de aas: het grote symbool kleiner.
-# Gebruik: python3 tools/kaarten-laptop.py kaarten-2.webp kaarten-2k.webp [symboolmaat 0.48] [hoeksymbool 1.45]
+# Gebruik: python3 tools/kaarten-laptop.py kaarten-2.webp kaarten-2k.webp [symboolmaat 0.55] [hoeksymbool 1.45]
 import sys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 src, dst = sys.argv[1], sys.argv[2]
-S = float(sys.argv[3]) if len(sys.argv) > 3 else .48
+S = float(sys.argv[3]) if len(sys.argv) > 3 else .55
 C = float(sys.argv[4]) if len(sys.argv) > 4 else 1.45
 GRIJS = (208, 212, 218, 255)
 im = Image.open(src).convert('RGBA'); W, H = im.size; out = im.copy()
