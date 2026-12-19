@@ -2619,7 +2619,7 @@ html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al{background:#FFE9A8;box-shad
 html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al.sel{background:#F4D35E}
 html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al::after{content:'A';position:absolute;right:-.85em;top:-.5em;width:1.2em;height:1.5em;border-radius:.2em;background:#1D4FA3;color:#fff;font-size:.6em;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4);transform:rotate(8deg)}
 
-/* v688: lobby samen spelen op de laptop: volle scherm, balk met wie aan zet is */
+/* v689: lobby samen spelen op de laptop: volle scherm, balk met wie aan zet is */
 dialog#samen.smwide{width:min(96vw, 175dvh)!important;max-width:none!important;height:94dvh!important;max-height:94dvh!important;padding:.6rem 1.2rem .9rem!important}
 #samen.smwide #samenbody{overflow:hidden;gap:.7rem}
 .lwban{border-radius:14px;padding:.6rem 1rem;display:flex;align-items:center;gap:.9rem;font-size:1.05rem;color:#1C2430}
@@ -22851,7 +22851,7 @@ function samenDraw(){
   const tabs = G ? '<div class="sm-tabs"><button class="'+(tab==='spel' ? 'on' : '')+'" data-smtab="spel">Spel'+(tab==='chat' && G && SM.seat && smAskLine(G, s=>'') ? ' <i>!</i>' : '')+'</button>'+(hasH ? '<button class="'+(tab==='stand' ? 'on' : '')+'" data-smtab="stand">Stand</button>' : '')+'<button class="'+(tab==='chat' ? 'on' : '')+'" data-smtab="chat">Chat'+(unread+V.length+(askMe ? 1 : 0) && tab!=='chat' ? ' <i>'+(unread+V.length+(askMe ? 1 : 0))+'</i>' : '')+'</button></div>' : '';
   const chatForm = locked ? '<p class="hint">Wedstrijdstand: chatten kan weer na het spel.</p>'
        : '<form class="sm-row" id="smform"><input id="smtext" maxlength="300" autocomplete="off" placeholder="Typ een bericht…" aria-label="Bericht"><button class="gview" type="submit">Stuur</button></form>';
-  const chatHTML = chatForm + '<div class="sm-chat'+(G && !visHTML && !reqHTML ? '' : ' lob')+'" id="smchat">'+(msgs || '<p class="sm-empty">Nog geen berichten.</p>')+'</div>';      // v688: invoer boven, nieuwste bericht bovenaan
+  const chatHTML = chatForm + '<div class="sm-chat'+(G && !visHTML && !reqHTML ? '' : ' lob')+'" id="smchat">'+(msgs || '<p class="sm-empty">Nog geen berichten.</p>')+'</div>';      // v689: invoer boven, nieuwste bericht bovenaan
   const both = humans>=2;
   const lobby = '<p class="lbl">Chatten tijdens het spel</p><nav class="modes" id="smmode"><button data-v="oefen" class="'+(mode==='oefen' ? 'on' : '')+'">Oefenen: altijd</button><button data-v="wedstrijd" class="'+(mode==='wedstrijd' ? 'on' : '')+'">Wedstrijd: na het spel</button></nav>'
     + (SM.seat ? smSysHTML() : '') + '<button class="gview" id="smdeal"'+(both && smSysReady() ? '' : ' disabled')+'>'+(!both ? 'Wacht op een medespeler' : smSysReady() ? 'Spel starten' : 'Stem eerst de systeemkaart af')+'</button>';
@@ -22879,7 +22879,7 @@ function samenDraw(){
   try{ smDealFit(); }catch(e){}
   if(tab==='chat'){ const c = $('smchat'); if(c) c.scrollTop = 0; }
 }
-// v688: lobby van samen spelen op de laptop over het hele scherm: één balk zegt wie aan zet is, tafel | stappen en systeemkaart | chat
+// v689: lobby van samen spelen op de laptop over het hele scherm: één balk zegt wie aan zet is, tafel | stappen en systeemkaart | chat
 function smLobbyStatus(c){ const P = c.P, me = SM.seat, hostK = smHostSeat(), nm = k => esc((P[k]||{}).name || SM_NM[SM_SEAT[k]]);
   const names = ks => ks.map(nm).join(' en '), mySide = me ? SM_SEAT[me]%2 : 0;
   const r = {acts:[], waits:[]};
@@ -23209,7 +23209,7 @@ function smSysHTML(){ const P = SM.players || {}, me = SM.seat, hostK = smHostSe
       : st.need.map(k=>st.ok[k] ? '<span class="ok">✓ '+esc((P[k]||{}).name || SM_NM[SM_SEAT[k]])+' akkoord</span>' : '<span class="wait">'+esc((P[k]||{}).name || SM_NM[SM_SEAT[k]])+' nog niet</span>').join(' · ');
     const agree = canAct && st.chosen && !st.ok[me] ? '<button class="gview smsyok" data-smsysok="'+side+'">Akkoord met '+esc(smSysName(st.v, P))+'</button>' : '';
     if(st.done && !SM.sysEdit) return '<p class="smsyl"><span class="ok">✓</span> '+(mine ? 'Jullie' : 'Tegenstanders')+': <b>'+esc(smSysName(st.v, P))+'</b>'+(canAct ? ' <button class="smsyed" data-smsysed="1">wijzig</button>' : '')+'</p>';      // afgestemd: één regel, dan past alles op de telefoon
-    const now = canAct && (!st.chosen || !st.ok[me]), pend = st.chosen ? st.need.filter(k=>!st.ok[k]) : [];      // v688: op de laptop kleurt het vak waar jij iets moet doen
+    const now = canAct && (!st.chosen || !st.ok[me]), pend = st.chosen ? st.need.filter(k=>!st.ok[k]) : [];      // v689: op de laptop kleurt het vak waar jij iets moet doen
     const tag = now ? '<em class="st">jouw beurt</em>' : !st.chosen ? '<em class="st wt">⏳ '+(st.hu.length ? st.hu : [hostK]).map(k=>esc((P[k]||{}).name || SM_NM[SM_SEAT[k]])).join(' en ')+' kiest</em>' : pend.length ? '<em class="st wt">⏳ wacht op '+pend.map(k=>esc((P[k]||{}).name || SM_NM[SM_SEAT[k]])).join(' en ')+'</em>' : '';
     return '<div class="smsys'+(now ? ' now' : '')+'"><h4>'+(mine ? 'Jullie paar' : 'Tegenstanders')+' ('+SM_SIDE[side].split('').join('–')+') <span>'+names+'</span>'+tag+'</h4>'
       + (st.hu.length ? '' : '<p class="smsyn">Speelt de computer, dan kiest wie de tafel opende.</p>')
