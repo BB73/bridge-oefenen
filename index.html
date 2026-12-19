@@ -2144,6 +2144,7 @@ html[data-kleur="2"][data-theme="dark"] .gdeal .dsy.S, html[data-kleur="2"][data
 .smhn{display:inline-block;min-width:1.1em;background:#C0392B;color:#fff;border-radius:9px;padding:0 .3em;font-size:.78em;line-height:1.35;text-align:center}
 .smbx{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;justify-content:center;margin:.15rem 0 .25rem;width:100%;order:4} .smbx .smwt{margin:0;color:var(--muted, #56655E);font-size:.9rem}
 .smalb{font:inherit;font-size:.82rem;font-weight:700;padding:.2rem .7rem;border-radius:999px;border:1.5px solid #B7950B;background:var(--surface, #fff);color:#7D6608;cursor:pointer} .smalb.on{background:#F4D03F;color:#14211C}
+#gbid > .kbh > .smbx{margin:0!important;padding:.45rem .6rem;border-top:1px solid #EEF1F4;box-sizing:border-box;width:auto!important;max-width:100%} #gbid > .kbh > .smbx .smalb{white-space:normal;max-width:100%;line-height:1.3}      /* v687: alertknop op de laptop in het biedvak */
 .smbx .smreq, #gstatus .smreq, .gpturn .smreq{display:flex;gap:.4rem;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.88rem;margin:.15rem 0}
 #game .card.tipc{outline:3px solid #F4D03F;outline-offset:1px} .smgana{margin:0 0 .5rem} #samenbody .smnextb{width:100%;margin:.7rem 0 0}
 #samenbody .smendr .gaact button{margin:0;padding:.4rem .1rem;border-radius:9px;border:2px solid var(--felt, #1E6A4E);background:var(--surface, #fff);color:var(--felt, #1E6A4E);font-weight:700;font-size:.8rem;min-height:0;height:auto;width:auto;box-shadow:none}
@@ -23370,9 +23371,12 @@ function smBidSync(g, me){ const k = (2 - me + 4) % 4, vul = me%2 ? ({NZ:'OW', O
   if(!BIDS || !BIDS.samen || BIDS.smId!==g.id){ gRun++; BIDS = {samen:true, smId:g.id, calls:[], why:[], done:false, dealer:(g.dealer+k)%4, vul, hands:[0,1,2,3].map(i=>g.hands[(i-k+4)%4].slice())}; $('gtip').hidden = true; }
   const B = BIDS; B.calls = g.calls.slice(); B.why = g.calls.map((c, i)=>(g.al && g.al[i]) || (g.why && g.why[i]) || ''); B.done = brDone(B.calls);
   bidRender(); smBidExtra(g); }
+function smBidWide(){ return document.documentElement.classList.contains('klas') && matchMedia('(min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px)').matches; }
 function smBidExtra(g){ const gb = $('gbid'); if(!gb) return; const me = SM_SEAT[SM.seat], turn = (g.dealer+g.calls.length)%4, pn = s => esc(smNmOf(g, s));
   let x = $('smbx'); if(!x){ x = document.createElement('div'); x.id = 'smbx'; x.className = 'smbx'; }
-  const box = gb.querySelector('.box'); if(box && x.nextSibling!==box) box.before(x); else if(!box && x.parentNode!==gb) gb.appendChild(x);
+  const box = gb.querySelector('.box'), kbh = smBidWide() && gb.querySelector('.kbh');
+  if(kbh){ if(x.parentNode!==kbh || x.nextSibling) kbh.appendChild(x); }      // v687: laptop, onder de biedingen in hun eigen vak (anders schoof de biedbox over de alertknop)
+  else if(box && x.nextSibling!==box) box.before(x); else if(!box && x.parentNode!==gb) gb.appendChild(x);
   const ask = smAskLine(g, pn);
   x.innerHTML = turn===me ? ask+'<button class="smalb'+(SMV.alOn ? ' on' : '')+'" data-smval="1" aria-pressed="'+SMV.alOn+'">'+(SMV.alOn ? 'Alert aan: je volgende bod krijgt een alert' : 'Alert')+'</button>'
     : ask+'<p class="smwt">'+(smHuman(g, turn) ? pn(turn)+' denkt na…'+(((SM.players||{})[SM_KEY[turn]]||{}).online ? '' : ' (even weg; na 30 seconden biedt de computer)') : SEATNAME[turn]+' biedt…')+'</p>';
