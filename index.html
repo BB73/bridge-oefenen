@@ -2070,6 +2070,14 @@ html.kimg #game .rc.dbad .kf, html.kimg #game .tc.dbad .kf{box-shadow:inset 0 0 
 .gdemo .rvcol h4{margin:0 0 .2rem;font-size:.85em}
 .gdemo .rvtr{display:grid;grid-template-columns:1.4em 1fr 2.2em;gap:.15rem;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:.8em;line-height:1.3;padding:.12rem .2rem;border-radius:.35rem;color:inherit;cursor:pointer}
 .gdemo .rvtr span:nth-child(2){word-spacing:-.1em} .gdemo .rvtr.more{color:var(--muted, #5E6B65);font-style:italic} .gdemo .rvtr.key{background:#F8D3D0;font-weight:700} .gdemo .rvtr.keyg{background:#D6EFDF;font-weight:700} .gdemo .rvtr.on{outline:2px solid #1F3A5F}
+.gdemo .rvtr u{text-decoration-thickness:2px;text-underline-offset:2px} .gdemo .rvstart{border:1px solid currentColor;background:none;color:inherit;font:inherit;border-radius:.4rem;padding:0 .35rem;cursor:pointer}
+#game .gdemo .rvcol h4{display:flex;justify-content:space-between;gap:.3rem;white-space:nowrap}
+#game.demo.rvwhy .gdemo .dmst{display:none} #game.demo.rvwhy .gdemo .rvtr{font-size:.76em;line-height:1.05;padding:.03rem .15rem} #game.demo.rvwhy .gdemo .rvcol{padding:.2rem .25rem} #game.demo.rvwhy .gdemo p.small{margin:0;flex:1 1 0} #game.demo.rvwhy .gdemo .rvfoot{display:flex;align-items:center;gap:.4rem;margin-top:.2rem} #game.demo.rvwhy .gdemo .rvfoot .gview{margin:0;padding:.3rem .7rem;font-size:.85rem;flex:none} #game.demo.rvwhy .gdemo .rvsum, #game.demo.rvwhy .gdemo .rvrule{font-size:.86em;margin:.1rem 0;padding-top:.2rem;padding-bottom:.2rem} #game.demo.rvwhy .gdemo{padding-top:.3rem;padding-bottom:.3rem}
+#game.demo.rvdeal > .tablewrap, #game.demo.rvdeal #gnorth, #game.demo.rvdeal #gsrow{display:none!important}
+#game .gdeal.rvdl{--dH:12px;margin:.1rem auto .3rem!important}
+#game .gdeal.rvdl .dh > b .cbd{--cbf:calc(var(--dH) * 1.05);--cb:calc(var(--dH) * 2.3);vertical-align:middle;margin:0 0 0 .3em}
+#game .gdeal.rvdl .drk.rvbad{background:#F8D3D0;color:#14211C;border-radius:3px} #game .gdeal.rvdl .drk.rvhl{background:#FFE9A8;color:#14211C;border-radius:3px}
+#game .gdeal.rvdl .dlead.rvwin{box-shadow:0 0 0 2px #7FD39B, 0 1px 3px rgba(0,0,0,.35)} #game .gdeal.rvdl .dlead.rvbad{box-shadow:0 0 0 2px #E25B5B, 0 1px 3px rgba(0,0,0,.35)}
 .gdemo .rvsum{background:#F3F6F9;border-radius:.6rem;padding:.4rem .55rem;margin:.3rem 0;font-size:.9em}
 .gdemo .small{font-size:.8em;color:var(--muted, #5E6B65);margin:.2rem 0}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .gdemo .rvsum{background:rgba(255,255,255,.07)} :root:not([data-theme="light"]) .gdemo .rvwhyb{background:transparent;color:#BFD3E6;border-color:#BFD3E6} :root:not([data-theme="light"]) .gdemo .rvtr.key{background:#4A1D20} :root:not([data-theme="light"]) .gdemo .rvtr.keyg{background:#1E3A2B} }
@@ -16796,7 +16804,7 @@ function bidStartRandom(){
     return bidStart({hands:H, dealer:rnd(4), vul:['-','NZ','OW','Allen'][rnd(4)]});
   }
 }
-function demoClear(){ try{ if(!DEMO) return; }catch(e){ return; } DEMO = null; $('game').classList.remove('demo'); const p = $('gdemo'); if(p) p.remove(); ['gnorth','gsrow','gdl','gdr'].forEach(i=>{ const e = $(i); if(e) e.classList.remove('dmo'); }); }      // v480: een nieuw spel ruimt het terugkijken van het vorige op
+function demoClear(){ try{ if(!DEMO) return; }catch(e){ return; } DEMO = null; $('game').classList.remove('demo', 'rvwhy', 'rvdeal'); const p = $('gdemo'); if(p) p.remove(); ['gnorth','gsrow','gdl','gdr'].forEach(i=>{ const e = $(i); if(e) e.classList.remove('dmo'); }); }      // v480: een nieuw spel ruimt het terugkijken van het vorige op
 function bidStart(o){ demoClear();
   gRun++; G = null; gBusy = false;
   BIDS = Object.assign({calls:[], why:[], done:false}, o); tableNames(true);
@@ -20229,7 +20237,7 @@ function gClubBack(){
 let gFlat = null;
 function gRender(){
   if(!G) return;
-  if(DEMO){ if(G.over && (DEMO.kind==='rev' || G.daily===DEMO.id)) return demoRender(); DEMO = null; $('game').classList.remove('demo'); const dp = $('gdemo'); if(dp) dp.remove(); ['gnorth','gsrow','gdl','gdr'].forEach(i=>$(i).classList.remove('dmo')); }
+  if(DEMO){ if(G.over && (DEMO.kind==='rev' || G.daily===DEMO.id)) return demoRender(); DEMO = null; $('game').classList.remove('demo', 'rvwhy', 'rvdeal'); const dp = $('gdemo'); if(dp) dp.remove(); ['gnorth','gsrow','gdl','gdr'].forEach(i=>$(i).classList.remove('dmo')); }
   gClubBack();
   const def = G.role==='tegen';
   // als tegenspeler zit jij onderaan: de tafel draait mee, de dummy ligt links of rechts van je
@@ -21064,7 +21072,7 @@ function dmHands(id){ return DAILY[id].hands.map(h=>{ const out = []; h.split('.
 function demoStart(){ if(!G || !G.daily || !DEMO_DATA[G.daily]) return; const id = G.daily, d = DEMO_DATA[id], start = dmHands(id);
   const plays = d.play.split(/\s+/).filter(Boolean).map(x=>{ const c = dmCard(x); return {c, seat: start.findIndex(h=>h.includes(c))}; });
   DEMO = {kind:'daily', id, i:0, start, plays, steps:d.steps}; $('game').classList.add('demo'); demoRender(); }
-function demoStop(){ setTimeout(dealRender, 60); DEMO = null; $('game').classList.remove('demo', 'rvovon'); const p = $('gdemo'); if(p) p.remove(); ['gnorth','gsrow','gdl','gdr'].forEach(i=>{ const e = $(i); if(e) e.classList.remove('dmo'); }); gRender(); }
+function demoStop(){ setTimeout(dealRender, 60); DEMO = null; $('game').classList.remove('demo', 'rvovon', 'rvwhy', 'rvdeal'); const p = $('gdemo'); if(p) p.remove(); ['gnorth','gsrow','gdl','gdr'].forEach(i=>{ const e = $(i); if(e) e.classList.remove('dmo'); }); gRender(); }
 // Tafelweergave voor uitleg en terugkijken: H = vier handen per plek (0 boven, 1 rechts, 2 onder, 3 links), trick = [{pos, c, cls}]
 function tvDraw(H, trick, hl, bad, panel){
   const cls = c => bad.has(c) ? 'dbad' : hl.has(c) ? 'dhl' : '';
@@ -21142,7 +21150,7 @@ async function rvWhyStart(k){
     // Zoek daarom de slag waarvan de winnende kaart in de andere lijn géén slag maakt voor dezelfde partij.
     const k2 = rvWhyKey(A, B, side);
     if(RV!==R) return;
-    R.why = {t:R.i, k, A, B, d, rule, alt, dA:k2.dA<0 ? d : k2.dA, dB:k2.dB<0 ? d : k2.dB, same:k2.same, a:cnt(A), b:cnt(B), side, view:{line:'A', j:Math.min(k2.dA<0 ? d : k2.dA, A.length-1)}, p};
+    R.why = {t:R.i, k, A, B, d, rule, alt, dA:k2.dA<0 ? d : k2.dA, dB:k2.dB<0 ? d : k2.dB, same:k2.same, a:cnt(A), b:cnt(B), side, view:{line:'S', j:0}, p};
   }catch(e){ R.why = {t:R.i, k, err:true}; }
   demoRender(); }
 function rvWhyRender(H0, NAME, ct, def, rot){
@@ -21150,22 +21158,35 @@ function rvWhyRender(H0, NAME, ct, def, rot){
   if(W.busy || W.err){ tvDraw(H0, [], new Set(), new Set(), '<div class="dmst">Waarom kost deze kaart een slag?</div><p class="dmt">'+(W.err ? 'Dat lukte nu niet.' : 'Even rekenen met open kaarten…')+'</p>'+back); return; }
   const p = W.p, mine = def ? p.seat%2===1 : p.seat%2===0, us = s => (def ? s%2===1 : s%2===0) ? 'wij' : 'zij';
   const row = (L, x, j, line) => { const key = j===(line==='A' ? W.dA : W.dB) ? (line==='A' ? ' key' : ' keyg') : '', on = W.view.line===line && W.view.j===j ? ' on' : '';
-    return '<button class="rvtr'+key+on+'" data-rvwv="'+line+':'+j+'"><span>'+(t.n+j)+'</span><span>'+x.plays.map(q=>ct(q.card)).join(' ')+'</span><span>'+(us(x.winner)==='wij' ? 'Wij' : 'Zij')+'</span></button>'; };
+    return '<button class="rvtr'+key+on+'" data-rvwv="'+line+':'+j+'"><span>'+(t.n+j)+'</span><span>'+x.plays.map(q=>q.seat===x.winner ? '<u>'+ct(q.card)+'</u>' : ct(q.card)).join(' ')+'</span><span>'+(us(x.winner)==='wij' ? 'Wij' : 'Zij')+'</span></button>'; };
   const gap = (line, a, b) => b>a ? '<button class="rvtr more" data-rvwv="'+line+':'+a+'"><span></span><span>'+(b>a+1 ? 'slag '+(t.n+a)+'–'+(t.n+b-1) : 'slag '+(t.n+a))+'</span><span></span></button>' : '';
-  const col = (L, line, title, n) => { const kd = Math.min(line==='A' ? W.dA : W.dB, L.length-1); return '<div class="rvcol"><h4>'+title+' <span class="rvn">'+n+' slag'+(n===1 ? '' : 'en')+'</span></h4>'+row(L, L[0], 0, line)+(kd>0 ? gap(line, 1, kd)+row(L, L[kd], kd, line) : '')+gap(line, kd+1, L.length)+'</div>'; };
+  const col = (L, line, title, n) => { const kd = Math.min(line==='A' ? W.dA : W.dB, L.length-1); return '<div class="rvcol"><h4><span>'+title+'</span> <span class="rvn">'+n+' slag'+(n===1 ? '' : 'en')+'</span></h4>'+L.map((x, j)=>row(L, x, j, line)).join('')+'</div>'; };      // v707 (wens Bas): alle slagen, niets ingeklapt
   const A = W.A[W.dA], B = W.B[W.dB], S = W.same>=0 ? W.A[W.same] : null, who = s => s===(def ? R.me : 2) ? 'jij' : NAME[s].replace(/^De /,'de ').replace(/^Partner/,'partner'), winC = x => { const w = x.plays.find(q=>q.seat===x.winner); return w ? ct(w.card) : ''; };
-  const naar = x => (x.winner===(def ? R.me : 2) ? 'naar jou' : 'naar '+who(x.winner))+', met '+winC(x);
+  const naar = x => (x.winner===(def ? R.me : 2) ? 'naar jou' : 'naar '+['Noord','Oost','Zuid','West'][x.winner])+', met '+winC(x);
   const sameTxt = S ? ' '+winC(S)+' maakt '+(mine ? 'de tegenpartij' : 'jullie kant')+' in beide lijnen een slag, dus die telt niet als verlies.' : '';
   const alt = W.alt!=null ? W.alt : p.best[0], lost = W.b-W.a, sl = n => n+' slag'+(n===1 ? '' : 'en'), wie = p.seat===(def ? R.me : 2) ? 'Je' : mine ? 'Partner' : 'De tegenpartij';
-  const sum = '<p class="rvsum"><b>'+ct(p.card)+' kostte '+(mine ? (wie==='Je' ? 'je' : 'jullie') : 'de tegenpartij')+' '+sl(lost)+'.</b> Met '+ct(alt)+' maakten '+(mine ? 'jullie' : 'zij')+' vanaf hier '+sl(W.b)+', met '+ct(p.card)+' maar '+W.a+'.</p>'
+  const sum = '<p class="rvsum"><b>'+ct(p.card)+' kostte '+(mine ? (wie==='Je' ? 'je' : 'jullie') : 'de tegenpartij')+' '+sl(lost)+'.</b> '+(A ? 'Slag '+(t.n+W.dA)+' gaat dan '+naar(A)+'; met '+ct(alt)+' niet.' : '')+'</p>'
     + (W.rule ? '<p class="rvrule"><b>Vuistregel:</b> '+W.rule+'</p>' : '<p class="rvrule none">Hier past geen vaste vuistregel: het verschil zie je alleen met open kaarten.</p>');
-  const V = W.view, L = V.line==='A' ? W.A : W.B, x = L[Math.min(V.j, L.length-1)];
-  const H = [[],[],[],[]], played = new Set(x.plays.map(q=>q.card)); x.before.forEach((h, seat)=>{ H[rot(seat)] = h.filter(c=>!played.has(c)); });
-  const trick = x.plays.map(q=>({pos:rot(q.seat), c:q.card, win: q.seat===x.winner}));
-  const tiny = innerHeight<700 && !LAPTOP(), cols = '<div class="rvcols">'+col(W.A, 'A', 'Gespeeld '+ct(p.card)+':', W.a)+col(W.B, 'B', 'Beter '+ct(alt)+':', W.b)+'</div>'
-    + '<p class="small">'+(LAPTOP() ? 'Op tafel: slag '+(t.n+V.j)+' met '+ct(V.line==='A' ? p.card : alt)+'. ' : '')+'Tik op een slag om hem op tafel te zien.</p>';
-  tvDraw(H, trick, new Set(), new Set(V.line==='A' && V.j===0 ? [p.card] : []), (tiny ? '' : '<div class="dmst">Waarom kost '+ct(p.card)+' '+(lost===1 ? 'een slag' : sl(lost))+'?</div>')
-    + sum + (tiny ? '<div class="rvfoot"><details class="dmsd"'+(W.open ? ' open' : '')+'><summary>Bekijk de slagen</summary>'+cols+'</details>'+back+'</div>' : cols + back));
+  const V = W.view, S0 = V.line==='S', L = V.line==='A' ? W.A : W.B, x = L[Math.min(V.j, L.length-1)];
+  // v707 (wens Bas): eerst de tafel zoals hij was vóór de keuze, daaronder de twee slagenschema's; een slag aantikken zet hem op tafel
+  const H = [[],[],[],[]], pre = t.plays.slice(0, W.k), played = new Set(S0 ? pre.map(q=>q.card) : x.plays.map(q=>q.card)); (S0 ? t.before : x.before).forEach((h, seat)=>{ H[rot(seat)] = h.filter(c=>!played.has(c)); });
+  const trick = S0 ? pre.map(q=>({pos:rot(q.seat), c:q.card})) : x.plays.map(q=>({pos:rot(q.seat), c:q.card, win: q.seat===x.winner}));
+  const tiny = innerHeight<700 && !LAPTOP(), cols = '<div class="rvcols">'+col(W.A, 'A', 'Met '+ct(p.card), W.a)+col(W.B, 'B', 'Met '+ct(alt), W.b)+'</div>'
+    + '<p class="small">'+(S0 ? (LAPTOP() ? 'Op tafel: vóór je keuze. ' : '') : (LAPTOP() ? 'Op tafel: slag '+(t.n+V.j)+' met '+ct(V.line==='A' ? p.card : alt)+'. ' : '')+'<button class="rvstart" data-rvwv="S:0">Tafel vóór je keuze</button> ')+'Tik op een slag om hem op tafel te zien.</p>';
+  const hlS = S0 ? new Set([alt]) : new Set(), badS = new Set(S0 || (V.line==='A' && V.j===0) ? [p.card] : []);
+  // v707 (wens Bas: "de hele tafel zien zoals hierboven"): op de telefoon de vier handen als tekst rond de groene tafel, net als na het spel
+  let deal = '';
+  if(!LAPTOP()){ const g = R.g || {}, orig = !def || g.rk, seatAt = pos => [0,1,2,3].find(s=>rot(s)===pos), FULL = {N:'Noord', O:'Oost', Z:'Zuid', W:'West'};
+    const LT = s => orig ? gLt(s) : 'NOZW'[rot(s)], RL = s => s===0 ? ' · dummy' : s===2 ? ' · leider'+(!def && gOrig(2)!==2 ? ', jij speelt' : '') : '', isMe = s => orig ? (def ? s===R.me : gOrig(s)===2) : s===R.me;
+    const ct = g.trump==null ? '' : ctrBadge(gLevel(g)+(g.trump===4 ? 'SA' : SUITS[g.trump]), g.dbl);      // het ronde bordje, zoals tijdens het spelen (wens Bas)
+    const maxN = Math.max(4, ...H.flatMap(h=>[0,1,2,3].map(si=>h.filter(c=>gSuit(c)===si).length)));
+    const hand = pos => { const s = seatAt(pos), lt = LT(s);
+      return '<div class="dh p'+pos+'"><b>'+(isMe(s) ? 'Jij ('+lt+')' : FULL[lt])+RL(s)+(s===2 && ct ? ' '+ct : '')+'</b>'+[0,1,2,3].map(si=>{ const cs = H[pos].filter(c=>gSuit(c)===si).sort((a,b)=>gRank(b)-gRank(a));
+        return '<div class="dr"><i class="dsy '+SUITS[si]+'">'+glyph(SYM[SUITS[si]])+'</i>'+(cs.length ? cs.map(c=>'<i class="drk'+(badS.has(c) ? ' rvbad' : hlS.has(c) ? ' rvhl' : '')+'">'+glyph(String(RANK[gRank(c)]||gRank(c)), 400)+'</i>').join('') : '<i class="drk dash">'+glyph('–', 400)+'</i>')+'</div>'; }).join('')+'</div>'; };
+    const ctr = trick.map(q=>'<span class="dlead at'+q.pos+' '+SUITS[gSuit(q.c)]+(q.win ? ' rvwin' : '')+(badS.has(q.c) ? ' rvbad' : '')+'"><b>'+(RANK[gRank(q.c)]||gRank(q.c))+'</b><i>'+SYM[SUITS[gSuit(q.c)]]+'</i></span>').join('');
+    deal = '<div class="gdeal smdeal rvdl" style="--dn:'+maxN+'">'+hand(0)+hand(3)+'<div class="dctr">'+ctr+'</div>'+hand(1)+hand(2)+'</div>'; }
+  tvDraw(H, trick, hlS, badS, deal + (tiny ? '' : '<div class="dmst">Waarom kost '+ct(p.card)+' '+(lost===1 ? 'een slag' : sl(lost))+'?</div>')
+    + sum + (tiny ? '<div class="rvfoot"><details class="dmsd"'+(W.open ? ' open' : '')+'><summary>Bekijk de slagen</summary>'+cols+'</details>'+back+'</div>' : LAPTOP() ? cols + back : cols.replace('<p class="small">', '<div class="rvfoot"><p class="small">').replace(/<\/p>$/, '</p>'+back+'</div>')));
   if(tiny){ const d = document.querySelector('#gdemo details.dmsd'); if(d) d.addEventListener('toggle', ()=>{ W.open = d.open; }); }
 }
 document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-rvwhy],[data-rvwhyx],[data-rvwv]'); if(!b || !RV || !DEMO || DEMO.kind!=='rev') return;
@@ -21182,6 +21203,8 @@ function revRender(){
   const bad = new Set(t.plays.filter(p=>p.loss>0).map(p=>p.card)), hl = new Set();
   t.plays.filter(p=>p.loss>0).forEach(p=>p.best.slice(0,2).forEach(c=>hl.add(c)));
   const trick = t.plays.map(p=>({pos:rot(p.seat), c:p.card, win: p.seat===t.winner}));
+  $('game').classList.toggle('rvwhy', !!(R.why && R.why.t===R.i));      // v707: compacte opmaak voor het scherm Waarom
+  $('game').classList.toggle('rvdeal', !!(R.why && R.why.t===R.i) && !LAPTOP());      // v707: op de telefoon de tafel zoals na het spel (handen als tekst)
   if(R.why && R.why.t===R.i){ $('game').classList.remove('rvovon'); return rvWhyRender(H, NAME, ct, def, rot); }
   const notes = t.plays.map((p, k)=>[p, k]).filter(([p])=>p.loss>0).map(([p, k])=>{ const alt = ct(p.best[0])+(p.best.length>1 ? ' (ook goed: '+p.best.slice(1,3).map(ct).join(', ')+')' : ''), mine = def ? p.seat%2===1 : p.seat%2===0;
     return '<li class="'+(mine ? 'wij' : 'zij')+'">'+NAME[p.seat]+(p.seat===0 && !def ? ' (jij speelde)' : '')+': '+ct(p.card)+' kostte '+sl(p.loss)+'. Beter: '+alt+'. <button class="rvwhyb" data-rvwhy="'+k+'">Laat zien waarom</button></li>'; }).join('');
