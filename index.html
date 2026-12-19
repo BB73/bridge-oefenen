@@ -2603,7 +2603,7 @@ html.klas body #game.bidmode.bpan #gbid > .bpanel{display:flex;flex-direction:co
 .bpanel *{box-sizing:border-box}
 .bpanel .bpc{background:var(--surface);border:1px solid #D5DBE3;border-radius:12px;padding:.7em .9em;min-width:0}
 .bpanel .bplab{font-size:.72em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 .3em}
-.bpanel .bpal{background:#FFF6D6;border:2px solid #E0A100;color:#1F2A37} .bpanel .bpal .bplab{color:#7A5B00}
+.bpanel .bpal{background:var(--surface);border:2px solid #2F7BEA;box-shadow:inset 5px 0 0 #E0A100;color:#1F2A37} .bpanel .bpal .bplab{color:#7A5B00}
 .bpanel .bpsel:not(.bpal){border:2px solid #2F7BEA}
 .bpanel .bpc h4{margin:0 0 .25em;font-size:1.25em;display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
 .bpanel .bpc > p:last-child{margin:0;font-size:1.08em}
@@ -2611,11 +2611,11 @@ html.klas body #game.bidmode.bpan #gbid > .bpanel{display:flex;flex-direction:co
 .bpanel .bplist{overflow:auto;min-height:0;flex:0 1 auto}
 .bpanel .bprow{display:grid;grid-template-columns:2.7em minmax(0, 1fr) 1.1em;gap:.1em .45em;align-items:baseline;width:100%;padding:.35em .4em;margin:0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:0}
 .bpanel .bprow:first-of-type{border-top:0} .bpanel .bprow small{color:var(--muted);font-size:.88em} .bpanel .bprow b{white-space:nowrap} .bpanel .bprow:not(.al) > span{grid-column:2 / 4} .bpanel .bprow:not(.al) > i{display:none} .bpanel .bprow > .bpa{font-size:.72em;align-self:start;justify-self:end;margin-top:.15em}
-.bpanel .bprow.al{background:#FFF6D6;color:#1F2A37;border-top-color:transparent;border-radius:8px} .bpanel .bprow.sel{box-shadow:inset 0 0 0 2px #2F7BEA;border-radius:8px}
+.bpanel .bprow.al{background:none;color:#1F2A37;box-shadow:inset 4px 0 0 #E0A100;padding-left:.8em} .bpanel .bprow.sel{box-shadow:inset 0 0 0 2px #2F7BEA;border-radius:8px} .bpanel .bprow.al.sel{box-shadow:inset 4px 0 0 #E0A100, inset 0 0 0 2px #2F7BEA}
 .bpanel .bpnone{margin:0;color:var(--muted)}
 html.klas body #game.bidmode.bpan #gbid > .kbh .kbx, html.klas body #game.bidmode.bpan #gbid > .abold{display:none!important}
 html.klas body #game.bidmode.bpan #gbid > .kbh{grid-template-rows:minmax(0, 1fr)!important}
-html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al{background:#FFE9A8;box-shadow:inset 0 0 0 2px #E0A100;border-radius:8px;position:relative;overflow:visible;color:#1F2A37}
+html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al{background:none;box-shadow:none;border-radius:8px;position:relative;overflow:visible;color:#1F2A37}
 html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al.sel{background:#F4D35E}
 html.klas body #game.bidmode.bpan #gbid .kbb .kbc.al::after{content:'A';position:absolute;right:-.85em;top:-.5em;width:1.2em;height:1.5em;border-radius:.2em;background:#1D4FA3;color:#fff;font-size:.6em;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.4);transform:rotate(8deg)}
 
@@ -14699,6 +14699,7 @@ function brModel(calls, dealer){
       else if(d===nb[1]){ jump ? set(15,17) : set(12,14); atLeast(si, d==='H'||d==='S' ? 4 : 4); }
       else if(d===prev[1]){ jump ? set(16,18) : set(12,15); atLeast(si, 6); }
       else if(nb[0]==='1' && prev[0]==='1'){ const rev = lvl===2 && SI[d] < SI[prev[1]]; rev ? set(16,21) : jump ? set(19,21) : set(12,17); atLeast(si, 4); }
+      else if(d){ if(nb==='X') jump ? set(16,18) : set(12,15); atLeast(si, 4); }      // v693 (tip): ook na ons doublet of een antwoord op 2-niveau is een nieuwe kleur van de opener een vierkaart (1♣ (1♥) X – 1♠)
       return;
     }
     // latere biedingen: nieuwe kleur = vier kaarten, steun = drie
@@ -16766,7 +16767,7 @@ function bidRender(){
     const isAl = i => AL.has(i) || alAll.has(i);
     const sel = B.ksel!=null && B.ksel<B.calls.length ? B.ksel : null, la = [...AL.keys()].sort((a,b)=>a-b).pop();
     const top = sel!=null ? '<div class="bpc bpsel'+(isAl(sel) ? ' bpal' : '')+'"><p class="bplab">'+(isAl(sel) ? 'Alert' : 'Uitleg')+'</p><h4>'+(isAl(sel) ? A : '')+who(sel)+': '+bh(B.calls[sel])+'</h4><p>'+(expl(sel) || 'Geen uitleg bij dit bod.')+'</p></div>'
-      : la!=null ? '<div class="bpc bpal"><p class="bplab">Alert</p><h4>'+A+who(la)+': '+bh(B.calls[la])+'</h4><p>'+(expl(la) || '')+'</p></div>' : '';
+      : '';      // v693 (tip "te veel gele vlakken"): de alert staat in de uitleg zelf, met een dun geel streepje
     const rows = B.calls.map((c, i)=>{ const w = expl(i), s = (B.dealer+i)%4; if(!w && !(s===2 && c!=='pas')) return '';
       return '<button type="button" class="bprow'+(isAl(i) ? ' al' : '')+(i===sel ? ' sel' : '')+'" data-kbsel="'+i+'"><b>'+bh(c)+'</b><span><small>'+who(i)+(w ? ':' : '')+'</small> '+w+'</span>'+(isAl(i) ? A : '<i></i>')+'</button>'; }).join('');
     bpan = '<div class="bpanel">'+top+'<div class="bpc bplist"><p class="bplab">Uitleg bij de bieding</p>'+(rows || '<p class="bpnone">Hier komt de uitleg bij elk bod en elke alert.</p>')+'</div></div>'; }
@@ -21363,7 +21364,7 @@ async function selfChkGame(g){
   }
   if(!items.length) return;
   const ct = lv => lv+(g.trump===4 ? 'SA' : '♠♥♦♣'[g.trump]);
-  const ctx = 'Contract '+ct(gLevel(g))+(g.dbl ? (g.dbl===2 ? ' XX' : ' X') : '')+' door Z, jij '+(def ? 'tegenspeler' : 'leider')+'; '+g.ns+' slagen voor de leider ('+g.need+' nodig). Handen '+selfHands(g.start)+'. Spel: '+g.log.map(e=>selfCard(e.card)).join(' ');
+  const ctx = 'Contract '+ct(gLevel(g))+(g.dbl ? (g.dbl===2 ? ' XX' : ' X') : '')+' door Z, jij '+(def ? 'tegenspeler' : 'leider')+'; '+g.ns+' slagen voor de leider ('+g.need+' nodig). Handen '+selfHands(g.start)+'. '+(()=>{ try{ const A = GAUC; return A && A.calls ? 'Bieding (gever '+'NOZW'[A.dealer]+(A.k ? ', gedraaid '+A.k : '')+'): '+A.calls.map(selfBid).join(' ')+'. ' : ''; }catch(e){ return ''; } })()+'Spel: '+g.log.map(e=>selfCard(e.card)).join(' ');      // v693: ook de bieding, zodat een automatische tip na te spelen is
   if(g===G) selfShow($('gresult'), items, def);
   selfSend(items, ctx);
 }
