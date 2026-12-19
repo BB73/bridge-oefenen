@@ -1828,6 +1828,7 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .hsh{display:flex;flex-direction:column;line-height:1.25}.hsh em{font-style:normal;color:var(--muted);font-size:.7rem}
 .hsh i{font-style:normal;display:inline-block;width:1.05em}
 .hsh.h0{grid-area:n;justify-self:center}.hsh.h1{grid-area:o;justify-self:end}.hsh.h2{grid-area:z;justify-self:center}.hsh.h3{grid-area:w}
+.hstable{--dH:9px;margin:2px auto!important} .hsdwrap > .hsdeal{display:none} .hsdwrap{background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;padding:6px 4px;display:flex;align-items:center;justify-content:center}
 .hsmid{grid-area:m;align-self:stretch;justify-self:center;width:min(100%,6.2em);aspect-ratio:1;background:var(--felt);border-radius:8px;color:#fff;font-size:.66rem;display:grid;place-items:center;text-align:center;padding:3px;box-sizing:border-box}
 .hsside{display:flex;flex-direction:column;gap:6px}
 .hsauct{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:.82rem;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;padding:4px 6px;row-gap:1px}
@@ -1849,6 +1850,7 @@ button.hstr{width:100%;border:0;background:none;font:inherit;color:inherit;text-
   .hsgrid .hsbd{grid-template-columns:1fr}
   .hsgame{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
   .hsdeal{font-size:.88rem;padding:10px}
+  .hsgame > .hsdwrap{align-self:stretch}
   .hstricks{grid-template-columns:1fr 1fr;column-gap:16px}
   #results.hsmode .resmode{margin:0}
 }
@@ -1860,6 +1862,7 @@ button.hstr{width:100%;border:0;background:none;font:inherit;color:inherit;text-
   #results.hsmode #restabs button{padding-top:.25rem!important;padding-bottom:.25rem!important;min-height:0!important}
   .hsbars{display:grid;grid-template-columns:1fr 1fr;gap:0 10px} .hsbars > div + div{border-top:0;margin-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:8px}
   .hsbar{grid-template-columns:4.2em 1fr 2.6em;gap:4px}
+  .hsdwrap{display:block;background:none;border:0;padding:0} .hsdwrap > .hstable{display:none} .hsdwrap > .hsdeal{display:grid}
   .hsdeal{grid-template-columns:1fr;grid-template-areas:none;gap:1px;padding:5px 9px}
   .hsdeal .hsh{grid-area:auto!important;justify-self:start!important;flex-direction:row;flex-wrap:wrap;gap:0 9px}
   .hsdeal .hsh em{width:5.6em} .hsmid{grid-area:auto;width:auto;aspect-ratio:auto;justify-self:start;background:none;color:var(--muted);padding:0;font-size:.7rem;order:-1}
@@ -18926,7 +18929,16 @@ function hsGame(){
   // v593: met een gespeeld spel hetzelfde overzicht als direct na het spel
   const V = e.p && e.p.H && e.p.L ? gaView(e, false) : null;
   const side = V ? '<div class="hsgana">'+gaHTML(V, {view:HSANA.id===e.id ? HSANA.view : null, open:true, small:false, ctx:'hs'})+'</div>' : ph;
-  h += (V ? '' : head) + '<div class="hsgame"><div class="hsdeal"><div class="hsmid">'+(vulTxt ? vulTxt : '')+'</div>'+[0,1,2,3].map(hand).join('')+'</div><div class="hsside">'+(V && innerHeight<700 ? '' : auct)+side+'</div></div>';      // kleine telefoon: de bieding zit dan achter de regel Bieding
+  // v684 (Bas: "je bent een betere tafel gewend bij het spelen"): de handen rond de groene tafel, zoals na het spelen; kleine telefoon houdt de regels
+  const dcl = useB ? (b.ct ? b.ct[2] : null) : 2, kwS = s => useB ? (b.vul==='Allen' || (b.vul==='NZ' && s%2===0) || (b.vul==='OW' && s%2===1)) : !!(p && p.vk && p.dv && s%2===0);
+  const maxN = Math.max(4, ...H.flatMap(x=>[0,1,2,3].map(si=>x.filter(c=>gSuit(c)===si).length)));
+  const tHand = s => '<div class="dh p'+s+'"><b'+(kwS(s) ? ' class="kw"' : '')+'>'+(s===meSeat ? 'Jij ('+'NOZW'[s]+')' : NM4[s])+(s===dcl ? ' · leider' : dcl!=null && s===(dcl+2)%4 ? ' · dummy' : '')+(useB && b.dl===s ? ' · gever' : '')+'</b>'
+    + [0,1,2,3].map(si=>{ const cs = H[s].filter(c=>gSuit(c)===si).sort((x,y)=>gRank(y)-gRank(x));
+      return '<div class="dr"><i class="dsy '+SUITS[si]+'">'+glyph(SYM[SUITS[si]])+'</i>'+(cs.length ? cs.map(c=>'<i class="drk">'+glyph(String(RANK[gRank(c)]||gRank(c)), 400)+'</i>').join('') : '<i class="drk dash">'+glyph('–', 400)+'</i>')+'</div>'; }).join('')+'</div>';
+  const lc = V ? V.lead : null, ctT = p ? hsCt(p.lv, p.tr, p.dbl) : b && b.ct ? hsCt(b.ct[0], b.ct[1], b.ct[3]) : null;
+  const tCtr = ctT==null ? '<span class="dct at2">rondpas</span>' : '<span class="dct at'+dcl+'">'+ctT+' '+'NOZW'[dcl]+'</span>'+(lc==null ? '' : '<span class="dlead at'+((dcl+1)%4)+' '+SUITS[gSuit(lc)]+'"><b>'+(RANK[gRank(lc)]||gRank(lc))+'</b><i>'+SYM[SUITS[gSuit(lc)]]+'</i></span>');
+  const table = '<div class="gdeal smdeal hstable" style="--dn:'+maxN+'">'+tHand(0)+tHand(3)+'<div class="dctr">'+tCtr+'</div>'+tHand(1)+tHand(2)+'</div>';
+  h += (V ? '' : head) + '<div class="hsgame"><div class="hsdwrap">'+table+'<div class="hsdeal"><div class="hsmid">'+(vulTxt ? vulTxt : '')+'</div>'+[0,1,2,3].map(hand).join('')+'</div></div><div class="hsside">'+(V && innerHeight<700 ? '' : auct)+side+'</div></div>';      // kleine telefoon: de bieding zit dan achter de regel Bieding
   return h; }
 let hsFrom = 'hs';
 // v599 (Bas: het versienummer ergens in de app): klein rechtsonder op het keuzescherm
@@ -19235,6 +19247,16 @@ function hsRender(){
 function hsDraw(){ const b = $('resbody'); hsK = null; hsRender(); let n = 0;
   const over = () => { const r = $('results').getBoundingClientRect(); return b.scrollHeight>b.clientHeight+1 || r.height>innerHeight-4; };      // de hoogte zoals je hem ziet (op grote schermen is het venster ingezoomd)
   while(over() && n++<14 && b.querySelector('.hsrow')){ hsK = (hsK==null ? 14 : hsK) - 1; if(hsK<1) break; hsRender(); } }
+// v684: de tafel in een bewaard spel zo groot als er plaats is (laptop: de hoogte van de kolom ernaast of tot de onderrand)
+function hsDealFit(){ const d = document.querySelector('#resbody .hstable'); if(!d || !d.offsetParent) return; const body = $('resbody'), side = document.querySelector('#resbody .hsside');
+  const n = +getComputedStyle(d).getPropertyValue('--dn') || 4, wu = 3 * (1.1 + .35 + n * 1.0 + 1.0) + 2 * .6, hu = 3 * (4 * 1.45 + 1.0 + 1.0) + 2 * .5;
+  d.style.setProperty('--dH', '7px'); const w = d.parentElement.clientWidth - 4, two = side && side.offsetLeft > d.offsetLeft + 20;
+  const h = two ? Math.max(side.offsetHeight, body.clientHeight - (d.getBoundingClientRect().top - body.getBoundingClientRect().top) / (body.getBoundingClientRect().height / body.offsetHeight || 1) - 8) : innerHeight * .3;
+  const lim = Math.max(body.clientHeight, body.scrollHeight) + 1;      // wat er bij de kleinste tafel al niet paste, telt niet mee
+  let H = Math.max(7, Math.min(22, w / wu, h / hu)); d.style.setProperty('--dH', H+'px');
+  for(let k=0; two && k<12 && body.scrollHeight>lim && H>7; k++){ H -= 1; d.style.setProperty('--dH', H+'px'); } }
+{ const hd0 = hsDraw; hsDraw = function(){ const r = hd0.apply(this, arguments); if(resTab==='hsG') try{ hsDealFit(); }catch(e){} return r; }; }
+addEventListener('resize', ()=>{ try{ if($('results').open && resTab==='hsG') hsDealFit(); }catch(e){} });
 // v596 (Bas): Per dag: vandaag en de dagen ervoor, met oefenvragen, hele spellen en het Probleem van de dag op één plek
 let pdDay = 0, pdPage = 0, pdK = null;
 const PD_WD = ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'];
