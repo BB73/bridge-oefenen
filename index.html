@@ -14472,7 +14472,7 @@ function brOpen(h, third, pos){
       if(MULTI && s6<2) return {bid:'2D', why:'Multi 2♦: zwakke 2 in ♥︎ of ♠︎'};
       return {bid:'2'+SUITS[s6], why:'zwakke 2: 6k '+SYM[SUITS[s6]]+' | 6–10p'+(pos===3 ? '' : BRV && BRV.we ? ', kwetsbaar: goede kleur' : ', 2 van de 5 hoogste')}; }
     if(s6===2 && !L.some(n=>n>=7)) return {bid:'pas', why:'zwakke 2♦ niet op jullie kaart'};
-    const s7 = L.findIndex(n=>n>=7); if(s7>=0){ let r7 = null; try{ r7 = brOK(h); }catch(e){} if(!r7 || !/^[345][CDHS]$/.test(r7.bid)) return {bid:'pas', why:'preëmptief vraagt honneur in de kleur | geen 2e lange kleur'};      // v548 (kruistoets): zoals de oefening
+    const s7 = L.findIndex(n=>n>=7); if(s7>=0){ let r7 = null; try{ r7 = brOK(h); }catch(e){} if(!r7 || !/^[345][CDHS]$/.test(r7.bid)){ const s2 = [...L].sort((a,b)=>b-a); return {bid:'pas', why: h.hcp>=10 ? 'preëmptief is 5–9p; met '+h.hcp+'p en wet van 20 ('+(h.hcp+s2[0]+s2[1])+') → pas' : h.hcp<5 ? 'preëmptief vraagt 5–9p' : 'preëmptief vraagt honneur in de kleur | geen 2e lange kleur'}; }      // v548 (kruistoets): zoals de oefening
       if(L[s7]>=8 && s7>=2 && state.pre5) return {bid:'5'+SUITS[s7], why:'preëmptief: 8k laag'}; if(L[s7]>=8) return {bid:'4'+SUITS[s7], why:'preëmptief: 8k | weinig p'}; return {bid:'3'+SUITS[s7], why:'preëmptief: 7k | weinig p'}; }
   }
   if(p===11 && L.some(n=>n>=6) && L[0]+L[1]>=5) return {bid: L[0]>=L[1] && L[0]>=5 ? '1S' : L[1]>=5 ? '1H' : '1'+SUITS[L.indexOf(Math.max(...L))], why:'lange kleur | 11p'};
@@ -14677,7 +14677,8 @@ function brModel(calls, dealer){
       else if(lvl===2){ set(6,10); atLeast(si, 6); } else if(lvl===3){ set(6,10); atLeast(si, 7); }
       return;
     }
-    const nOpen = N.length ? N[0].b : null;
+    const nOpen = N.length ? N[0].b : null, n2c = !zOpened && nOpen===(D2==='benji' ? (BENR ? '2C' : '2D') : '2C');      // v690 (tip): onze sterke 2♣ is kunstmatig
+    if(n2c && k===0 && b===(D2==='benji' ? (BENR ? '2D' : '2H') : '2D')){ set(0,7); return; }      // wachtbod: geen kleur, meestal zwak
     if(!zOpened && k===0){
       if(b==='1N') set(6, BR.t1() && (nOpen[1]==='H'||nOpen[1]==='S') ? 11 : 10);
       else if(b==='2N') set(11,12); else if(b==='3N') set(13,15);
@@ -14700,7 +14701,8 @@ function brModel(calls, dealer){
     }
     // latere biedingen: nieuwe kleur = vier kaarten, steun = drie
     if(d==='N'){ m.bal = true; return; }
-    const pBid = N.some(y=>y.b[1]===d);
+    const pBid = N.some((y, j)=>y.b[1]===d && !(n2c && j===0));
+    if(n2c && S[0].b===(D2==='benji' ? (BENR ? '2D' : '2H') : '2D') && k===1 && !pBid){ atLeast(si, 5); return; }      // na het wachtbod: een eigen kleur is een vijfkaart
     if(pBid) atLeast(si, 3); else atLeast(si, 4);
   });
   return m;
@@ -14818,6 +14820,8 @@ function brInviteBid(calls, dealer){
   const all = calls.map((b,i)=>({b, s:(dealer+i)%4, i}));
   const S = all.filter(x=>x.s===2 && x.b!=='pas'), N = all.filter(x=>x.s===0 && x.b!=='pas');
   if(S.length<2 || !N.length) return null;
+  { const o = all.find(x=>x.b!=='pas'), gf = typeof D2!=='undefined' && D2==='benji' ? (BENR ? '2C' : '2D') : '2C', ob = o && all.filter(x=>x.s===o.s && x.b!=='pas');      // v690 (tip): na onze sterke 2♣ (mancheforcing) is niets een uitnodiging
+    if(o && (o.s===0 || o.s===2) && o.b===gf && ob.length>=2 && !(C2==='ruiten' && ob[1].b==='3D')) return null; }
   const x = S[S.length-1];
   if(all[x.i-1] && all[x.i-1].b!=='pas') return null;   // tussenbod: competitief, geen uitnodiging
   if(x.b==='2N') return x;
@@ -16749,14 +16753,14 @@ function bidRender(){
   // v632 (Bas): alle biedingen tot nu toe terug te lezen, met hun uitleg en alerts, achter één uitklapper
   const alAll = (()=>{ try{ return alertSet(B.calls, ''); }catch(e){ return new Map(); } })();
   const myWhy = i => { const a = (B.adv||{})[i]; return a && a.why && (a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ? a.why : ''; };      // v650 (Bas): je eigen bod staat er altijd bij; de uitleg als het bod bij je systeemkaart past
-  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : ''));
+  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || abCueTxt(B, i));
     return '<p class="aball"><b>'+'NOZW'[s]+' '+tblBidTxt(c)+'</b>'+(alAll.has(i) ? ' <i class="alc vast">A</i>' : '')+(w ? ' – '+w : '')+'</p>'; };
   const rowsW = B.calls.map((c, i)=>[allRow(c, i), (B.dealer+i)%4===2 && c!=='pas']).filter(([r, mine])=>mine || r.includes(' – ')).map(x=>x[0]);      // alleen biedingen met uitleg: geen kale passen en geen eigen biedingen zonder uitleg
   // v658 (Bas, mock-up goedgekeurd): op de laptop een paneel rechts met de alert groot en alle uitleg open; het A-kaartje staat bij het bod zelf
   const bpanOn = KLAS() && !B.done; $('game').classList.toggle('bpan', bpanOn);
   let bpan = '';
   if(bpanOn){ const who = i => 'NOZW'[(B.dealer+i)%4], bh = c => c==='pas' ? 'Pas' : c==='X' || c==='XX' ? c : bidHTML(c), A = '<i class="bpa">A</i>';
-    const expl = i => { const c = B.calls[i], s = (B.dealer+i)%4; return c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '')); };
+    const expl = i => { const c = B.calls[i], s = (B.dealer+i)%4; return c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '') || abCueTxt(B, i)); };
     const isAl = i => AL.has(i) || alAll.has(i);
     const sel = B.ksel!=null && B.ksel<B.calls.length ? B.ksel : null, la = [...AL.keys()].sort((a,b)=>a-b).pop();
     const top = sel!=null ? '<div class="bpc bpsel'+(isAl(sel) ? ' bpal' : '')+'"><p class="bplab">'+(isAl(sel) ? 'Alert' : 'Uitleg')+'</p><h4>'+(isAl(sel) ? A : '')+who(sel)+': '+bh(B.calls[sel])+'</h4><p>'+(expl(sel) || 'Geen uitleg bij dit bod.')+'</p></div>'
@@ -16805,6 +16809,11 @@ function u4At(calls, i, on){ if(calls[i]!=='4N' || !(on===undefined ? onCardK('u
   return true; }
 function ab4N(B, i){ if(B.calls[i]!=='4N') return ''; if(u4At(B.calls, i)) return 'Unusual 4SA: beide lage kleuren, minstens 5-5. Partner kiest 5♣︎ of 5♦︎.'; const s = (B.dealer+i)%4, dl = s%2 ? (B.dealer+3)%4 : B.dealer; let tr = null; try{ tr = brTrump(B.calls.slice(0, i+1), dl); }catch(e){}
   if(tr==null) return ''; return suitTxtHTML(brAskConv()==='rkc' ? 'RKC: vraagt naar de sleutelkaarten ('+SYM[SUITS[tr]]+' troef)' : 'Blackwood: vraagt naar de azen'); }
+// v690 (tip "waarom wordt 3♦ niet gezien als een upper cuebid?"): een bod in hun kleur zonder afspraak op de systeemkaart krijgt toch een regel uitleg
+function abCueTxt(B, i){ const c = B.calls[i]; if(!/^[2-5][CDHS]$/.test(c)) return ''; const s = (B.dealer+i)%4;
+  const pre = B.calls.slice(0, i).map((x, k)=>({x, s:(B.dealer+k)%4})).filter(y=>/^[1-4][CDHS]$/.test(y.x));
+  if(!pre.some(y=>y.s%2!==s%2 && y.x[1]===c[1]) || pre.some(y=>y.s%2===s%2 && y.x[1]===c[1])) return '';
+  return 'bod in hun kleur (cuebid); hier staat geen afspraak voor op jullie systeemkaart'; }
 function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(B.why[i]) || (q4N(B.calls, B.dealer, i) ? '4SA kwantitatief: een uitnodiging voor 6SA, geen azenvraag (er is geen troefkleur afgesproken). Partner past met een minimum en biedt 6SA met een maximum.' : ab4N(B, i));      // v657 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
   return abPenPas(B, i) ? 'laat partners doublet staan: nu voor straf' : ''; }
 // v659 (Bas): bij de uitleg ook het aantal punten. Slim: de app trekt honderden handen en houdt alleen die waarmee de biedrobot (volgens de systeemkaart van die speler)
@@ -18541,6 +18550,13 @@ const IMP_T = [20,50,90,130,170,220,270,320,370,430,500,600,750,900,1100,1300,15
 const glImpOf = d => (d<0 ? -1 : 1)*IMP_T.filter(x=>Math.abs(d)>=x).length;
 function glDbl(calls){ const li = calls.map(b=>b!=='pas' && b!=='X' && b!=='XX').lastIndexOf(true); const rest = calls.slice(li+1); return rest.includes('XX') ? 2 : rest.includes('X') ? 1 : 0; }
 // na het bieden: de bieding bewaren, en met open kaarten het par en wat er mis of goed ging
+// v690 (tip "waarom duurt het uitrekenen van de impen zo lang?"): de tabel met open kaarten (20 berekeningen) hangt alleen van de handen af.
+// Samen spelen rekent hem al uit tijdens het spelen, rustig op de achtergrond; na het spel staat het par dan meteen klaar.
+const GL_DDC = {};
+function glDD(H, slow){ const k = glHEnc(H); if(GL_DDC[k]) return GL_DDC[k];
+  return GL_DDC[k] = (async()=>{ await ddsLoad(); const dd = [[],[],[],[]];
+    for(let tr=0; tr<5; tr++) for(let s=0; s<4; s++){ const v = window.DDS.solve(H.map(x=>x.slice()), tr, (s+1)%4, []); dd[s][tr] = typeof v==='number' && v>=0 ? 13-v : -1; await (slow ? new Promise(r=>setTimeout(r, 300)) : glPause()); }
+    return dd; })().catch(e=>{ delete GL_DDC[k]; throw e; }); }
 async function glBid(B){ try{
   if(!B || !B.done || B.daily || B.glId) return;
   const id = B.glId = 'g'+Date.now().toString(36)+rnd(1296).toString(36), H = B.hands.map(h=>h.slice()), ct = brContract(B.calls, B.dealer);
@@ -18551,8 +18567,7 @@ async function glBid(B){ try{
   GL_PEND = {id, sig:glSig(H), t:Date.now()};
   glPut({id, t:Date.now(), v:GL_V, sk:glSk() || undefined, H:glHEnc(H), b, club:B.clubNr || undefined});
   await ddsLoad(); if(!window.DDS || !window.DDS.ok()) return;
-  const dd = [[],[],[],[]];
-  for(let tr=0; tr<5; tr++) for(let s=0; s<4; s++){ { const v = window.DDS.solve(H.map(x=>x.slice()), tr, (s+1)%4, []); dd[s][tr] = typeof v==='number' && v>=0 ? 13-v : -1; } await glPause(); }
+  const dd = await glDD(H);
   const par = clubPar({dd, vul:B.vul, dealer:B.dealer}), pv = par.pass ? 0 : par.v;      // par.v: voor Noord-Zuid, dat zijn jullie
   const T = [0,1].map(side=>[0,1,2,3,4].map(tr=>Math.max(dd[side][tr], dd[side+2][tr])));
   const bestOf = side => { let m = 0; for(let tr=0; tr<5; tr++) for(let l=1; l<=T[side][tr]-6; l++) m = Math.max(m, bridgeScore(l, tr, 0, sideVul(B.vul, side), T[side][tr])); return m; };
@@ -23504,7 +23519,8 @@ function smPlaySync(g, me){ const st = g.st, my = (me - g.rot + 4) % 4, dum = my
   const start = [0,1,2,3].map(i=>g.orig[(i+g.rot)%4].slice()), r = {hands:start.map(h=>h.slice()), turn:3, trick:[], ns:0, ew:0, played:[], voids:[{},{},{},{}], trump:g.trump}, log = [];
   st.played.forEach(c=>{ const s = r.turn; if(gPlay(r, s, c)) log.push({seat:s, card:c}); });
   const fresh = !G || !G.samen || G.smId!==g.id;
-  if(fresh){ gRun++; G = {samen:true, smId:g.id, rs:{}, start, contract:g.contract, level:g.level, need:g.level+6, top:st.top, los:st.los, dbl:g.dbl||0, dvul:sideVul(g.vul, g.decl%2), ovul:sideVul(g.vul, 1-g.decl%2)};
+  if(fresh){ try{ const rb = (2 - me + 4) % 4; glDD([0,1,2,3].map(i=>g.orig[(i-rb+4)%4].slice()), true).catch(()=>{}); }catch(e){}      // v690: het par alvast uitrekenen, met dezelfde draaiing als smEntry
+    gRun++; G = {samen:true, smId:g.id, rs:{}, start, contract:g.contract, level:g.level, need:g.level+6, top:st.top, los:st.los, dbl:g.dbl||0, dvul:sideVul(g.vul, g.decl%2), ovul:sideVul(g.vul, 1-g.decl%2)};
     GAUC = {calls:g.calls.slice(), dealer:(g.dealer - g.rot + 4) % 4, vul:g.rot%2 ? ({NZ:'OW', OW:'NZ'})[g.vul] || g.vul : g.vul, k:0}; SMV.at = -1; $('gtip').hidden = true; }
   Object.assign(G, {hands:st.hands.map(h=>h.slice()), trick:st.trick.slice(), played:st.played.slice(), turn:st.turn, voids:st.voids, trump:g.trump, lead:st.lead, defSuit:st.defSuit, log, over:false,
     role:def || dum ? 'tegen' : 'leider', me:def || dum ? my : 2, smDum:dum, ns:dum ? st.ew : st.ns, ew:dum ? st.ns : st.ew});
@@ -23512,15 +23528,21 @@ function smPlaySync(g, me){ const st = g.st, my = (me - g.rot + 4) % 4, dum = my
   // de slag op tafel; een volle slag blijft even liggen
   const n = st.played.length; gShown = [null,null,null,null];
   if(st.trick.length) st.trick.forEach(t=>{ gShown[t.seat] = t.card; });
-  else if(n && g.lastTrick && (SMV.at!==n || Date.now()<SMV.hold)){ if(SMV.at!==n){ SMV.at = n; SMV.hold = Date.now()+1200; const run = gRun; setTimeout(()=>{ if(run===gRun && SMV.on) samenDraw(); }, 1250); }
-    g.lastTrick.cards.forEach(t=>{ gShown[(t.seat - g.rot + 4) % 4] = t.card; }); }
-  const real = (st.turn+g.rot)%4, ctrl = smController(g, real), hold = Date.now()<SMV.hold;
+  // v690 (tip): een volle slag blijft liggen tot je op Verder drukt, ook als de volgende slag al begonnen is; zo zie je wie hem pakte
+  const done = st.ns+st.ew; if(fresh || SMV.ackG!==g.id){ SMV.ackG = g.id; SMV.ack = done; }
+  SMV.wait = !!(done && g.lastTrick && SMV.ack<done && !g.claim);
+  if(SMV.wait){ gShown = [null,null,null,null]; g.lastTrick.cards.forEach(t=>{ gShown[(t.seat - g.rot + 4) % 4] = t.card; }); }
+  const real = (st.turn+g.rot)%4, ctrl = smController(g, real), hold = SMV.wait;
   gBusy = hold || ctrl!==me || !!g.claim;
   gRender(); smPlayExtra(g, me, real, ctrl, dum); }
 function smPlayExtra(g, me, real, ctrl, dum){ const pn = s => esc(smNmOf(g, s)), st = g.st, s = $('gstatus');
   const us = g.decl%2===me%2, ourT = us ? st.ns : st.ew, theirT = us ? st.ew : st.ns, need = us ? g.level+6 : 14-(g.level+6);
   const who = ctrl===me ? '' : g.claim ? 'Er wordt geclaimd…' : (dum ? 'Jij bent dummy · ' : '')+(ctrl!=null ? pn(ctrl)+(real===g.dummy && ctrl!==real ? ' speelt uit de dummy' : ' is aan de beurt')+(((SM.players||{})[SM_KEY[ctrl]]||{}).online ? '' : ' (even weg; na 30 seconden speelt de computer)') : SEATNAME[real]+' speelt…');
   const ask = smAskLine(g, pn);
+  if(SMV.wait){ const w = g.lastTrick.winner, nx = '<p class="smnxt"><b>Slag naar '+(w===me ? 'jou' : pn(w))+'</b> <button type="button" class="tipb" data-smnext="1">Verder ›</button></p>';
+    s.innerHTML = 'Jullie '+ourT+', zij '+theirT+' · nodig '+need+nx;
+    const P = $('gpanel'); const t = P && !P.hidden && P.querySelector('.gpturn'); if(t){ t.hidden = false; t.innerHTML = nx; }
+    return; }
   if(dum || ctrl!==me){ s.innerHTML = (us ? 'Jullie ' : 'Jullie ')+ourT+', zij '+theirT+' · nodig '+need+(GAUC ? ' · <button class="gaucbtn" data-gauc="1">Bieding</button>' : '')+(who ? '<br>'+who : ''); }
   if(ask) s.insertAdjacentHTML('beforeend', ask);
   if(dum){ const P = $('gpanel'); if(P && !P.hidden){ const t = P.querySelector('.gpturn'); if(t){ t.hidden = !who; t.innerHTML = '<p>'+who+'</p>'; } P.querySelectorAll('.gpsc small').forEach((x, i)=>{ x.textContent = ['jullie', 'zij', 'nodig'][i] || x.textContent; }); } }
@@ -23554,7 +23576,7 @@ function smTipShow(g){ const c = smNow(g); if(!c) return; let t = '';
   if(t && SMV.tipK!==g.id+'|'+c.kind+'|'+c.n+'|'+t.length){ SMV.tipK = g.id+'|'+c.kind+'|'+c.n+'|'+t.length; $('gtiptext').innerHTML = t; gTipMode(true); $('gtip').hidden = false; }
   else if(!t && SMV.tipK && SMV.tipK.split('|')[2]!==String(c.n)){ SMV.tipK = null; if($('gtipok') && !$('gtipok').hidden) $('gtip').hidden = true; } }
 // klikken in het spelscherm gaan naar de gastheer in plaats van naar de computer
-document.addEventListener('click', e=>{ if(!SMV.on) return; const t = e.target.closest && e.target.closest('[data-abid],#gsrow .card,#gnorth .card,#gdl .card,#gdr .card,#glamp,[data-gclaim],[data-smv],[data-smval],#topnav [data-rb],#bidsum [data-abplay],#bidsum [data-abnew],#bidsum [data-aball]'); if(!t) return;
+document.addEventListener('click', e=>{ if(!SMV.on) return; const t = e.target.closest && e.target.closest('[data-abid],#gsrow .card,#gnorth .card,#gdl .card,#gdr .card,#glamp,[data-gclaim],[data-smv],[data-smval],#topnav [data-rb],#bidsum [data-abplay],#bidsum [data-abnew],#bidsum [data-aball],[data-smnext]'); if(!t) return;
   const g = SM.game; if(!g) return;
   if(t.dataset.abplay!==undefined && t.getAttribute('aria-disabled')==='true') return;      // de kernvraag eerst: Heel spel zegt waarom
   if(smOef()){ if(t.dataset.abid!==undefined){ SMV.pendAl = SMV.alOn ? 'Alert' : null; SMV.alOn = false; return; }      // v679: Heel spel handelt het af (controle, tip), bidAdvance stuurt het door
@@ -23563,6 +23585,7 @@ document.addEventListener('click', e=>{ if(!SMV.on) return; const t = e.target.c
   if(t.dataset.smv){ SM.dlg = t.dataset.smv; SM.tab = t.dataset.smv==='stand' ? 'stand' : 'chat'; samenOpen(); return; }
   if(t.closest('#topnav')){ SM.dlg = 'tafel'; SM.tab = 'chat'; samenOpen(); return; }
   if(t.dataset.smval){ SMV.alOn = !SMV.alOn; samenDraw(); return; }
+  if(t.dataset.smnext){ const st = g.st; SMV.ack = st ? st.ns+st.ew : 0; samenDraw(); return; }
   if(t.closest('#bidsum')){ if(t.dataset.abplay!==undefined && t.getAttribute('aria-disabled')!=='true'){ SMV.sumOk[g.id] = true; SMV.sumR = null; BIDS = null; bidRender(); samenDraw(); } return; }
   if(t.id==='glamp'){ if(smHelpMe()) smGiveTip(false); else { const R = SM.oreq; if(!(R && R.k===SM.seat && smReqLive(R, g))) smAskHelp(); $('gtiptext').innerHTML = 'Hulp gevraagd: de anderen aan tafel moeten akkoord gaan.'; gTipMode(true); $('gtip').hidden = false; } return; }
   if(t.dataset.gclaim){ SM.dlg = 'claim'; SM.tab = 'spel'; SM.claimUI = {g:g.id, x:null, why:''}; samenOpen(); return; }
