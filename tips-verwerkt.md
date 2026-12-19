@@ -123,7 +123,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P99w1bLCeuYLyRCZupR · v675 · samen spelen eindscherm: tafel blijft bovenaan als het blok Systeemkaart afstemmen open staat
 -P8_MQXwBmmlP201fRYW · v610 · "tip sloeg weer nergens op" (heel spel, zonder plaatje): niet na te spelen; een tip uit een heel spel bewaart voortaan het spel (handen, bieding, gespeelde kaarten, genegeerde tips, tip in beeld)
 
-## v690 (19 dec 2026)
+## v691 (19 dec 2026)
 - -P9Cdcf3jkYeNDNjdpgn (ik snap de tip niet): na 2♣–2♦–2♠–3♣ zag de robot 3♣ als uitnodiging en 2♦ als ruitenkleur; 2♣ en het wachtbod gelden nu als kunstmatig, advies 3SA.
 - -P9ChxqrdqyWrb7VCwYK (3♦ geen upper cuebid): upper cuebid staat alleen na hun 1-opening op de kaart; een bod in hun kleur zonder afspraak krijgt nu een regel uitleg.
 - -P9CijPW12dLZ35SxCYV (Oost biedt klaveren niet): Oost had 10p; preëmptief is 5–9p, wet van 20 = 19 → pas. Reden in de tip verduidelijkt.
