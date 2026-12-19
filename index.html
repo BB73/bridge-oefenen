@@ -18707,7 +18707,7 @@ function glCalc(H, log, tr, def, me, lv){ try{
     const ourSide = def ? p.seat%2===1 : p.seat%2===0;
     if(def ? p.seat===me : ourSide){ mi += p.loss; er.push([t.n, p.seat, p.card, p.loss, p.best[0], why]); }
     else if(ourSide){ pa += p.loss; pe.push([t.n, p.seat, p.card, p.loss, p.best[0]]); } else gi += p.loss; }));      // v636 (Bas): ook de fouten van partner bewaren
-  return Object.assign({ddS:13-s0, ddL, ll, mi, gi, pa, er, pe}, lb!=null ? {lb, lw} : {});      // v693: de betere uitkomst, ook als partner uitkwam
+  return Object.assign({ddS:13-s0, ddL, ll, mi, gi, pa, er, pe}, lb!=null ? {lb, lw} : {});      // v694: de betere uitkomst, ook als partner uitkwam
 }catch(e){ return null; } }
 // spellen die (nog) niet goed berekend zijn, op de achtergrond opnieuw: ook oude spellen waarin alles op 0 stond
 const glLog = (cards, tr) => { let leader = 3, trick = []; return cards.map(card=>{ const x = {seat:(leader+trick.length)%4, card}; trick.push(x); if(trick.length===4){ leader = gWinner(trick, tr).seat; trick = []; } return x; }); };
@@ -20346,7 +20346,7 @@ function gaTexts(V){ const e = V.e, p = V.p, b = V.b, def = V.def, d = V.ns - V.
 function gaImps(V){ const e = V.e, p = V.p, b = V.b, RI = V.bid ? rlImps(e, p) : null, rb = !!(RI && RI.busy), im = rb ? null : RI && RI.R ? RI.tot : p ? glImpOf(p.sc - hsRef(e)) : null;
   const imB = RI && RI.R && RI.bied!=null ? RI.bied : V.bid && b && b.pv!=null ? glImpOf(b.sd - b.pv) : 0;
   return {RI, rb, im, imB, imS:im==null ? null : im - imB}; }
-// v693 (Bas: "waarom −5, waar hebben we het laten liggen?"): het spel-cijfer uit elkaar gelegd in uitkomst, jij, partner, tegenpartij en ligging.
+// v694 (Bas: "waarom −5, waar hebben we het laten liggen?"): het spel-cijfer uit elkaar gelegd in uitkomst, jij, partner, tegenpartij en ligging.
 // lead > 0: de uitkomst kostte jullie slagen; < 0: de uitkomst van de tegenpartij leverde jullie slagen op
 function gaWhere(V){ const p = V.p; if(!p || p.nc || p.ddS==null) return null; const def = V.def, ownLead = def && V.me===3;
   const best = p.ddS, rd = (def ? -1 : 1)*bridgeScore(V.lv, V.tr, V.dbl||0, !!V.dv, best), RE = glErrReal(p), leadE = ownLead ? RE.find(r=>r.x[0]===1) : null;
@@ -20384,7 +20384,7 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   const afsLab = V.afsLab || (def ? 'Tegenspel' : 'Afspelen');
   if(!p) rows.push(gaRow('afs', lead!=null ? gaCard(lead) : '', afsLab, V.fail ? 'kon niet worden nagerekend' : 'wordt met open kaarten nagerekend…', gaB('', V.fail ? '–' : '…')));
   else { const RE = glErrReal(p).filter(r=>r.c>0), x = RE.length ? glErrMain({er:RE.map(r=>r.x)}) : null, ne = RE.length, fr = (p.er||[]).length && !ne;      // v609: alleen fouten die je echt slagen kostten
-    const W = gaWhere(V), mv = n => n+' slag'+(n===1 ? '' : 'en'), plH = W && !W.ownLead && W.lead>0 && lead!=null;      // v693: zeg waar het bleef liggen, ook als het niet aan jou lag
+    const W = gaWhere(V), mv = n => n+' slag'+(n===1 ? '' : 'en'), plH = W && !W.ownLead && W.lead>0 && lead!=null;      // v694: zeg waar het bleef liggen, ook als het niet aan jou lag
     const oth = W ? [plH ? 'uitkomst partner kostte '+mv(W.lead) : '', W.lead<0 ? 'uitkomst gaf je '+mv(-W.lead) : '', W.pa ? 'partner gaf '+mv(W.pa)+' weg' : '',
       W.gi && imS>0 ? (def ? 'leider gaf '+mv(W.gi)+' weg' : 'tegenspelers gaven '+mv(W.gi)+' weg') : '', W.lig<0 && imS<0 ? 'de kaarten zaten tegen' : W.lig>0 && imS>0 ? 'de kaarten zaten mee' : ''].filter(Boolean) : [];
     rows.push(gaRow('afs', x ? gaCard(x[2]) : plH ? gaCard(lead) : '<span class="gacard" style="color:#1F8A4C">✓</span>', afsLab, x ? glErrTxt(e, x)+(ne>1 ? ' (+'+(ne-1)+')' : '')+(plH ? ' · uitkomst partner kostte '+mv(W.lead) : '') : oth.length ? 'jij geen slag verloren · '+oth.join(' · ') : (fr ? 'geen slag verloren: wat je weggaf, kwam terug' : 'geen slag verloren'), imS<0 ? vd('r', hsI(imS)) : imS>0 ? vd('g', '+'+imS) : ne ? vd('', '0') : vd('g', '✓'))); }
@@ -20506,7 +20506,7 @@ function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = ga
       + (cv.bad[k] ? cv.bad[k].map(d=>'Je bood '+hsCallTxt(cv.calls[d[0]]||'pas')+', je systeemkaart zegt '+hsCallTxt(d[1])+(gaTxt(d[2]) ? ': '+esc(gaTxt(d[2])) : '')+'.').join('<br>') : 'Zoals je systeemkaart.')
       + '</div>'+gaB(cv.bad[k] ? 'r' : 'g', cv.bad[k] ? '✗' : '✓')+'</div>').join('');
     return '<div class="gadet">'+head('Conventies')+(it || '<p>Geen conventies: alles was natuurlijk geboden.</p>')+(cv.z.length ? '<p><small>Tegenpartij: '+cv.z.map(esc).join(', ')+'.</small></p>' : '')+'</div>'; }
-  if(v==='afs'){ const W = gaWhere(V), mv = n => n+' slag'+(n===1 ? '' : 'en'), f = n => n>0 ? '+'+n : n<0 ? '−'+(-n) : '0', lp = POS[rot(3)], ctH = hsCt(V.lv, V.tr, V.dbl);      // v693 (Bas): to the point, waar het bleef liggen
+  if(v==='afs'){ const W = gaWhere(V), mv = n => n+' slag'+(n===1 ? '' : 'en'), f = n => n>0 ? '+'+n : n<0 ? '−'+(-n) : '0', lp = POS[rot(3)], ctH = hsCt(V.lv, V.tr, V.dbl);      // v694 (Bas): to the point, waar het bleef liggen
     if(!W) return '<div class="gadet">'+head(def ? 'Tegenspel' : 'Afspelen')+'<p>'+X.uitleg+'</p></div>';
     const res = t => { const dd = t - V.need; return dd>=0 ? (dd ? 'gemaakt +'+dd : 'precies gemaakt') : (-dd)+' down'; };
     const it = (pic, lab, txt, bdg) => '<div class="gadi"><span class="gapic">'+pic+'</span><div><b>'+lab+'</b><br>'+txt+'</div>'+bdg+'</div>', okB = gaB('g', '✓'), okP = '<span class="gacard" style="color:#1F8A4C">✓</span>';
