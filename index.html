@@ -2132,6 +2132,9 @@ html.klas body #game.bidmode #gbid > .box.grid7, #game #gbid > .box.grid7, main.
 /* v596: rood/zwart in het donkere thema: zwarte symbolen op de donkere achtergrond werden onzichtbaar */
 @media (prefers-color-scheme: dark){ html[data-kleur="2"]:not([data-theme="light"]) .gdeal .dsy.S, html[data-kleur="2"]:not([data-theme="light"]) .gdeal .dsy.C{color:var(--ink)} }
 html[data-kleur="2"][data-theme="dark"] .gdeal .dsy.S, html[data-kleur="2"][data-theme="dark"] .gdeal .dsy.C{color:var(--ink)}
+/* v700 (tip: schoppen blauw, klaveren groen, ruiten oranje): vier kleuren in het donkere thema; de donkere tinten waren op de donkere achtergrond bijna onzichtbaar */
+@media (prefers-color-scheme: dark){ html[data-kleur="4"]:not([data-theme="light"]) .gdeal .dsy.S{color:#8FB8F5} html[data-kleur="4"]:not([data-theme="light"]) .gdeal .dsy.H{color:#FF6F7D} html[data-kleur="4"]:not([data-theme="light"]) .gdeal .dsy.D{color:#FFA04A} html[data-kleur="4"]:not([data-theme="light"]) .gdeal .dsy.C{color:#6CD08F} }
+html[data-kleur="4"][data-theme="dark"] .gdeal .dsy.S{color:#8FB8F5} html[data-kleur="4"][data-theme="dark"] .gdeal .dsy.H{color:#FF6F7D} html[data-kleur="4"][data-theme="dark"] .gdeal .dsy.D{color:#FFA04A} html[data-kleur="4"][data-theme="dark"] .gdeal .dsy.C{color:#6CD08F}
 .gdeal .dctr{width:calc(var(--dH) * 6.5);aspect-ratio:1;background:var(--felt, #2E6B4E);border-radius:14px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--dH) * .3);font-size:calc(var(--dH) * .8)}
 .gdeal .dct{background:#fff;color:#14211C;border-radius:999px;padding:.1em .6em;font-weight:700;font-size:calc(var(--dH) * 1.1)} .gdeal .dct .S{color:var(--kS)} .gdeal .dct .H{color:var(--kH)} .gdeal .dct .D{color:var(--kD)} .gdeal .dct .C{color:var(--kC)}
 .gdeal .dres{font-weight:700}
@@ -17075,7 +17078,8 @@ function kvAsk(B, ct){
       }
     }
     return {lab:'Uitkomst', q:'Je komt uit tegen '+kvBid(ct.bid)+'. Waarmee?', opts:opts.map(kvC), good:opts.indexOf(good), alt,
-      why:(()=>{ const w = L.why.replace(/\.$/, ''), k = alt.length ? [good].concat(alt.map(i=>opts[i])).map(kvC).join(' of ') : kvC(good); return /;|gelijke lengte/.test(w) ? w+'. '+(tr===4 ? 'Uitkomstafspraak: ' : 'Dus: ')+k+'.' : w+(tr===4 ? ', met de kaart van je uitkomstafspraak' : '')+': '+k+'.'; })()};
+      why:(()=>{ const mine = B.calls.some((b,i)=>seat(i)===2 && nat(b,i) && SI[b[1]]===L.s), stop = tr===4 && mine && B.calls.some((b,i)=>seat(i)%2===1 && /^[1-7]N$/.test(b) && i>B.calls.findIndex((c,j)=>seat(j)===2 && nat(c,j) && SI[c[1]]===L.s));
+        const w = L.why.replace(/\.$/, '')+(mine ? ', en die bood je zelf' : ''), ex = stop ? ' Dat zij SA bieden, verandert dat niet.' : '', k = alt.length ? [good].concat(alt.map(i=>opts[i])).map(kvC).join(' of ') : kvC(good); return /;|gelijke lengte/.test(w) ? w+'. '+(tr===4 ? 'Uitkomstafspraak: ' : 'Dus: ')+k+'.'+ex : w+(tr===4 ? ', met de kaart van je uitkomstafspraak' : '')+': '+k+'.'+ex; })()};
   }
   // jullie spelen het: waar zitten de punten van de tegenpartij?
   const oppOpen = opener===1 || opener===3, other = (opener+2)%4;
