@@ -14699,6 +14699,7 @@ function brModel(calls, dealer){
       else if(d===nb[1]){ jump ? set(15,17) : set(12,14); atLeast(si, d==='H'||d==='S' ? 4 : 4); }
       else if(d===prev[1]){ jump ? set(16,18) : set(12,15); atLeast(si, 6); }
       else if(nb[0]==='1' && prev[0]==='1'){ const rev = lvl===2 && SI[d] < SI[prev[1]]; rev ? set(16,21) : jump ? set(19,21) : set(12,17); atLeast(si, 4); }
+      else if(d){ if(nb==='X') jump ? set(16,18) : set(12,15); atLeast(si, 4); }      // v693 (tip): ook na ons doublet of een antwoord op 2-niveau is een nieuwe kleur van de opener een vierkaart (1♣ (1♥) X – 1♠)
       return;
     }
     // latere biedingen: nieuwe kleur = vier kaarten, steun = drie
@@ -21338,7 +21339,7 @@ async function selfChkGame(g){
   }
   if(!items.length) return;
   const ct = lv => lv+(g.trump===4 ? 'SA' : '♠♥♦♣'[g.trump]);
-  const ctx = 'Contract '+ct(gLevel(g))+(g.dbl ? (g.dbl===2 ? ' XX' : ' X') : '')+' door Z, jij '+(def ? 'tegenspeler' : 'leider')+'; '+g.ns+' slagen voor de leider ('+g.need+' nodig). Handen '+selfHands(g.start)+'. Spel: '+g.log.map(e=>selfCard(e.card)).join(' ');
+  const ctx = 'Contract '+ct(gLevel(g))+(g.dbl ? (g.dbl===2 ? ' XX' : ' X') : '')+' door Z, jij '+(def ? 'tegenspeler' : 'leider')+'; '+g.ns+' slagen voor de leider ('+g.need+' nodig). Handen '+selfHands(g.start)+'. '+(()=>{ try{ const A = GAUC; return A && A.calls ? 'Bieding (gever '+'NOZW'[A.dealer]+(A.k ? ', gedraaid '+A.k : '')+'): '+A.calls.map(selfBid).join(' ')+'. ' : ''; }catch(e){ return ''; } })()+'Spel: '+g.log.map(e=>selfCard(e.card)).join(' ');      // v693: ook de bieding, zodat een automatische tip na te spelen is
   if(g===G) selfShow($('gresult'), items, def);
   selfSend(items, ctx);
 }
