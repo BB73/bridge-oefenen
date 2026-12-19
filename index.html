@@ -1015,6 +1015,17 @@ a.ta-btn{text-decoration:none;display:inline-block}
 .ta-badge{display:inline-block;font-size:.72rem;font-weight:700;padding:.1rem .45rem;border-radius:999px;background:#FFE08A;color:#4A3B00;margin-left:.3rem}
 .ta-badge.verwerkt{background:#CFE9DA;color:#11452D}
 .ta-badge.niet{background:#E4E4E1;color:#3A3A37}
+/* v702: antwoorden die in de chat zijn goedgekeurd, klaar om met één tik te versturen (ook op de telefoon) */
+.kz{border:2px solid #2E9E5B;border-radius:12px;padding:.6rem .7rem;margin:0 0 .8rem;background:var(--surface)}
+.kz h3{margin:0 0 .15rem;font-size:1rem}
+.kz .kzsub{margin:0 0 .5rem;font-size:.8rem;color:var(--muted)}
+.kzi{border-top:1px solid var(--line);padding:.45rem 0}
+.kzi .kzq{font-size:.8rem;color:var(--muted);margin:0 0 .15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kzi .kza{font-size:.9rem;margin:0;cursor:pointer;white-space:pre-wrap}
+.kzi textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.9rem;padding:.35rem .5rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.kzi .kzr{display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-top:.25rem}
+.kz .kzgo{width:100%;margin-top:.4rem;padding:.55rem;font-size:1rem;background:#2E9E5B;color:#fff;border-color:#2E9E5B}
+.kz .kzok{color:#2E9E5B;font-weight:700}
 
 
 .smw{font-weight:400;opacity:.85}
@@ -19811,6 +19822,9 @@ async function tipOpenLoad(force){
 }
 // v535: tipshot/<id> = de schermafbeelding van een open tip (alleen het plaatje). Verdwijnt als de tip wordt afgesloten.
 async function tipShotSet(id, img){ try{ if(SAMEN_TEST || !FB_CONFIG) return; const {db} = await fbLoad(); await db.ref('tipshot/'+id).set(img && /^data:image\//.test(img) ? img : null); }catch(e){} }
+// v702: tipspel/<id> = het spel bij een open tip (waar, hand, spel, uitleg van de app), zonder e-mailadres of plaatje. Verdwijnt als de tip wordt afgesloten.
+const tipSpelOf = t => [t.where, t.hand ? 'Hand: '+t.hand : '', t.spel ? 'Spel: '+t.spel : '', t.why ? 'Uitleg: '+t.why : ''].filter(Boolean).join('\n').slice(0, 20000);
+async function tipSpelSet(id, t){ try{ if(SAMEN_TEST || !FB_CONFIG) return; const {db} = await fbLoad(); const x = t && (t.spel || t.why || t.hand) ? tipSpelOf(t) : null; await db.ref('tipspel/'+id).set(x); }catch(e){} }
 async function tipOpenSet(id, tip){
   try{
     if(SAMEN_TEST){ const v = JSON.parse(localStorage.getItem('tipopentest') || '{}'); if(tip) v[id] = tip; else delete v[id]; localStorage.setItem('tipopentest', JSON.stringify(v)); }
@@ -19903,6 +19917,7 @@ async function tipSend(){
     else { const {db} = await fbLoad(); tip.t = firebase.database.ServerValue.TIMESTAMP; id = (await db.ref('tips').push(tip)).key; }
     state.myTips = (Array.isArray(state.myTips) ? state.myTips : []).concat({id, msg:msg.slice(0, 160), t:Date.now()}).slice(-20); save();
     if(tip.cat) tipOpenSet(id, {cat:tip.cat, msg:msg.slice(0, 200), t:Date.now()});
+    if(!SAMEN_TEST) tipSpelSet(id, tip);
     if(tip.img && !SAMEN_TEST) tipShotSet(id, tip.img);      // v535: alleen het plaatje, zonder e-mailadres, zodat een open tip met beeld opgelost kan worden
   }catch(e){
     $('tipsend').disabled = false; st.className = 'tipstat err';
@@ -20090,6 +20105,10 @@ async function taLoad(){
     try{ const r = await fetch(FB_CONFIG.databaseURL+'/tipshot.json?shallow=true', {cache:'no-store'}), have = (r.ok && await r.json()) || {};      // v535: tipshot gelijk houden met de open tips
       for(const id in have){ const tp = v[id]; if(!tp || (tp.status||'nieuw')!=='nieuw') firebase.database().ref('tipshot/'+id).set(null).catch(()=>{}); }
       TA.list.forEach(tp=>{ if((tp.status||'nieuw')==='nieuw' && tp.img && /^data:image\//.test(tp.img) && !have[tp.id]) firebase.database().ref('tipshot/'+tp.id).set(tp.img).catch(()=>{}); }); }catch(e){}
+    try{ const r = await fetch(FB_CONFIG.databaseURL+'/tipspel.json?shallow=true', {cache:'no-store'}), have = (r.ok && await r.json()) || {};      // v702: tipspel gelijk houden met de open tips
+      for(const id in have){ const tp = v[id]; if(!tp || (tp.status||'nieuw')!=='nieuw') firebase.database().ref('tipspel/'+id).set(null).catch(()=>{}); }
+      TA.list.forEach(tp=>{ if((tp.status||'nieuw')==='nieuw' && (tp.spel || tp.why || tp.hand) && !have[tp.id]) firebase.database().ref('tipspel/'+tp.id).set(tipSpelOf(tp)).catch(()=>{}); }); }catch(e){}
+    await kzLoad();
   }catch(e){ TA.list = []; TA.err = e.code==='PERMISSION_DENIED' || /permission/i.test(e.message||'') ? 'Geen toegang. Staat het e-mailadres van dit Google-account in de regels?' : (e.message||'Ophalen lukte niet'); }
   taRoute();
 }
@@ -20103,6 +20122,36 @@ function taBzItem(t, fd){
     + (t.why ? '<p class="ta-meta">Uitleg van de app: '+esc(t.why)+'</p>' : '')
     + '<div class="ta-st"><input placeholder="Bericht aan de speler" value="'+esc(t.note||'')+'"><button class="ta-btn" data-tas="verwerkt" style="background:#2E9E5B;color:#fff;border-color:#2E9E5B">Vrijgeven</button><button class="ta-btn" data-tas="nieuw">Blijft uit</button></div></div>';
 }
+// v702: klaargezette antwoorden. Na het akkoord van de webmaster op de tekst staan ze in tip-antwoorden.json in de repo: {"<tip-id>": {"status":"verwerkt"|"niet", "note":"…"}}.
+// Alleen tip-id en antwoord (dat de tipgever toch al leest), geen e-mailadres. De app leest het alleen voor de ingelogde webmaster en verstuurt pas na een tik.
+const KZ = {list:{}, skip:{}, edit:{}, done:[]};
+async function kzLoad(){ KZ.done = []; KZ.skip = {}; KZ.edit = {}; try{ const r = await fetch('https://api.github.com/repos/BB73/bridge-oefenen/contents/tip-antwoorden.json?ref=main', {cache:'no-store', headers:{Accept:'application/vnd.github.raw+json'}}); const v = r.ok ? await r.json() : {}; KZ.list = v && typeof v==='object' && !Array.isArray(v) ? v : {}; }catch(e){ KZ.list = {}; } }
+function kzOpen(){ return Object.entries(KZ.list).filter(([id, a])=>a && typeof a.note==='string' && a.note.trim() && !KZ.skip[id] && TA.list.some(t=>t.id===id && (t.status||'nieuw')==='nieuw')).map(([id, a])=>({id, status:a.status==='niet' ? 'niet' : 'verwerkt', note:a.note.trim(), t:TA.list.find(t=>t.id===id)})); }
+function kzHTML(){
+  const L = kzOpen(), D = KZ.done; if(!L.length && !D.length) return '';
+  const q = t => esc(String(t.where||'').split(/[:›]/)[0].trim())+' · “'+esc(String(t.msg||'').slice(0, 120))+'”';
+  const lab = s => '<span class="ta-badge '+s+'">'+(s==='niet' ? 'niets mee' : 'verwerkt')+'</span>';
+  let h = '<div class="kz">';
+  if(L.length){ h += '<h3>Klaar om te versturen ('+L.length+')</h3><p class="kzsub">Antwoorden die je in de chat hebt goedgekeurd. Tik op een antwoord om het te lezen of aan te passen.</p>';
+    L.forEach(x=>{ const ed = KZ.edit[x.id], long = x.note.length>110;
+      h += '<div class="kzi" data-kzid="'+esc(x.id)+'"><p class="kzq">'+q(x.t)+'</p>'
+        + (ed!=null ? '<textarea rows="4" data-kzed="'+esc(x.id)+'">'+esc(ed)+'</textarea>' : '<p class="kza" data-kzx="'+esc(x.id)+'">'+esc(long ? x.note.slice(0, 100)+'…' : x.note)+'</p>')
+        + '<div class="kzr">'+lab(x.status)+'<button class="ta-btn" data-kzskip="'+esc(x.id)+'">Overslaan</button></div></div>'; });
+    h += '<button class="ta-btn kzgo" data-kzgo="1">'+(L.length===1 ? 'Versturen en afsluiten' : 'Alle '+L.length+' versturen en afsluiten')+'</button>'; }
+  if(D.length){ h += '<h3><span class="kzok">✓</span> '+D.length+(D.length===1 ? ' tip' : ' tips')+' afgesloten</h3><p class="kzsub">De tipgevers zien je antwoord bij hun tips. Bij een tip met e-mailadres staat hieronder ook de knop Mail.</p>';
+    D.forEach(x=>{ h += '<div class="kzi"><p class="kzq">'+q(x.t)+'</p><p class="kza">'+esc(x.note)+'</p><div class="kzr">'+lab(x.status)+'<span class="kzok">✓ verstuurd</span></div></div>'; }); }
+  return h+'</div>';
+}
+// een tip afsluiten (of terugzetten op nieuw): status en antwoord in tips/, antwoord in tipreply/, tipopen/tipshot/tipspel bijwerken
+async function taClose(id, status, note){
+  await firebase.database().ref('tips/'+id).update({status, note});
+  await firebase.database().ref('tipreply/'+id).set(status==='nieuw' ? null : {status, note, t:firebase.database.ServerValue.TIMESTAMP});
+  const t = TA.list.find(x=>x.id===id);
+  tipOpenSet(id, status==='nieuw' && t && t.cat ? Object.assign({cat:t.cat, msg:String(t.msg||'').slice(0, 200), t:t.t||Date.now()}, t.sig ? {blk:t.sig} : {}) : null);
+  if(t){ t.status = status; t.note = note; }
+  firebase.database().ref('tipshot/'+id).set(status==='nieuw' && t && t.img && /^data:image\//.test(t.img) ? t.img : null).catch(()=>{});
+  firebase.database().ref('tipspel/'+id).set(status==='nieuw' && t && (t.spel || t.why || t.hand) ? tipSpelOf(t) : null).catch(()=>{});
+}
 function taDraw(){
   const el = $('tabody'), u = window.firebase && firebase.auth().currentUser;
   const isBz = t => t.kind==='bezwaar', nb = TA.list.filter(t=>isBz(t) && (t.status||'nieuw')==='nieuw').length;
@@ -20111,6 +20160,7 @@ function taDraw(){
   const fd = t => t.t ? new Date(t.t).toLocaleString('nl-NL', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '';
   el.innerHTML = taTabs() + (u && !u.isAnonymous ? '<p class="ta-meta">Ingelogd als '+esc(u.email||'')+'</p>' : '')
     + (TA.err ? '<p class="leadnote bad">'+esc(TA.err)+'</p>' : '')
+    + kzHTML()
     + '<div class="ta-bar">'+[['nieuw','Nieuw'],['bezwaar','Bezwaren'],['verwerkt','Verwerkt'],['niet','Niets mee'],['alle','Alle']].map(([k,l])=>'<button class="ta-btn'+(TA.filter===k ? ' on' : '')+'" data-taf="'+k+'">'+l+' ('+(k==='alle' ? TA.list.length : k==='bezwaar' ? nb : n(k))+')</button>').join('')+'<button class="ta-btn" data-tar="1">Vernieuwen</button></div>'
     + (shown.length ? shown.map(t=>isBz(t) ? taBzItem(t, fd) : '<div class="ta-tip" data-id="'+esc(t.id)+'"><h4>'+fd(t)+(t.ver ? ' · '+esc(t.ver) : '')+'<span class="ta-badge '+esc(t.status||'nieuw')+'">'+esc(t.status||'nieuw')+'</span></h4>'
         + '<p class="ta-msg">'+esc(t.msg||'')+'</p>'
@@ -20120,9 +20170,11 @@ function taDraw(){
         + '<div class="ta-st"><input placeholder="Bericht aan de tipgever (bv. aangepast, of waarom niet)" value="'+esc(t.note||'')+'">'+(t.mail && t.status && t.status!=='nieuw' ? '<a class="ta-btn" href="mailto:'+encodeURIComponent(t.mail)+'?subject='+encodeURIComponent('Je tip voor Bridge oefenen')+'&body='+encodeURIComponent('Dank je wel voor je tip:\n"'+(t.msg||'')+'"\n\n'+(t.status==='verwerkt' ? 'Die is verwerkt in de app. ' : 'Daar doen we (nog) niets mee. ')+(t.note||'')+'\n\nGroet, de bouwer van Bridge oefenen')+'">Mail antwoord</a>' : '')+'<button class="ta-btn" data-tas="verwerkt">Verwerkt</button><button class="ta-btn" data-tas="niet">Niets mee</button><button class="ta-btn" data-tas="nieuw">Nieuw</button></div></div>').join('')
       : '<p>Geen tips'+(TA.filter==='alle' ? '' : ' met deze status')+'.</p>');
 }
+$('tabody').addEventListener('input', e=>{ const t = e.target.closest && e.target.closest('[data-kzed]'); if(t) KZ.edit[t.dataset.kzed] = t.value; });
 $('tabody').addEventListener('click', async e=>{
   const b = e.target.closest('button'), im = e.target.closest('.ta-img'), tr = e.target.closest('tr[data-tawho]');
   if(im){ im.classList.toggle('big'); return; }
+  const kx = e.target.closest('[data-kzx]'); if(kx){ const x = kzOpen().find(y=>y.id===kx.dataset.kzx); if(x){ KZ.edit[x.id] = x.note; taDraw(); const ta = $('tabody').querySelector('[data-kzed="'+CSS.escape(x.id)+'"]'); if(ta) ta.focus(); } return; }
   if(tr){ TAU.who = tr.dataset.tawho; taWhoDraw(); $('tabody').scrollTop = 0; return; }
   if(!b) return;
   if(b.dataset.tatab){ TA.tab = b.dataset.tatab; TAU.who = null; taRoute(); return; }
@@ -20130,12 +20182,14 @@ $('tabody').addEventListener('click', async e=>{
   if(b.dataset.tawho!==undefined){ TAU.who = b.dataset.tawho || null; taWhoDraw(); return; }
   if(b.dataset.taf){ TA.filter = b.dataset.taf; taDraw(); return; }
   if(b.dataset.tar){ taLoad(); return; }
+  if(b.dataset.kzskip){ KZ.skip[b.dataset.kzskip] = 1; taDraw(); return; }
+  if(b.dataset.kzgo){ b.disabled = true; TA.err = '';
+    for(const x of kzOpen()){ const note = (KZ.edit[x.id]!=null ? KZ.edit[x.id] : x.note).trim(); if(!note) continue;
+      try{ await taClose(x.id, x.status, note); KZ.done.push({id:x.id, status:x.status, note, t:x.t}); delete KZ.edit[x.id]; }
+      catch(err){ TA.err = 'Versturen lukte niet: '+(err.message||''); break; } }
+    taDraw(); return; }
   if(b.dataset.tas){ const box = b.closest('.ta-tip'), id = box.dataset.id, note = box.querySelector('input').value.trim();
-    try{ await firebase.database().ref('tips/'+id).update({status:b.dataset.tas, note});
-      await firebase.database().ref('tipreply/'+id).set(b.dataset.tas==='nieuw' ? null : {status:b.dataset.tas, note, t:firebase.database.ServerValue.TIMESTAMP});
-      { const tp = TA.list.find(x=>x.id===id); tipOpenSet(id, b.dataset.tas==='nieuw' && tp && tp.cat ? Object.assign({cat:tp.cat, msg:String(tp.msg||'').slice(0, 200), t:tp.t||Date.now()}, tp.sig ? {blk:tp.sig} : {}) : null); }
-      const t = TA.list.find(x=>x.id===id); if(t){ t.status = b.dataset.tas; t.note = note; }
-      firebase.database().ref('tipshot/'+id).set(b.dataset.tas==='nieuw' && t && t.img && /^data:image\//.test(t.img) ? t.img : null).catch(()=>{});
+    try{ await taClose(id, b.dataset.tas, note);
       taDraw(); }
     catch(err){ TA.err = 'Opslaan lukte niet: '+(err.message||''); taDraw(); } }
 });
@@ -21585,6 +21639,7 @@ async function selfSend(items, ctx, src){
     else { const {db} = await fbLoad(); tip.t = firebase.database.ServerValue.TIMESTAMP; id = (await db.ref('tips').push(tip)).key; }
     state.myTips = (Array.isArray(state.myTips) ? state.myTips : []).concat({id, msg:msg.slice(0, 160), t:Date.now()}).slice(-20); save();
     tipOpenSet(id, {cat:tip.cat, msg:msg.slice(0, 200), t:Date.now()});
+    if(!SAMEN_TEST) tipSpelSet(id, tip);
     gcEvent('tip-automatisch');
   }catch(e){}
 }
