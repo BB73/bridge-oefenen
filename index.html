@@ -3755,7 +3755,7 @@ body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v6
         <li>Met een goede zeskaart (minstens twee van aas, heer en vrouw) en 16–18 punten springt hij naar 3 in zijn kleur. Dat nodigt uit voor de manche.</li>
         <li>Dat geldt ook na een tussenbod van de tegenpartij, en ook als partner gepast heeft.</li>
         <li>Met vier kaarten bij partners hoge kleur steun je liever. Met een evenwichtige hand zonder zeskaart herbied je 1SA.</li>
-        <li>Een tweede kleur bied je zo laag mogelijk met 12–17 punten. Met 18 of meer spring je in die kleur (bijvoorbeeld 1<span class="S">♠︎</span> – 1SA – 3<span class="C">♣︎</span>): dat is mancheforcing.</li>
+        <li>Een tweede kleur bied je zo laag mogelijk met 12–17 punten. Met 18 of meer spring je in die kleur (bijvoorbeeld 1<span class="S">♠︎</span> – 1SA – 3<span class="C">♣︎</span>): dat is mancheforcing.</li>        <li>Opende je 1 in een lage kleur en antwoordt partner 1SA, dan heeft hij geen vierkaart hoog en dus minstens zeven kaarten in de lage kleuren. Heb je een singleton en vier of meer kaarten in je openingskleur (bijvoorbeeld 4-4-1-4 na 1<span class="C">♣︎</span>), dan bied je 2 in die kleur: dat speelt beter dan 1SA. Partner past.</li>
       </ul>
       <h3>Texas, lage transfers en 4SA kwantitatief</h3>
       <ul>
@@ -14640,6 +14640,7 @@ function brRebid(h, open, resp){
     if(sec.length) return {bid:'2'+SUITS[sec[0]], why:'2e kleur'};
     if(p>=18) return {bid:'2N', why:'18–'+Math.max(19, N2LO-1)+'p'};
     const f1 = BR.t1() && !minO;
+    if(!f1 && minO && L[oi]>=4 && Math.min(...L)<=1 && p<=17) return {bid:'2'+os, why:'singleton → 1SA speelt slecht | partner heeft zonder 4k hoog 7+ kaarten in de lage kleuren → '+L[oi]+'k '+SYM[os]+' terug'};      // v700 (tip, keuze Bas): 4-4-1-4 na 1♣–1SA → 2♣
     if(!f1 && minO && [0,1].some(i=>L[i]>=4)) return {bid:'pas', why:'1SA ontkent 4k hoog → geen fit '+[0,1].filter(i=>L[i]>=4).map(i=>SYM[SUITS[i]]).join(' ')+' | < 18p → pas', ok: L[oi]>=5 && p>=16 ? ['2'+os] : undefined};
     return {bid: f1 ? '2'+(L[3]>=3 ? 'C' : 'D') : 'pas', why: f1 ? '1SA forcing: laagste kleur' : 'min'};
   }
@@ -16472,6 +16473,8 @@ function brBid(h, calls, dealer){
         return {bid:'pas', why:'gepaste hand: nieuwe kleur niet forcing → steun + min, pas', ok: alt && alt!=='pas' ? [alt] : undefined}; }
     }
   }
+  // v700 (keuze Bas): 1♣/1♦ – 1SA – 2 in dezelfde kleur is om te spelen (zeskaart, of een singleton en een vierkaart): partner past
+  if(our.length===3 && our[0].seat===2 && /^1[CD]$/.test(our[0].b) && our[1].seat===0 && our[1].b==='1N' && our[2].seat===2 && our[2].b==='2'+our[0].b[1] && lastAct===our[2]) return {bid:'pas', why:'1SA – 2'+SYM[our[0].b[1]]+': partner wil het daar spelen → pas'};
   { const u = brU4(h, calls, all, our); if(u) return legal(u); }
   { const u = brU2Open(h, all); if(u) return legal(u); }      // v684: opener na hun Unusual 2SA en partners antwoord      // v683 (keuze Bas): Unusual 4SA
   { let fp = null; try{ fp = brFP(h, calls, dealer); }catch(e){} if(fp) return legal(fp); }      // v681 forcing pas
