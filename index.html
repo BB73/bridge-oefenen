@@ -20031,11 +20031,12 @@ function gRender(){
   // als tegenspeler zit jij onderaan: de tafel draait mee, de dummy ligt links of rechts van je
   const rot = s => def ? (s - G.me + 6) % 4 : s, dpos = rot(0);
   // telefoon: dummy en eigen hand elk naast elkaar op een rij, zodat de tafel groot kan; laptop: dummy van de tegenpartij opzij
-  const flat = !LAPTOP(), side = def, dhide = def && !G.played.length;   // jij komt uit: de dummy gaat pas open na de uitkomst
+  const sd = !!G.smDum;      // v688 (Bas): samen spelen, jij bent dummy: de hand van de leider ligt open boven op tafel
+  const flat = !LAPTOP(), side = def && !sd, dhide = def && !sd && !G.played.length;   // jij komt uit: de dummy gaat pas open na de uitkomst
   gFlat = flat; $('game').classList.toggle('flat', flat);
   ['gnorth','gsrow'].forEach((id,k)=>{
-    const seat = k===0 ? 0 : (def ? G.me : 2), el = $(id);
-    el.innerHTML = k===0 ? (side ? '' : (def ? '<li class="dcap'+(dpos===1 ? ' r' : '')+'">Dummy · '+gNm(0)+'</li>' : '')+gRowHTML(seat, 't')) : gRowHTML(seat);
+    const seat = k===0 ? (sd ? 2 : 0) : (def ? G.me : 2), el = $(id);
+    el.innerHTML = k===0 ? (side ? '' : (sd ? '<li class="dcap">Leider · '+esc(gSeatNm(2))+'</li>' : def ? '<li class="dcap'+(dpos===1 ? ' r' : '')+'">Dummy · '+gNm(0)+'</li>' : '')+gRowHTML(seat, 't')) : gRowHTML(seat);
     el.classList.toggle('turn', !G.over && !gBusy && G.turn===seat);
   });
   $('gnorth').hidden = side; $('gnorth').classList.toggle('gside', side); $('gnorth').classList.toggle('dhide', dhide);
