@@ -2068,6 +2068,17 @@ html.kimg #game .rc.dbad .kf, html.kimg #game .tc.dbad .kf{box-shadow:inset 0 0 
 .gdemo .dmjump{margin:.5rem 0 0;font-size:.9em} .gdemo .dmjump button{min-width:2rem;margin:0 .15rem;border:1px solid var(--line, #C9D4CD);border-radius:8px;background:var(--surface, #fff);font:600 .95em inherit;padding:.1rem .3rem}
 .gdemo .dmjump button[aria-current]{background:var(--felt, #2E6B4E);color:#fff}
 .gdemo .dmleg{margin:.5rem 0 0;font-size:.82em;color:var(--muted, #5E6B65)} .gdemo .dmleg i{display:inline-block;width:.8em;height:.8em;border-radius:3px;vertical-align:-.05em;margin-left:.3em}
+.gdemo .rvov{width:100%;border-collapse:collapse;font-size:.82rem;margin:.25rem 0 .3rem;font-variant-numeric:tabular-nums}
+.gdemo .rvov th{font-weight:600;color:var(--muted, #5E6B65);font-size:.72rem;text-align:center;padding:0 0 .1rem}
+.gdemo .rvov td{text-align:center;padding:.06rem .1rem;border-top:1px solid #E3E8E5;line-height:1.15;white-space:nowrap}
+.gdemo .rvov td.n{color:var(--muted, #5E6B65);width:1.6rem;text-align:right;padding-right:.35rem}
+.gdemo .rvov tbody tr{cursor:pointer} .gdemo .rvov tr.cur td{background:#FFF6D6} .gdemo .rvov tr.cur td.n{font-weight:700;color:var(--ink, #111)}
+.gdemo .rvov td.ld{text-decoration:underline;text-underline-offset:2px} .gdemo .rvov td.w b{font-weight:800}
+.gdemo .rvov td.x{background:#FBE3E1!important;color:#B3261E;font-weight:700} .gdemo .rvov td.x sup{font-size:.62rem;margin-left:1px}
+.gdemo .rvov td.r{width:2.9rem;font-size:.72rem;color:#1F7A45;font-weight:600} .gdemo .rvov td.r.z{color:#999;font-weight:400}
+.gdemo .rvovl{font-size:.72rem;color:var(--muted, #5E6B65);margin:.1rem 0 .3rem} .gdemo .rvovl i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;vertical-align:-1px;margin:0 .15rem 0 .4rem;background:#FBE3E1}
+.gdemo .rvovb{margin:.45rem 0 0;padding:.3rem .7rem;border:1px solid var(--line, #C9D4CD);border-radius:8px;background:var(--surface, #fff);font:600 .9rem system-ui,sans-serif;color:var(--ink, #111);cursor:pointer}
+#game.demo.rvovon > .tablewrap, #game.demo.rvovon #gnorth{display:none!important}
 .gdemo .dmleg .lb{background:#C62828} .gdemo .dmleg .ly{background:#F4B400} .gdemo .dmleg .lg{background:#2E9E5B}
 
 /* v374: VASTE OPBOUW VAN ELK BIEDKAARTJE (kleurbod). Maten in de binnenrand (rand 1 px, boven 3 px):
@@ -20876,7 +20887,7 @@ function dmHands(id){ return DAILY[id].hands.map(h=>{ const out = []; h.split('.
 function demoStart(){ if(!G || !G.daily || !DEMO_DATA[G.daily]) return; const id = G.daily, d = DEMO_DATA[id], start = dmHands(id);
   const plays = d.play.split(/\s+/).filter(Boolean).map(x=>{ const c = dmCard(x); return {c, seat: start.findIndex(h=>h.includes(c))}; });
   DEMO = {kind:'daily', id, i:0, start, plays, steps:d.steps}; $('game').classList.add('demo'); demoRender(); }
-function demoStop(){ setTimeout(dealRender, 60); DEMO = null; $('game').classList.remove('demo'); const p = $('gdemo'); if(p) p.remove(); ['gnorth','gsrow','gdl','gdr'].forEach(i=>{ const e = $(i); if(e) e.classList.remove('dmo'); }); gRender(); }
+function demoStop(){ setTimeout(dealRender, 60); DEMO = null; $('game').classList.remove('demo', 'rvovon'); const p = $('gdemo'); if(p) p.remove(); ['gnorth','gsrow','gdl','gdr'].forEach(i=>{ const e = $(i); if(e) e.classList.remove('dmo'); }); gRender(); }
 // Tafelweergave voor uitleg en terugkijken: H = vier handen per plek (0 boven, 1 rechts, 2 onder, 3 links), trick = [{pos, c, cls}]
 function tvDraw(H, trick, hl, bad, panel){
   const cls = c => bad.has(c) ? 'dbad' : hl.has(c) ? 'dhl' : '';
@@ -20994,25 +21005,39 @@ function revRender(){
   const bad = new Set(t.plays.filter(p=>p.loss>0).map(p=>p.card)), hl = new Set();
   t.plays.filter(p=>p.loss>0).forEach(p=>p.best.slice(0,2).forEach(c=>hl.add(c)));
   const trick = t.plays.map(p=>({pos:rot(p.seat), c:p.card, win: p.seat===t.winner}));
-  if(R.why && R.why.t===R.i) return rvWhyRender(H, NAME, ct, def, rot);
+  if(R.why && R.why.t===R.i){ $('game').classList.remove('rvovon'); return rvWhyRender(H, NAME, ct, def, rot); }
   const notes = t.plays.map((p, k)=>[p, k]).filter(([p])=>p.loss>0).map(([p, k])=>{ const alt = ct(p.best[0])+(p.best.length>1 ? ' (ook goed: '+p.best.slice(1,3).map(ct).join(', ')+')' : ''), mine = def ? p.seat%2===1 : p.seat%2===0;
     return '<li class="'+(mine ? 'wij' : 'zij')+'">'+NAME[p.seat]+(p.seat===0 && !def ? ' (jij speelde)' : '')+': '+ct(p.card)+' kostte '+sl(p.loss)+'. Beter: '+alt+'. <button class="rvwhyb" data-rvwhy="'+k+'">Laat zien waarom</button></li>'; }).join('');
   const errs = R.rows.map((r, k)=>r.plays.some(p=>p.loss>0 && (def ? p.seat===R.me : p.seat%2===0)) ? k : -1).filter(k=>k>=0);
   const tiny = innerHeight<700 && !LAPTOP();      // v582: op een kleine telefoon (360×640) past alles zonder scrollen: de foutslagen in de kopregel, geen kleurenuitleg
   const jump = errs.length ? (tiny ? ' · fout in slag ' : '<p class="dmjump">Slagen met een fout van jou: ')+errs.map(k=>'<button data-rvgo="'+k+'"'+(k===R.i ? ' aria-current="true"' : '')+'>'+(k+1)+'</button>').join('')+(tiny ? '' : '</p>') : '';
-  const lap = LAPTOP(), nav = tvNav(R.i, R.rows.length, 'slag');      // v657 (Bas): op de laptop staan de pijlen bovenaan, zodat ze niet verschuiven als de uitleg langer of korter is
-  tvDraw(H, trick, hl, bad, (lap ? nav.replace('class="dmnav"', 'class="dmnav dmtop"') : '')+'<div class="dmst'+(tiny ? ' dmjump' : '')+'">Terugkijken · slag '+t.n+' van '+R.rows.length+(tiny ? jump : '')+'</div>'
-    + (R.i===0 || !R.shown ? '<p class="dmsum">'+R.sum+'</p>' : '')
+  // v697 (Bas: "alle slagen in 1 overzicht, met pijltjes doorlopen en per slag de tips"): tabel met de 13 slagen; laptop altijd, telefoon achter een knop (dan wijkt de tafel)
+  const ord = [3,0,1,2], seatAt = pos => [0,1,2,3].find(s=>rot(s)===pos), ours = s => def ? s%2===R.me%2 : s%2===0;
+  const pNm = pos => { const s = seatAt(pos); return def ? (s===R.me ? 'Jij' : s===(R.me+2)%4 ? 'Partner' : s===0 ? 'Dummy' : 'Leider') : ['Dummy','Oost','Jij','West'][s]; };
+  let tw = 0; const ovRows = R.rows.map((r, k)=>{ const by = {}; r.plays.forEach((p, j)=>{ by[p.seat] = {p, j}; }); const win = ours(r.winner); if(win) tw++;
+    return '<tr class="'+(k===R.i ? 'cur' : '')+'" data-rvgo="'+k+'"><td class="n">'+r.n+'</td>'+ord.map(pos=>{ const s = seatAt(pos), x = by[s]; if(!x) return '<td></td>';
+      const bd = x.p.loss>0 && ours(s), c = hsCard(x.p.card);
+      return '<td class="'+[x.j===0 ? 'ld' : '', s===r.winner ? 'w' : '', bd ? 'x' : ''].filter(Boolean).join(' ')+'">'+(s===r.winner ? '<b>'+c+'</b>' : c)+(bd ? '<sup>−'+x.p.loss+'</sup>' : '')+'</td>'; }).join('')
+      + '<td class="r'+(win ? '' : ' z')+'">'+(win ? 'jullie '+tw : 'zij')+'</td></tr>'; }).join('');
+  const ovH = '<table class="rvov"><thead><tr><th></th>'+ord.map(pos=>'<th>'+pNm(pos)+'</th>').join('')+'<th></th></tr></thead><tbody>'+ovRows+'</tbody></table>'
+    + '<p class="rvovl">onderstreept = kwam uit · <b>vet</b> = wint de slag<i></i>kostte jullie een slag</p>';
+  const lap = LAPTOP(), nav = tvNav(R.i, R.rows.length, 'slag'), ovOn = !lap && !!R.ov;      // v657 (Bas): op de laptop staan de pijlen bovenaan, zodat ze niet verschuiven als de uitleg langer of korter is
+  $('game').classList.toggle('rvovon', ovOn);
+  if(ovOn){ tvDraw(H, trick, hl, bad, '<div class="dmst">Alle slagen · tik op een slag</div>'+ovH+'<button class="rvovb" data-rvov="0">Terug naar slag '+t.n+'</button>'); R.shown = true; return; }
+  tvDraw(H, trick, hl, bad, (lap ? nav.replace('class="dmnav"', 'class="dmnav dmtop"') : '')+'<div class="dmst'+(tiny && !lap ? ' dmjump' : '')+'">Terugkijken · slag '+t.n+' van '+R.rows.length+(tiny && !lap ? jump : '')+'</div>'
+    + (lap ? ovH : (R.i===0 || !R.shown ? '<p class="dmsum">'+R.sum+'</p>' : ''))
     + (notes ? '<ul class="dmnotes">'+notes+'</ul>' : '<p class="dmt">In deze slag kostte geen enkele kaart een slag.</p>')
     + '<!--side-->' + (lap ? '' : nav)
-    + (tiny ? '' : jump)
-    + (tiny ? '' : '<p class="dmleg"><i class="lb"></i> kostte een slag · <i class="ly"></i> beter · <i class="lg"></i> wint de slag</p>'));
+    + (lap ? '' : '<button class="rvovb" data-rvov="1">Alle slagen ▾</button>')
+    + (tiny || lap ? '' : jump)
+    + (tiny || lap ? '' : '<p class="dmleg"><i class="lb"></i> kostte een slag · <i class="ly"></i> beter · <i class="lg"></i> wint de slag</p>'));
   R.shown = true;
 }
 document.addEventListener('click', e=>{
   const go = e.target.closest && e.target.closest('[data-demo]'); if(go){ demoStart(); return; }
   const st = e.target.closest && e.target.closest('[data-dmstop]'); if(st && DEMO){ demoStop(); return; }
-  const g2 = e.target.closest && e.target.closest('[data-rvgo]'); if(g2 && DEMO && DEMO.kind==='rev'){ RV.why = null; RV.i = +g2.dataset.rvgo; demoRender(); return; }
+  const g2 = e.target.closest && e.target.closest('[data-rvgo]'); if(g2 && DEMO && DEMO.kind==='rev'){ RV.why = null; RV.ov = false; RV.i = +g2.dataset.rvgo; demoRender(); return; }
+  const g3 = e.target.closest && e.target.closest('[data-rvov]'); if(g3 && DEMO && DEMO.kind==='rev'){ RV.why = null; RV.ov = g3.dataset.rvov==='1'; demoRender(); return; }
   const b = e.target.closest && e.target.closest('[data-dm]'); if(!b || !DEMO) return;
   if(DEMO.kind==='rev'){ RV.why = null; RV.i = Math.max(0, Math.min(RV.rows.length-1, RV.i + (+b.dataset.dm))); demoRender(); return; }
   DEMO.i = Math.max(0, Math.min(DEMO.steps.length-1, DEMO.i + (+b.dataset.dm))); demoRender(); });
