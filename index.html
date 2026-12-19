@@ -3171,7 +3171,7 @@ body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v6
         <li class="alleen4">Bij vierkaart hoog belooft elke opening op 1-niveau minstens een vierkaart, ook 1<span class="C">♣︎</span> en 1<span class="D">♦︎</span>. Een evenwichtige hand met 12–14 punten opent in een kleur en biedt daarna 1SA.</li>
         <li>Wet van 20: met 10–11 punten tel je de kaarten in je twee langste kleuren erbij. Is de som 20 of meer, dan open je op 1-niveau; anders pas je.</li>
         <li>Zwakke twee: 2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span> met een zeskaart en 6–10 punten, zonder vierkaart hoog of twee azen ernaast. In de eerste en tweede hand twee van de vijf hoogste honneurs; kwetsbaar twee van de drie hoogste (of drie van de vijf) en de kracht in de kleur; in de derde hand vrijer. De wet van 20 gaat voor.</li>
-        <li>Preëmptief: 3 in een kleur met een zevenkaart, 4 in een kleur met een achtkaart, met 5–10 punten: als je niet mag openen. Met 10 punten en een 7-3-verdeling zegt de wet van 20 wel openen (10 + 7 + 3 = 20); dan open je 1 in je kleur.</li>
+        <li>Preëmptief: 3 in een kleur met een zevenkaart, 4 in een kleur met een achtkaart, met 5–10 punten: als je niet mag openen. Met 10 punten en een 7-3-verdeling zegt de wet van 20 wel openen (10 + 7 + 3 = 20); dan open je 1 in je kleur. Kwetsbaar wil je een goede kleur: twee van de drie hoogste honneurs, of drie van de hoogste vijf. In de derde hand mag het vrijer, net als bij de zwakke twee: kwetsbaar zijn twee van de vijf hoogste (A, H, V, B, 10) genoeg.</li>
         <li>2<span class="C">♣︎</span>: sterk en kunstmatig, vanaf 23 punten (of 22 met een onevenwichtige hand). Partner mag niet passen.</li>
         <li>Varianten van 2<span class="D">♦︎</span>, in te stellen bij De 2<span class="D">♦︎</span>-opening: zwakke twee in ruiten; Multi (zwak in een hoge kleur), eventueel met een sterke hand van 20–21 punten en een lange lage kleur; mancheforcing vanaf 23 punten (Benjamin, met 2<span class="C">♣︎</span> als sterk voor één ronde); een sterk driekleurenspel vanaf 17 punten; of zwak met beide hoge kleuren (5–10 punten, minstens 5-4). De puntengrenzen zijn de invulling van de app.</li>
         <li>Varianten van 2<span class="C">♣︎</span>, in te stellen bij Sterke openingen: ook de evenwichtige hand van 20–21 punten (dan vervalt de 2SA-opening voor die hand), of sterk óf een zwakke twee in ruiten (na 2<span class="D">♦︎</span> past de zwakke hand).</li>
@@ -3228,6 +3228,14 @@ body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v6
         <li>Zevenkaart en 5–10 punten: bied direct op 3-niveau, net als een opening op 3-niveau. In de kleur twee van de vijf hoogste honneurs; kwetsbaar twee van de drie hoogste, of drie van de vijf.</li>
         <li>1SA-volgbod: 15–18 punten, een evenwichtige hand en een dekking in hun kleur.</li>
         <li>Na je volgbod past partner en bieden zij verder op 2-niveau: met een tweede vijfkaart of een zeskaart bied je nog een keer op 2-niveau (niet forcing). Direct achter hun bod vanaf 11 punten; in de uitpaspositie, als zij met een fit op 2-niveau stoppen, is je volgbod al genoeg. Voorbeeld: 1<span class="C">♣︎</span>–1<span class="S">♠︎</span>–pas–2<span class="C">♣︎</span>–pas–pas: met ♠AHB62 ♥A9872 bied je 2<span class="H">♥︎</span>.</li>
+      </ul>
+      <h3>In de uitpaspositie</h3>
+      <ul>
+        <li>Links opent 1 in een kleur en partner en rechts passen. Pas jij ook, dan is het afgelopen. Partner kan best punten hebben: hij kon na de opening vaak niets bieden. Daarom leen je ongeveer 3 punten van partner.</li>
+        <li>Volgbod op 1-niveau: vijfkaart met een honneur en 7–14 punten. Op 2-niveau: 10–14 punten met een goede vijfkaart, of een zeskaart vanaf 8.</li>
+        <li>Een sprong is hier niet zwak: een goede zeskaart en 12–14 punten. Met een zwakke lange kleur doe je een gewoon volgbod.</li>
+        <li>1SA: 11–14 punten, evenwichtig, met een stop in hun kleur. Doublet: 10+ punten, kort in hun kleur. Met 15 of meer doubleer je altijd eerst.</li>
+        <li>Voorbeeld: 1<span class="H">♥︎</span> – pas – pas en jij hebt <span class="S">♠︎</span>V1098542 <span class="H">♥︎</span>8 <span class="D">♦︎</span>B8 <span class="C">♣︎</span>A87: bied 1<span class="S">♠︎</span>.</li>
       </ul>
       <h3>Volgbod: partner deed een volgbod</h3>
       <ul>
@@ -5023,7 +5031,8 @@ function newOQ4(which){
   for(;;){
     const w2ok = !SYS.muiderberg && !SYS.acol && (MULTI || BR.weak2());
     const W3 = w2ok ? (w2posV()==='vijf' ? ['w3vijf'] : w2posV()==='kleur' ? ['w3kleur'] : w2posV()==='beide' ? ['w3vijf','w3kleur'] : [['w3vijf','w3kleur'][rnd(2)]]) : [];
-    const pool = (which==='derde' ? ['derde','derde','derdepas'] : which==='vierde' ? ['v15open','v15pas'] : ['derde','derde','derdepas','v15open','v15open','v15pas','v15pas']).concat(which!=='vierde' ? W3 : []);
+    const W3P = preOff('3x') ? [] : [['w3pre','w3prepas'][rnd(2)]];      // v710: preëmptief in de derde hand, kwetsbaar
+    const pool = (which==='derde' ? ['derde','derde','derdepas'] : which==='vierde' ? ['v15open','v15pas'] : ['derde','derde','derdepas','v15open','v15open','v15pas','v15pas']).concat(which!=='vierde' ? W3 : [], which!=='vierde' ? W3P : []);
     const want = pool[rnd(pool.length)];
     const me = drawHand(fullDeck(), h=>{
       const p = h.hcp, [s,hh,d,c] = h.len, mx = Math.max(...h.len);
@@ -5032,6 +5041,7 @@ function newOQ4(which){
       const sorted = [...h.len].sort((a,b)=>b-a), w20 = p+sorted[0]+sorted[1]>=20;
       const good = [0,1].filter(i=>h.len[i]===5 && h.suits[i].filter(r=>r>=12).length>=2 && h.len[1-i]<=4);
       if(want==='derde') return (p>=10 && p<=11 && !w20 && good.length===1 && mx===5) ? {si:good[0]} : null;
+      if(want==='w3pre' || want==='w3prepas'){ const m = h.len.indexOf(7); if(m<0 || mx!==7 || sorted[1]>=5 || p<5 || p>9 || w20 || !h.suits[m].some(r=>r>=12) || goodSuit(h, m)) return null; const t5 = h.suits[m].filter(r=>r>=10).length; return (want==='w3pre' ? t5>=2 : t5<2) ? {si:m} : null; }
       if(want==='w3vijf') return (p>=6 && p<=9 && good.length===1 && mx===5 && h.len[1-good[0]]<=3 && c<=4 && d<=4) ? {si:good[0]} : null;
       if(want==='w3kleur'){ const m = [0,1].find(i=>h.len[i]===6); return (m!==undefined && p>=6 && p<=10 && mx===6 && !h.suits[m].some(r=>r>=12) && h.len[1-m]<=3) ? {si:m} : null; }
       if(want==='derdepas') return (p>=10 && p<=11 && !w20 && !good.length && mx<=5) ? {} : null;
@@ -5051,6 +5061,12 @@ function newOQ4(which){
       const bid = MULTI ? '2D' : '2'+M, wat = want==='w3vijf' ? 'een goede vijfkaart '+SNAME[M] : 'zes '+SNAME[M]+' zonder aas, heer of vrouw';
       if(mag){ answer = bid; why = 'Je hebt '+wat+' en '+pts(p)+'. Partner heeft gepast, dus een manche zit er nauwelijks in. Jullie spreken af dat een zwakke twee in de derde hand ruimer mag: '+B(bid)+(MULTI ? ' (Multi)' : '')+'. Zo neem je de vierde hand, die vaak de sterkste is, veel ruimte af.'; }
       else { answer = 'pas'; why = 'Je hebt '+wat+' en '+pts(p)+'. Voor een zwakke twee spreken jullie af: '+(want==='w3vijf' ? 'een zeskaart' : 'een zeskaart met minstens een aas, heer of vrouw')+', ook in de derde hand. Pas.'; }
+    }else if(want==='w3pre' || want==='w3prepas'){
+      prompt = 'Partner is gever en past, Oost past ook. Jij zit in de derde hand. Wat doe je?';
+      auction = {start:1, calls:['pas','pas']};
+      const M = SUITS[me.r.si], sn = SNAME[M], EIS = 'Kwetsbaar vraagt een preëmptieve opening in de eerste en tweede hand een goede kleur: twee van de drie hoogste honneurs, of drie van de hoogste vijf. In de derde hand mag het vrijer, net als bij de zwakke twee: twee van de vijf hoogste (A, H, V, B, 10) is genoeg.';
+      if(want==='w3pre'){ answer = '3'+M; why = 'Je hebt een zevenkaart '+sn+' en '+pts(p)+', en jullie zijn kwetsbaar. '+EIS+' Die heb je. Partner heeft gepast, dus de vierde hand heeft waarschijnlijk de punten: neem hem biedruimte af met '+B(answer)+'.'; }
+      else { answer = 'pas'; why = 'Je hebt een zevenkaart '+sn+' en '+pts(p)+', en jullie zijn kwetsbaar. '+EIS+' In jouw '+sn+' zit maar één van die vijf. Gedoubleerd kost kwetsbaar elke downslag veel: pas.'; }
     }else if(want.startsWith('derde')){
       prompt = 'Partner is gever en past, Oost past ook. Jij zit in de derde hand. Wat doe je?';
       auction = {start:1, calls:['pas','pas']};
@@ -5070,7 +5086,7 @@ function newOQ4(which){
       if(want==='v15open'){ answer = one; why = 'Je hand is een twijfelgeval: te licht voor een gewone opening. Dan geldt in de vierde hand de wet van 15: tel je punten en je aantal schoppen bij elkaar op. '+som+': 15 of meer, dus je opent: '+B(answer)+'. Met schoppen kun je het bieden winnen, omdat dat de hoogste kleur is.'; }
       else { answer = 'pas'; why = 'Je hand is een twijfelgeval: te licht voor een gewone opening. Dan geldt in de vierde hand de wet van 15: tel je punten en je aantal schoppen bij elkaar op. '+som+': minder dan 15. Pas, dan wordt het spel niet gespeeld. Open je wel, dan heeft de tegenpartij vaak de schoppen en wint die het bieden.'; }
     }
-    return {conv:'openen', idx:1, d:{kind:want, why, prompt, p}, me:h, partner:null, answer, box:'open', last:null, auction, hasNext:false};
+    return Object.assign({conv:'openen', idx:1, d:{kind:want, why, prompt, p}, me:h, partner:null, answer, box:'open', last:null, auction, hasNext:false}, want.startsWith('w3pre') ? {vul:{we:true, they:rnd(2)===0}} : {});
   }
 }
 function explainO(q){
@@ -14492,6 +14508,8 @@ const BR = {
 // Het laagste bod in een kleur boven het huidige bod
 function brCheapest(den, last){ for(let l=1;l<=7;l++){ const b = l+den; if(bidRank(b)>bidRank(last||'pas')) return b; } return null; }
 // v571: de robot opent met de kwetsbaarheid van dit spel (openKind kijkt naar KW, zoals de oefening)
+// v710 (keuze Bas, 19 dec 2026): preëmptief openen in de derde hand zoals de zwakke twee daar: kwetsbaar zijn twee van de vijf hoogste honneurs genoeg
+function pre3e(h, r, pos){ return pos===3 && r && r.kind==='paskw' && !r.no && /^[345][CDHS]$/.test(r.was) && h.suits[r.li].filter(x=>x>=10).length>=2 ? Object.assign({}, r, {bid:r.was, kind:r.was[0]}) : r; }
 function brOK(h){ const k = KW; KW = !!(BRV && BRV.we); try{ return openKind(h); } finally{ KW = k; } }
 function brOpen(h, third, pos){
   const p = h.hcp, L = h.len, bal = BR.bal(h), five = L[0]>=5 || L[1]>=5;
@@ -14524,7 +14542,7 @@ function brOpen(h, third, pos){
     if(L[2]>L[3] || (L[2]===L[3] && (L[2]>=5 || (L[2]>=4 && m44D())))) return {bid:'1D', why:'3+k ♦︎'+(BASE==='4h' ? '' : ' | geen 5+k ♥︎/♠︎')};
     return {bid:'1C', why:'3+k ♣︎'+(BASE==='4h' ? '' : ' | geen 5+k ♥︎/♠︎')};
   }
-  if(p===5 && L.some(n=>n>=7)){ let r = null; try{ r = brOK(h); }catch(e){} if(r && /^[345][CDHS]$/.test(r.bid)) return {bid:r.bid, why:'preëmptief: lange kleur met honneur | weinig p'}; }      // v548 (kruistoets): ook met 5 punten, zoals in de oefening
+  if(p===5 && L.some(n=>n>=7)){ let r = null; try{ r = pre3e(h, brOK(h), pos); }catch(e){} if(r && /^[345][CDHS]$/.test(r.bid)) return {bid:r.bid, why:'preëmptief: lange kleur met honneur | weinig p'}; }      // v548 (kruistoets): ook met 5 punten, zoals in de oefening
   if(p===10 && !(onCardK('muiderberg') && (L[0]===5 || L[1]===5) && Math.max(L[2],L[3])>=4)){ let r = null; try{ r = brOK(h); }catch(e){} if(r && r.kind==='wet20') return {bid:r.bid, why:'regel van 20: p + 2 langste kleuren ≥ 20'}; }      // v573: de regel van 20 gaat voor de zwakke twee en Muiderberg, zoals in de oefening
   if(p>=6 && p<=10){
     if(onCardK('muiderberg')){ const mr = muiderberg(h), need = (MUIDL==='55' || (MUIDL==='kw' && BRV && BRV.we)) ? 5 : 4, m = mr && mr.minor && Math.max(L[2],L[3])>=need ? SI[mr.m] : undefined; if(m!==undefined) return {bid:'2'+SUITS[m], why:'Muiderberg: 5k '+SYM[SUITS[m]]+' en 4k lage kleur, 6–10p'}; }
@@ -14537,7 +14555,7 @@ function brOpen(h, third, pos){
       if(MULTI && s6<2) return {bid:'2D', why:'Multi 2♦: zwakke 2 in ♥︎ of ♠︎'};
       return {bid:'2'+SUITS[s6], why:'zwakke 2: 6k '+SYM[SUITS[s6]]+' | 6–10p'+(pos===3 ? '' : BRV && BRV.we ? ', kwetsbaar: goede kleur' : ', 2 van de 5 hoogste')}; }
     if(s6===2 && !L.some(n=>n>=7)) return {bid:'pas', why:'zwakke 2♦ niet op jullie kaart'};
-    const s7 = L.findIndex(n=>n>=7); if(s7>=0){ let r7 = null; try{ r7 = brOK(h); }catch(e){} if(!r7 || !/^[345][CDHS]$/.test(r7.bid)){ const s2 = [...L].sort((a,b)=>b-a); return {bid:'pas', why: h.hcp>=10 && h.hcp+s2[0]+s2[1]<20 ? 'preëmptief vraagt honneur in de kleur' : h.hcp>=10 ? 'wet van 20 ('+(h.hcp+s2[0]+s2[1])+'): open op 1-niveau' : h.hcp<5 ? 'preëmptief vraagt 5–10p' : 'preëmptief vraagt honneur in de kleur | geen 2e lange kleur'}; }      // v548 (kruistoets): zoals de oefening
+    const s7 = L.findIndex(n=>n>=7); if(s7>=0){ let r7 = null; try{ r7 = pre3e(h, brOK(h), pos); }catch(e){} if(!r7 || !/^[345][CDHS]$/.test(r7.bid)){ const s2 = [...L].sort((a,b)=>b-a); if(r7 && r7.kind==='paskw' && !r7.no) return {bid:'pas', why:'kwetsbaar: preëmptief vraagt '+(pos===3 ? '2 van de 5 hoogste (A H V B 10)' : '2 van AHV of 3 van de 5 hoogste')+' in de kleur'}; return {bid:'pas', why: h.hcp>=10 && h.hcp+s2[0]+s2[1]<20 ? 'preëmptief vraagt honneur in de kleur' : h.hcp>=10 ? 'wet van 20 ('+(h.hcp+s2[0]+s2[1])+'): open op 1-niveau' : h.hcp<5 ? 'preëmptief vraagt 5–10p' : 'preëmptief vraagt honneur in de kleur | geen 2e lange kleur'}; }      // v548 (kruistoets): zoals de oefening
       if(L[s7]>=8 && s7>=2 && state.pre5) return {bid:'5'+SUITS[s7], why:'preëmptief: 8k laag'}; if(L[s7]>=8) return {bid:'4'+SUITS[s7], why:'preëmptief: 8k | weinig p'}; return {bid:'3'+SUITS[s7], why:'preëmptief: 7k | weinig p'}; }
   }
   if(p===11 && L.some(n=>n>=6) && L[0]+L[1]>=5) return {bid: L[0]>=L[1] && L[0]>=5 ? '1S' : L[1]>=5 ? '1H' : '1'+SUITS[L.indexOf(Math.max(...L))], why:'lange kleur | 11p'};
@@ -14707,6 +14725,15 @@ function brModel(calls, dealer){
   const fi = calls.findIndex(c=>c!=='pas'), theyOpen = fi>=0 && ((dealer+fi)%4===1 || (dealer+fi)%4===3), theirOpen = theyOpen ? calls[fi] : null;
   S.forEach((x, k)=>{
     const b = x.b, d = b[1], lvl = +b[0], si = SI[d];
+    if(theyOpen && k===0 && x.i===fi+3 && /^1[CDHS]$/.test(theirOpen) && calls[fi+1]==='pas' && calls[fi+2]==='pas'){      // v710: uitpaspositie, 3 punten lichter
+      const c = d && d!=='N' ? brCheapest(d, theirOpen) : null;
+      if(b==='X') set(10,37);
+      else if(b==='1N'){ set(11,14); m.bal = true; }
+      else if(b==='2'+theirOpen[1] || b==='2N') set(11,15);
+      else if(c && b===c){ lvl===1 ? set(7,14) : set(8,14); atLeast(si, 5); }
+      else if(c){ set(12,14); atLeast(si, 6); }
+      return;
+    }
     if(theyOpen && k===0){
       const before = calls.slice(0, x.i).filter(c=>c!=='pas' && c!=='X' && c!=='XX').pop();
       const cheap = d && d!=='N' && b===brCheapest(d, before);
@@ -15079,6 +15106,26 @@ function twoSuitOk(h, i0, i1, bal2){
   if(pts>hi) return {no:'met '+pts+' punten ben je hiervoor te sterk: begin met een doublet of met je hoogste kleur en bied daarna de tweede', k:'te sterk, max '+rng.replace(lo+'–', ''), rng};
   if(!good(i0) || !good(i1)) return {no:'je kleuren zijn niet goed genoeg: in elke kleur horen twee van de vijf hoogste honneurs, want partner moet straks kiezen op 3-niveau', k:'kleuren te zwak (2 van de 5 hoogste nodig)', rng};
   return {ok:true, pts, rng};
+}
+// v710 (keuze Bas, 19 dec 2026, standaardafspraak): uitpaspositie (1x – pas – pas). Pas jij, dan is het afgelopen; partner kan punten hebben en toch gepast hebben.
+// Je leent ongeveer 3 punten: volgbod 1-niveau 7–14 (vijfkaart, een honneur), 2-niveau 10–14 (zeskaart 8+), sprong = goede zeskaart 12–14 (geen zwakke sprong),
+// 1SA 11–14 evenwichtig met stop, doublet 10+ kort in hun kleur, 15+ doublet. Tweekleurenbod (Unusual, Upper cuebid) met 11–15 zoals de theorie.
+const BAL_TXT = 'In de uitpaspositie leen je ongeveer 3 punten van partner: volgbod op 1-niveau 7+ met een vijfkaart, op 2-niveau 10+ (zeskaart 8+), een sprong 12–14 met een goede zeskaart, 1SA 11–14 evenwichtig met stop, doublet 10+ kort in hun kleur';
+function brBalance(h, open){
+  const p = h.hcp, os = open[1], oi = SI[os], L = h.len, un = [0,1,2,3].filter(i=>i!==oi);
+  const hon = i => h.suits[i].filter(r=>r>=10).length;
+  if(p>=11){ let r = null; try{ r = brOverOpen(h, open, true); }catch(e){} if(r && (r.bid==='2N' || r.bid==='2'+os)) return r; }
+  if(p>=15) return {bid:'X', why:'uitpaspositie: 15+p → doublet (daarna SA of eigen kleur)'};
+  if(BR.bal(h) && p>=11 && stops(h, os)>=1) return {bid:'1N', why:'uitpaspositie: evenwichtig, stop '+SYM[os]+' | 11–14p'};
+  const lg = un.filter(i=>L[i]>=5).sort((a,b)=>L[b]-L[a] || a-b);
+  const j = lg.find(i=>L[i]>=6 && hon(i)>=2 && p>=12);
+  if(j!==undefined){ const c = brCheapest(SUITS[j], open), jb = (+c[0]+1)+SUITS[j]; if(+jb[0]<=3) return {bid:jb, why:'uitpaspositie: sprong = goede 6k '+SYM[SUITS[j]]+' | 12–14p'}; }
+  for(const i of lg){ const c = brCheapest(SUITS[i], open);
+    if(+c[0]===1 && p>=7 && hon(i)>=1) return {bid:c, why:'uitpaspositie: '+L[i]+'k '+SYM[SUITS[i]]+' | 7–14p (3p geleend)'};
+    if(+c[0]===2 && ((L[i]>=6 && p>=8) || (p>=10 && hon(i)>=2))) return {bid:c, why:'uitpaspositie: '+L[i]+'k '+SYM[SUITS[i]]+' | '+(L[i]>=6 ? '8' : '10')+'–14p (3p geleend)'}; }
+  if(p>=10 && L[oi]<=2 && un.every(i=>L[i]>=3)) return {bid:'X', why:'uitpaspositie: informatiedoublet, kort '+SYM[os]+' | 10+p'};
+  if(p>=10 && L[oi]<=1 && oi>=2 && L[0]>=4 && L[1]>=4) return {bid:'X', why:'uitpaspositie: informatiedoublet, beide hoge kleuren | 10+p'};
+  return {bid:'pas', why:'uitpaspositie: ook met 3p geleend geen bod'};
 }
 function brOverOpen(h, open, bal2){
   if(open!=='1N' && +open[0]>=2){
@@ -16355,13 +16402,14 @@ const STD_AFSPR = [
     ['Reverse', 'een tweede kleur hoger dan de eerste op 2-niveau: 16+, de eerste kleur langer, forcing.', 'v629'],
     ['Na de reverse', 'eigen kleur, 2SA of voorkeur is zwak (6–8); de rest is mancheforcing.', 'v629'] ]],
   ['Na een opening van de tegenpartij', [
-    ['Doublet als gepaste hand', 'na {1D} – pas – {1H}: de twee ongeboden kleuren (4+ in allebei), 9–11 punten; 5-4 vanaf 7, kwetsbaar 5-5.', 'v623'],
-    ['Volgbieder na partners pas', 'bieden zij verder op 2-niveau, dan bied je met een tweede vijfkaart of een zeskaart nog één keer.', 'v616'] ]],
+    ['Doublet als gepaste hand', 'na {1D} – pas – {1H}: beide ongeboden kleuren (4+), 9–11 punten; 5-4 vanaf 7, kwetsbaar 5-5.', 'v623'],
+    ['Volgbieder na partners pas', 'bieden zij door op 2-niveau, dan bied je met een tweede vijfkaart of zeskaart nog één keer.', 'v616'],
+    ['Uitpaspositie', 'na {1H} – pas – pas 3p lichter; sprong 12–14.', 'v710'] ]],
   ['Na volgbod en in competitie', [
     ['Steun eerst', 'met drie kaarten steun verhoog je eerst partners kleur.', 'v626'],
     ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'],
     ['Forcing pas', 'jullie boden de manche, zij bieden eroverheen: doublet is straf, pas is forcing.', 'v681'] ]] ];
-const STD_NIEUW = 'v681';
+const STD_NIEUW = 'v710';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
@@ -16393,6 +16441,9 @@ function brWhyNot(h, calls, dealer, call){
   }
   // volgbod: de tegenpartij bood, jullie nog niet
   if(!their.length || our.length) return '';
+  if(their.length===1 && their[0].seat===1 && /^1[CDHS]$/.test(their[0].b) && all.length===calls.lastIndexOf(their[0].b)+3){      // v710: uitpaspositie
+    let r = null; try{ r = brBalance(h, their[0].b); }catch(e){} if(!r || r.bid===call) return '';
+    return BAL_TXT+'. Je hebt '+pt+(r.bid==='pas' ? '' : '; de systeemkaart zegt '+bidHTML(r.bid))+'.'; }
   const theirS = their.map(x=>x.b[1]).filter(s=>'CDHS'.includes(s)), tsi = theirS.map(s=>SI[s]);
   // v534 (tip): tegen hun 1SA met DONT of (Multi-)Landy gaat het om verdeling, niet om punten
   if(their.length===1 && their[0].b==='1N' && (call==='X' || /^2[CDHS]$/.test(call))){
@@ -16564,6 +16615,7 @@ function brBid(h, calls, dealer){
     if(!our.length){
       // Noord zit direct achter hun opening (en zij boden verder niets)
       if(their.length===1 && lastC.seat===3) return legal(brOverOpen(h, open));
+      if(their.length===1 && lastC.seat===1 && /^1[CDHS]$/.test(open)) return legal(brBalance(h, open));      // v710: uitpaspositie, 3 punten lichter
       if(their.length===1 && lastC.seat===1 && h.hcp>=11){ const r = brOverOpen(h, open, true); return legal(r); }   // heropenen achter twee passen
       return {bid:'pas', why:'geen bod'};
     }
