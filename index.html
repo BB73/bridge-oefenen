@@ -18822,11 +18822,11 @@ function glBidWhat(e, oc){ const b = e.b, f = b.f || {}, ok = b.sd>=b.pv;
 // het par in woorden; een par dat een offer is, zeg je erbij
 const glParTxt = b => b.par ? 'par '+hsCt(b.par[0], b.par[1], b.par[3])+(b.par[2] ? (b.pv>0 ? ' (zij, offer)' : ' (zij)') : b.pv<0 ? ' (offer)' : '') : 'par: rondpas';
 // v528 (tip): slagen tegen DDS. null als de rekenhulp ergens faalt (op telefoons gebeurt dat soms); dan telde het eerder stil als 0
-function glCalc(H, log, tr, def, me, lv){ try{
+function glCalc(H, log, tr, def, me, lv, rows0){ try{      // v700: rows0 = gReview die er al is (anders twee keer hetzelfde rekenwerk)
   const ok = v => typeof v==='number' && v>=0 && v<=13, lead = log[0].card;
   const s0 = window.DDS.solve(H.map(x=>x.slice()), tr, 3, []); if(!ok(s0)) return null;
   const h1 = H.map(x=>x.slice()); h1[3].splice(h1[3].indexOf(lead), 1); const ddL = window.DDS.solve(h1, tr, 3, [lead]); if(!ok(ddL)) return null;
-  const rows = gReview({start:H, log, trump:tr, role:def ? 'tegen' : 'leider', me, level:lv||(tr===4 ? 3 : 4)}); if(rows.fail) return null;
+  const rows = rows0 && !rows0.fail ? rows0 : gReview({start:H, log, trump:tr, role:def ? 'tegen' : 'leider', me, level:lv||(tr===4 ? 3 : 4)}); if(rows.fail) return null;
   let ll = 0, lb = null, lw = '', mi = 0, gi = 0, pa = 0; const er = [], pe = [];
   rows.forEach(t=>t.plays.forEach((p, k)=>{ if(!(p.loss>0)) return;
     const why = String(p.why||'').replace(/<[^>]+>/g, '').slice(0, 140);      // v596: de reden hoort bij de fout
@@ -18881,7 +18881,7 @@ function glPlay0(g){ try{      // direct na de laatste slag
 function glGame(g, rows){ try{
   if(!g || g.daily || !g.log || g.log.length<52 || !window.DDS || !window.DDS.ok()) return;
   const def = g.role==='tegen', me = def ? g.me : 2, H = g.start, lv = gLevel(g), tr = g.trump, dv = !!g.dvul, sg = def ? -1 : 1, dbl = g.dbl||0;
-  const c = glCalc(H, g.log, tr, def, me, lv);      // v528 (tip): mislukt de rekenhulp, dan telt het spel (nog) niet mee
+  const c = glCalc(H, g.log, tr, def, me, lv, rows);      // v528 (tip): mislukt de rekenhulp, dan telt het spel (nog) niet mee
   const pl = Object.assign(glPlayBase(g), c ? Object.assign(c, {rd: sg*bridgeScore(lv, tr, dbl, dv, c.ddS)}) : {nc:1, ddS:null, ddL:null, ll:0, mi:0, gi:0, pa:0, er:[], rd:null});
   const e = glEntryFor(g);
   if(!e.t) e.t = Date.now(); e.v = GL_V; if(!e.sk){ const sk = glSk(); if(sk) e.sk = sk; } e.p = pl; if(g.clubNr) e.club = g.clubNr;
@@ -21251,7 +21251,11 @@ function gDefRender(){
 }
 // Terugkijken per slag: na afloop speelt de app het spel opnieuw af en rekent bij elke kaart met DDS uit
 // of er met een andere kaart meer slagen in hadden gezeten (met open kaarten).
-function gReview(g){
+// v700: na het spel vroegen drie plekken direct na elkaar om dezelfde terugrekening (ca. 40 DDS-berekeningen); nu één keer per gespeeld spel
+const GRV_C = new WeakMap();
+function gReview(g){ const k = g && g.log ? g.log.length+'|'+g.trump+'|'+(g.role||'')+'|'+g.me : null, c = k && GRV_C.get(g); if(c && c.k===k) return c.r;
+  const r = gReview0(g); if(k && !r.fail) GRV_C.set(g, {k, r}); return r; }
+function gReview0(g){
   const hands = g.start.map(h=>h.slice()), out = [];
   let trick = [], leader = 3, tr = null;
   let st = null; try{ st = {hands:g.start.map(h=>h.slice()), turn:3, trick:[], ns:0, ew:0, played:[], defSuit:null, over:false, voids:[{},{},{},{}], trump:g.trump, level:gLevel(g), role:g.role||'leider', me:g.me===undefined ? 2 : g.me}; }catch(x){ st = null; }
