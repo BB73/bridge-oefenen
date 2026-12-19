@@ -138,3 +138,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -P9E0JeWJoozlADtA4TC / -P9E0OPGrEdgAYegNuw1 (schoppen blauw, klaveren groen, ruiten oranje): bestaat als Vier kleuren in het profiel; in het donkere thema waren die symbolen na afloop (.gdeal) te donker, nu lichtere tinten.
 - -P9E0rPLBoZ3Q0lmeEsu (partner biedt geen kleur → klaveren): keuze Bas: na 1♣/1♦–1SA met een singleton en 4+ in de openingskleur bied je 2 in die kleur (robot, advies, theorie); partner past.
 - -P9E2D_sKkMBSt1K7R1Z (waarom geen schoppenuitkomst): ♣5 klopt (langste kleur, zelf geboden); uitleg kernvraag noemt nu "en die bood je zelf. Dat zij SA bieden, verandert dat niet."
+
+## v708 (19 dec 2026)
+- -P9E36mKkm37JgK4TOes (contract op tafel in een andere kleur dan de kaart): na afloop staat het contract als klein rond bordje achter de naam van de leider (heel spel, bewaard spel, samen spelen); elke naam in een balkje van gelijke lengte.
