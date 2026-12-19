@@ -133,3 +133,8 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - v693: -P9Cb7zIhLWGi44JN-OO (te veel geel): laptop-biedscherm: geen apart geel alertvak meer, alert als dun geel streepje in de uitleg, geen geel vlak om het bod in de bieding.
 - v693: -P91tqomMB3_KjyRObeJ (auto, biedtip 3♠, v642): bieding niet bewaard; nagespeeld met de huidige robot: na 1♣ (1♥) X – 1♠ zag de robot de schoppenfit niet en bood 3SA/4♠; nu 3♠ uitnodigend (opener na negatief doublet 12–15, nieuwe kleur 4k). Automatische tips bewaren nu ook de bieding.
 - v693: -P97opaFWGWFkREI6fD3 (auto, pas bij 4SA, v669): bieding niet bewaard; de huidige robot bereikt slem zelf (1♠–2♣–2♥–4SA–5♥–6SA). Niet verder na te spelen.
+
+## v700 (19 dec 2026)
+- -P9E0JeWJoozlADtA4TC / -P9E0OPGrEdgAYegNuw1 (schoppen blauw, klaveren groen, ruiten oranje): bestaat als Vier kleuren in het profiel; in het donkere thema waren die symbolen na afloop (.gdeal) te donker, nu lichtere tinten.
+- -P9E0rPLBoZ3Q0lmeEsu (partner biedt geen kleur → klaveren): keuze Bas: na 1♣/1♦–1SA met een singleton en 4+ in de openingskleur bied je 2 in die kleur (robot, advies, theorie); partner past.
+- -P9E2D_sKkMBSt1K7R1Z (waarom geen schoppenuitkomst): ♣5 klopt (langste kleur, zelf geboden); uitleg kernvraag noemt nu "en die bood je zelf. Dat zij SA bieden, verandert dat niet."
