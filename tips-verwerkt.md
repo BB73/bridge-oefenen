@@ -130,3 +130,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -P9CfLrgxuw9QU-bOf03 (laatste slag niet te zien): samen spelen: volle slag blijft liggen tot je op Verder drukt.
 - -P9Chdx_UWknmXFajHSN (impen duren lang): samen spelen rekent het par al tijdens het spelen uit.
 - v692: na antwoord Bas ("preëmptief is als je niet mag openen, dus 10 als je geen 7/3 verdeling hebt") is preëmptief openen 5–10 punten; Oost opent nu 3♣. Met 10p en 7-3 open je 1 (wet van 20).
+- v693: -P9Cb7zIhLWGi44JN-OO (te veel geel): laptop-biedscherm: geen apart geel alertvak meer, alert als dun geel streepje in de uitleg, geen geel vlak om het bod in de bieding.
