@@ -17248,7 +17248,7 @@ function kvDummy(){
 }
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-kvb],[data-kvd]'); if(!x) return;
   if(x.dataset.kvb!==undefined){ const B = BIDS; if(!B || !B.kvq || B.kvp!=null) return; B.kvp = +x.dataset.kvb; gcEvent(B.kvp===B.kvq.good ? 'kernvraag-goed' : 'kernvraag-fout');
-    const el = document.querySelector('#bidsum .kvq'); if(el) el.outerHTML = kvHTML(B.kvq, B.kvp, 'data-kvb'); const pb = document.querySelector('#bidsum [data-abplay]'); if(pb) pb.removeAttribute('aria-disabled'); return; }
+    const el = document.querySelector('#bidsum .kvq'); if(el) el.outerHTML = kvHTML(B.kvq, B.kvp, 'data-kvb'); const pb = document.querySelector('#bidsum [data-abplay]'); if(pb){ pb.removeAttribute('aria-disabled'); if(pb.dataset.ablab) pb.textContent = pb.dataset.ablab; } return; }      // v727 (tip "er staat Speel het, maar het kan niet"): de grijze knop heet tot het antwoord "Eerst de vraag"
   if(!G || !G.kvd || G.kvp!=null) return; G.kvp = +x.dataset.kvd; gcEvent(G.kvp===G.kvd.good ? 'kernvraag-goed' : 'kernvraag-fout'); gRender(); });
 function bidSummary(){
   gcEvent(BIDS && BIDS.clubNr ? 'clubspel-geboden' : 'spel-geboden');
@@ -17273,7 +17273,7 @@ function bidSummary(){
     // v534 (tip): altijd een knop verder, ook als het spel werd uitgepast of je het niet wilt spelen
     const dct = brContract(B.calls, B.dealer);
     h += '<div class="clubplay">'+(dct ? '<button class="gview prim" data-abplay="1">'+(DAILY[B.daily].type==='uitkomen' ? 'Kies je uitkomst' : DAILY[B.daily].type==='tegenspel' || dct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+'<button class="gview'+(dct ? '' : ' prim')+'" data-abnew="1">Terug naar het hoofdscherm</button></div>'; el.innerHTML = h; return; }
-  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1"'+(B.kvq && B.kvp==null ? ' aria-disabled="true"' : '')+'>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : 'Nieuw spel')+'</button></div>';
+  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1" data-ablab="'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'"'+(B.kvq && B.kvp==null ? ' aria-disabled="true">Eerst de vraag' : '>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het'))+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : 'Nieuw spel')+'</button></div>';
   el.innerHTML = h;
   const run = gRun;
   ddsLoad().then(()=>{
@@ -20894,7 +20894,8 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   if(!V.bid) rows.push(gaRow('bied', bidPic, 'Bieding', 'geen: het contract werd voor je gekozen', gaB('', '–')));
   else if(!b || b.pv==null || rb) rows.push(gaRow('bied', bidPic, 'Bieding', 'het par wordt berekend…', gaB('', '…')));
   else if(RI && RI.R && RI.bied!=null){ const bi = RI.bied, R = RI.R;      // v617: realistisch par
-    rows.push(gaRow('bied', bidPic, 'Bieding', (bi>0 ? 'beter dan par' : bi<0 ? 'onder par' : 'op par')+' · '+rlParTxt(R), bi>=0 ? vd('g', bi>0 ? '+'+bi : '✓') : vd('r', hsI(bi)))); }
+    const kans = bi<0 && glBidMade(e) && b.ct && b.ct[2]%2===0 ? (X => X ? ' · '+ctH+' lukt in '+rlPct(X, b.ct[0])+'%' : '')(rlX(b, 0, b.ct[1])) : '';      // v727 (tip "ik heb de tips genegeerd", 3SA+1 en toch −8): gehaald, maar zeg hoe vaak het lukt
+    rows.push(gaRow('bied', bidPic, 'Bieding', (bi>0 ? 'beter dan par' : bi<0 ? 'onder par' : 'op par')+' · '+rlParTxt(R)+kans, bi>=0 ? vd('g', bi>0 ? '+'+bi : '✓') : vd('r', hsI(bi)))); }
   else { const bi = glImpOf(b.sd - b.pv), f = b.f || {}, ok = b.sd>=b.pv;
     const what = glBidWhat(e, 'overboden, maar nuttig');      // v596: nooit "gemist" bij een groene score
     rows.push(gaRow('bied', bidPic, 'Bieding', what+' · '+glParTxt(b), ok ? vd('g', bi>0 ? '+'+bi : '✓') : vd('r', hsI(bi)))); }
