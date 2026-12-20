@@ -2722,6 +2722,26 @@ dialog#samen.smwide{width:min(96vw, 175dvh)!important;max-width:none!important;h
 #game.smendh #gdl,#game.smendh #gdr,#game.smendh .glamp{display:none!important} #game.smendh #gsq{margin-left:auto;margin-right:auto}
 .smnxt{margin:.2rem 0}.smnxt [data-smnext]{font:inherit;font-weight:700;padding:.3rem 1rem;margin-left:.4rem;border-radius:9px;background:#1D3557;color:#fff;border:0;cursor:pointer}
 body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v699: tekst voor vier- of vijfkaart hoog */
+/* v720 (Bas): signalen tijdens het spelen als alert, vaste plek en hoogte zodat niets verspringt */
+.sgal{box-sizing:border-box;padding:.45rem .7rem;border-radius:10px;background:#EEF4FD;border:1px solid #BFD3F2;color:#1B2A3A;text-align:left;font-size:.92rem;line-height:1.35;height:100%;overflow-y:auto}
+.sgal .alc{position:static!important;display:inline-flex!important;margin:0 .2rem 0 0!important;vertical-align:-.15em;width:1rem;height:1.3rem;font-size:.75rem;transform:rotate(8deg)}
+.sgal p{margin:0 0 .2rem}
+.sgal .sgdo{font-weight:600}
+.sgal .sgli + .sgli{border-top:1px solid #D3E0F4;padding-top:.2rem}
+.sgal .sgc .card, .sgal .sgc{white-space:nowrap}
+.sgal .sghd{font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.sgal .sgnone{color:#5A6B7D;margin:0}
+.sgal.sgemp{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.sgal > .sgall{float:right;margin:0 0 .2rem .5rem}
+.sgall{border:1px solid #BFD3F2;background:#fff;color:#1B2A3A;border-radius:999px;padding:.12rem .7rem;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.sghd .sgall, .sgemp .sgall{margin-top:0}
+.gsig{box-sizing:border-box;width:100%;height:clamp(5.4rem, 19dvh, 11rem);margin:.9rem 0 0;flex:none;order:5}
+.gsig[hidden], #game.bidmode > .gsig, #game.demo > .gsig{display:none!important}
+.gpanel .gpsig{flex:none;height:7.4rem;margin:0}
+.gpanel .gpsig[hidden]{display:none}
+.gpanel .gpsig .sgal{border-radius:14px;padding:.55rem .9rem;font-size:.98rem}
+[data-theme="dark"] .sgal{background:#1E2A3A;border-color:#34507A;color:#E6EEF8}
+[data-theme="dark"] .sgall{background:#14202E;color:#E6EEF8;border-color:#34507A}
 </style>
 </head>
 <body>
@@ -2783,6 +2803,7 @@ body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v6
     </div>
     <p class="handlabel" id="gslabel">Jouw hand (Zuid)</p>
     <ul class="hand ghand" id="gsrow"></ul>
+    <div class="gsig" id="gsig" hidden></div>
     <div class="gtip" id="gtip" hidden>
       <p id="gtiptext"></p>
       <div class="gtipbtns"><button id="gtipback">Kies opnieuw</button><button id="gtipgo">Toch spelen</button><button id="gtipok" hidden>Begrepen</button></div>
@@ -20470,14 +20491,120 @@ function gRender(){
     const O = {N:{name:gSeatNm(0), d:1, turn:t(0)}, O:{name:gSeatNm(1), turn:t(1)}, Z:{name:gSeatNm(2), l:1, turn:t(2), c:ctrBadge(gLevel(G)+(G.trump===4 ? 'SA' : SUITS[G.trump]), G.dbl)}, W:{name:gSeatNm(3), turn:t(3)}};
     $('gsqnm').innerHTML = [['N',0],['O',1],['Z',2],['W',3]].map(([k,s])=>tblPill(['t','r','b','l'][rot(s)], O[k].name, gLt(s), O[k])).join(''); }
   try{ gPanel(who, clb); }catch(e){}
+  try{ const sg = $('gsig'), on = !G.over && !G.daily && !DEMO && !gPanelOn(); sg.hidden = !on; sg.innerHTML = on ? sgBox(G) : ''; }catch(e){}      // v720: telefoon: vaste plek onder je hand
 }
+// ===== v720 (Bas, mock-up goedgekeurd 20 dec): signalen tijdens het spelen als alert, net als bij het bieden =====
+// Een tegenspeler vertelt met een kaart iets aan zijn partner: de uitkomst (aas/heer vraagt om een signaal), aan/af of lengte bij het bijspelen,
+// Smith, en de eerste afgooier. De uitleg volgt de systeemkaart van de kant die signaleert; de app kijkt daarbij nooit in verborgen kaarten.
+let SGOPEN = false;
+const SG_LEAD = {'4':'vierde van boven', '24':'tweede en vierde', '35':'derde of vijfde', '135':'eerste, derde of vijfde', 'rom':'Romeins: oneven vraagt door, even niet', 'rl':'Romeins-Lavinthal: oneven vraagt door, even wijst een andere kleur aan', 'kbp':'kleintje belooft plaatje'};
+const sgC = c => '<b class="sgc">'+cardHTML(SUITS[gSuit(c)]+gRank(c))+'</b>';
+const sgS = si => SNAME[SUITS[si]];
+// de twee kleuren waartussen een Lavinthal-kaart kiest: niet de kleur van de kaart, niet troef, en anders niet de gevraagde kleur
+function sgLavPair(tr, own, led){ let R = [0,1,2,3].filter(s=>s!==own && s!==tr); if(R.length>2) R = R.filter(s=>s!==led); return R.length===2 ? R : null; }      // SUITS: 0 = schoppen (hoogste) … 3 = klaveren
+const sgLav = (tr, own, led, hi) => { const P = sgLavPair(tr, own, led); return P ? sgS(hi ? P[0] : P[1]) : null; };
+const sgHi = c => gRank(c)>=7;
+function sgAtt(tr, c, led){      // aan/af met één kaart
+  const r = gRank(c);
+  if(ATT==='oneven'){ if(r%2) return 'oneven = aan: wil de kleur graag';
+    const w = DIS==='ital' ? sgLav(tr, gSuit(c), led, r>=6) : null;
+    return 'even = af'+(w ? '; een '+(r>=6 ? 'hoge' : 'lage')+' even kaart wijst '+w+' aan' : ''); }
+  const aan = ATT==='laag' ? !sgHi(c) : sgHi(c);
+  return (sgHi(c) ? 'hoog' : 'laag')+' = '+(aan ? 'aan: wil de kleur graag' : 'af: wil de kleur niet');
+}
+const sgCnt = c => (sgHi(c) ? 'hoog' : 'laag')+' = '+((sgHi(c)!==(CNT==='rev')) ? 'even' : 'oneven')+' aantal kaarten ('+(CNT==='rev' ? 'laag-hoog' : 'hoog-laag')+' is even)';
+function sgDisc(tr, c, led){
+  const r = gRank(c), s = gSuit(c);
+  if(DIS==='lav'){ const w = sgLav(tr, s, led, sgHi(c)); return 'Lavinthal: wil geen '+sgS(s)+(w ? '; '+(sgHi(c) ? 'hoog' : 'laag')+' vraagt om '+w : ''); }
+  if(DIS==='ital'){ if(r%2) return 'Romeins-Lavinthal: oneven = wil '+sgS(s);
+    const w = sgLav(tr, s, led, r>=6); return 'Romeins-Lavinthal: even = wil geen '+sgS(s)+(w ? '; een '+(r>=6 ? 'hoge' : 'lage')+' even kaart vraagt om '+w : ''); }
+  if(DIS==='rev'){ const up = SUITS[(s+3)%4], dn = SUITS[(s+1)%4]; return 'Revolving Discards: wil geen '+sgS(s)+'; '+(sgHi(c) ? 'hoog vraagt om de kleur erboven, '+SNAME[up] : 'laag vraagt om de kleur eronder, '+SNAME[dn]); }
+  return 'aan/af: '+sgAtt(tr, c, led).replace('de kleur', sgS(s));
+}
+// wat vraagt partners uitkomst met aas of heer: aan/af of lengte
+const sgAsk = r => FIRST==='cnt' || (FIRST==='ak' && r===13) ? 'cnt' : 'att';
+const sgAskTxt = k => k==='cnt' ? 'lengte: '+(CNT==='rev' ? 'laag-hoog' : 'hoog-laag')+' is even' : 'aan of af: '+({hoog:'hoog is aan, laag is af', laag:'laag is aan, hoog is af', oneven:'oneven is aan, even is af'}[ATT]);
+// één kaart uit het logboek: is het een signaal, en wat zegt hij?
+function sgOne(g, L, i){
+  const e = L[i], seat = e.seat, c = e.card, r = gRank(c), tr = g.trump===undefined ? 4 : g.trump;
+  if(seat%2!==1) return null;      // alleen de tegenspelers (de leider en de dummy signaleren niet)
+  const t0 = i - i%4, T = L.slice(t0, i), led = T.length ? gSuit(T[0].card) : gSuit(c);
+  const first = s => !L.slice(0, t0).some((x, k)=>k%4===0 && gSuit(x.card)===s);      // de eerste ronde van een kleur
+  if(!T.length){      // uitkomen
+    if(!first(gSuit(c))) return null;
+    if(r===14 || r===13){ const k = sgAsk(r), ak = LEAD_AK==='K' ? (r===14 ? 'aas zonder heer' : 'van aas-heer of heer-vrouw') : (r===14 ? 'van aas-heer' : 'van heer-vrouw');
+      return {ask:k, txt:'uitkomst '+ak+': vraagt om '+(k==='cnt' ? 'lengte' : 'aan of af')}; }
+    if(i!==0) return null;
+    if(r>=10) return {txt:'uitkomst: de hoogste van een reeks'};
+    const sys = tr===4 ? LEAD_SA : LEAD_SUIT;
+    return SG_LEAD[sys] ? {txt:'uitkomst: '+(tr===4 ? 'tegen SA' : 'tegen een troefcontract')+' spelen zij '+SG_LEAD[sys]} : null;
+  }
+  if(gSuit(c)!==led){      // niet bekennen
+    if(tr!==4 && gSuit(c)===tr) return null;      // introeven is geen signaal
+    if(L.slice(0, i).some((x, k)=>x.seat===seat && k%4!==0 && gSuit(x.card)!==gSuit(L[k - k%4].card) && !(tr!==4 && gSuit(x.card)===tr))) return null;      // alleen de eerste afgooier
+    return {txt:'afgooier, '+sgDisc(tr, c, led)};
+  }
+  if(!first(led) || r>=10) return null;
+  const w0 = gWinner(T, tr), w1 = gWinner(T.concat(e), tr);
+  if(w1.seat===seat && w0.seat!==(seat+2)%4) return null;      // hij probeert de slag te winnen
+  const lead = T[0];
+  if(lead.seat===(seat+2)%4){      // partner kwam in deze kleur uit
+    const lr = gRank(lead.card); if(lr<13) return null;      // op een kleintje speel je derde hand hoog: geen signaal
+    return {txt:'op partners '+(lr===14 ? 'aas' : 'heer')+': '+(sgAsk(lr)==='cnt' ? sgCnt(c) : sgAtt(tr, c, led))};
+  }
+  if(lead.seat%2===0){      // de leider of de dummy speelt een nieuwe kleur
+    const firstDecl = !L.slice(0, t0).some((x, k)=>k%4===0 && x.seat%2===0);
+    if(SMITH && tr===4 && firstDecl){ const aan = ATT==='laag' ? !sgHi(c) : sgHi(c); return {txt:'Smith: '+(sgHi(c) ? 'hoog' : 'laag')+' = '+(aan ? 'wil de uitkomstkleur graag terug' : 'wil de uitkomstkleur niet terug')}; }
+    return {txt:'lengte: '+sgCnt(c)};
+  }
+  return null;
+}
+// alle signalen van dit spel, met de systeemkaart van de kant die signaleert
+function sgList(g){
+  if(!g || !g.log || g.daily) return [];
+  const L = g.log, def = g.role==='tegen', out = [];
+  try{ withSys(!def, ()=>{ L.forEach((e, i)=>{ const x = sgOne(g, L, i); if(x) out.push(Object.assign({at:i, seat:e.seat, card:e.card}, x)); }); }); }catch(err){}
+  return out;
+}
+const sgWho = s => G.role==='tegen' ? (s===G.me ? 'Jij' : 'Partner') : ['Noord','Oost','Zuid','West'][gOrig(s)];
+const sgLine = x => '<p class="sgli"><i class="alc vast">A</i> <b>'+sgWho(x.seat)+'</b> '+sgC(x.card)+' '+x.txt+'.</p>';
+// wat moet jij nu signaleren? (alleen als tegenspeler, als je aan de beurt bent)
+function sgPrompt(g){
+  if(!g || g.role!=='tegen' || g.over || g.daily || g.turn!==g.me || gBusy) return '';
+  const L = g.log || [], t0 = L.length - L.length%4, T = L.slice(t0); if(!T.length) return '';
+  const tr = g.trump===undefined ? 4 : g.trump, led = gSuit(T[0].card), h = g.hands[g.me], n = h.filter(c=>gSuit(c)===led).length;
+  const first = !L.slice(0, t0).some((x, k)=>k%4===0 && gSuit(x.card)===led);
+  return withSys(false, ()=>{
+    if(!n){ const done = L.some((x, k)=>x.seat===g.me && k%4!==0 && gSuit(x.card)!==gSuit(L[k - k%4].card) && !(tr!==4 && gSuit(x.card)===tr));
+      if(done || (tr!==4 && h.some(c=>gSuit(c)===tr))) return '';
+      return 'Je eerste afgooier is een signaal. '+({lav:'Lavinthal: gooi weg uit een kleur die je niet wilt; hoog vraagt om de hoogste andere kleur, laag om de laagste.', ital:'Romeins-Lavinthal: oneven = je wilt die kleur; even = niet, en een hoge of lage even kaart wijst de hoogste of laagste andere kleur aan.', rev:'Revolving Discards: gooi weg uit een kleur die je niet wilt; hoog vraagt de kleur erboven, laag de kleur eronder.'}[DIS] || 'Aan/af, net als bij bijspelen: '+sgAskTxt('att').replace(/^aan of af: /, '')+'.'); }
+    if(!first || n<2) return '';
+    const lead = T[0], lr = gRank(lead.card);
+    if(lead.seat===(g.me+2)%4 && lr>=13) return 'Jij geeft nu '+sgAskTxt(sgAsk(lr))+'.';
+    if(lead.seat%2===0){ const firstDecl = !L.slice(0, t0).some((x, k)=>k%4===0 && x.seat%2===0);
+      if(SMITH && tr===4 && firstDecl) return 'Smith: laat partner weten of je zijn uitkomstkleur terug wilt: '+(ATT==='laag' ? 'laag' : 'hoog')+' is ja.';
+      return 'De leider begint een nieuwe kleur: geef '+sgAskTxt('cnt')+'.'; }
+    return '';
+  });
+}
+// het vak: wat jij nu moet doen, de signalen van deze (of de vorige) slag, en de knop met de hele lijst
+function sgBox(g){
+  if(!g || g.daily || g.over) return '';
+  const A = sgList(g), L = g.log || [], t0 = L.length%4===0 ? Math.max(0, L.length-4) : L.length - L.length%4;
+  const pr = sgPrompt(g), now = A.filter(x=>x.at>=t0);
+  const btn = A.length ? '<button class="sgall" data-sgall="1" aria-expanded="'+SGOPEN+'">'+(SGOPEN ? 'Terug' : 'Alle signalen ('+A.length+')')+'</button>' : '';
+  if(SGOPEN && A.length) return '<div class="sgal sgopen"><p class="sghd">Signalen ('+A.length+') '+btn+'</p><div class="sgsc">'+A.slice().reverse().map(sgLine).join('')+'</div></div>';
+  if(!pr && !now.length) return A.length ? '<div class="sgal sgemp"><p class="sgnone">Geen nieuw signaal in deze slag.</p>'+btn+'</div>' : '<div class="sgal sgemp"><p class="sgnone">'+(g.role==='tegen' ? 'Signalen van jou en partner' : 'Signalen van de tegenspelers')+' verschijnen hier.</p></div>';
+  return '<div class="sgal">'+btn+now.map(sgLine).join('')+(pr ? '<p class="sgdo">'+pr+'</p>' : '')+'</div>';
+}
+document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-sgall]'); if(!b || !G) return; SGOPEN = !SGOPEN; gRender(); });
 // v657 (Bas, mock-up goedgekeurd): op de laptop een vast paneel rechts van de tafel: contract, bieding, slagen, vorige slag, beurt, claimen en tips
 const gPanelOn = () => !gFlat && document.documentElement.classList.contains('klas') && !!G && !G.over && !DEMO;
 function gPanel(who, clb){
   let P = $('gpanel'); const on = gPanelOn(), tip = $('gtip'), gm = $('game');
   gm.classList.toggle('gpan', on);
   if(!on){ if(P) P.hidden = true; if(tip.parentNode!==gm) gm.insertBefore(tip, $('gend')); return; }
-  if(!P){ P = document.createElement('div'); P.id = 'gpanel'; P.className = 'gpanel'; P.innerHTML = '<div class="gpc gpinfo"></div><div class="gpc gpturn" aria-live="polite"></div>'; gm.insertBefore(P, $('gend')); }
+  if(!P){ P = document.createElement('div'); P.id = 'gpanel'; P.className = 'gpanel'; P.innerHTML = '<div class="gpc gpinfo"></div><div class="gpc gpturn" aria-live="polite"></div><div class="gpsig"></div>'; gm.insertBefore(P, $('gend')); }
   P.hidden = false;
   if(tip.parentNode!==P) P.appendChild(tip);
   const def = G.role==='tegen', ct = c => cardHTML(SUITS[gSuit(c)]+gRank(c));
@@ -20504,10 +20631,12 @@ function gPanel(who, clb){
   const t = P.querySelector('.gpturn'), showT = !(GCL && (GCL.open || GCL.msg)) && tip.hidden;
   t.hidden = !showT || !who;      // v661 (Bas): Claimen is een apart knopje bovenin het paneel, zodat de tekst hier de hele breedte heeft
   t.innerHTML = /^<div/.test(who||'') ? who : '<p>'+(who || '')+'</p>';      // v662: de kernvraag is een eigen blok
+  { let sgp = P.querySelector('.gpsig'); if(!sgp){ sgp = document.createElement('div'); sgp.className = 'gpsig'; t.after(sgp); }
+    const sh = showT && !/^<div/.test(who||'') && !G.daily; sgp.hidden = !sh; sgp.innerHTML = sh ? sgBox(G) : ''; }      // v720: signalen als alert, vaste plek onder de beurt
   // v669 (Bas): past de beurttekst niet meer onder een lange bieding, dan wijkt eerst de vorige slag en dan de bieding
   P.classList.remove('gpx1', 'gpx2');
-  const over = () => { return t.getBoundingClientRect().bottom > Math.min(P.getBoundingClientRect().bottom, gm.getBoundingClientRect().bottom) + 1; };
-  if(!t.hidden && over()){ P.classList.add('gpx1'); if(over()) P.classList.add('gpx2'); }
+  const over = () => { const sg = P.querySelector('.gpsig:not([hidden])'), e = sg || t; return e.getBoundingClientRect().bottom > Math.min(P.getBoundingClientRect().bottom, gm.getBoundingClientRect().bottom) + 1; };      // v720: ook het signalenvak moet passen
+  if((!t.hidden || P.querySelector('.gpsig:not([hidden])')) && over()){ P.classList.add('gpx1'); if(over()) P.classList.add('gpx2'); }
 }
 // Dummy opzij op een smal scherm: past de rij (dummy + tafel) niet, dan wordt alleen de tafel iets kleiner; de kaarten houden hun maat.
 function sqFit(){
