@@ -6136,8 +6136,8 @@ function newUQ(stepKey){
   const DE = r => (r>=11 ? 'de '+NM(r) : 'de '+r);
   const sa = stepKey===1 || stepKey==='1' ? true : stepKey===2 || stepKey==='2' ? false : rnd(2)===1;
   LEAD_LEN = sa ? LEAD_SA : LEAD_SUIT; LEAD_RL = LEAD_LEN==='rl'; if(LEAD_RL) LEAD_LEN = 'rom';      // de afspraak die bij dit contract hoort
-  const TK = ['tserie','tserie','single','single','tpartner','tniets','tbinnen','ttroef','tvierde','tslem','tah2'].concat(ak5V()==='A' && ltGet().AH[1]==='H' ? ['tak5'] : []);
-  const kind = sa ? ['serie','serie','vierde','vierde','partner','niets'][rnd(6)] : TK[rnd(TK.length)];
+  const TK = ['tserie','tserie','single','single','tpartner','tpuitz','tniets','tbinnen','ttroef','tvierde','tslem','tah2'].concat(ak5V()==='A' && ltGet().AH[1]==='H' ? ['tak5'] : []);
+  const kind = sa ? ['serie','serie','vierde','vierde','partner','puitz','niets'][rnd(7)] : TK[rnd(TK.length)];
   const order = shuffle([0,1,2,3]);            // willekeurige toewijzing van kleuren
   const hold = [[],[],[],[]];
   let answer, why, prompt, contract, retry = false, acc = null;
@@ -6160,7 +6160,25 @@ function newUQ(stepKey){
       : 'Met drie of meer kaarten en een plaatje erbij kom je klein uit'+(LEAD_LEN==='rom' ? '. Jullie spelen '+(LEAD_RL ? 'Romeins-Lavinthal' : 'Romeins')+': een oneven kaart vraagt partner de kleur door te spelen, dus kom uit met je laagste oneven kaart, '+DE(lead)+'.' : LEAD_LEN==='kbp' ? '. Jullie spelen kleintje belooft plaatje: kom uit met je laagste kaart, '+DE(lead)+'.' : LEAD_LEN==='35' ? '. Jullie spelen derde of vijfde: met '+['','','','drie','vier'][n]+' kaarten is dat '+(n===4 ? 'de derde van boven' : 'de laagste')+', '+DE(lead)+'.' : ': '+DE(lead)+'. Een kleintje belooft een plaatje.'));
     return n;
   };
-  if(sa){
+  // v737 (Bas 20 dec): partner bood een kleur, maar je hand heeft een uitzondering (eigen serie, singleton tegen troef, eenling in partners kleur tegen SA)
+  if(kind==='puitz' || kind==='tpuitz'){
+    const ti = sa ? 4 : rnd(2), side = shuffle([0,1,2,3].filter(i=>i!==ti)), pi = side[0], a = side[1], b2 = side[2];
+    const lows = n => pick(n, low).sort((x,y)=>y-x), v = rnd(2);
+    if(sa){
+      if(v===0){ hold[pi] = lows(3); hold[a] = [[13,12,11],[12,11,10]][rnd(2)].concat(lows(1)); hold[b2] = filler(3); hold[side[3]] = filler(3); }
+      else{ hold[pi] = lows(1); hold[a] = [[14,12],[13,11],[14,11]][rnd(3)].concat(lows(3)).sort((x,y)=>y-x); hold[b2] = filler(4); hold[side[3]] = filler(3); }
+      contract = '3SA';
+    }else{
+      if(v===0){ hold[pi] = lows(3); hold[a] = [13,12,11].concat(lows(rnd(2))); hold[ti] = lows(3); hold[b2] = filler(13-3-3-hold[a].length); }
+      else{ hold[pi] = [[13],[12],[11],[]][rnd(4)]; hold[pi] = hold[pi].concat(lows(4-hold[pi].length)).sort((x,y)=>y-x); hold[a] = lows(1); hold[ti] = lows(2+rnd(2)); hold[b2] = filler(13-4-1-hold[ti].length); }
+      contract = '4'+SUITS[ti];
+    }
+    const cs = []; hold.forEach((rs,si)=>rs.forEach(r=>cs.push(si*13+r-2)));
+    let ex = null; try{ if(cs.length===13 && new Set(cs).size===13) ex = gLeadException(cs, ti, pi); }catch(e){}
+    if(!ex) retry = true;
+    else{ answer = SUITS[gSuit(ex.card)]+gRank(ex.card); why = ex.why; }
+    prompt = (sa ? 'Oost speelt 3SA' : 'Oost speelt 4<span class="'+SUITS[ti]+'">'+SYM[SUITS[ti]]+'</span>')+'. Partner bood onderweg '+SNAME[SUITS[pi]]+'. Jij komt uit: tik de kaart aan.';
+  }else if(sa){
     contract = '3SA';
     const mi = order[0];
     if(kind==='serie'){
@@ -6819,20 +6837,20 @@ function gPartnerLeadCard(b, sa){      // b: jouw kaarten in partners kleur, hoo
 }
 function gLeadException(cs, tr, ps){      // geeft {card, why} als je beter niet in partners kleur uitkomt, anders null
   const by = s => cs.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a)), R = s => by(s).map(gRank), sa = tr===4;
-  const nm = s => SNAME[SUITS[s]];
+  const nm = s => '<span class="'+SUITS[s]+'">'+SYM[SUITS[s]]+'</span>';
   // 1. een sterke eigen serie van drie (A H V, H V B, V B 10 of H V 10), tegen SA met minstens vier kaarten
   const ser = [0,1,2,3].filter(s=>s!==ps && s!==tr).filter(s=>{ const r = R(s); if(r.length<(sa ? 4 : 3)) return false; const h = r.slice(0, 3).join(',');
     return ['14,13,12','13,12,11','12,11,10','13,12,10'].includes(h); }).sort((a,b)=>R(b)[0]-R(a)[0])[0];
-  if(ser!==undefined) return {card:gLeadCard(by(ser), sa), why:'Met een sterke eigen serie ('+nm(ser)+') kom je daarin uit, ook al bood partner een kleur: de serie geeft veilig slagen en gooit niets weg.'};
+  if(ser!==undefined) return {card:gLeadCard(by(ser), sa), why:'Met een sterke eigen serie ('+nm(ser)+' '+by(ser).slice(0, 3).map(c=>gRank(c)===10 ? '10' : RANK[gRank(c)]).join(' ')+') kom je daarin uit, niet in partners kleur: de serie geeft veilige slagen.'};
   // 2. tegen troef: een singleton in een andere kleur (geen aas), met één tot drie troeven, en partners kleur heb je minstens twee keer
   if(!sa && by(tr).length>=1 && by(tr).length<=3 && by(ps).length>=2){
     const sg = [0,1,2,3].find(s=>s!==ps && s!==tr && by(s).length===1 && R(s)[0]<14);
-    if(sg!==undefined) return {card:by(sg)[0], why:'Tegen troef met een singleton '+nm(sg)+' en kleine troeven: kom uit met de singleton. Partner heeft een kleur geboden en dus vaak een ingang om je te laten introeven.'};
+    if(sg!==undefined) return {card:by(sg)[0], why:'Tegen troef met een singleton ('+nm(sg)+') en kleine troeven kom je uit met de singleton: partner bood een kleur en heeft dus vaak een ingang om je te laten introeven.'};
   }
   // 3. tegen SA: maar één kaart in partners kleur en zelf een vijfkaart met twee honneurs
   if(sa && by(ps).length===1){
     const own = [0,1,2,3].filter(s=>s!==ps && by(s).length>=5 && R(s).filter(r=>r>=11).length>=2).sort((a,b)=>by(b).length-by(a).length)[0];
-    if(own!==undefined) return {card:gLeadCard(by(own), true), why:'Tegen SA met maar één kaart in partners kleur en zelf een goede vijfkaart ('+nm(own)+'): kom uit in je eigen kleur. Partners kleur kun je maar één keer spelen.'};
+    if(own!==undefined) return {card:gLeadCard(by(own), true), why:'Tegen SA met maar één kaart in partners kleur en een goede eigen vijfkaart ('+nm(own)+') kom je uit in je eigen kleur: partners kleur kun je maar één keer spelen.'};
   }
   return null;
 }
