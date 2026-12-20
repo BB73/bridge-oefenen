@@ -18883,8 +18883,9 @@ function rlBody(e, b, RI){ const H = glHDec(e.H), S = [rlSide(H, 0), rlSide(H, 1
   if(!ok){ const pr = RL_BUSY[e.id]; return h+'<p class="rlwait">De kansen worden berekend: '+RL_N+' verdelingen van de kaarten van de tegenpartij'+(pr ? ' · '+Math.round(100*pr.done/Math.max(1, pr.all))+'%' : '')+'…</p>'; }
   const R = RI.R, it = [], add = (sd, lv, tr, tab) => { if(lv<1 || it.some(y=>y.sd===sd && y.lv===lv && y.tr===tr)) { const y = it.find(z=>z.sd===sd && z.lv===lv && z.tr===tr); if(y && tab) y.tab = 1; return; } const x = rlX(b, sd, tr); if(x) it.push({sd, lv, tr, dc:x.dc, pct:rlPct(x, lv), tab:tab ? 1 : 0}); };
   if(b.ct) add(b.ct[2]%2, b.ct[0], b.ct[1], 1);
-  if(!R.pass){ add(R.sd, R.lv, R.tr); if(R.lv<7) add(R.sd, R.lv+1, R.tr); }      // het par en één hoger
-  if(b.par) add(b.par[2], b.par[0], b.par[1]);
+  if(!R.pass) add(R.sd, R.lv, R.tr);      // het realistische par
+  if(b.par) add(b.par[2], b.par[0], b.par[1]);      // v715 (Bas: "waarom wordt hier de 3SA optie niet getoond?"): het par met open kaarten vóór "één hoger", anders valt het op de laptop weg
+  if(!R.pass && R.lv<7) add(R.sd, R.lv+1, R.tr);      // één hoger dan het par
   [0,1].forEach(sd=>{ const q = rlRules(S[sd]); if(q) add(sd, q.lv, q.tr); });
   const col = v => v>=60 ? '#1F8A4C' : v>=40 ? '#C98A1E' : '#B23A2E';
   h += '<div class="gaovq rlq">Kans dat het maakt <span class="rln">'+RL_N+' verdelingen'+(b.rl.f ? ' bij hun bieding' : '')+'</span></div>'
