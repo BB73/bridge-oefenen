@@ -947,7 +947,6 @@ button.pc{cursor:pointer;border:2px solid var(--felt);transform:translateY(-4px)
 .tipshot{display:flex;align-items:center;justify-content:center;min-height:3rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.3rem}
 .tipshot img{display:block;max-width:100%;max-height:min(11rem,22dvh);border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #tipshotmsg{font-size:.85rem;color:var(--muted)}
-.tipchk{display:flex;align-items:center;gap:.4rem;font-size:.9rem}
 #tipmsg, #tipmail{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:.45rem .55rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 #tipmsg::placeholder, #tipmail::placeholder, .acin::placeholder{color:var(--muted);opacity:1}
 #tipdlg{background:var(--surface);color:var(--ink)}
@@ -4277,9 +4276,8 @@ body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v6
 <dialog id="tipdlg" aria-labelledby="tiptitle">
   <div class="dhead"><h2 id="tiptitle">Tip voor de bouwer</h2></div>
   <div class="dbody" id="tipbody">
-    <p data-tipform class="tipintro">Fijn dat je meedenkt! Elke tip wordt gelezen en helpt de app beter te maken.</p>
+    <p data-tipform class="tipintro">Fijn dat je meedenkt! Elke tip wordt gelezen en helpt de app beter te maken. De schermafbeelding hieronder gaat mee.</p>
     <div data-tipform class="tipshot"><img id="tipimg" alt="Schermafbeelding van waar je was" hidden><span id="tipshotmsg">Schermafbeelding maken…</span></div>
-    <label data-tipform class="tipchk"><input type="checkbox" id="tipwithimg" checked> Schermafbeelding meesturen</label>
     <textarea data-tipform id="tipmsg" rows="3" maxlength="1900" placeholder="Wat zag je, en wat had je verwacht of wat zou beter zijn?" aria-label="Je tip"></textarea>
     <input data-tipform type="email" id="tipmail" placeholder="Je e-mailadres (niet verplicht)" autocomplete="email" aria-label="Je e-mailadres, niet verplicht">
     <p data-tipform class="tiphint">Vul je e-mailadres in als je bericht wilt krijgen zodra je tip is verwerkt.</p>
@@ -17250,7 +17248,7 @@ function kvDummy(){
 }
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-kvb],[data-kvd]'); if(!x) return;
   if(x.dataset.kvb!==undefined){ const B = BIDS; if(!B || !B.kvq || B.kvp!=null) return; B.kvp = +x.dataset.kvb; gcEvent(B.kvp===B.kvq.good ? 'kernvraag-goed' : 'kernvraag-fout');
-    const el = document.querySelector('#bidsum .kvq'); if(el) el.outerHTML = kvHTML(B.kvq, B.kvp, 'data-kvb'); const pb = document.querySelector('#bidsum [data-abplay]'); if(pb) pb.removeAttribute('aria-disabled'); return; }
+    const el = document.querySelector('#bidsum .kvq'); if(el) el.outerHTML = kvHTML(B.kvq, B.kvp, 'data-kvb'); const pb = document.querySelector('#bidsum [data-abplay]'); if(pb){ pb.removeAttribute('aria-disabled'); if(pb.dataset.ablab) pb.textContent = pb.dataset.ablab; } return; }      // v727 (tip "er staat Speel het, maar het kan niet"): de grijze knop heet tot het antwoord "Eerst de vraag"
   if(!G || !G.kvd || G.kvp!=null) return; G.kvp = +x.dataset.kvd; gcEvent(G.kvp===G.kvd.good ? 'kernvraag-goed' : 'kernvraag-fout'); gRender(); });
 function bidSummary(){
   gcEvent(BIDS && BIDS.clubNr ? 'clubspel-geboden' : 'spel-geboden');
@@ -17275,7 +17273,7 @@ function bidSummary(){
     // v534 (tip): altijd een knop verder, ook als het spel werd uitgepast of je het niet wilt spelen
     const dct = brContract(B.calls, B.dealer);
     h += '<div class="clubplay">'+(dct ? '<button class="gview prim" data-abplay="1">'+(DAILY[B.daily].type==='uitkomen' ? 'Kies je uitkomst' : DAILY[B.daily].type==='tegenspel' || dct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+'<button class="gview'+(dct ? '' : ' prim')+'" data-abnew="1">Terug naar het hoofdscherm</button></div>'; el.innerHTML = h; return; }
-  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1"'+(B.kvq && B.kvp==null ? ' aria-disabled="true"' : '')+'>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : 'Nieuw spel')+'</button></div>';
+  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1" data-ablab="'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'"'+(B.kvq && B.kvp==null ? ' aria-disabled="true">Eerst de vraag' : '>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het'))+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : 'Nieuw spel')+'</button></div>';
   el.innerHTML = h;
   const run = gRun;
   ddsLoad().then(()=>{
@@ -18935,7 +18933,15 @@ function rlX(b, sd, tr){ const r = b.rl && b.rl.s[sd] && b.rl.s[sd].find(x=>x[0]
   // v618 (wens Bas): nooit meer slagen dan er met open kaarten in zitten; wat de simulatie hoger heeft, telt als het DDS-aantal
   const cap = b.dd && b.dd.length===20 ? parseInt(b.dd[r[1]*5+tr], 16) : NaN;
   if(cap>=0 && cap<13) for(let t=cap+1; t<14; t++){ h[cap] += h[t]; h[t] = 0; }
-  return n ? {tr, dc:r[1], h, n} : null; }
+  return n ? {tr, dc:r[1], h:rlSD(h), n} : null; }
+// v729 (Bas: "hoe realistisch is 6♥ als je 2 heren mist?"): met open kaarten raadt de leider altijd goed, dus manches en slems lijken te makkelijk.
+// Gemeten (81+120 spellen, iedereen zonder open kaarten, par-puntentabel/sd/): per aantal slagen met open kaarten (t) de kans dat er d slagen minder gehaald worden.
+// Die speler zonder open kaarten is wat te streng, dus de helft van de correctie: de verdeling is half open kaarten, half zonder.
+const RL_SDT = [[-7,0.02,0.01,0.02,0.082,0.173,0.214,0.235,0.194,0.051],[-7,0.02,0.01,0.02,0.082,0.173,0.214,0.235,0.194,0.051],[-7,0.02,0.01,0.02,0.082,0.173,0.214,0.235,0.194,0.051],[-7,0.02,0.01,0.02,0.082,0.173,0.214,0.235,0.194,0.051],[-7,0.011,0,0.022,0.067,0.178,0.211,0.256,0.2,0.056],[-7,0.014,0,0.014,0.029,0.129,0.243,0.271,0.243,0.057],[-5,0.005,0.018,0.037,0.155,0.315,0.292,0.132,0.037,0.009],[-4,0.002,0.02,0.118,0.279,0.366,0.151,0.046,0.018],[-4,0.002,0.019,0.065,0.25,0.345,0.209,0.068,0.03,0.01,0.002],[-3,0.001,0.034,0.163,0.371,0.237,0.127,0.053,0.007,0.006,0.001],[-2,0.013,0.134,0.359,0.305,0.127,0.045,0.013,0.004],[-2,0.003,0.04,0.319,0.327,0.17,0.086,0.044,0.009,0.003],[-1,0.003,0.201,0.319,0.237,0.14,0.061,0.018,0.016,0.003,0.003],[0,0.267,0.188,0.242,0.139,0.097,0.042,0.018,0,0.006]];
+function rlSD(h){ if(!RL_SDT.length) return h; const o = Array(14).fill(0);
+  h.forEach((c, t)=>{ if(!c) return; o[t] += c/2; const r = RL_SDT[t]; if(!r) { o[t] += c/2; return; }
+    for(let i=1; i<r.length; i++) o[Math.min(13, Math.max(0, t - (r[0]+i-1)))] += c/2*r[i]; });
+  return o; }
 const RL_C = new WeakMap();      // v618: het realistische par per spel maar één keer uitrekenen
 function rlParC(b){ if(!b || !b.rl) return null; if(!RL_C.has(b)) RL_C.set(b, rlPar(b)); return RL_C.get(b); }
 // v618: de bieding in Mijn voortgang: jullie contract (sd) tegen het par (pv), realistisch als dat er is
@@ -18990,7 +18996,7 @@ function glCalc(H, log, tr, def, me, lv, rows0){ try{      // v705: rows0 = gRev
     if(t.n===1 && k===0){ ll = p.loss; lb = p.best[0]; lw = why; if(def && me===3) er.push([1, p.seat, p.card, p.loss, p.best[0], why]); return; }
     const ourSide = def ? p.seat%2===1 : p.seat%2===0;
     if(def ? p.seat===me : ourSide){ mi += p.loss; er.push([t.n, p.seat, p.card, p.loss, p.best[0], why]); }
-    else if(ourSide){ pa += p.loss; pe.push([t.n, p.seat, p.card, p.loss, p.best[0]]); } else { gi += p.loss; ge.push([t.n, p.seat, p.card, p.loss, p.best[0]]); } }));      // v727: ook de fouten van de tegenpartij      // v636 (Bas): ook de fouten van partner bewaren
+    else if(ourSide){ pa += p.loss; pe.push([t.n, p.seat, p.card, p.loss, p.best[0]]); } else { gi += p.loss; ge.push([t.n, p.seat, p.card, p.loss, p.best[0]]); } }));      // v730: ook de fouten van de tegenpartij      // v636 (Bas): ook de fouten van partner bewaren
   return Object.assign({ddS:13-s0, ddL, ll, mi, gi, pa, er, pe, ge}, lb!=null ? {lb, lw} : {});      // v696: de betere uitkomst, ook als partner uitkwam
 }catch(e){ return null; } }
 // v712 (Bas: "dan specificeer je aan wie je de punten wel of niet te danken hebt"): afspel en tegenspel zonder open kaarten.
@@ -19997,7 +20003,6 @@ function openTip(){
   $('tipbody').querySelectorAll('[data-tipform]').forEach(e=>e.hidden = false);
   $('tipimg').hidden = true; $('tipimg').removeAttribute('src');
   $('tipshotmsg').hidden = false; $('tipshotmsg').textContent = 'Schermafbeelding maken…';
-  $('tipwithimg').checked = true; $('tipwithimg').disabled = false;
   $('tipstat').textContent = ''; $('tipstat').className = 'tipstat';
   $('tipsend').disabled = false; $('tipsend').textContent = 'Versturen'; $('tipsend').dataset.done = '';
   $('tipcancel').hidden = false;
@@ -20005,7 +20010,7 @@ function openTip(){
   const shot = tipShot();
   const d = $('tipdlg'); if(d.showModal) d.showModal(); else d.setAttribute('open','');
   shot.then(u=>{ if(run!==TIP.run) return; TIP.img = u; $('tipimg').src = u; $('tipimg').hidden = false; $('tipshotmsg').hidden = true; })
-    .catch(()=>{ if(run!==TIP.run) return; $('tipshotmsg').textContent = 'Een schermafbeelding lukte niet. Je tip kun je wel versturen.'; $('tipwithimg').checked = false; $('tipwithimg').disabled = true; });
+    .catch(()=>{ if(run!==TIP.run) return; $('tipshotmsg').textContent = 'Een schermafbeelding lukte niet. Je tip kun je wel versturen.'; });
   gcEvent('tip-geopend');
 }
 // ---------- Openstaande tips per rubriek: stempel "Under construction" ----------
@@ -20137,7 +20142,7 @@ async function tipSend(){
   if(mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ st.textContent = 'Dit e-mailadres klopt niet. Laat het leeg als je geen bericht terug wilt.'; $('tipmail').focus(); return; }
   $('tipsend').disabled = true; st.className = 'tipstat'; st.textContent = 'Versturen…';
   let ver = ''; try{ const t = await (await fetch('sw.js', {cache:'no-store'})).text(); ver = (/bridge-v\d+/.exec(t)||[''])[0]; }catch(e){}
-  const tip = {msg, mail, img:($('tipwithimg').checked && TIP.img) || '', where:TIP.where, ver, scr:innerWidth+'x'+innerHeight, ua:navigator.userAgent.slice(0, 160), status:'nieuw', cat:TIP.cat||''};
+  const tip = {msg, mail, img:TIP.img || '', where:TIP.where, ver, scr:innerWidth+'x'+innerHeight, ua:navigator.userAgent.slice(0, 160), status:'nieuw', cat:TIP.cat||''};
   if(TIP.spel) tip.spel = TIP.spel;
   try{
     let id;
@@ -20852,7 +20857,7 @@ function gaTexts(V){ const e = V.e, p = V.p, b = V.b, def = V.def, d = V.ns - V.
     + (p ? ' Dat is <b>'+hsI(glImpOf(p.sc - ref))+' IMP</b> '+(b && b.pv!=null ? 'tegen het '+(RR ? 'realistische ' : '')+'par ('+(par ? par+', '+scoreTxt(pvR) : 'rondpas, 0')+').' : 'tegen de computer met open kaarten in hetzelfde contract ('+scoreTxt(ref)+').') : '');
   if(p && V.bid && b && b.pv!=null){ const ce = RR ? rlCtEv(b) : null, im = glImpOf(p.sc - ref), iB = ce!=null ? glImpOf(ce - RR.pv) : glImpOf(b.sd - b.pv), f = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0';      // v596: zo tellen bieding en spel op
     T.score += ' Bieding '+f(iB)+(ce!=null ? ' (wat jullie contract gemiddeld oplevert, tegen het realistische par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging, inclusief de ligging)' : ' (jullie contract met open kaarten tegen het par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging)')+': samen <b>'+f(im)+' IMP</b>.'; }
-  if(RR) T.score += ' Het realistische par rekent met wat je zelf weet: alleen jullie eigen kaarten, de rest '+RL_N+' keer opnieuw verdeeld'+(b.rl && b.rl.f ? ' zoals past bij de bieding van de tegenpartij, met de uitkomst die een tegenspeler aan tafel kiest,' : ',')+' en nooit met meer slagen dan er met open kaarten in zitten.';
+  if(RR) T.score += ' Het realistische par rekent met wat je zelf weet: alleen jullie eigen kaarten, de rest '+RL_N+' keer opnieuw verdeeld'+(b.rl && b.rl.f ? ' zoals past bij de bieding van de tegenpartij, met de uitkomst die een tegenspeler aan tafel kiest,' : ',')+' en nooit met meer slagen dan er met open kaarten in zitten. Omdat een leider aan tafel niet altijd goed raadt, telt de helft van elke verdeling met de slagen die spelers zonder open kaarten gemiddeld halen.';
   T.par = (b && b.pv!=null ? (par ? (RR ? 'Realistisch par is <b>' : 'Par is <b>')+par+'</b>: '+scoreTxt(pvR)+' voor jullie.' : 'Par is rondpas.')+(b.ct && b.td!=null ? ' '+(b.ct[2]%2 ? 'Het eindcontract' : 'Jullie eindcontract')+' '+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+mv(b.td, 'slag')+': '+scoreTxt(b.sd)+(b.sd>b.pv && !RR ? ', '+(b.sd-b.pv)+' beter dan par' : '')+'.' : '') : '')
     + (e && e.sy ? ' '+gaSysTxt(e.sy) : '');
   T.bied = V.bid && b ? 'Zo werd er geboden (jij was Zuid):'+gAucHTML({calls:b.c.split(' '), dealer:b.dl})+(b.n - b.ok ? 'Je kreeg '+(b.n - b.ok)+' tip'+(b.n - b.ok===1 ? '' : 's')+' bij je biedingen.' : 'Je bood steeds zoals je systeemkaart.')+gConvLine(e)
@@ -20904,7 +20909,8 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   if(!V.bid) rows.push(gaRow('bied', bidPic, bLab, 'geen: het contract werd voor je gekozen', gaB('', '–')));
   else if(!b || b.pv==null || rb) rows.push(gaRow('bied', bidPic+cvPic, bLab, 'het par wordt berekend…'+cvTxt, gaB('', '…')));
   else if(RI && RI.R && RI.bied!=null){ const bi = RI.bied, R = RI.R;      // v617: realistisch par
-    rows.push(gaRow('bied', bidPic+cvPic, bLab, (bi>0 ? 'beter dan par' : bi<0 ? 'onder par' : 'op par')+' · '+rlParTxt(R)+cvTxt, bVd(bi, bi>=0))); }
+    const kans = bi<0 && glBidMade(e) && b.ct && b.ct[2]%2===0 ? (X => X ? ' · '+ctH+' lukt in '+rlPct(X, b.ct[0])+'%' : '')(rlX(b, 0, b.ct[1])) : '';      // v727 (tip "ik heb de tips genegeerd", 3SA+1 en toch −8): gehaald, maar zeg hoe vaak het lukt
+    rows.push(gaRow('bied', bidPic+cvPic, bLab, (bi>0 ? 'beter dan par' : bi<0 ? 'onder par' : 'op par')+' · '+rlParTxt(R)+kans+cvTxt, bVd(bi, bi>=0))); }
   else { const bi = glImpOf(b.sd - b.pv), ok = b.sd>=b.pv;
     const what = glBidWhat(e, 'overboden, maar nuttig');      // v596: nooit "gemist" bij een groene score
     rows.push(gaRow('bied', bidPic+cvPic, bLab, what+' · '+glParTxt(b)+cvTxt, bVd(bi, ok))); }
@@ -20925,12 +20931,12 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   const kTxt = TT.map(t=>t.nm.toLowerCase()+(t.loss ? ' ✗' : ' ✓')).concat(AS.map(it=>'signaal'+(it.ok ? ' ✓' : ' ✗'))).join(' · ');
   if(!p) rows.push(gaRow('afs', !def && lead!=null ? gaCard(lead) : '', afsLab, V.fail ? 'kon niet worden nagerekend' : 'wordt met open kaarten nagerekend…', gaB('', V.fail ? '–' : '…')));
   else { const RE = glErrReal(p).filter(r=>r.c>0 && !(def && W && W.ownLead && r.x[0]===1)), x = RE.length ? glErrMain({er:RE.map(r=>r.x)}) : null, ne = RE.length, fr = (p.er||[]).length && !ne;      // v609: alleen fouten die je echt slagen kostten
-    const oth = W ? [W.pa ? 'partner gaf '+mv(W.pa)+' weg' : ''].filter(Boolean) : [];      // v727: wat de tegenpartij deed, staat in het blok Zij
+    const oth = W ? [W.pa ? 'partner gaf '+mv(W.pa)+' weg' : ''].filter(Boolean) : [];      // v730: wat de tegenpartij deed, staat in het blok Zij
     const sI = imS==null ? null : imS - leadI, nbK = TT.filter(t=>t.loss>0).length + AS.filter(it=>!it.ok).length;
     const pic = (x ? [gaCard(x[2])] : []).concat(tPic, sPic).slice(0, 2).join('') || '<span class="gacard" style="color:#1F8A4C">✓</span>';
     const sub = [x ? glErrTxt(e, x)+(ne>1 ? ' (+'+(ne-1)+')' : '') : oth.length ? 'jij geen slag verloren' : (fr ? 'geen slag verloren: wat je weggaf, kwam terug' : 'geen slag verloren')].concat(oth, kTxt ? [kTxt] : []).join(' · ');
     rows.push(gaRow('afs', pic, afsLab, sub, sI<0 ? vd('r', hsI(sI)) : sI>0 ? vd('g', '+'+sI) : ne || nbK ? vd(nbK ? 'r' : '', nbK ? '✗ '+nbK : '0') : vd('g', '✓'))); }
-  // v727 (Bas: "Waarom laat je niet beiden zien. Het kan zijn dat jij goed of slecht hebt gespeeld of de tegenstander"): blok Jullie en blok Zij
+  // v730 (Bas: "Waarom laat je niet beiden zien. Het kan zijn dat jij goed of slecht hebt gespeeld of de tegenstander"): blok Jullie en blok Zij
   const zr = [];
   if(V.bid && b && b.pv!=null && !rb && bI!=null){ const zi = -bI, zc = cv && cv.z && cv.z.length ? cv.z : [];
     zr.push(gaRow('bied', bidPic.replace('gabid', 'gabid gazo')+zc.slice(0, 1).map(k=>'<span class="gacv gazo">'+esc(gaAb(k))+'</span>').join(''), def ? 'Contract bieden' : 'Tegenbieden',
@@ -21084,7 +21090,7 @@ function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = ga
       const sm = [W.pech.length ? (W.pech.length===1 ? '1 keer' : W.pech.length+' keer')+' pech' : '', W.luck.length ? (W.luck.length===1 ? '1 keer' : W.luck.length+' keer')+' geluk' : ''].filter(Boolean).join(', ');
       pgH = '<details class="gapg"><summary><span class="gapic"><span class="gacv">%</span></span><span><b>Zonder open kaarten</b><br>'+sm+'</span><span class="gab zc">telt niet</span></summary><ul>'+li.map(x=>x[1]).join('')+'</ul></details>';
       if(!W.lig){ h += pgH; pgH = ''; } else pgH = '<details class="gapgi"><summary>Zonder open kaarten: '+sm+'</summary><ul>'+li.map(x=>x[1]).join('')+'</ul></details>'; }
-    if(W.gi){ const GE = (p.ge||[]).filter(x=>x[0]>1);      // v727: welke kaarten van de tegenpartij jullie een slag gaven
+    if(W.gi){ const GE = (p.ge||[]).filter(x=>x[0]>1);      // v730: welke kaarten van de tegenpartij jullie een slag gaven
       h += it('<span class="gacv">'+(def ? 'L' : 'TP')+'</span>', def ? 'De leider' : 'De tegenspelers', (def ? 'gaf' : 'gaven')+' jullie '+mv(W.gi)+(GE.length ? ': '+GE.map(x=>hsCard(x[2])+' in slag '+x[0]).join(', ') : '')+'.', gaB('g', '+'+W.gi)); }
     if(W.lig){ const X = b && b.ct ? rlX(b, b.ct[2]%2, b.ct[1]) : null, av = X ? X.h.reduce((a, c, t)=>a+c*t, 0)/X.n : null, avT = av==null ? '' : av.toFixed(1).replace('.', ',').replace(',0', '');      // v709: pech of geluk, los van wat jullie deden
       const wat = av==null ? (W.lig<0 ? (def ? 'Met deze kaartverdeling zat er voor de leider meer in dan gemiddeld.' : 'Met deze kaartverdeling zat er minder in dan gemiddeld.') : (def ? 'Met deze kaartverdeling zat er voor de leider minder in dan gemiddeld.' : 'Met deze kaartverdeling zat er meer in dan gemiddeld.'))
