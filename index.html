@@ -2238,8 +2238,8 @@ html.klas body #game.bidmode #gbid > .box.grid7, #game #gbid > .box.grid7, main.
 .rlbar{height:.6rem;border-radius:4px;background:rgba(127,140,133,.2);overflow:hidden} .rlbar i{display:block;height:100%} .rln{text-transform:none;letter-spacing:0;font-weight:400;float:right} .rlwait{font-size:.84rem;color:var(--muted, #56655E);margin:.4rem 0} .gadet .rlpar{display:grid!important;border-bottom:0}
 .gash4 .gabt{display:none} .gash4 .gastab button{padding:.1rem .42rem}
 .gaov.rlhd > span:nth-child(2){font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .gaov.rlhd .gaovs small{display:inline;font-weight:600} .gaov.rlhd sup{font-size:.6rem;font-weight:600}
-@media (max-height:700px){ .rlx,.rlx2,.gadet .rlq{display:none!important} }
-@media (min-width:900px){ .rlrow{font-size:.8rem;padding:0 .25rem} .rlbar{height:.5rem} .rlx{display:none!important} .gaov.rlhd > span:nth-child(2){font-size:.76rem} }
+@media (max-height:700px){ .rlx,.gadet .rlq{display:none!important} }
+@media (min-width:900px){ .rlrow{font-size:.8rem;padding:0 .25rem} .rlbar{height:.5rem} .gaov.rlhd > span:nth-child(2){font-size:.76rem} }
 .gatbs > .gatp:not(.on){display:none} @media (max-width:899px){ #gana .gatbs,.smgana .gatbs{display:grid} #gana .gatbs > .gatp,.smgana .gatbs > .gatp{grid-area:1/1;min-width:0} #gana .gatbs > .gatp:not(.on),.smgana .gatbs > .gatp:not(.on){display:block;visibility:hidden;pointer-events:none} }
 .gastab{display:inline-flex;margin-left:auto;border:1.5px solid var(--line, #C9D4CD);border-radius:999px;overflow:hidden;flex:none}
 .gastab button{margin:0;padding:.1rem .55rem;border:0;background:transparent;color:inherit;font:inherit;font-size:.8rem;font-weight:700;white-space:nowrap;cursor:pointer} .gastab button.on{background:var(--felt, #1E6A4E)!important;color:#fff!important}
@@ -18855,10 +18855,7 @@ async function rlCalc(H, b, prog){ const jobs = [], st = [0,1].map(sd=>rlStrains
 // het tabblad Realistisch: wat de handen beloven (vuistregels), de kans per contract en het realistische par
 const rlParTxt = R => R.pass ? 'par: rondpas' : 'par '+hsCt(R.lv, R.tr, R.dbl)+(R.sd ? ' (zij)' : '');
 function rlBody(e, b, RI){ const H = glHDec(e.H), S = [rlSide(H, 0), rlSide(H, 1)], ok = RI && RI.R;
-  const who = sd => '<span class="gawho '+(sd ? 'th' : 'us')+'">'+(sd ? 'Zij' : 'Jullie')+'</span>';
-  const rules = [0,1].map(sd=>{ const T = S[sd], R = rlRules(T), fs = [0,1,2,3].sort((x, y)=>T.len[y]-T.len[x] || x-y)[0], x = R && ok ? rlX(b, sd, R.tr) : null;
-    return '<div class="gaov rlhd">'+who(sd)+'<span>'+T.hcp+' p · '+T.len[fs]+'-kaart '+hsSuit(fs)+' · '+T.ctl+' controles</span><span class="gaovs">'+(R ? hsCt(R.lv, R.tr, 0)+(R.comp ? '<sup title="competitief">c</sup>' : '') : 'pas')+(x ? ' <small>'+rlPct(x, R.lv)+'%</small>' : '')+'</span></div>'; }).join('');
-  let h = '<div class="gaovq rlq">Wat de handen beloven</div>'+rules;
+  let h = '';      // v718 (Bas: "deze regel voegt niets toe"): de regels Jullie/Zij (punten, lengte, controles) weg; de vuistregelcontracten staan nog wel in de kansenlijst
   if(!ok){ const pr = RL_BUSY[e.id]; return h+'<p class="rlwait">De kansen worden berekend: '+RL_N+' verdelingen van de kaarten van de tegenpartij'+(pr ? ' · '+Math.round(100*pr.done/Math.max(1, pr.all))+'%' : '')+'…</p>'; }
   const R = RI.R, it = [], add = (sd, lv, tr, tab) => { if(lv<1 || it.some(y=>y.sd===sd && y.lv===lv && y.tr===tr)) { const y = it.find(z=>z.sd===sd && z.lv===lv && z.tr===tr); if(y && tab) y.tab = 1; return; } const x = rlX(b, sd, tr); if(x) it.push({sd, lv, tr, dc:x.dc, pct:rlPct(x, lv), tab:tab ? 1 : 0}); };
   if(b.ct) add(b.ct[2]%2, b.ct[0], b.ct[1], 1);
