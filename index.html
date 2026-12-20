@@ -2205,6 +2205,8 @@ html.klas body #game.bidmode #gbid > .box.grid7, #game #gbid > .box.grid7, main.
 .garows{margin:0}
 .garow{display:grid!important;grid-template-columns:3.1rem 1fr 3.3rem .8rem;align-items:center;gap:.45rem;width:100%;min-height:2.65rem;padding:.15rem .1rem;margin:0;border:0;border-bottom:1px solid var(--line, #C9D4CD);background:none;text-align:left;cursor:pointer;border-radius:0}
 .garow:last-child{border-bottom:0}
+.gagh{font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut, #56655E);margin:.15rem 0 0;line-height:1.2;border-bottom:1px solid var(--line, #C9D4CD)} .gagh:first-child{margin-top:0} .gacv.gazo,.gabid.gazo{border-style:dashed}
+@media (min-width:900px) and (max-height:600px){ #gana .gagh{margin-top:0;font-size:.62rem} #gana .gagh ~ .garow{min-height:2.35rem;padding-top:.05rem;padding-bottom:.05rem} }
 .gapic{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .galab{min-width:0} .galab b{display:block;font-size:.95rem} .galab small{display:block;color:var(--muted, #56655E);font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gavd{justify-self:end} .gach{color:var(--muted, #56655E);justify-self:end;font-size:1.1rem}
@@ -18982,14 +18984,14 @@ function glCalc(H, log, tr, def, me, lv, rows0){ try{      // v705: rows0 = gRev
   const s0 = window.DDS.solve(H.map(x=>x.slice()), tr, 3, []); if(!ok(s0)) return null;
   const h1 = H.map(x=>x.slice()); h1[3].splice(h1[3].indexOf(lead), 1); const ddL = window.DDS.solve(h1, tr, 3, [lead]); if(!ok(ddL)) return null;
   const rows = rows0 && !rows0.fail ? rows0 : gReview({start:H, log, trump:tr, role:def ? 'tegen' : 'leider', me, level:lv||(tr===4 ? 3 : 4)}); if(rows.fail) return null;
-  let ll = 0, lb = null, lw = '', mi = 0, gi = 0, pa = 0; const er = [], pe = [];
+  let ll = 0, lb = null, lw = '', mi = 0, gi = 0, pa = 0; const er = [], pe = [], ge = [];
   rows.forEach(t=>t.plays.forEach((p, k)=>{ if(!(p.loss>0)) return;
     const why = String(p.why||'').replace(/<[^>]+>/g, '').slice(0, 140);      // v596: de reden hoort bij de fout
     if(t.n===1 && k===0){ ll = p.loss; lb = p.best[0]; lw = why; if(def && me===3) er.push([1, p.seat, p.card, p.loss, p.best[0], why]); return; }
     const ourSide = def ? p.seat%2===1 : p.seat%2===0;
     if(def ? p.seat===me : ourSide){ mi += p.loss; er.push([t.n, p.seat, p.card, p.loss, p.best[0], why]); }
-    else if(ourSide){ pa += p.loss; pe.push([t.n, p.seat, p.card, p.loss, p.best[0]]); } else gi += p.loss; }));      // v636 (Bas): ook de fouten van partner bewaren
-  return Object.assign({ddS:13-s0, ddL, ll, mi, gi, pa, er, pe}, lb!=null ? {lb, lw} : {});      // v696: de betere uitkomst, ook als partner uitkwam
+    else if(ourSide){ pa += p.loss; pe.push([t.n, p.seat, p.card, p.loss, p.best[0]]); } else { gi += p.loss; ge.push([t.n, p.seat, p.card, p.loss, p.best[0]]); } }));      // v727: ook de fouten van de tegenpartij      // v636 (Bas): ook de fouten van partner bewaren
+  return Object.assign({ddS:13-s0, ddL, ll, mi, gi, pa, er, pe, ge}, lb!=null ? {lb, lw} : {});      // v696: de betere uitkomst, ook als partner uitkwam
 }catch(e){ return null; } }
 // v712 (Bas: "dan specificeer je aan wie je de punten wel of niet te danken hebt"): afspel en tegenspel zonder open kaarten.
 // Bij elke kaart van jullie kant met een echte keuze: PM_K keer de kaarten die die speler niet ziet opnieuw verdeeld (passend bij de bieding, de gespeelde kaarten
@@ -20898,7 +20900,7 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   const cv = V.bid ? gaConv(e, V) : null, nbC = cv ? Object.keys(cv.bad).length : 0;
   const cvPic = cv && cv.ks.length ? cv.ks.slice().sort((a, c)=>!!cv.bad[c] - !!cv.bad[a]).slice(0, 1).map(k=>'<span class="gacv'+(cv.bad[k] ? ' no' : '')+'">'+esc(gaAb(k))+'</span>').join('') : '';
   const cvTxt = !V.bid ? '' : !cv ? ' · conventies worden nagekeken…' : cv.ks.length ? ' · '+cv.ks.map(k=>esc(k)+(cv.bad[k] ? ' ✗' : ' ✓')).join(' · ') : '';
-  const bVd = (bi, ok) => !ok ? vd('r', hsI(bi)) : nbC ? vd('r', '✗ '+nbC) : vd('g', bi>0 ? '+'+bi : '✓');
+  let bI = null; const bVd = (bi, ok) => { bI = bi; return !ok ? vd('r', hsI(bi)) : nbC ? vd('r', '✗ '+nbC) : vd('g', bi>0 ? '+'+bi : '✓'); };
   if(!V.bid) rows.push(gaRow('bied', bidPic, bLab, 'geen: het contract werd voor je gekozen', gaB('', '–')));
   else if(!b || b.pv==null || rb) rows.push(gaRow('bied', bidPic+cvPic, bLab, 'het par wordt berekend…'+cvTxt, gaB('', '…')));
   else if(RI && RI.R && RI.bied!=null){ const bi = RI.bied, R = RI.R;      // v617: realistisch par
@@ -20923,12 +20925,22 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   const kTxt = TT.map(t=>t.nm.toLowerCase()+(t.loss ? ' ✗' : ' ✓')).concat(AS.map(it=>'signaal'+(it.ok ? ' ✓' : ' ✗'))).join(' · ');
   if(!p) rows.push(gaRow('afs', !def && lead!=null ? gaCard(lead) : '', afsLab, V.fail ? 'kon niet worden nagerekend' : 'wordt met open kaarten nagerekend…', gaB('', V.fail ? '–' : '…')));
   else { const RE = glErrReal(p).filter(r=>r.c>0 && !(def && W && W.ownLead && r.x[0]===1)), x = RE.length ? glErrMain({er:RE.map(r=>r.x)}) : null, ne = RE.length, fr = (p.er||[]).length && !ne;      // v609: alleen fouten die je echt slagen kostten
-    const oth = W ? [!def && W.lead<0 ? 'uitkomst gaf je '+mv(-W.lead) : '', W.pa ? 'partner gaf '+mv(W.pa)+' weg' : '',
-      W.gi && imS>0 ? (def ? 'leider gaf '+mv(W.gi)+' weg' : 'tegenspelers gaven '+mv(W.gi)+' weg') : ''].filter(Boolean) : [];
+    const oth = W ? [W.pa ? 'partner gaf '+mv(W.pa)+' weg' : ''].filter(Boolean) : [];      // v727: wat de tegenpartij deed, staat in het blok Zij
     const sI = imS==null ? null : imS - leadI, nbK = TT.filter(t=>t.loss>0).length + AS.filter(it=>!it.ok).length;
     const pic = (x ? [gaCard(x[2])] : []).concat(tPic, sPic).slice(0, 2).join('') || '<span class="gacard" style="color:#1F8A4C">✓</span>';
     const sub = [x ? glErrTxt(e, x)+(ne>1 ? ' (+'+(ne-1)+')' : '') : oth.length ? 'jij geen slag verloren' : (fr ? 'geen slag verloren: wat je weggaf, kwam terug' : 'geen slag verloren')].concat(oth, kTxt ? [kTxt] : []).join(' · ');
     rows.push(gaRow('afs', pic, afsLab, sub, sI<0 ? vd('r', hsI(sI)) : sI>0 ? vd('g', '+'+sI) : ne || nbK ? vd(nbK ? 'r' : '', nbK ? '✗ '+nbK : '0') : vd('g', '✓'))); }
+  // v727 (Bas: "Waarom laat je niet beiden zien. Het kan zijn dat jij goed of slecht hebt gespeeld of de tegenstander"): blok Jullie en blok Zij
+  const zr = [];
+  if(V.bid && b && b.pv!=null && !rb && bI!=null){ const zi = -bI, zc = cv && cv.z && cv.z.length ? cv.z : [];
+    zr.push(gaRow('bied', bidPic.replace('gabid', 'gabid gazo')+zc.slice(0, 1).map(k=>'<span class="gacv gazo">'+esc(gaAb(k))+'</span>').join(''), def ? 'Contract bieden' : 'Tegenbieden',
+      (zi>0 ? 'beter dan par' : zi<0 ? 'onder par' : 'op par')+(zc.length ? ' · '+zc.map(esc).join(' · ') : ''), zi<0 ? gaB('r', hsI(zi)) : gaB('g', zi>0 ? '+'+zi : '✓'))); }
+  if(p && W){ const GE = (p.ge||[]).filter(x=>x[0]>1), slg = GE.length ? ' (slag '+GE.map(x=>x[0]).join(', ')+')' : '';
+    if(!def && lead!=null){ const L = W.lead;
+      zr.push(gaRow('afs', gaCard(lead), 'Uitkomst', L<0 ? hsCard(lead)+' gaf jullie '+mv(-L) : hsCard(lead)+' · geen slag weggegeven', L<0 ? gaB('r', '✗ '+(-L)) : gaB('g', '✓'))); }
+    zr.push(gaRow('afs', GE.length ? gaCard(GE[0][2]) : '<span class="gacard" style="color:#1F8A4C">✓</span>', def ? 'Afspelen' : 'Tegenspel',
+      W.gi ? (def ? 'leider gaf' : 'tegenspelers gaven')+' jullie '+mv(W.gi)+slg : 'geen slag weggegeven', W.gi ? gaB('r', '✗ '+W.gi) : gaB('g', '✓'))); }
+  if(zr.length){ rows.unshift('<div class="gagh">Jullie</div>'); rows.push('<div class="gagh">Zij</div>'); zr.forEach(r=>rows.push(r)); }
   // v724 (Bas): geen rij Ligging, "dat heeft geen informatiewaarde"; de uitleg blijft in het detail van het kaartspel
   // de tips, apart van het rijtje
   const tp = gaTips(V), nt = tp.pl.length + tp.bd.length, lm = (p || (b && b.pv!=null)) ? afLm(e) : null;
@@ -21072,7 +21084,8 @@ function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = ga
       const sm = [W.pech.length ? (W.pech.length===1 ? '1 keer' : W.pech.length+' keer')+' pech' : '', W.luck.length ? (W.luck.length===1 ? '1 keer' : W.luck.length+' keer')+' geluk' : ''].filter(Boolean).join(', ');
       pgH = '<details class="gapg"><summary><span class="gapic"><span class="gacv">%</span></span><span><b>Zonder open kaarten</b><br>'+sm+'</span><span class="gab zc">telt niet</span></summary><ul>'+li.map(x=>x[1]).join('')+'</ul></details>';
       if(!W.lig){ h += pgH; pgH = ''; } else pgH = '<details class="gapgi"><summary>Zonder open kaarten: '+sm+'</summary><ul>'+li.map(x=>x[1]).join('')+'</ul></details>'; }
-    if(W.gi) h += it('<span class="gacv">'+(def ? 'L' : 'TP')+'</span>', def ? 'De leider' : 'De tegenspelers', (def ? 'gaf' : 'gaven')+' jullie '+mv(W.gi)+'.', gaB('g', '+'+W.gi));
+    if(W.gi){ const GE = (p.ge||[]).filter(x=>x[0]>1);      // v727: welke kaarten van de tegenpartij jullie een slag gaven
+      h += it('<span class="gacv">'+(def ? 'L' : 'TP')+'</span>', def ? 'De leider' : 'De tegenspelers', (def ? 'gaf' : 'gaven')+' jullie '+mv(W.gi)+(GE.length ? ': '+GE.map(x=>hsCard(x[2])+' in slag '+x[0]).join(', ') : '')+'.', gaB('g', '+'+W.gi)); }
     if(W.lig){ const X = b && b.ct ? rlX(b, b.ct[2]%2, b.ct[1]) : null, av = X ? X.h.reduce((a, c, t)=>a+c*t, 0)/X.n : null, avT = av==null ? '' : av.toFixed(1).replace('.', ',').replace(',0', '');      // v709: pech of geluk, los van wat jullie deden
       const wat = av==null ? (W.lig<0 ? (def ? 'Met deze kaartverdeling zat er voor de leider meer in dan gemiddeld.' : 'Met deze kaartverdeling zat er minder in dan gemiddeld.') : (def ? 'Met deze kaartverdeling zat er voor de leider minder in dan gemiddeld.' : 'Met deze kaartverdeling zat er meer in dan gemiddeld.'))
         : (def ? 'De leider haalt gemiddeld '+avT+' slagen, met deze kaarten '+W.best+'.' : 'Gemiddeld haal je '+avT+' slagen, met deze kaarten '+W.best+'.');
