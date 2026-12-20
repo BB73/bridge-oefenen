@@ -20022,6 +20022,12 @@ function tipCat(){
   for(const T of ['bieden','spelen']){ const g = NAV[T].find(x=>(CONV_GROUPS[x.id]||[]).includes(c)); if(g) return 'doel/'+T+'/'+g.id; }
   return 'doel/'+tabOf(c); }
 const ucFor = cat => cat==='home' ? [] : TIPOPEN.filter(t=>t.cat===cat || String(t.cat||'').startsWith(cat+'/'));
+// v723: het menu niet opnieuw tekenen terwijl de muis of vinger op een knop drukt. Anders verdwijnt die knop tussen indrukken en loslaten en gaat de klik verloren (tip: de knop Spelen deed het af en toe niet, vooral op de laptop, als de open tips net binnenkwamen).
+let PTR_DOWN = false, RM_LATER = false;
+document.addEventListener('pointerdown', ()=>{ PTR_DOWN = true; }, true);
+{ const up = () => { if(!PTR_DOWN) return; PTR_DOWN = false; if(RM_LATER){ RM_LATER = false; setTimeout(()=>{ try{ if($('settings').open) renderModes(); }catch(e){} }, 60); } };
+  document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true); window.addEventListener('blur', up); }
+function renderModesQuiet(){ if(PTR_DOWN){ RM_LATER = true; return; } renderModes(); }
 async function tipOpenLoad(force){
   if(!force && Date.now()-ucAt<300000) return; ucAt = Date.now();
   try{
@@ -20032,7 +20038,7 @@ async function tipOpenLoad(force){
     BLOCKED = new Set(L.filter(t=>t.blk).map(t=>t.blk)); try{ localStorage.setItem('bzblk', JSON.stringify([...BLOCKED])); }catch(e){}
     const ch = JSON.stringify(L)!==JSON.stringify(TIPOPEN); TIPOPEN = L;
     try{ localStorage.setItem('tipopen', JSON.stringify(L)); }catch(e){}
-    if(ch && $('settings').open) renderModes();
+    if(ch && $('settings').open) renderModesQuiet();
   }catch(e){ ucAt = 0; }
 }
 // v535: tipshot/<id> = de schermafbeelding van een open tip (alleen het plaatje). Verdwijnt als de tip wordt afgesloten.
