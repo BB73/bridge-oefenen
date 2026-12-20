@@ -48,6 +48,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8Lpoww87-O0-iqjGCo · v534 · biedadvies kent DONT (en Landy/Multi-Landy) tegen hun 1SA; geen "pas was beter" meer bij een goed DONT-bod
 
 ## Wacht op de schermafbeelding of op Bas
+-P9Iurur_4UCH_GZOnlk · – · "Dit was dus niet goed, Bas" (heel spel, zonder plaatje): niet te zien welk spel; Bas kan het bewaarde spel via de M openen
 -P8KLGEDyT0d-JEJLtqT · v534 · "nog maar 4 harten over": waarschuwing schrijft nu de telling uit (13 − gespeeld − bij jullie); verder schermafbeelding nodig
 -P8KNtnCv8F39jEpjr7s · – · "2 tips die ik heb genegeerd": schermafbeelding nodig
 -P8LoAMWZyP-dARrnmoJ · – · "vreemde tip": schermafbeelding nodig
@@ -141,3 +142,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 
 ## v708 (19 dec 2026)
 - -P9E36mKkm37JgK4TOes (contract op tafel in een andere kleur dan de kaart): na afloop staat het contract als klein rond bordje achter de naam van de leider (heel spel, bewaard spel, samen spelen); elke naam in een balkje van gelijke lengte.
+
+## v727 (20 dec 2026)
+- -P9IxDWxyW0iY0LHAJnt (er staat: Speel het, maar het kan niet): zolang de kernvraag (Spelplan/Uitkomst) open staat, heet de grijze knop "Eerst de vraag"; na je antwoord weer "Speel het" / "Verdedig het".
+- -P9Iw2nnGcEqxe52yryp (ik heb de tips genegeerd; 3SA+1 en toch Bieding −8, par 4♠): realistisch par klopt (3SA lukt hier lang niet altijd); bij een gehaald contract met een rode bieding staat nu hoe vaak het lukt ("3SA lukt in …%"). Wat de tipgever met de genegeerde tips bedoelt: vraag aan Bas.

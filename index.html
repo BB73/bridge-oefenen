@@ -947,7 +947,6 @@ button.pc{cursor:pointer;border:2px solid var(--felt);transform:translateY(-4px)
 .tipshot{display:flex;align-items:center;justify-content:center;min-height:3rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.3rem}
 .tipshot img{display:block;max-width:100%;max-height:min(11rem,22dvh);border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #tipshotmsg{font-size:.85rem;color:var(--muted)}
-.tipchk{display:flex;align-items:center;gap:.4rem;font-size:.9rem}
 #tipmsg, #tipmail{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:.45rem .55rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 #tipmsg::placeholder, #tipmail::placeholder, .acin::placeholder{color:var(--muted);opacity:1}
 #tipdlg{background:var(--surface);color:var(--ink)}
@@ -4275,9 +4274,8 @@ body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v6
 <dialog id="tipdlg" aria-labelledby="tiptitle">
   <div class="dhead"><h2 id="tiptitle">Tip voor de bouwer</h2></div>
   <div class="dbody" id="tipbody">
-    <p data-tipform class="tipintro">Fijn dat je meedenkt! Elke tip wordt gelezen en helpt de app beter te maken.</p>
+    <p data-tipform class="tipintro">Fijn dat je meedenkt! Elke tip wordt gelezen en helpt de app beter te maken. De schermafbeelding hieronder gaat mee.</p>
     <div data-tipform class="tipshot"><img id="tipimg" alt="Schermafbeelding van waar je was" hidden><span id="tipshotmsg">Schermafbeelding maken…</span></div>
-    <label data-tipform class="tipchk"><input type="checkbox" id="tipwithimg" checked> Schermafbeelding meesturen</label>
     <textarea data-tipform id="tipmsg" rows="3" maxlength="1900" placeholder="Wat zag je, en wat had je verwacht of wat zou beter zijn?" aria-label="Je tip"></textarea>
     <input data-tipform type="email" id="tipmail" placeholder="Je e-mailadres (niet verplicht)" autocomplete="email" aria-label="Je e-mailadres, niet verplicht">
     <p data-tipform class="tiphint">Vul je e-mailadres in als je bericht wilt krijgen zodra je tip is verwerkt.</p>
@@ -17248,7 +17246,7 @@ function kvDummy(){
 }
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-kvb],[data-kvd]'); if(!x) return;
   if(x.dataset.kvb!==undefined){ const B = BIDS; if(!B || !B.kvq || B.kvp!=null) return; B.kvp = +x.dataset.kvb; gcEvent(B.kvp===B.kvq.good ? 'kernvraag-goed' : 'kernvraag-fout');
-    const el = document.querySelector('#bidsum .kvq'); if(el) el.outerHTML = kvHTML(B.kvq, B.kvp, 'data-kvb'); const pb = document.querySelector('#bidsum [data-abplay]'); if(pb) pb.removeAttribute('aria-disabled'); return; }
+    const el = document.querySelector('#bidsum .kvq'); if(el) el.outerHTML = kvHTML(B.kvq, B.kvp, 'data-kvb'); const pb = document.querySelector('#bidsum [data-abplay]'); if(pb){ pb.removeAttribute('aria-disabled'); if(pb.dataset.ablab) pb.textContent = pb.dataset.ablab; } return; }      // v727 (tip "er staat Speel het, maar het kan niet"): de grijze knop heet tot het antwoord "Eerst de vraag"
   if(!G || !G.kvd || G.kvp!=null) return; G.kvp = +x.dataset.kvd; gcEvent(G.kvp===G.kvd.good ? 'kernvraag-goed' : 'kernvraag-fout'); gRender(); });
 function bidSummary(){
   gcEvent(BIDS && BIDS.clubNr ? 'clubspel-geboden' : 'spel-geboden');
@@ -17273,7 +17271,7 @@ function bidSummary(){
     // v534 (tip): altijd een knop verder, ook als het spel werd uitgepast of je het niet wilt spelen
     const dct = brContract(B.calls, B.dealer);
     h += '<div class="clubplay">'+(dct ? '<button class="gview prim" data-abplay="1">'+(DAILY[B.daily].type==='uitkomen' ? 'Kies je uitkomst' : DAILY[B.daily].type==='tegenspel' || dct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+'<button class="gview'+(dct ? '' : ' prim')+'" data-abnew="1">Terug naar het hoofdscherm</button></div>'; el.innerHTML = h; return; }
-  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1"'+(B.kvq && B.kvp==null ? ' aria-disabled="true"' : '')+'>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : 'Nieuw spel')+'</button></div>';
+  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1" data-ablab="'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'"'+(B.kvq && B.kvp==null ? ' aria-disabled="true">Eerst de vraag' : '>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het'))+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : 'Nieuw spel')+'</button></div>';
   el.innerHTML = h;
   const run = gRun;
   ddsLoad().then(()=>{
@@ -20003,7 +20001,6 @@ function openTip(){
   $('tipbody').querySelectorAll('[data-tipform]').forEach(e=>e.hidden = false);
   $('tipimg').hidden = true; $('tipimg').removeAttribute('src');
   $('tipshotmsg').hidden = false; $('tipshotmsg').textContent = 'Schermafbeelding maken…';
-  $('tipwithimg').checked = true; $('tipwithimg').disabled = false;
   $('tipstat').textContent = ''; $('tipstat').className = 'tipstat';
   $('tipsend').disabled = false; $('tipsend').textContent = 'Versturen'; $('tipsend').dataset.done = '';
   $('tipcancel').hidden = false;
@@ -20011,7 +20008,7 @@ function openTip(){
   const shot = tipShot();
   const d = $('tipdlg'); if(d.showModal) d.showModal(); else d.setAttribute('open','');
   shot.then(u=>{ if(run!==TIP.run) return; TIP.img = u; $('tipimg').src = u; $('tipimg').hidden = false; $('tipshotmsg').hidden = true; })
-    .catch(()=>{ if(run!==TIP.run) return; $('tipshotmsg').textContent = 'Een schermafbeelding lukte niet. Je tip kun je wel versturen.'; $('tipwithimg').checked = false; $('tipwithimg').disabled = true; });
+    .catch(()=>{ if(run!==TIP.run) return; $('tipshotmsg').textContent = 'Een schermafbeelding lukte niet. Je tip kun je wel versturen.'; });
   gcEvent('tip-geopend');
 }
 // ---------- Openstaande tips per rubriek: stempel "Under construction" ----------
@@ -20143,7 +20140,7 @@ async function tipSend(){
   if(mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ st.textContent = 'Dit e-mailadres klopt niet. Laat het leeg als je geen bericht terug wilt.'; $('tipmail').focus(); return; }
   $('tipsend').disabled = true; st.className = 'tipstat'; st.textContent = 'Versturen…';
   let ver = ''; try{ const t = await (await fetch('sw.js', {cache:'no-store'})).text(); ver = (/bridge-v\d+/.exec(t)||[''])[0]; }catch(e){}
-  const tip = {msg, mail, img:($('tipwithimg').checked && TIP.img) || '', where:TIP.where, ver, scr:innerWidth+'x'+innerHeight, ua:navigator.userAgent.slice(0, 160), status:'nieuw', cat:TIP.cat||''};
+  const tip = {msg, mail, img:TIP.img || '', where:TIP.where, ver, scr:innerWidth+'x'+innerHeight, ua:navigator.userAgent.slice(0, 160), status:'nieuw', cat:TIP.cat||''};
   if(TIP.spel) tip.spel = TIP.spel;
   try{
     let id;
@@ -20902,7 +20899,8 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
   if(!V.bid) rows.push(gaRow('bied', bidPic, 'Bieding', 'geen: het contract werd voor je gekozen', gaB('', '–')));
   else if(!b || b.pv==null || rb) rows.push(gaRow('bied', bidPic, 'Bieding', 'het par wordt berekend…', gaB('', '…')));
   else if(RI && RI.R && RI.bied!=null){ const bi = RI.bied, R = RI.R;      // v617: realistisch par
-    rows.push(gaRow('bied', bidPic, 'Bieding', (bi>0 ? 'beter dan par' : bi<0 ? 'onder par' : 'op par')+' · '+rlParTxt(R), bi>=0 ? vd('g', bi>0 ? '+'+bi : '✓') : vd('r', hsI(bi)))); }
+    const kans = bi<0 && glBidMade(e) && b.ct && b.ct[2]%2===0 ? (X => X ? ' · '+ctH+' lukt in '+rlPct(X, b.ct[0])+'%' : '')(rlX(b, 0, b.ct[1])) : '';      // v727 (tip "ik heb de tips genegeerd", 3SA+1 en toch −8): gehaald, maar zeg hoe vaak het lukt
+    rows.push(gaRow('bied', bidPic, 'Bieding', (bi>0 ? 'beter dan par' : bi<0 ? 'onder par' : 'op par')+' · '+rlParTxt(R)+kans, bi>=0 ? vd('g', bi>0 ? '+'+bi : '✓') : vd('r', hsI(bi)))); }
   else { const bi = glImpOf(b.sd - b.pv), f = b.f || {}, ok = b.sd>=b.pv;
     const what = glBidWhat(e, 'overboden, maar nuttig');      // v596: nooit "gemist" bij een groene score
     rows.push(gaRow('bied', bidPic, 'Bieding', what+' · '+glParTxt(b), ok ? vd('g', bi>0 ? '+'+bi : '✓') : vd('r', hsI(bi)))); }
