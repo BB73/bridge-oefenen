@@ -4011,7 +4011,8 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
       </ul>
       <h3>Tegenspel: uitkomen</h3>
       <ul>
-        <li>Heeft partner een kleur geboden, kom dan uit in partners kleur. Met twee kaarten de hoogste; met drie of meer en een plaatje erbij een kleintje.</li>
+        <li>Heeft partner een kleur geboden, kom dan uit in partners kleur. Met twee kaarten de hoogste; met drie kleintjes de hoogste; met drie of meer en een plaatje erbij een kleintje. Tegen troef met de aas zonder de heer: de aas.</li>
+        <li>Uitzonderingen: met een sterke eigen serie (A H V, H V B, V B 10 of H V 10; tegen SA met minstens vier kaarten) kom je daarin uit. Tegen troef met een singleton in een andere kleur en één tot drie troeven: de singleton. Tegen SA met maar één kaart in partners kleur en zelf een vijfkaart met twee honneurs: je eigen kleur.</li>
         <li>Tegen SA zonder bod van partner: kom uit in je langste kleur.</li>
         <li>Heb je daar een serie van drie hoge kaarten (H V B, V B T) of bijna een serie (H V T), kom dan uit met de hoogste van de serie.</li>
         <li>Zonder serie kom je klein uit. Welke kleine kaart hangt af van jullie afspraak: de vierde van boven, of derde of vijfde (uit een even aantal de derde van boven, uit een oneven aantal de laagste). Je stelt dit in bij het kiezen van de oefening, apart voor SA-contracten en voor troefcontracten.</li>
@@ -6808,6 +6809,33 @@ function gPartnerSuit(st, seat){
     return ps!==tr && st.hands[seat].some(c=>gSuit(c)===ps) ? ps : null;
   }catch(e){ return null; }
 }
+// v736 (Bas 20 dec: "niet zomaar zonder meer met de kleur van de partner uitkomen"): de kaart in partners kleur en de uitzonderingen.
+// Robot (gAI) en kernvraag gebruiken allebei deze functies, zodat ze hetzelfde zeggen als de theorie.
+function gPartnerLeadCard(b, sa){      // b: jouw kaarten in partners kleur, hoog naar laag
+  const R = b.map(gRank);
+  if(b.length===3 && R[0]<11) return b[0];                                // drie kleintjes: de hoogste (zoals de oefening, v464)
+  if(!sa && R[0]===14 && R[1]!==13) return b[0];                          // tegen troef niet onder een aas vandaan: de aas
+  return gLeadCard(b, sa);
+}
+function gLeadException(cs, tr, ps){      // geeft {card, why} als je beter niet in partners kleur uitkomt, anders null
+  const by = s => cs.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a)), R = s => by(s).map(gRank), sa = tr===4;
+  const nm = s => SNAME[SUITS[s]];
+  // 1. een sterke eigen serie van drie (A H V, H V B, V B 10 of H V 10), tegen SA met minstens vier kaarten
+  const ser = [0,1,2,3].filter(s=>s!==ps && s!==tr).filter(s=>{ const r = R(s); if(r.length<(sa ? 4 : 3)) return false; const h = r.slice(0, 3).join(',');
+    return ['14,13,12','13,12,11','12,11,10','13,12,10'].includes(h); }).sort((a,b)=>R(b)[0]-R(a)[0])[0];
+  if(ser!==undefined) return {card:gLeadCard(by(ser), sa), why:'Met een sterke eigen serie ('+nm(ser)+') kom je daarin uit, ook al bood partner een kleur: de serie geeft veilig slagen en gooit niets weg.'};
+  // 2. tegen troef: een singleton in een andere kleur (geen aas), met één tot drie troeven, en partners kleur heb je minstens twee keer
+  if(!sa && by(tr).length>=1 && by(tr).length<=3 && by(ps).length>=2){
+    const sg = [0,1,2,3].find(s=>s!==ps && s!==tr && by(s).length===1 && R(s)[0]<14);
+    if(sg!==undefined) return {card:by(sg)[0], why:'Tegen troef met een singleton '+nm(sg)+' en kleine troeven: kom uit met de singleton. Partner heeft een kleur geboden en dus vaak een ingang om je te laten introeven.'};
+  }
+  // 3. tegen SA: maar één kaart in partners kleur en zelf een vijfkaart met twee honneurs
+  if(sa && by(ps).length===1){
+    const own = [0,1,2,3].filter(s=>s!==ps && by(s).length>=5 && R(s).filter(r=>r>=11).length>=2).sort((a,b)=>by(b).length-by(a).length)[0];
+    if(own!==undefined) return {card:gLeadCard(by(own), true), why:'Tegen SA met maar één kaart in partners kleur en zelf een goede vijfkaart ('+nm(own)+'): kom uit in je eigen kleur. Partners kleur kun je maar één keer spelen.'};
+  }
+  return null;
+}
 function gAI(st, seat){
   const hand = st.hands[seat], legal = gLegal(st, seat);
   const bySuit = s => hand.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a));
@@ -6815,7 +6843,7 @@ function gAI(st, seat){
   const lowest = cs => cs.reduce((a,b)=>gRank(b)<gRank(a) ? b : a);
   const lowOfRun = cs => { let i = 0; while(i+1<cs.length && gRank(cs[i])-gRank(cs[i+1])===1) i++; return cs[i]; };
   const tr = st.trump===undefined ? 4 : st.trump;
-  if(!st.trick.length && st.defSuit===null && !st.played.length){ const ps = gPartnerSuit(st, seat); if(ps!=null){ st.defSuit = ps; return gLeadCard(bySuit(ps), tr===4); } }      // v734: heeft partner een kleur geboden, kom daarin uit
+  if(!st.trick.length && st.defSuit===null && !st.played.length){ const ps = gPartnerSuit(st, seat); if(ps!=null){ const ex = gLeadException(hand, tr, ps); if(ex){ st.defSuit = gSuit(ex.card); return ex.card; } st.defSuit = ps; return gPartnerLeadCard(bySuit(ps), tr===4); } }      // v734/v736: heeft partner een kleur geboden, kom daarin uit
   if(!st.trick.length && st.defSuit===null && tr!==4){
     // uitkomen tegen een troefcontract: een honneurreeks, anders een singleton, anders een kleur zonder losse aas; troef alleen als niets anders kan
     const side = [0,1,2,3].filter(s=>s!==tr && bySuit(s).length);
@@ -17293,9 +17321,13 @@ function kvAsk(B, ct){
     const oppS = new Set(B.calls.map((b,i)=>seat(i)%2===1 && nat(b,i) ? SI[b[1]] : -1).filter(x=>x>=0));
     const pi = B.calls.map((b,i)=>seat(i)===0 && nat(b,i) && !oppS.has(SI[b[1]]) ? i : -1).filter(i=>i>=0).pop();
     if(pi!==undefined && by(SI[B.calls[pi][1]]).length && SI[B.calls[pi][1]]!==tr){
-      const ps = SI[B.calls[pi][1]], b = by(ps), good = gLeadCard(b, tr===4), opts = kvOpts(cs, good, tr);
+      const ps = SI[B.calls[pi][1]], b = by(ps), ex = gLeadException(cs, tr, ps);
+      if(ex){ const pc = gPartnerLeadCard(b, tr===4); let opts = kvOpts(cs, ex.card, tr);      // v736: uitzondering, partners kleur staat er als keuze bij
+        if(opts && !opts.includes(pc)){ const i = opts.findIndex(c=>c!==ex.card); if(i>=0) opts[i] = pc; else opts.push(pc); opts = opts.sort((a,c)=>gSuit(a)-gSuit(c) || gRank(c)-gRank(a)); }
+        if(opts) return {lab:'Uitkomst', q:'Partner bood '+kvBid(B.calls[pi])+'. Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(ex.card), why:'Vuistregel: '+ex.why.replace(/^./, m=>m.toLowerCase())+' Dat is '+kvC(ex.card)+'.'}; }
+      const good = gPartnerLeadCard(b, tr===4), opts = kvOpts(cs, good, tr);
       if(opts) return {lab:'Uitkomst', q:'Partner bood '+kvBid(B.calls[pi])+'. Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(good),
-        why:'Vuistregel: kom uit in partners kleur. '+(b.length===2 ? 'Met twee kaarten de hoogste' : b.length===1 ? 'Je hebt er maar één' : gRank(b[0])>=11 ? 'Met een plaatje volgens je uitkomstafspraak' : 'Zonder plaatje volgens je uitkomstafspraak')+': '+kvC(good)+'.'};
+        why:'Vuistregel: kom uit in partners kleur. '+(b.length===2 ? 'Met twee kaarten de hoogste' : b.length===1 ? 'Je hebt er maar één' : tr!==4 && gRank(b[0])===14 && gRank(b[1])!==13 ? 'Tegen troef niet onder de aas vandaan, dus de aas' : b.length===3 && gRank(b[0])<11 ? 'Met drie kleintjes de hoogste' : gRank(b[0])>=11 ? 'Met een plaatje volgens je uitkomstafspraak' : 'Zonder plaatje volgens je uitkomstafspraak')+': '+kvC(good)+'.'};
     }
     const L = kvLeadSuit(cs, tr); if(!L) return null;
     const good = gLeadCard(by(L.s), tr===4), opts = kvOpts(cs, good, tr); if(!opts) return null;
