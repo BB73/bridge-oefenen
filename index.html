@@ -15019,6 +15019,9 @@ function brPlace(h, calls, dealer, last){
   const pLastI = calls.map((x,i)=>x!=='pas' && x!=='X' && x!=='XX' && (dealer+i)%2===0).lastIndexOf(true);
   if(tot<25 && newSuit && +b[0]>=3 && pLastI>=0 && (dealer+pLastI)%4===2 && calls[pLastI]===last && last[1]!=='N')
     return {bid:'pas', why:'eigen '+h.len[SI[b[1]]]+'k '+SYM[b[1]]+', maar een nieuwe kleur op 3-niveau is forcing | samen ≤ 24p → pas, partners kleur'};
+  // v733 (vraag Bas over N 3♥ met 8 troeven): in een biedstrijd zonder manchekracht niet hoger dan de wet van de troeven
+  if(tot<25 && b[1]!=='N' && calls.some((x,i)=>(dealer+i)%2===1 && /^[1-7]/.test(x))){ const si = SI[b[1]], tr = h.len[si] + (m.len ? m.len[si] : 0);
+    if(tr>=7 && +b[0] > tr-6) return {bid:'pas', why:'wet van de troeven: '+tr+' troeven samen → '+(tr-6)+'-niveau | '+b[0]+SYM[b[1]]+' is te hoog, laat ze spelen'}; }
   return {bid:b, why:brPlaceWhy(h, m, b, tot)};
 }
 // v673 (vraag Bas: "wat wordt met deelcontract in de fit bedoeld?"): de reden zegt concreet welke kleur, hoeveel kaarten en of er manche-interesse is
@@ -16771,6 +16774,9 @@ function brBid(h, calls, dealer){
           if(p>=13 && (ys==='H'||ys==='S')) return legal({bid:'4'+ys, why:'steun volgbod | manche'});
           if(p>=10){ const cue = brCheapest(os, last); if(cue && +cue[0]<=3) return legal({bid:cue, why:'cuebid: steun | 10+p'}); }
           if(p>=6) return legal({bid: brCheapest(ys, last), why:'steun volgbod'});
+          // v733 (vraag Bas): in competitie mag 2 in partners kleur met drie troeven ook al met 4–5 punten (wet van de troeven: 8 samen → 2-niveau)
+          const wb = brCheapest(ys, last);
+          if(onCardK('wet') && p>=4 && lastC.seat===3 && wb && +wb[0]<=h.len[yi]-1) return {bid:'pas', ok:[wb], why:'steun ('+h.len[yi]+'k), maar '+p+'p → pas ('+wb[0]+SYM[ys]+' mag ook: wet van de troeven, '+(5+h.len[yi])+' samen)'};
         }
         if(p>=9 && stops(h, os)>=1 && BR.bal(h) && bidRank(brCheapest('N', last))<=bidRank('3N')) return legal({bid: p>=13 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'});
         const nw = [0,1,2,3].filter(i=>SUITS[i]!==os && i!==yi && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
