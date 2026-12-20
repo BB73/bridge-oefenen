@@ -6793,6 +6793,20 @@ function gSignal(mine, want){
   const odd = sm.filter(c=>gRank(c)%2===1), even = sm.filter(c=>gRank(c)%2===0);
   return want ? (odd.length ? lowest(odd) : lowest(sm)) : (even.length ? lowest(even) : lowest(sm));
 }
+// v734 (Bas 20 dec: N kwam ♣2 uit terwijl Z schoppen had geboden): de kleur die partner in de bieding natuurlijk bood en de tegenpartij niet. Zelfde regel als de kernvraag en de theorie.
+function gPartnerSuit(st, seat){
+  try{
+    const A = st.auc; if(!A || !A.calls) return null;
+    const AL = (()=>{ try{ return alertSet(A.calls, ''); }catch(e){ return new Map(); } })();
+    const real = s => (s - (A.k||0) + 8) % 4, me = real(seat), pa = (me+2)%4, who = i => (A.dealer+i)%4;
+    const nat = (b, i) => /^[1-7][SHDC]$/.test(b) && !AL.has(i);
+    const opp = new Set(A.calls.map((b,i)=>who(i)%2!==me%2 && nat(b,i) ? SI[b[1]] : -1).filter(x=>x>=0));
+    const pi = A.calls.map((b,i)=>who(i)===pa && nat(b,i) && !opp.has(SI[b[1]]) ? i : -1).filter(i=>i>=0).pop();
+    if(pi===undefined) return null;
+    const ps = SI[A.calls[pi][1]], tr = st.trump===undefined ? 4 : st.trump;
+    return ps!==tr && st.hands[seat].some(c=>gSuit(c)===ps) ? ps : null;
+  }catch(e){ return null; }
+}
 function gAI(st, seat){
   const hand = st.hands[seat], legal = gLegal(st, seat);
   const bySuit = s => hand.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a));
@@ -6800,6 +6814,7 @@ function gAI(st, seat){
   const lowest = cs => cs.reduce((a,b)=>gRank(b)<gRank(a) ? b : a);
   const lowOfRun = cs => { let i = 0; while(i+1<cs.length && gRank(cs[i])-gRank(cs[i+1])===1) i++; return cs[i]; };
   const tr = st.trump===undefined ? 4 : st.trump;
+  if(!st.trick.length && st.defSuit===null && !st.played.length){ const ps = gPartnerSuit(st, seat); if(ps!=null){ st.defSuit = ps; return gLeadCard(bySuit(ps), tr===4); } }      // v734: heeft partner een kleur geboden, kom daarin uit
   if(!st.trick.length && st.defSuit===null && tr!==4){
     // uitkomen tegen een troefcontract: een honneurreeks, anders een singleton, anders een kleur zonder losse aas; troef alleen als niets anders kan
     const side = [0,1,2,3].filter(s=>s!==tr && bySuit(s).length);
@@ -22233,6 +22248,7 @@ function gStart(){ GCL = null; demoClear(); if(GAUC && GAUC.fresh) GAUC.fresh = 
   gRun++; G = gameNew(); gShown = [null,null,null,null]; gBusy = false; gPending = null;
   G.role = state.grole==='tegen' ? 'tegen' : 'leider'; G.me = G.role==='tegen' ? (G.rk ? (2 + G.rk) % 4 : (rnd(2) ? 3 : 1)) : 2;      // na een bieding verdedig je met je eigen hand
   G.start = G.hands.map(h=>h.slice()); G.log = []; ddsLoad(); dealHide();
+  G.auc = GAUC ? {calls:GAUC.calls.slice(), dealer:GAUC.dealer, k:GAUC.k||0} : null;      // v734: de bieding voor de uitkomst van de robot (partners kleur)
   G.bidIgn = IGN_CARRY; IGN_CARRY = null;      // v538: een genegeerde biedtip uit de bieding vooraf
   $('gtip').hidden = true;
   $('gend').hidden = true;
