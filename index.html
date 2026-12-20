@@ -2634,7 +2634,7 @@ html.klas #game.gpan:not(.bidmode):not(.demo) > .gpanel:not([hidden]){display:fl
 .gpanel:has(> #gtip:not([hidden])) .gpauc, .gpanel:has(> #gtip:not([hidden])) .gpprev, .gpanel:has(> #gclaim) .gpauc, .gpanel:has(> #gclaim) .gpprev{display:none}
 .gpanel > .gpinfo{flex:none}
 .gpanel.gpx1 .gpprev, .gpanel.gpx2 .gpauc{display:none}
-/* v725 (Bas, mock-up goedgekeurd 20 dec): de rechterkant is helemaal voor signalen, uitleg en tips. Het contract staat als bolletje bij de naam van de leider,
+/* v727 (Bas, mock-up goedgekeurd 20 dec): de rechterkant is helemaal voor signalen, uitleg en tips. Het contract staat als bolletje bij de naam van de leider,
    kwetsbare namen zijn rood, de slagen staan als 1/5 op de tafel, de bieding links van de tafel, Claimen rechts van je kaarten en een klik op de tafel toont de vorige slag. */
 .gbv, .gclb2, .gsc, .gpvl{display:none}
 html.klas #game.gpan:not(.bidmode):not(.demo) > .gbv:not([hidden]){display:block;position:absolute!important;z-index:5;margin:0!important;box-sizing:border-box;max-width:none!important;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.4rem .55rem .45rem;font-size:.95rem;line-height:1.3;color:var(--ink);overflow:auto}
@@ -12989,7 +12989,7 @@ function renderQTable(mine){
 }
 // ---------- Alerteren ----------
 // Volgens de alerteerregeling van de NBB: kunstmatige biedingen, Stayman, transfers, relays en vraagbiedingen met hun kunstmatige antwoorden.
-// Niet: doubletten (behalve DONT), de kracht van een natuurlijk bod (zwakke twee, inverted minors, storende sprong),
+// Niet: doubletten (behalve DONT), de kracht van een natuurlijk bod (zwakke twee, inverted minors); het sprongvolgbod toont de app wel (v726, wens Bas),
 // en biedingen vanaf het vierde niveau, tenzij ze kunstmatig zijn en in de eerste biedronde vallen.
 function tblBidTxt(b){ return b==='pas' ? 'pas' : b==='X' || b==='XX' ? b : b[0]+(b[1]==='N' ? 'SA' : '<span class="'+b[1]+'">'+SYM[b[1]]+'</span>'); }
 // Alerts tijdens Heel spel: wat de anderen sinds jouw laatste bod alerteerbaar boden, met de betekenis.
@@ -13058,6 +13058,9 @@ function alertSet(calls, conv){
       if(lho==='2N') mark(1, 'Unusual 2SA: de twee laagste ongeboden kleuren, minstens 5-5');
       if(lho==='2N'){ const U = 'SHDC'.split('').filter(x=>x!==su(O)), cue = '3'+(SI[U[1]]>SI[U[2]] ? U[1] : U[2]); if(resp===cue) mark(2, 'Cuebid in hun kleur: steun voor '+SYM[su(O)]+', 10+p'); }      // v684
       if(lho==='2'+su(O)) mark(1, 'Cuebid: een tweekleurenspel, minstens 5-5');
+      if(/^[23][CDHS]$/.test(lho) && su(lho)!==su(O) && +lho[0]>+brCheapest(su(lho), O)[0]){ const J = jovV(), jmp = +lho[0] - +brCheapest(su(lho), O)[0];      // v726 (Bas): het sprongvolgbod met zijn betekenis, ook al is de zwakke variant volgens de NBB niet alerteerbaar
+        if(lho[0]==='2') mark(1, J==='inter' ? 'Intermediate sprongvolgbod: goede zeskaart, 11–15 punten' : J==='sterk' ? 'Sterk sprongvolgbod: goede zeskaart, 16–18 punten' : 'Zwak sprongvolgbod: zeskaart met twee honneurs, 6–10 punten');
+        else mark(1, J==='sterk' && jmp===1 ? 'Sterk sprongvolgbod: goede zeskaart, 16–18 punten' : 'Storend sprongvolgbod: goede zevenkaart, 5–10 punten'); }
     }else{
       if(has('dont') && (lho==='X' || ['2C','2D','2H'].includes(lho))) mark(1, lho==='X' ? 'DONT: een eenkleurenspel' : lho==='2C' ? 'DONT: klaveren en een hogere kleur' : lho==='2D' ? 'DONT: ruiten en een hoge kleur' : 'DONT: harten en schoppen');
       else if(has('mlandy') && (lho==='2C' || lho==='2D')) mark(1, lho==='2C' ? 'Landy: beide hoge kleuren' : 'Eén hoge kleur, minstens een zeskaart');
@@ -15222,7 +15225,9 @@ function brOverOpen(h, open, bal2){
   if(a && a.bid) return {bid:a.bid, why: a.bid==='X' ? 'informatiedoublet: kort '+SYM[open[1]]+', steun andere kleuren' : a.bid==='pas' ? 'geen bod' : 'volgbod: goede 5k'};
   const p = h.hcp, os = open[1], oi = SI[os];
   const kw0 = KW; KW = !!(BRV && BRV.we); let v; try{ v = volgAction(h, open); } finally{ KW = kw0; }
-  if(v && v.bid && v.bid!=='pas') return {bid:v.bid, why:'volgbod'};
+  if(v && v.bid && v.bid!=='pas'){      // v726 (Bas): zeg bij een sprong dat het een sprongvolgbod is en wat hij belooft
+    const zs = SYM[v.suit], jw = {sprong:'zwak sprongvolgbod: 6k '+zs+', twee honneurs', spri:'intermediate sprongvolgbod: goede 6k '+zs, sprs:'sterk sprongvolgbod: goede 6k '+zs}[v.kind];
+    return {bid:v.bid, why: jw || 'volgbod: '+v.n+'k '+zs}; }
   if(p>=15 && BR.bal(h) && stops(h, os)>=1) return {bid: brCheapest('N', open), why:'evenwichtig, stop | 15+p'};
   if(p>=13 && h.len[oi]<=2 && [0,1,2,3].every(i=>i===oi || h.len[i]>=3)) return {bid:'X', why:'informatiedoublet'};
   if(p>=16) return {bid:'X', why:'sterk → doublet'};
@@ -20531,7 +20536,7 @@ function gRender(){
   try{ gClaimDraw(); }catch(e){}
   $('gcontract').innerHTML = '';
   { const t = s => !G.over && G.turn===s;
-    const kw = gPanelOn(), vd = kw && !!G.dvul, vo = kw && !!G.ovul;      // v725: op de laptop is de naam rood als die kant kwetsbaar is
+    const kw = gPanelOn(), vd = kw && !!G.dvul, vo = kw && !!G.ovul;      // v727: op de laptop is de naam rood als die kant kwetsbaar is
     const O = {N:{name:gSeatNm(0), d:1, turn:t(0), vul:vd}, O:{name:gSeatNm(1), turn:t(1), vul:vo}, Z:{name:gSeatNm(2), l:1, turn:t(2), vul:vd, c:ctrBadge(gLevel(G)+(G.trump===4 ? 'SA' : SUITS[G.trump]), G.dbl)}, W:{name:gSeatNm(3), turn:t(3), vul:vo}};
     $('gsqnm').innerHTML = [['N',0],['O',1],['Z',2],['W',3]].map(([k,s])=>tblPill(['t','r','b','l'][rot(s)], O[k].name, gLt(s), O[k])).join(''); }
   try{ gPanel(who, clb); }catch(e){}
@@ -20644,7 +20649,7 @@ function sgBox(g){
 document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-sgall]'); if(!b || !G) return; SGOPEN = !SGOPEN; gRender(); });
 // v657 (Bas, mock-up goedgekeurd): op de laptop een vast paneel rechts van de tafel: contract, bieding, slagen, vorige slag, beurt, claimen en tips
 const gPanelOn = () => !gFlat && document.documentElement.classList.contains('klas') && !!G && !G.over && !DEMO;
-// v725: de vorige slag op de tafel (laptop): een klik op de tafel toont hem, nog een klik of de volgende kaart en je bent terug
+// v727: de vorige slag op de tafel (laptop): een klik op de tafel toont hem, nog een klik of de volgende kaart en je bent terug
 let GPV = 0;
 function gPvTrick(){
   if(!GPV || !G || G.over || gFlat || !gPanelOn()) return null;
@@ -20699,7 +20704,7 @@ function gPanel(who, clb){
   const old = P.querySelector('.gpinfo'); if(old) old.remove();
   try{ gSideFit(); }catch(e){}
 }
-// v725: de bieding en de knop Claimen krijgen een vrije plek naast de tafel en naast je kaarten
+// v727: de bieding en de knop Claimen krijgen een vrije plek naast de tafel en naast je kaarten
 function gSideFit(){
   const gm = $('game'); if(!gm || !gm.classList.contains('gpan') || gm.classList.contains('bidmode') || gm.classList.contains('demo')) return;
   const bv = $('gbv'), cb = $('gclb2'), P = $('gpanel'), g = gm.getBoundingClientRect(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, pad = .7 * rem;
@@ -20813,7 +20818,7 @@ let ABOPEN = false;      // v633: is 'Alle biedingen' uitgeklapt
 document.addEventListener('click', e=>{ const t = e.target.closest && e.target.closest('[data-abtog]'); if(!t) return; ABOPEN = !ABOPEN; bidRender(); });
 // v631: op de telefoon staat het lampje tijdens het bieden in de hoek rechtsboven van de tafel
 function glampAt(){ const L = $('glamp'), g = $('game'); if(!L || !g) return;
-  // v725 (Bas): op de laptop staat het lampje bij je eigen kaarten (rechts ernaast), bij het bieden en bij het spelen
+  // v727 (Bas): op de laptop staat het lampje bij je eigen kaarten (rechts ernaast), bij het bieden en bij het spelen
   if(LAPTOP() && document.documentElement.classList.contains('klas') && !g.hidden && !g.classList.contains('demo')){
     const rs = [...g.querySelectorAll('#gsrow .rc, #gsrow .card')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0 && r.height>0);
     if(rs.length){ const gr = g.getBoundingClientRect(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, gap = .8 * rem, w = L.offsetWidth || 42, h = L.offsetHeight || 42;
