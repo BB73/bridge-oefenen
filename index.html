@@ -18827,8 +18827,8 @@ function rlStart(id, H, vul, b){ if(RL_BUSY[id] || (b && b.rl)) return; if(!wind
     ()=>{ delete RL_BUSY[id]; try{ gAnaDraw(); }catch(e){} }); }
 // v711 (Bas): de verdelingen passen bij de bieding van de tegenpartij (de biedrobot had met die handen hetzelfde geboden), en de uitkomst
 // is de kaart die de robot aan tafel kiest; pas daarna rekent DDS met open kaarten verder. Lukt het niet met de hele bieding, dan zonder de vroegste passen, dan zonder filter.
-function rlRob(b){ const calls = b.c ? b.c.split(' ') : [], dl = b.dl==null ? 0 : b.dl, vul = b.vul;
-  return {calls, ok:(seat, h, j) => { let r = null; try{ r = withSys(seat%2===1, ()=>brBidV({we:sideVul(vul, seat%2), they:sideVul(vul, 1-seat%2)}, h, calls.slice(0, j), (dl-seat+4)%4)); }catch(e){} return (r && r.bid || 'pas')===calls[j]; }, seat:j=>(dl+j)%4}; }
+function rlRob(b, k){ const calls = b.c ? b.c.split(' ') : [], dl = b.dl==null ? 0 : b.dl, vul = b.vul; k = k||0;      // k: zitplaatsen gedraaid (spel t.o.v. bieding); het systeem hoort bij de kant uit de bieding
+  return {calls, ok:(seat, h, j) => { let r = null; try{ r = withSys((seat-k+4)%2===1, ()=>brBidV({we:sideVul(vul, seat%2), they:sideVul(vul, 1-seat%2)}, h, calls.slice(0, j), (dl-seat+4)%4)); }catch(e){} return (r && r.bid || 'pas')===calls[j]; }, seat:j=>(dl+j)%4}; }
 async function rlDeals(H, sd, b){ const o = [1-sd, 3-sd], pool = H[o[0]].concat(H[o[1]]), R = rlRob(b), out = [];
   const js = R.calls.map((c, j)=>o.includes(R.seat(j)) ? j : -1).filter(j=>j>=0);
   const need = [js, js.filter((j, i)=>R.calls[j]!=='pas' || i>=js.length-2), []];
@@ -18943,7 +18943,8 @@ const PM_K = 50, PM_T = 0.15, PM_TL = 0.25, PM_BUSY = {};      // geluk pas vana
 const pmOfG = g => { try{ const L = glEnc(g.log.map(x=>x.card)), e = gl().find(x=>x.p && x.p.L===L); return e ? e.p : null; }catch(x){ return null; } };
 const pmQ = (p, card) => p && p.pm && p.pq ? p.pq.find(q=>q[0]===card) || null : null;
 const pmPech = (p, card) => { const q = pmQ(p, card); return !!(q && q[1]<PM_T*100); };
-const pmLuck = p => p && p.pm && p.pq ? p.pq.filter(q=>q[1]>=PM_TL*100 && !(p.er||[]).some(x=>x[2]===q[0]) && !(p.pe||[]).some(x=>x[2]===q[0])) : [];
+const pmLead = p => { try{ return glDec(p.L)[0]; }catch(x){ return null; } };
+const pmLuck = p => p && p.pm && p.pq ? p.pq.filter(q=>q[1]>=PM_TL*100 && !(q[0]===pmLead(p) && p.ll>0) && !(p.er||[]).some(x=>x[2]===q[0]) && !(p.pe||[]).some(x=>x[2]===q[0])) : [];
 function pmStart(e){ const p = e && e.p; if(!p || p.nc || p.pm || p.r==='d' || !p.L || PM_BUSY[e.id] || !window.DDS || !window.DDS.ok()) return;
   PM_BUSY[e.id] = 1;
   pmCalc(e).then(r=>{ delete PM_BUSY[e.id]; const cur = gl().find(x=>x.id===e.id); if(r && cur && cur.p && cur.p.L===p.L){ cur.p.pm = 1; cur.p.pq = r; glPut(cur); } try{ gAnaDraw(); }catch(x){} },
@@ -18951,7 +18952,7 @@ function pmStart(e){ const p = e && e.p; if(!p || p.nc || p.pm || p.r==='d' || !
 async function pmCalc(e){ const p = e.p, H = glHDec(p.H), log = glLog(glDec(p.L), p.tr), tr = p.tr, def = p.r==='t';
   let R = null; const b = e.b;      // de bieding, in de zitplaatsen van het spel (de leider zit daar altijd op Zuid)
   if(b && b.c && e.H){ const HB = glHDec(e.H), key = h => h.slice().sort((x, y)=>x-y).join(','), k = [0,1,2,3].find(k=>[0,1,2,3].every(s=>key(H[(s+k)%4])===key(HB[s])));
-    if(k!=null) R = rlRob({c:b.c, dl:((b.dl||0)+k)%4, vul:k%2 ? ({NZ:'OW', OW:'NZ'}[b.vul] || b.vul) : b.vul}); }
+    if(k!=null) R = rlRob({c:b.c, dl:((b.dl||0)+k)%4, vul:k%2 ? ({NZ:'OW', OW:'NZ'}[b.vul] || b.vul) : b.vul}, k); }
   let sd = 0; for(const ch of p.L) sd = (Math.imul(sd, 31) + ch.charCodeAt(0))|0;      // vaste steekproef per spel: opnieuw rekenen geeft hetzelfde
   const rng = n => { sd = (sd + 0x6D2B79F5)|0; let t = Math.imul(sd ^ sd>>>15, 1|sd); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return Math.floor(((t ^ t>>>14)>>>0)/4294967296*n); };
   const ours = s => def ? s%2===1 : s%2===0, hands = H.map(h=>h.slice()), voids = [{},{},{},{}], played = [[],[],[],[]], jobs = [], dec = [];
@@ -18959,19 +18960,24 @@ async function pmCalc(e){ const p = e.p, H = glHDec(p.H), log = glLog(glDec(p.L)
   for(let n=0; n<log.length; n++){ const ev = log[n], s = ev.seat;
     if(!trick.length) leader = s;
     const legal = trick.length ? (f => f.length ? f : hands[s].slice())(hands[s].filter(c=>gSuit(c)===gSuit(trick[0].card))) : hands[s].slice();
-    if(n>0 && ours(s) && legal.length>1){
+    if((n>0 || def) && ours(s) && legal.length>1){      // v713: ook de uitkomst (dan ziet de uitkomer alleen zijn eigen hand)
       let r = null; try{ r = await ddsAsync({all:1, h:hands.map(h=>h.slice()), t:tr, l:leader, p:trick.map(t=>t.card), legal}); }catch(x){} t0 = Date.now();      // in de rekenhulp: de telefoon blijft vlot
       const vals = r ? legal.map(c=>r[c]) : [-1];
       if(vals.every(v=>v>=0) && Math.min(...vals)<Math.max(...vals)){      // alleen waar de kaartkeuze er met deze kaarten toe deed
-        const vis = [s===0 ? 2 : s, 0], hid = [0,1,2,3].filter(x=>!vis.includes(x)), pool = [].concat(...hid.map(x=>hands[x])), cnt = hid.map(x=>hands[x].length);
+        const vis = n===0 ? [s] : [s===0 ? 2 : s, 0], hid = [0,1,2,3].filter(x=>!vis.includes(x)), pool = [].concat(...hid.map(x=>hands[x])), cnt = hid.map(x=>hands[x].length);
         const js = R ? R.calls.map((c, j)=>hid.includes(R.seat(j)) ? j : -1).filter(j=>j>=0) : [];
         const need = [js, js.filter((j, i)=>R.calls[j]!=='pas' || i>=js.length-2), []]; let lvl = 0, tries = 0, got = 0;
         const D = {n, card:ev.card, legal, sum:{}, k:0, t:Math.floor(n/4)+1, seat:s}; legal.forEach(c=>D.sum[c] = 0); dec.push(D);
-        while(got<PM_K && tries<20000){ const q = pool.slice(); for(let a=q.length-1; a>0; a--){ const j = rng(a+1), z = q[a]; q[a] = q[j]; q[j] = z; }
-          const hs = hands.map(h=>h.slice()); let o = 0; hid.forEach((x, i)=>{ hs[x] = q.slice(o, o+cnt[i]); o += cnt[i]; }); tries++;
-          let ok = hid.every(x=>hs[x].every(c=>!voids[x][gSuit(c)]));
-          if(ok && need[lvl].length){ const mh = {}; ok = need[lvl].every(j=>{ const x = R.seat(j); if(!mh[x]) mh[x] = makeHand(hs[x].concat(played[x])); return R.ok(x, mh[x], j); }); }
-          if(!ok){ if(tries>3000*(lvl+1) && lvl<2) lvl++; }
+        // v713: hand voor hand verdelen (de biedrobot kijkt per speler alleen naar die ene hand), de meest gebonden speler eerst; past de laatste hand niet, dan opnieuw
+        const nb = x => !R ? 0 : need[lvl].filter(j=>R.seat(j)===x && R.calls[j]!=='pas').length, okX = (x, h) => h.every(c=>!voids[x][gSuit(c)]) && (!R || need[lvl].every(j=>R.seat(j)!==x || R.ok(x, makeHand(h.concat(played[x])), j)));
+        while(got<PM_K && tries<(n ? 20000 : 60000)){ const ord = hid.slice().sort((a, c)=>nb(c)-nb(a)), hs = hands.map(h=>h.slice()); let rest = pool.slice(), ok = true;
+          for(let i=0; i<ord.length && ok; i++){ const x = ord[i], m = hands[x].length;
+            if(i===ord.length-1){ hs[x] = rest; tries++; ok = okX(x, rest); break; }
+            let f = false; for(let a=0; a<(n ? 200 : 1500) && !f; a++){ const q = rest.slice(); for(let u=0; u<m; u++){ const j = u + rng(q.length-u), z = q[u]; q[u] = q[j]; q[j] = z; }
+              tries++; const L = ord.length-2===i ? ord[i+1] : null;      // de voorlaatste hand meteen met de laatste (de rest) samen toetsen: dan hoeft niet alles opnieuw
+              if(okX(x, q.slice(0, m)) && (L==null || okX(L, q.slice(m)))){ hs[x] = q.slice(0, m); rest = q.slice(m); f = true; } }
+            ok = f; }
+          if(!ok){ if(tries>(n ? 4000 : 15000)*(lvl+1) && lvl<2) lvl++; }      // bij de uitkomst (drie onbekende handen) mag het langer zoeken
           else { got++; jobs.push({D, j:{all:1, h:hs, t:tr, l:leader, p:trick.map(t=>t.card), legal}}); }
           if(Date.now()-t0>30){ await glPause(); t0 = Date.now(); } } }
     }
@@ -18988,7 +18994,9 @@ async function pmCalc(e){ const p = e.p, H = glHDec(p.H), log = glLog(glDec(p.L)
   return dec.filter(D=>D.k).map(D=>{ let bc = D.card, bv = -1; D.legal.forEach(c=>{ const v = D.sum[c]/D.k; if(v>bv+1e-9){ bv = v; bc = c; } });
     return [D.card, Math.round(100*(bv - D.sum[D.card]/D.k)), bc, D.t, D.seat]; }).filter(q=>q[1]>0 || (p.er||[]).concat(p.pe||[]).some(x=>x[2]===q[0])); }
 // wat jullie met open kaarten konden halen, min de slagen die de beste kans kostte (pech): de maatstaf voor jullie spel; het verschil is ligging
-const pmPechT = p => !p || p.nc || !p.pm ? 0 : glErrReal(p).reduce((a, r)=>a+(r.pech||0), 0) + glPaPech(p);
+// v713: de uitkomst van partner (bij tegenspel) die met open kaarten slagen kostte maar zonder open kaarten de beste was
+const pmLeadPech = p => p && p.pm && p.r==='t' && p.me!==3 && p.ll>0 && pmPech(p, pmLead(p)) ? p.ll : 0;
+const pmPechT = p => !p || p.nc || !p.pm ? 0 : glErrReal(p).reduce((a, r)=>a+(r.pech||0), 0) + glPaPech(p) + pmLeadPech(p);
 // spellen die (nog) niet goed berekend zijn, op de achtergrond opnieuw: ook oude spellen waarin alles op 0 stond
 const glLog = (cards, tr) => { let leader = 3, trick = []; return cards.map(card=>{ const x = {seat:(leader+trick.length)%4, card}; trick.push(x); if(trick.length===4){ leader = gWinner(trick, tr).seat; trick = []; } return x; }); };
 const glSusp = p => p && p.H && p.L && !(p.nt>=3) && (p.nc || (!p.ck && (!(p.ddS>=0 && p.ddS<=13) || (!p.ll && !p.mi && !p.gi && !p.pa))));
@@ -19504,7 +19512,7 @@ function hsTechOf(e){ const p = e.p; if(!p || p.nc || !p.H || !p.L) return null;
 function glErrReal(p){ if(!p || p.nc) return []; const def = p.r==='t', er = (p.er||[]).slice().sort((a, b)=>a[0]-b[0]);
   const room = def ? (13 - (p.me===3 ? p.ddS : p.ddL)) - (13 - p.ns) : p.ddL - p.ns;
   let left = isFinite(room) ? Math.max(0, room) : 0; const out = [];
-  for(let i=er.length-1; i>=0; i--){ const c = Math.min(er[i][3]||0, left); left -= c; const pc = er[i][0]>1 && pmPech(p, er[i][2]);      // v712: pech = met open kaarten een slag, zonder open kaarten de beste kans
+  for(let i=er.length-1; i>=0; i--){ const c = Math.min(er[i][3]||0, left); left -= c; const pc = pmPech(p, er[i][2]);      // v712: pech = met open kaarten een slag, zonder open kaarten de beste kans
     out.unshift(pc ? {x:er[i], c:0, free:(er[i][3]||0) - c, pech:c} : {x:er[i], c, free:(er[i][3]||0) - c}); }
   return out; }
 // v636 (Bas: "waarom geen tips bij het tegenspel?"): kostte het tegenspel slagen zonder dat jij iets fout deed, dan lag het aan partner.
@@ -20692,12 +20700,13 @@ function gaImps(V){ const e = V.e, p = V.p, b = V.b, RI = V.bid ? rlImps(e, p) :
 // lead > 0: de uitkomst kostte jullie slagen; < 0: de uitkomst van de tegenpartij leverde jullie slagen op
 function gaWhere(V){ const p = V.p; if(!p || p.nc || p.ddS==null) return null; const def = V.def, ownLead = def && V.me===3;
   const best = p.ddS, rd = (def ? -1 : 1)*bridgeScore(V.lv, V.tr, V.dbl||0, !!V.dv, best), RE = glErrReal(p), leadE = ownLead ? RE.find(r=>r.x[0]===1) : null;
-  const lead = def ? (ownLead ? (leadE ? leadE.c : 0) : p.ll||0) : -(p.ll||0), own = RE.filter(r=>!(ownLead && r.x[0]===1)), pa = def ? glPaReal(p) : 0;
+  const lP = def ? (ownLead ? (leadE && leadE.pech ? leadE.pech : 0) : pmLeadPech(p)) : 0;      // v713: uitkomst zonder open kaarten de beste: pech
+  const lead = def ? (ownLead ? (leadE ? leadE.c : 0) : lP ? 0 : p.ll||0) : -(p.ll||0), own = RE.filter(r=>!(ownLead && r.x[0]===1)), pa = def ? glPaReal(p) : 0;
   const lb = leadE && leadE.c ? leadE.x[4] : p.lb, lw = leadE && leadE.c ? leadE.x[5] : p.lw;
   const I = gaImps(V), tafel = glImpOf(V.sc - rd), lig = I.imL;
   const pech = RE.filter(r=>r.pech>0 && !(ownLead && r.x[0]===1)).map(r=>({seat:r.x[1], t:r.x[0], card:r.x[2], n:r.pech, me:1}))
     .concat(def && glPaPech(p) ? (p.pe||[]).filter(x=>x[0]>1 && pmPech(p, x[2])).map(x=>({seat:x[1], t:x[0], card:x[2], n:x[3]})) : []), luck = pmLuck(p);
-  return {pech, luck, best, rd, lead, lb:lead>0 ? lb : null, lw:lead>0 ? lw : '', own, nOwn:own.reduce((a, r)=>a+r.c, 0), pa, gi:p.gi||0, tafel, lig, imS:I.imS, ownLead}; }
+  return {lP, pech, luck, best, rd, lead, lb:lead>0 ? lb : null, lw:lead>0 ? lw : '', own, nOwn:own.reduce((a, r)=>a+r.c, 0), pa, gi:p.gi||0, tafel, lig, imS:I.imS, ownLead}; }
 function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s => def ? (s - V.me + 6) % 4 : s, POS = ['Noord','Oost','Zuid','West'];
   const ctH = hsCt(V.lv, V.tr, V.dbl), d = V.ns - V.need, small = st.small, lead = V.lead, I = gaImps(V), RI = I.RI, rb = I.rb, im = I.im;
   // v596: één eenheid. Totaal = bieding + spel, alle drie in IMP; het spel is wat er aan tafel bij of af ging ten opzichte van de bieding
@@ -20862,7 +20871,7 @@ function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = ga
       + (V.ns===W.best ? 'Meer zat er met open kaarten niet in.' : 'Met het beste '+(def ? 'tegenspel' : 'spel')+': '+res(W.best)+' ('+scoreTxt(W.rd)+').')+'</p>';
     let h = '';
     if(lead!=null){ const L = W.lead, who = W.ownLead ? 'Jouw uitkomst' : def ? 'Uitkomst partner ('+lp+')' : 'Uitkomst '+lp;
-      h += it(gaCard(lead), who, L>0 ? hsCard(lead)+' kostte jullie '+mv(L)+'.'+(W.lb!=null ? ' '+hsCard(W.lb)+' was beter'+(W.lw ? ': '+esc(W.lw).replace(/\.$/, '') : '')+'.' : '')
+      h += W.lP>0 ? it(gaCard(lead), who, hsCard(lead)+' kostte met open kaarten '+mv(W.lP)+', maar zonder open kaarten was het de beste uitkomst. Pech, geen fout.', gaB('', '0')) : it(gaCard(lead), who, L>0 ? hsCard(lead)+' kostte jullie '+mv(L)+'.'+(W.lb!=null ? ' '+hsCard(W.lb)+' was beter'+(W.lw ? ': '+esc(W.lw).replace(/\.$/, '') : '')+'.' : '')
         : L<0 ? hsCard(lead)+' gaf jullie '+mv(-L)+'.' : hsCard(lead)+(def ? ': goede uitkomst.' : ': gaf jullie niets.'), L>0 ? gaB('r', '−'+L) : L<0 ? gaB('g', '+'+(-L)) : okB); }
     const ownC = W.own.filter(r=>r.c>0), ownF = W.own.filter(r=>!r.c && r.free && !r.pech).length;
     if(def && !ownC.length && !W.pa) h += it(okP, 'Jij en partner'+(lead!=null && !W.ownLead ? ' (na de uitkomst)' : ''), 'geen slag verloren'+(ownF ? ' (wat je weggaf, kwam terug)' : '')+'.', okB);
@@ -21365,7 +21374,7 @@ function revRender(){
   const NAME = def ? ['De dummy', R.me===1 ? 'Jij' : 'Partner (de computer)', 'De leider (de computer)', R.me===3 ? 'Jij' : 'Partner (de computer)'] : ['De dummy','Oost (de computer)','Jij','West (de computer)'];      // v480: duidelijk wie de computer is
   const H = [[],[],[],[]], played = new Set(t.plays.map(p=>p.card));
   t.before.forEach((h, seat)=>{ H[rot(seat)] = h.filter(c=>!played.has(c)); });
-  const pc = (p, n) => n>1 && p.loss>0 && (def ? p.seat%2===1 : p.seat%2===0) && pmPech(R.pp, p.card);      // v712: pech, geen fout (zonder open kaarten de beste kans)
+  const pc = (p, n) => p.loss>0 && (def ? p.seat%2===1 : p.seat%2===0) && pmPech(R.pp, p.card);      // v712: pech, geen fout (zonder open kaarten de beste kans)
   const bad = new Set(t.plays.filter(p=>p.loss>0 && !pc(p, t.n)).map(p=>p.card)), hl = new Set();
   t.plays.filter(p=>p.loss>0 && !pc(p, t.n)).forEach(p=>p.best.slice(0,2).forEach(c=>hl.add(c)));
   const trick = t.plays.map(p=>({pos:rot(p.seat), c:p.card, win: p.seat===t.winner}));
