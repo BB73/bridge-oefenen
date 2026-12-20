@@ -20887,7 +20887,7 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
     + '<div class="gaimp '+(im>0 ? 'pos' : im<0 ? 'neg' : '')+'"><small>jullie, tegen par</small><b>'+(im==null ? (V.fail && !rb ? '–' : '…') : hsI(im))+' <i>IMP</i></b></div></div>';      // v593 (tip): zeg voor wie de IMP's zijn
   // de regels
   const rows = [], tally = {r:0, g:0}, vd = (cls, t) => { if(cls==='r') tally.r++; else if(cls==='g') tally.g++; return gaB(cls, t); };
-  // v724 (Bas): indeling per kant. Spelen jullie het contract: Contract bieden · Afspelen · Ligging. Spelen zij: Tegenbieden · Uitkomst · Tegenspel · Ligging.
+  // v724 (Bas): indeling per kant. Spelen jullie het contract: Contract bieden · Afspelen. Spelen zij: Tegenbieden · Uitkomst · Tegenspel.
   // De conventies staan in de biedrij, de uitkomst (alleen bij tegenspel) in een eigen rij, technieken en signalen in de rij van het kaartspel.
   const bidPic = '<span class="gabid">'+ctH+'</span>', bLab = def ? 'Tegenbieden' : 'Contract bieden', mv = n => n+' slag'+(n===1 ? '' : 'en');
   const cv = V.bid ? gaConv(e, V) : null, nbC = cv ? Object.keys(cv.bad).length : 0;
@@ -20924,8 +20924,7 @@ function gaHTML(V, st){ const e = V.e, p = V.p, b = V.b, def = V.def, rot = s =>
     const pic = (x ? [gaCard(x[2])] : []).concat(tPic, sPic).slice(0, 2).join('') || '<span class="gacard" style="color:#1F8A4C">✓</span>';
     const sub = [x ? glErrTxt(e, x)+(ne>1 ? ' (+'+(ne-1)+')' : '') : oth.length ? 'jij geen slag verloren' : (fr ? 'geen slag verloren: wat je weggaf, kwam terug' : 'geen slag verloren')].concat(oth, kTxt ? [kTxt] : []).join(' · ');
     rows.push(gaRow('afs', pic, afsLab, sub, sI<0 ? vd('r', hsI(sI)) : sI>0 ? vd('g', '+'+sI) : ne || nbK ? vd(nbK ? 'r' : '', nbK ? '✗ '+nbK : '0') : vd('g', '✓'))); }
-  // de ligging: pech of geluk, geen fout of verdienste (v709)
-  if(W && W.lig) rows.push(gaRow('lig', '<span class="gacv">Ligging</span>', 'Ligging', (W.lig<0 ? 'pech: de kaarten zaten tegen, geen fout' : 'geluk: de kaarten zaten mee'), gaB('', (W.lig>0 ? '+' : '−')+Math.abs(W.lig))));
+  // v724 (Bas): geen rij Ligging, "dat heeft geen informatiewaarde"; de uitleg blijft in het detail van het kaartspel
   // de tips, apart van het rijtje
   const tp = gaTips(V), nt = tp.pl.length + tp.bd.length, lm = (p || (b && b.pv!=null)) ? afLm(e) : null;
   const tips = lm ? '<button class="gatips galm" data-gav="tips"><span aria-hidden="true">💡</span><span class="gatt"><b>Leermoment</b> <small>· '+trEsc(lm.nm)+' ging '+lm.nf+'× mis'+(nt ? ' · '+nt+' tip'+(nt===1 ? '' : 's') : '')+(tp.zc.length ? ' · '+gaZcTxt(tp.zc.length) : '')+'</small></span><span class="gach" aria-hidden="true">›</span></button>'
