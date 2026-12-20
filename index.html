@@ -18779,7 +18779,18 @@ async function pgSync(){ try{ if(pgBusy || !state.acct || !FB_CONFIG || SAMEN_TE
   for(let i=L.length-1; i>=0; i--){ const j = JSON.stringify(L[i]); if(used + j.length + 1 > room - 20000) break; used += j.length + 1; G2.unshift(L[i]); }
   if(G2.length){ const sk = {}, sv = p.skv || {}; G2.forEach(x=>{ if(x.sk && sv[x.sk]) sk[x.sk] = sv[x.sk]; }); const o2 = JSON.stringify(Object.assign({}, base, {gl:G2, skv:sk})); if(o2.length<300000) out = o2; }
   if(out.length<300000) await ref.set(out).catch(()=>{});
+  await glArch(u);
   pgLast = Date.now(); pgBusy = false; return true; }catch(e){ pgBusy = false; return false; } }
+// v722 (Bas): elk afgerond heel spel ook los bewaren onder users/<uid>/gl/<id>. Het logboek op het toestel en in prog houdt de nieuwste 200;
+// dit archief houdt ze allemaal, zodat er later meer uit te halen is. Een spel gaat opnieuw als het veranderde (bv. het realistische par kwam erbij).
+async function glArch(u){ try{ const L = gl(), sent = state.glSent && typeof state.glSent==='object' ? state.glSent : (state.glSent = {}), db = firebase.database(); let n = 0;
+  for(let i=L.length-1; i>=0 && n<40; i--){ const e = L[i]; if(!e || !/^[A-Za-z0-9_-]{4,40}$/.test(e.id||'') || RL_BUSY[e.id]) continue;
+    if(!(e.p && !e.p.nc) && !(e.b && e.b.pv!=null)) continue;      // alleen spellen met een uitslag
+    let af = null; try{ af = afOf(e).map(x=>[x.k, x.ok ? 1 : 0, x.d==null ? null : Math.round(x.d*10)/10]); }catch(err){}      // het oordeel van dit moment: per bod de conventie goed/fout, de uitkomst, signalen en speeltechnieken
+    const j = JSON.stringify(af && af.length ? Object.assign({}, e, {af}) : e); if(j.length>60000 || sent[e.id]===j.length) continue;
+    try{ await db.ref('users/'+u.uid+'/gl/'+e.id).set(j); sent[e.id] = j.length; n++; }catch(err){ break; } }
+  const ids = new Set(L.map(e=>e && e.id)); Object.keys(sent).forEach(id=>{ if(!ids.has(id)) delete sent[id]; });
+  if(n) save(); }catch(e){} }
 function pgPush(){ return pgSync(); }
 function pgPull(){ return pgSync(); }
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && Date.now()-pgLast>120000) pgSync(); });
@@ -19721,6 +19732,11 @@ function pdGames(i){ const a = pgAgo(i).getTime(), b = i ? pgAgo(i-1).getTime() 
 function pdInfo(i){ const q = cjDay(i), G = pdGames(i), v = G.map(hsImpAny).filter(x=>x!=null), dk = dKey(pgAgo(i)), s = dailyState(), r = (s.res || {})[dk];
   const ty = s.ids && s.ids[dk] && DAILY[s.ids[dk]] ? DAILY[s.ids[dk]].type : null;
   return {q, G, imp:v.length ? v.reduce((a,x)=>a+x, 0) : null, nImp:v.length, pvd:r==null ? null : dlyOk(r), ty, oth:HSP.oth[dk] || null}; }
+// v722 (Bas): de dagtotalen van de hele spellen (aantal met score, IMP) per dag bewaren, zodat Spellen en IMP blijven staan als oude spellen uit het logboek vallen
+{ const pi0 = pdInfo; pdInfo = function(i){ const I = pi0.apply(this, arguments); try{ const p = pg(), k = pgDay(pgAgo(i)), d = p.d[k], o = d && d.gi;
+    if(o && o[0]>I.nImp){ I.nImp = o[0]; I.imp = o[1]; }
+    else if(I.nImp && (!o || o[0]!==I.nImp || o[1]!==I.imp)){ (p.d[k] || (p.d[k] = {})).gi = [I.nImp, I.imp]; clearTimeout(PD_GIT); PD_GIT = setTimeout(()=>{ save(); pgPushSoon(); }, 800); } }catch(e){} return I; }; }
+let PD_GIT = 0;
 function pdConvs(i){ const x = (pg().dk || {})[pgDay(pgAgo(i))] || {};      // de onderdelen die je die dag oefende: [k, goed, aantal]
   return Object.keys(x).filter(k=>x[k] && x[k][0]).map(k=>[k, x[k][1], x[k][0]]).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]) || b[2]-a[2]); }
 const pdName = k => CONVS[k] || STAT_LABEL[k] || k;
@@ -19734,19 +19750,19 @@ function pdTiles(){ const I = pdInfo(0), q = I.q;
     : '<button class="pdtile" data-pdd="0"><em>Probleem van de dag</em><b class="'+(I.pvd ? 'pos">✓ goed' : 'neg">✗ fout')+'</b>'+(I.oth && I.oth.n ? '<span>'+Math.round(100*I.oth.g/I.oth.n)+'% van de bezoekers had het goed</span>' : '')+'</button>';
   return '<div class="pdhead"><h3>Vandaag</h3><small>'+pdLong(0)+'</small></div><div class="pdtiles">'+t1+t2+t3+'</div>'; }
 const PD_WIDE = () => { const z = parseFloat(document.documentElement.style.getPropertyValue('--dz')) || 1; return LAPTOP() && innerWidth/z>=1150 && innerHeight/z>=600; };      // laptop met ruimte: extra kolommen
-function pdCat(i){ const d = pg().d[pgDay(pgAgo(i))] || {}, f = c => d[c] && d[c][0] ? Math.round(100*d[c][1]/d[c][0]) : null; return {b:f('b'), s:f('s'), t:f('t')}; }
+function pdCat(i){ const d = pg().d[pgDay(pgAgo(i))] || {}, f = c => d[c] && d[c][0] ? Math.round(100*d[c][1]/d[c][0]) : null, m = c => d[c] && d[c][0] ? d[c][1]/d[c][0] : null; return {b:f('b'), s:f('s'), t:f('t'), a:m('ga'), d:m('gt')}; }      // v722: a/d = slagen gemist per heel spel (afspelen/tegenspel)
 function pdWeek(){ let n = 0, ok = 0, imp = 0, ni = 0, pg2 = 0, pt = 0, act = 0;
   for(let i=0;i<7;i++){ const I = pdInfo(i); n += I.q.n; ok += I.q.ok; if(I.imp!=null){ imp += I.imp; ni += I.nImp; } if(I.pvd!=null){ pt++; if(I.pvd) pg2++; } if(I.q.n || I.G.length) act++; }
   return '<div class="pdbox"><h4>Afgelopen 7 dagen</h4><div class="pdweek"><div><b>'+act+'</b><span>dagen actief</span></div><div><b>'+n+'</b><span>vragen, '+(n ? dbPc(ok/n) : '–')+' goed</span></div>'
     + '<div><b class="'+(ni ? hsCls(imp) : 'mut')+'">'+(ni ? hsI(imp) : '–')+'</b><span>IMP in '+ni+' '+(ni===1 ? 'spel' : 'spellen')+'</span></div><div><b>'+pg2+'/'+pt+'</b><span>problemen goed</span></div></div></div>'; }
 function pdTable(k){ const N = 28, pages = Math.ceil(N/k); pdPage = Math.max(0, Math.min(pdPage, pages-1));
   const cell = (v, c) => '<td class="'+(c||'')+'">'+v+'</td>';
-  let h = '<table class="pdtab"><tr><th>Dag</th><th>Vragen<small>aantal</small></th><th>Goed<small>%</small></th><th>Spellen<small>aantal</small></th><th>IMP<small>totaal</small></th><th class="c">Probleem<small>v.d. dag</small></th>'+(PD_WIDE() ? '<th class="sep">Bieden<small>% goed</small></th><th>Spelen<small>% goed</small></th><th>Tegenspel<small>% goed</small></th><th class="pdcv sep">Meest geoefend</th>' : '')+'<th></th></tr>';
+  let h = '<table class="pdtab"><tr><th>Dag</th><th>Vragen<small>aantal</small></th><th>Goed<small>%</small></th><th>Spellen<small>aantal</small></th><th>IMP<small>totaal</small></th><th class="c">Probleem<small>v.d. dag</small></th>'+(PD_WIDE() ? '<th class="sep">Bieden<small>% goed</small></th><th>Afspelen<small>slagen gemist/spel</small></th><th>Tegenspel<small>slagen gemist/spel</small></th><th class="pdcv sep">Meest geoefend</th>' : '')+'<th></th></tr>';
   for(let i=pdPage*k;i<Math.min(N, pdPage*k+k);i++){ const I = pdInfo(i);
     h += '<tr data-pdd="'+i+'"'+(i ? '' : ' class="now"')+'>'+cell(pdLab(i))+cell(I.q.n || '–', I.q.n ? '' : 'mut')+cell(I.q.n ? dbPc(I.q.ok/I.q.n) : '–', I.q.n ? '' : 'mut')
       + cell(I.nImp || '–', I.nImp ? '' : 'mut')+cell(I.imp!=null ? hsI(I.imp) : '–', I.imp!=null ? hsCls(I.imp) : 'mut')+cell(I.pvd==null ? '–' : I.pvd ? '✓' : '✗', 'c '+(I.pvd==null ? 'mut' : I.pvd ? 'pos' : 'neg'))
       + (PD_WIDE() ? (()=>{ const c = pdCat(i), pc = (v, x) => cell(v==null ? '–' : v+'%', (x||'')+(v==null ? ' mut' : v<60 ? ' neg' : '')), cv = pdConvs(i).slice().sort((a,b)=>b[2]-a[2]).slice(0,2).map(x=>pdName(x[0])).join(', ');
-          return pc(c.b, 'sep')+pc(c.s)+pc(c.t)+cell(cv || '–', 'pdcv sep'); })() : '')+'<td class="ch">›</td></tr>'; }
+          const gm = v => cell(v==null ? '–' : v.toFixed(1).replace('.', ','), v==null ? 'mut' : v>=0.95 ? 'neg' : ''); return pc(c.b, 'sep')+gm(c.a)+gm(c.d)+cell(cv || '–', 'pdcv sep'); })() : '')+'<td class="ch">›</td></tr>'; }
   h += '</table>';
   if(pages>1) h += '<div class="hspg"><button data-pdpg="-1"'+(pdPage ? '' : ' disabled')+'>‹ nieuwer</button><span>'+(pdPage+1)+' / '+pages+'</span><button data-pdpg="1"'+(pdPage<pages-1 ? '' : ' disabled')+'>ouder ›</button></div>';
   return h; }
@@ -19760,7 +19776,7 @@ function pdMain(){ const lap = LAPTOP(), k = pdK==null ? 7 : pdK;
   const go = bad.length ? '<button class="vggo do" data-resks="'+bad.join(',')+'"><span>Oefen wat vandaag misging</span><b>›</b></button>' : '<button class="vggo do" data-resstart="bieden"><span>Oefen bieden</span><b>›</b></button>';
   return '<div class="pdtwo"><div>'+pdTiles()+'<div class="pdbox"><h4>Vandaag in het kort</h4><p>'+kort+'</p>'+go+'</div>'+(PD_WIDE() ? pdWeek() : '')+'</div>'
     + '<div><h4 class="pdh4 top">Dag voor dag <small>klik een dag voor alles van die dag</small></h4>'+pdTable(k)
-    + '<p class="pdnote">Goed: deel van de oefenvragen dat je goed had. IMP: winst of verlies tegen het par, opgeteld over de spellen van die dag. Probleem van de dag: ✓ goed, ✗ fout, – niet gedaan.'+(PD_WIDE() ? ' Bieden, Spelen en Tegenspel: percentage goed per soort oefenvraag, onder de 60% in rood.' : '')+'</p>'+'</div></div>'; }
+    + '<p class="pdnote">Goed: deel van de oefenvragen dat je goed had. IMP: winst of verlies tegen het par, opgeteld over de spellen van die dag. Probleem van de dag: ✓ goed, ✗ fout, – niet gedaan.'+(PD_WIDE() ? ' Bieden: percentage goed, onder de 60% in rood. Afspelen en Tegenspel: slagen die je per heel spel liet liggen tegen wat er met open kaarten in zat, vanaf 1,0 in rood.' : '')+'</p>'+'</div></div>'; }
 function pdDetail(){ const i = pdDay, I = pdInfo(i), C = pdConvs(i), k = pdK==null ? 12 : pdK;
   let h = '<p class="hscrumb"><button data-pdback="1">Per dag</button> › <b>'+pdLong(i)+'</b></p>';
   h += '<div class="hsstrip"><span><b>'+I.q.n+'</b> '+(I.q.n===1 ? 'vraag' : 'vragen')+'</span>'+(I.q.n ? '<span><b>'+dbPc(I.q.ok/I.q.n)+'</b> goed</span>' : '')+'<span><b class="'+(I.imp!=null ? hsCls(I.imp) : '')+'">'+(I.imp!=null ? hsI(I.imp) : '–')+'</b> IMP in '+I.G.length+' '+(I.G.length===1 ? 'spel' : 'spellen')+'</span></div>';
