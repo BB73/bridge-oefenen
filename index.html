@@ -14153,7 +14153,7 @@ function ddsWorker(){
   if(ddsPool.length>=DDS_LANES) return ddsPool[(ddsRR++)%ddsPool.length];
   try{
     const src = "self.window=self;importScripts("+JSON.stringify(new URL('dds.js', location.href).href)+");"
-      + "onmessage=function(e){var j=e.data;DDS.ready().then(function(){var r;try{r=j.all?DDS.solveAll(j.h,j.t,j.l,[],j.legal):DDS.solve(j.h,j.t,j.l,[]);}catch(x){r=null;}postMessage({id:j.id,r:r});},function(){postMessage({id:j.id,fail:1});});};";
+      + "onmessage=function(e){var j=e.data;DDS.ready().then(function(){var r;try{r=j.all?DDS.solveAll(j.h,j.t,j.l,[],j.legal):DDS.solve(j.h,j.t,j.l,j.p||[]);}catch(x){r=null;}postMessage({id:j.id,r:r});},function(){postMessage({id:j.id,fail:1});});};";
     ddsW = new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'})));
     ddsW.onmessage = e => { const f = ddsWQ[e.data.id]; delete ddsWQ[e.data.id]; if(e.data.fail){ ddsWFail(); if(f) f(undefined); } else if(f) f(e.data.r); };
     ddsW.onerror = () => { ddsWFail(); };
@@ -14162,7 +14162,7 @@ function ddsWorker(){
   return ddsW;
 }
 function ddsWFail(){ ddsPool.forEach(w=>{ try{ w.terminate(); }catch(e){} }); ddsPool = []; ddsW = false; const q = ddsWQ; ddsWQ = {}; Object.values(q).forEach(f=>f(undefined)); }
-function ddsMain(j){ return ddsLoad().then(()=>new Promise(ok=>setTimeout(()=>ok(j.all ? window.DDS.solveAll(j.h, j.t, j.l, [], j.legal) : window.DDS.solve(j.h, j.t, j.l, [])), 25))); }
+function ddsMain(j){ return ddsLoad().then(()=>new Promise(ok=>setTimeout(()=>ok(j.all ? window.DDS.solveAll(j.h, j.t, j.l, [], j.legal) : window.DDS.solve(j.h, j.t, j.l, j.p||[])), 25))); }
 function ddsAsync(j){
   const w = ddsWorker();
   if(!w) return ddsMain(j);
@@ -18824,18 +18824,33 @@ function rlStart(id, H, vul, b){ if(RL_BUSY[id] || (b && b.rl)) return; if(!wind
   RL_BUSY[id] = {done:0, all:1};
   rlCalc(H, b, RL_BUSY[id]).then(rl=>{ delete RL_BUSY[id]; const cur = gl().find(x=>x.id===id); if(rl && cur && cur.b){ cur.b.rl = rl; glPut(cur); } try{ gAnaDraw(); }catch(e){} },
     ()=>{ delete RL_BUSY[id]; try{ gAnaDraw(); }catch(e){} }); }
-async function rlCalc(H, b, prog){ const jobs = [], st = [0,1].map(sd=>rlStrains(H, sd, b)), hist = st.map(a=>a.map(()=>Array(14).fill(0)));
-  for(const sd of [0,1]){ const o = [1-sd, 3-sd], pool = H[o[0]].concat(H[o[1]]);
-    for(let i=0; i<RL_N; i++){ const d = pool.slice(); for(let k=d.length-1; k>0; k--){ const j = rnd(k+1), z = d[k]; d[k] = d[j]; d[j] = z; }
-      const h = [0,1,2,3].map(s=>s===o[0] ? d.slice(0, 13) : s===o[1] ? d.slice(13) : H[s].slice());
-      st[sd].forEach((x, k)=>jobs.push({sd, k, j:{h, t:x.tr, l:(x.dc+1)%4}})); } }
+// v711 (Bas): de verdelingen passen bij de bieding van de tegenpartij (de biedrobot had met die handen hetzelfde geboden), en de uitkomst
+// is de kaart die de robot aan tafel kiest; pas daarna rekent DDS met open kaarten verder. Lukt het niet met de hele bieding, dan zonder de vroegste passen, dan zonder filter.
+function rlRob(b){ const calls = b.c ? b.c.split(' ') : [], dl = b.dl==null ? 0 : b.dl, vul = b.vul;
+  return {calls, ok:(seat, h, j) => { let r = null; try{ r = withSys(seat%2===1, ()=>brBidV({we:sideVul(vul, seat%2), they:sideVul(vul, 1-seat%2)}, h, calls.slice(0, j), (dl-seat+4)%4)); }catch(e){} return (r && r.bid || 'pas')===calls[j]; }, seat:j=>(dl+j)%4}; }
+async function rlDeals(H, sd, b){ const o = [1-sd, 3-sd], pool = H[o[0]].concat(H[o[1]]), R = rlRob(b), out = [];
+  const js = R.calls.map((c, j)=>o.includes(R.seat(j)) ? j : -1).filter(j=>j>=0);
+  const need = [js, js.filter((j, i)=>R.calls[j]!=='pas' || i>=js.length-2), []];
+  let lvl = 0, tries = 0, t0 = Date.now();
+  while(out.length<RL_N){ const d = pool.slice(); for(let k=d.length-1; k>0; k--){ const j = rnd(k+1), z = d[k]; d[k] = d[j]; d[j] = z; }
+    const h = [0,1,2,3].map(s=>s===o[0] ? d.slice(0, 13) : s===o[1] ? d.slice(13) : H[s].slice()); tries++;
+    if(need[lvl].length){ const hs = {}; o.forEach(s=>hs[s] = makeHand(h[s]));
+      if(!need[lvl].every(j=>R.ok(R.seat(j), hs[R.seat(j)], j))){ if(tries>4000*(lvl+1) && lvl<2) lvl++; if(Date.now()-t0>30){ await glPause(); t0 = Date.now(); } continue; } }
+    out.push(h); if(Date.now()-t0>30){ await glPause(); t0 = Date.now(); } }
+  return {out, lvl}; }
+function rlLead(h, tr, l){ try{ const c = withSys(l%2===1, ()=>gAI({hands:h, trick:[], played:[], defSuit:null, trump:tr}, l)); return h[l].includes(c) ? c : null; }catch(e){ return null; } }
+async function rlCalc(H, b, prog){ const jobs = [], st = [0,1].map(sd=>rlStrains(H, sd, b)), hist = st.map(a=>a.map(()=>Array(14).fill(0))), lv = [];
+  for(const sd of [0,1]){ const D = await rlDeals(H, sd, b); lv.push(D.lvl); await glPause();
+    D.out.forEach(h=>st[sd].forEach((x, k)=>{ const l = (x.dc+1)%4, c = rlLead(h, x.tr, l);
+      if(c==null){ jobs.push({sd, k, j:{h, t:x.tr, l}}); return; }
+      const h1 = h.map(y=>y.slice()); h1[l].splice(h1[l].indexOf(c), 1); jobs.push({sd, k, ld:1, j:{h:h1, t:x.tr, l, p:[c]}}); })); }
   prog.all = jobs.length; let next = 0, bad = 0, last = 0;
   const lane = async () => { while(next<jobs.length){ const q = jobs[next++]; let r = null; try{ r = await ddsAsync(q.j); }catch(e){}
-      if(typeof r==='number' && r>=0 && r<=13) hist[q.sd][q.k][13-r]++; else bad++;
+      if(typeof r==='number' && r>=0 && r<=13) hist[q.sd][q.k][q.ld ? r : 13-r]++; else bad++;      // na de uitkomst geeft DDS de slagen van de leider, zonder uitkomst die van de uitkomende kant
       prog.done++; if(Date.now()-last>1500){ last = Date.now(); try{ gAnaDraw(); }catch(e){} } } };
   await Promise.all(Array.from({length:DDS_LANES+1}, lane));
   if(bad>jobs.length/4) return null;
-  return {n:RL_N, s:st.map((a, sd)=>a.map((x, k)=>[x.tr, x.dc, hist[sd][k].join('.')]))}; }
+  return {n:RL_N, f:1, fl:lv, s:st.map((a, sd)=>a.map((x, k)=>[x.tr, x.dc, hist[sd][k].join('.')]))}; }
 // het tabblad Realistisch: wat de handen beloven (vuistregels), de kans per contract en het realistische par
 const rlParTxt = R => R.pass ? 'par: rondpas' : 'par '+hsCt(R.lv, R.tr, R.dbl)+(R.sd ? ' (zij)' : '');
 function rlBody(e, b, RI){ const H = glHDec(e.H), S = [rlSide(H, 0), rlSide(H, 1)], ok = RI && RI.R;
@@ -18850,7 +18865,7 @@ function rlBody(e, b, RI){ const H = glHDec(e.H), S = [rlSide(H, 0), rlSide(H, 1
   if(b.par) add(b.par[2], b.par[0], b.par[1]);
   [0,1].forEach(sd=>{ const q = rlRules(S[sd]); if(q) add(sd, q.lv, q.tr); });
   const col = v => v>=60 ? '#1F8A4C' : v>=40 ? '#C98A1E' : '#B23A2E';
-  h += '<div class="gaovq rlq">Kans dat het maakt <span class="rln">'+RL_N+' verdelingen</span></div>'
+  h += '<div class="gaovq rlq">Kans dat het maakt <span class="rln">'+RL_N+' verdelingen'+(b.rl.f ? ' bij hun bieding' : '')+'</span></div>'
     + it.slice(0, 4).map((y, i)=>'<div class="rlrow'+(y.tab ? ' tab' : '')+(i>=2 ? ' rlx2' : '')+(i>=3 ? ' rlx' : '')+'"><span>'+hsCt(y.lv, y.tr, 0)+' '+'NOZW'[y.dc]+'</span><span class="rlbar"><i style="width:'+y.pct+'%;background:'+col(y.pct)+'"></i></span><b>'+y.pct+'%</b></div>').join('');
   let dd = '';
   if(b.par && !(R.sd===b.par[2] && R.lv===b.par[0] && R.tr===b.par[1])){ const x = rlX(b, b.par[2], b.par[1]); if(x) dd = ' · open kaarten '+hsCt(b.par[0], b.par[1], b.par[3])+' '+'NOZW'[x.dc]+': '+rlPct(x, b.par[0])+'%'; }
@@ -20589,7 +20604,7 @@ function gaTexts(V){ const e = V.e, p = V.p, b = V.b, def = V.def, d = V.ns - V.
     + (p ? ' Dat is <b>'+hsI(glImpOf(p.sc - ref))+' IMP</b> '+(b && b.pv!=null ? 'tegen het '+(RR ? 'realistische ' : '')+'par ('+(par ? par+', '+scoreTxt(pvR) : 'rondpas, 0')+').' : 'tegen de computer met open kaarten in hetzelfde contract ('+scoreTxt(ref)+').') : '');
   if(p && V.bid && b && b.pv!=null){ const ce = RR ? rlCtEv(b) : null, im = glImpOf(p.sc - ref), iB = ce!=null ? glImpOf(ce - RR.pv) : glImpOf(b.sd - b.pv), f = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0';      // v596: zo tellen bieding en spel op
     T.score += ' Bieding '+f(iB)+(ce!=null ? ' (wat jullie contract gemiddeld oplevert, tegen het realistische par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging, inclusief de ligging)' : ' (jullie contract met open kaarten tegen het par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging)')+': samen <b>'+f(im)+' IMP</b>.'; }
-  if(RR) T.score += ' Het realistische par rekent met wat je zelf weet: alleen jullie eigen kaarten, de rest '+RL_N+' keer opnieuw verdeeld, en nooit met meer slagen dan er met open kaarten in zitten.';
+  if(RR) T.score += ' Het realistische par rekent met wat je zelf weet: alleen jullie eigen kaarten, de rest '+RL_N+' keer opnieuw verdeeld'+(b.rl && b.rl.f ? ' zoals past bij de bieding van de tegenpartij, met de uitkomst die een tegenspeler aan tafel kiest,' : ',')+' en nooit met meer slagen dan er met open kaarten in zitten.';
   T.par = (b && b.pv!=null ? (par ? (RR ? 'Realistisch par is <b>' : 'Par is <b>')+par+'</b>: '+scoreTxt(pvR)+' voor jullie.' : 'Par is rondpas.')+(b.ct && b.td!=null ? ' '+(b.ct[2]%2 ? 'Het eindcontract' : 'Jullie eindcontract')+' '+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+mv(b.td, 'slag')+': '+scoreTxt(b.sd)+(b.sd>b.pv && !RR ? ', '+(b.sd-b.pv)+' beter dan par' : '')+'.' : '') : '')
     + (e && e.sy ? ' '+gaSysTxt(e.sy) : '');
   T.bied = V.bid && b ? 'Zo werd er geboden (jij was Zuid):'+gAucHTML({calls:b.c.split(' '), dealer:b.dl})+(b.n - b.ok ? 'Je kreeg '+(b.n - b.ok)+' tip'+(b.n - b.ok===1 ? '' : 's')+' bij je biedingen.' : 'Je bood steeds zoals je systeemkaart.')+gConvLine(e)
