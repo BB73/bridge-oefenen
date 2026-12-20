@@ -120,7 +120,7 @@ button.score .swide{font-weight:400;color:var(--muted)}
 .gdef button{font:inherit;font-size:.9rem;padding:.3rem .8rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
 .gdef button[aria-pressed="true"]{background:var(--accent, #1F6B47);border-color:transparent;color:#fff;font-weight:600}
 .gend .gdef{margin:.25rem 0} .gend .gnote{margin:.2rem 0;font-size:.85rem;color:var(--muted)}
-#gend .gnewrow{display:flex;gap:.5rem;align-items:stretch} #gend .gnewrow > #gnew{flex:1 1 auto;min-width:0;margin-top:0;margin-bottom:0} /* v714: tandwieltje naast Nieuw spel (Bas 20 dec) */
+#gend .gnewrow{display:flex;gap:.5rem;align-items:stretch} #gend .gnewrow > #gnew{flex:1 1 auto;min-width:0;margin-top:0;margin-bottom:0} /* v716: tandwieltje naast Nieuw spel (Bas 20 dec) */
 #gend .gsetbtn{flex:0 0 auto;width:3.4rem;border-radius:12px;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:1.5rem;line-height:1;cursor:pointer;padding:0}
 #gsetdlg{width:min(30rem,calc(100vw - 1.5rem));max-width:none;margin:auto auto calc(1rem + env(safe-area-inset-bottom, 0px));border:0;border-radius:16px;padding:.9rem 1rem 1rem;background:var(--surface, #fff);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #gsetdlg::backdrop{background:rgba(0,0,0,.35)} #gsetdlg h3{margin:0 0 .5rem;font-size:1.05rem} #gsetdlg .gdef{margin:.4rem 0!important} #gsetdlg #gsetok{width:100%;margin-top:.7rem}      /* tip 9 dec: Nieuw spel altijd in beeld, ook als het paneel lang is */
@@ -18868,8 +18868,9 @@ function rlBody(e, b, RI){ const H = glHDec(e.H), S = [rlSide(H, 0), rlSide(H, 1
   if(!ok){ const pr = RL_BUSY[e.id]; return h+'<p class="rlwait">De kansen worden berekend: '+RL_N+' verdelingen van de kaarten van de tegenpartij'+(pr ? ' · '+Math.round(100*pr.done/Math.max(1, pr.all))+'%' : '')+'…</p>'; }
   const R = RI.R, it = [], add = (sd, lv, tr, tab) => { if(lv<1 || it.some(y=>y.sd===sd && y.lv===lv && y.tr===tr)) { const y = it.find(z=>z.sd===sd && z.lv===lv && z.tr===tr); if(y && tab) y.tab = 1; return; } const x = rlX(b, sd, tr); if(x) it.push({sd, lv, tr, dc:x.dc, pct:rlPct(x, lv), tab:tab ? 1 : 0}); };
   if(b.ct) add(b.ct[2]%2, b.ct[0], b.ct[1], 1);
-  if(!R.pass){ add(R.sd, R.lv, R.tr); if(R.lv<7) add(R.sd, R.lv+1, R.tr); }      // het par en één hoger
-  if(b.par) add(b.par[2], b.par[0], b.par[1]);
+  if(!R.pass) add(R.sd, R.lv, R.tr);      // het realistische par
+  if(b.par) add(b.par[2], b.par[0], b.par[1]);      // v715 (Bas: "waarom wordt hier de 3SA optie niet getoond?"): het par met open kaarten vóór "één hoger", anders valt het op de laptop weg
+  if(!R.pass && R.lv<7) add(R.sd, R.lv+1, R.tr);      // één hoger dan het par
   [0,1].forEach(sd=>{ const q = rlRules(S[sd]); if(q) add(sd, q.lv, q.tr); });
   const col = v => v>=60 ? '#1F8A4C' : v>=40 ? '#C98A1E' : '#B23A2E';
   h += '<div class="gaovq rlq">Kans dat het maakt <span class="rln">'+RL_N+' verdelingen'+(b.rl.f ? ' bij hun bieding' : '')+'</span></div>'
@@ -21884,7 +21885,7 @@ function gStart(){ GCL = null; demoClear(); if(GAUC && GAUC.fresh) GAUC.fresh = 
     $('gtip').hidden = false;
   });
 });
-$('gsetbtn').addEventListener('click', ()=>{ gDefRender(); $('gsetdlg').showModal(); });      // v714 (Bas 20 dec): instellingen achter het tandwieltje, ruimte voor de analyse
+$('gsetbtn').addEventListener('click', ()=>{ gDefRender(); $('gsetdlg').showModal(); });      // v716 (Bas 20 dec): instellingen achter het tandwieltje, ruimte voor de analyse
 $('gsetok').addEventListener('click', ()=>$('gsetdlg').close());
 $('gsetdlg').addEventListener('click', e=>{ if(e.target===e.currentTarget) e.currentTarget.close(); });
 $('gnew').addEventListener('click', ()=>{ if(G && G.daily){ dailyHome(); return; } if(G && clubSerActive('speel', G.clubNr)){ clubSerNext(); return; } gStart(); });      // v497 (tip): na het Probleem van de dag terug naar het hoofdscherm
