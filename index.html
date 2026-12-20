@@ -947,7 +947,6 @@ button.pc{cursor:pointer;border:2px solid var(--felt);transform:translateY(-4px)
 .tipshot{display:flex;align-items:center;justify-content:center;min-height:3rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.3rem}
 .tipshot img{display:block;max-width:100%;max-height:min(11rem,22dvh);border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #tipshotmsg{font-size:.85rem;color:var(--muted)}
-.tipchk{display:flex;align-items:center;gap:.4rem;font-size:.9rem}
 #tipmsg, #tipmail{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:.45rem .55rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 #tipmsg::placeholder, #tipmail::placeholder, .acin::placeholder{color:var(--muted);opacity:1}
 #tipdlg{background:var(--surface);color:var(--ink)}
@@ -4275,9 +4274,8 @@ body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v6
 <dialog id="tipdlg" aria-labelledby="tiptitle">
   <div class="dhead"><h2 id="tiptitle">Tip voor de bouwer</h2></div>
   <div class="dbody" id="tipbody">
-    <p data-tipform class="tipintro">Fijn dat je meedenkt! Elke tip wordt gelezen en helpt de app beter te maken.</p>
+    <p data-tipform class="tipintro">Fijn dat je meedenkt! Elke tip wordt gelezen en helpt de app beter te maken. De schermafbeelding hieronder gaat mee.</p>
     <div data-tipform class="tipshot"><img id="tipimg" alt="Schermafbeelding van waar je was" hidden><span id="tipshotmsg">Schermafbeelding maken…</span></div>
-    <label data-tipform class="tipchk"><input type="checkbox" id="tipwithimg" checked> Schermafbeelding meesturen</label>
     <textarea data-tipform id="tipmsg" rows="3" maxlength="1900" placeholder="Wat zag je, en wat had je verwacht of wat zou beter zijn?" aria-label="Je tip"></textarea>
     <input data-tipform type="email" id="tipmail" placeholder="Je e-mailadres (niet verplicht)" autocomplete="email" aria-label="Je e-mailadres, niet verplicht">
     <p data-tipform class="tiphint">Vul je e-mailadres in als je bericht wilt krijgen zodra je tip is verwerkt.</p>
@@ -19995,7 +19993,6 @@ function openTip(){
   $('tipbody').querySelectorAll('[data-tipform]').forEach(e=>e.hidden = false);
   $('tipimg').hidden = true; $('tipimg').removeAttribute('src');
   $('tipshotmsg').hidden = false; $('tipshotmsg').textContent = 'Schermafbeelding maken…';
-  $('tipwithimg').checked = true; $('tipwithimg').disabled = false;
   $('tipstat').textContent = ''; $('tipstat').className = 'tipstat';
   $('tipsend').disabled = false; $('tipsend').textContent = 'Versturen'; $('tipsend').dataset.done = '';
   $('tipcancel').hidden = false;
@@ -20003,7 +20000,7 @@ function openTip(){
   const shot = tipShot();
   const d = $('tipdlg'); if(d.showModal) d.showModal(); else d.setAttribute('open','');
   shot.then(u=>{ if(run!==TIP.run) return; TIP.img = u; $('tipimg').src = u; $('tipimg').hidden = false; $('tipshotmsg').hidden = true; })
-    .catch(()=>{ if(run!==TIP.run) return; $('tipshotmsg').textContent = 'Een schermafbeelding lukte niet. Je tip kun je wel versturen.'; $('tipwithimg').checked = false; $('tipwithimg').disabled = true; });
+    .catch(()=>{ if(run!==TIP.run) return; $('tipshotmsg').textContent = 'Een schermafbeelding lukte niet. Je tip kun je wel versturen.'; });
   gcEvent('tip-geopend');
 }
 // ---------- Openstaande tips per rubriek: stempel "Under construction" ----------
@@ -20135,7 +20132,7 @@ async function tipSend(){
   if(mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ st.textContent = 'Dit e-mailadres klopt niet. Laat het leeg als je geen bericht terug wilt.'; $('tipmail').focus(); return; }
   $('tipsend').disabled = true; st.className = 'tipstat'; st.textContent = 'Versturen…';
   let ver = ''; try{ const t = await (await fetch('sw.js', {cache:'no-store'})).text(); ver = (/bridge-v\d+/.exec(t)||[''])[0]; }catch(e){}
-  const tip = {msg, mail, img:($('tipwithimg').checked && TIP.img) || '', where:TIP.where, ver, scr:innerWidth+'x'+innerHeight, ua:navigator.userAgent.slice(0, 160), status:'nieuw', cat:TIP.cat||''};
+  const tip = {msg, mail, img:TIP.img || '', where:TIP.where, ver, scr:innerWidth+'x'+innerHeight, ua:navigator.userAgent.slice(0, 160), status:'nieuw', cat:TIP.cat||''};
   if(TIP.spel) tip.spel = TIP.spel;
   try{
     let id;
