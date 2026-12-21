@@ -6830,6 +6830,7 @@ function gLeadCard(cards, sa){
     if(n===2) return (L.twee==='laag' && R[0]<11) ? cs[1] : cs[0];
     const row = has(14,13) ? 'AH' : has(13,12,11) ? 'HVB' : has(13,12,10) ? 'HV10' : has(12,11,10) ? 'VB10' : has(13,12) ? 'HVX' : null;
     if(row){ const v = T2[row] ? T2[row][col] : null; if(v==='x') return low(); if(v && CV[v] && R.includes(CV[v])) return of(CV[v]); return cs[0]; }
+    if(!sa && R[0]===12 && R[1]===11){ const v = T2.VB10[1]; return v==='x' ? low() : of(v==='B' ? 11 : 12); }      // v749 (tip): tegen troef is V B genoeg, zoals theorie en oefening Uitkomen (de vrouw van V B)
     if(R[0]>=11 || (R[0]===10 && R[1]===9)) return low();
     try{ const r = smallLead(R, (sa ? state.xs : state.xt) || 'laag'); if(R.includes(r)) return of(r); }catch(e){}
     return n>=4 ? cs[3] : cs[n-1];
@@ -14865,7 +14866,9 @@ function brRebid(h, open, resp){
     if(L[oi]>=6) return {bid: p>=16 ? '3'+os : '2'+os, why:'6+k'};
     const minO = os==='C' || os==='D';      // v575 (tip): 1SA op een lage kleur ontkent een vierkaart hoog, dus geen hoge kleur meer bieden
     const sec = [3,2,1,0].filter(i=>i!==oi && L[i]>=4 && !(minO && i<=1) && (bidRank('2'+SUITS[i])<bidRank('2'+os) || p>=16));
-    if(sec.length) return {bid:'2'+SUITS[sec[0]], why:'2e kleur'};
+    if(sec.length){ const T = sec[0];      // v749 (tip): met 18+ spring je in je tweede lagere kleur (theorie Tweede bod openaar), ook als 1SA forcing is (2 over 1, Bart)
+      if(p>=18 && p<=21 && L[oi]>=5 && bidRank('2'+SUITS[T])<bidRank('2'+os) && (L[oi]+L[T]>=10 || Math.min(...L)<=1)) return {bid:'3'+SUITS[T], why:'2e kleur, sprong | 18+p, mancheforcing'};
+      return {bid:'2'+SUITS[T], why:'2e kleur'}; }
     if(p>=18) return {bid:'2N', why:'18–'+Math.max(19, N2LO-1)+'p'};
     const f1 = BR.t1() && !minO;
     if(!f1 && minO && L[oi]>=4 && Math.min(...L)<=1 && p<=17) return {bid:'2'+os, why:'singleton → 1SA speelt slecht | partner heeft zonder 4k hoog 7+ kaarten in de lage kleuren → '+L[oi]+'k '+SYM[os]+' terug'};      // v700 (tip, keuze Bas): 4-4-1-4 na 1♣–1SA → 2♣
@@ -15306,7 +15309,7 @@ function brAnsTO(h, open, last){
     if(major && (L>=5 || (L===4 && p>=10))) return {bid:'4'+su, why:'samen manche | '+L+'k '+SYM[su]};
     if(bal && st>=1 && bidRank('3N')>bidRank(last)) return {bid:'3N', why:'samen manche | stop in hun kleur'};
     if(!major && L>=5 && tot>=28) return {bid:'5'+su, why:'samen manche | lage kleur'};
-    if(bidRank('4'+os)>bidRank(last) && lvl<=2) return {bid:brCheapest(os, last), why:'cuebid: sterk, forcing'};
+    if(bidRank('4'+os)>bidRank(last) && lvl<=2) return {bid:brCheapest(os, last), why:'cuebid op partners doublet: manchekracht, forcing (geen Michaels: dat is een cuebid direct na hun opening)'};      // v749 (tip)
   }
   const b = brCheapest(su, last);
   if(lvl>=2 && p<=5 && +b[0]>=4) return {bid:'pas', why:'te zwak → doublet laten staan'};

@@ -149,3 +149,10 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 ## v746 (21 dec 2026)
 - -P9KKyhfb-UYZzrVlhEd (auto: biedtip bij 1SA, app: pas, 4♠ = par): na 1♣ (1♠) pas adviseerde de app pas met 10 punten en 4-4-4-1 (singleton in partners kleur). 1SA na partners volgbod (9–12, stop) mag nu ook met een singleton in partners kleur: robot, advies, oefening en theorie.
 - -P9Iurur_4UCH_GZOnlk ("Dit was dus niet goed, Bas", zonder plaatje en spel): niet na te gaan; gevraagd opnieuw te sturen met schermafbeelding.
+
+## v749 (21 dec 2026)
+- -P9MlUUrO9HUVklJwyW3 (uitkomst tegen 4♥: "geen top van een honneur", wilde ♦V): tegen troef kom je van V B x x uit met de vrouw (theorie en oefening Uitkomen); de kernvraag en de robot gaven nog ♦3.
+- -P9MnBXpyQ0g7q_SxWRp (2♥ na 1♥ X pas = 5-5?): klopt: cuebid op partners doublet is sterk en forcing, geen Michaels; uitleg zegt dat nu.
+- -P9MpMmpOqsNygjcoMtr (tegenspel 2SA, ♦3 terwijl Zuids 2♦ Stayman-antwoord was): tip klopt, gaat over de zwakke ruiten van de dummy (♦86), niet over Zuids bod. Alleen uitleg.
+- -P9MxyAvIxNI1kI1KAXx (1♣ – 2SA met 18p en ♥AH63 ♦A753): klopt, eerst 1♦ (vierkaarten: laagste eerst), harten later. Alleen uitleg.
+- -P9N-EgRuTuJjcpmWcfL (1♠ – 1SA – 3♦ met 18p): tipgever had gelijk; met 2 over 1 (of Bart) gaf de app 2♦. Nu ook dan de sprong 3♦ met 18–21 (theorie Tweede bod openaar).
