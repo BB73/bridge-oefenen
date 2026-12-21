@@ -6764,6 +6764,10 @@ function gPlay(st, seat, card){
   st.hands[seat].splice(i,1);
   if(st.trick.length && gSuit(card)!==gSuit(st.trick[0].card)) st.voids[seat][gSuit(st.trick[0].card)] = true;   // niet bekend: deze speler heeft de kleur niet meer
   if(!st.played.length){ st.lead = card; if(seat%2===1 && st.defSuit===null && (st.trump===undefined || st.trump===4 || gSuit(card)!==st.trump)) st.defSuit = gSuit(card); }
+  else if(seat%2===1 && !st.trick.length && gSuit(card)!==st.defSuit){      // v750 (Bas: partner speelde mijn klaveren niet door): wisselt een tegenspeler vrijwillig naar een andere kleur, dan onthoudt partner die kleur om terug te spelen. Een vaste slag afhalen telt niet als wissel.
+    const su = gSuit(card); let top = true; for(let r=gRank(card)+1;r<=14;r++){ const x = su*13+r-2; if(!st.played.includes(x) && !st.hands[seat].includes(x)) { top = false; break; } }
+    if(!top) st.pSw = Object.assign({}, st.pSw, {[seat]: su});
+  }
   if(st.log && st===G) st.log.push({seat, card});
   st.trick.push({seat, card}); st.played.push(card);
   if(st.trick.length<4){ st.turn = (seat+1)%4; return {complete:false}; }
@@ -6916,6 +6920,9 @@ function gAI(st, seat){
       return gLeadCard(bySuit(best), true);
     }
     const ds = bySuit(st.defSuit);
+    // v750: partner wisselde naar een andere kleur: speel die terug (met twee kaarten de hoogste, met drie of meer de laagste), tenzij je eigen kleur nu een vaste slag heeft
+    { const ps = st.pSw && st.pSw[(seat+2)%4], pm = ps!=null && ps!==st.defSuit && !st.voids[(seat+2)%4][ps] ? bySuit(ps) : [];
+      if(pm.length && !(ds.length && isMaster(ds[0]))) return isMaster(pm[0]) || pm.length<=2 ? pm[0] : pm[pm.length-1]; }
     // v676 (Bas: 1SA +3, de robot liet zijn ruiten liggen): in SA loopt je kleur soms vast op een stopper van de leider; zonder ingang erbuiten wissel je dan van kleur
     if(tr===4){ const sw = gNTSwitch(st, seat, ds); if(sw!=null) return sw; }
     if(ds.length) return isMaster(ds[0]) ? ds[0] : (ds.length<=2 ? ds[0] : ds[ds.length-1]);
@@ -7727,6 +7734,7 @@ function gWhy(st, seat, c){
       }
       if(!sa && su===tr && !def && [1,3].some(d=>(st.hands[(seat+d)%4]||[]).some(x=>gSuit(x)===tr))) return 'Troef trekken: haal de troeven van de tegenstanders weg.';
       if(isMaster(c)) return 'Dit is de hoogste kaart die nog in de kleur zit: een vaste slag.';
+      if(def && st.pSw && st.pSw[(seat+2)%4]===su && su!==st.defSuit) return 'Speel de kleur van partner terug: partner koos zelf voor deze kleur.';
       if(def && st.defSuit===su) return 'Speel jullie kleur door: zo worden de lage kaarten ook slagen.';
       if(n>=4) return 'Speel je lange kleur: na een paar rondes worden je kleintjes vrij.';
       return r<=9 ? 'Speel klein naar de hoge kaarten toe, dan zit de tegenstander ervoor.' : 'Speel deze kleur om slagen vrij te spelen.';
@@ -7798,6 +7806,7 @@ function gAltWhy2(st, seat, c){
       if(master){      // v594: noem waaraan je het ziet, anders lijkt de regel niet te kloppen
         const hi = Array.from({length:14-r}, (_,i)=>r+1+i).reverse(), gn = hi.filter(gone), cc = k => cardHTML(SUITS[su]+k), lst = a => a.length>1 ? a.slice(0,-1).map(cc).join(', ')+' en '+cc(a[a.length-1]) : cc(a[0]);
         return 'Haal je vaste slag: '+(gn.length && gn.length===hi.length ? lst(gn)+(gn.length>1 ? ' zijn' : ' is')+' al gespeeld, dus '+cc(r)+' is nu de hoogste.' : hi.length ? cc(r)+' wint: de hogere kaarten '+(gn.length ? 'zijn al gespeeld of ' : '')+'zitten bij jullie.' : cc(r)+' is de hoogste kaart in de kleur.'); }
+      if(def && st.pSw && st.pSw[(seat+2)%4]===su && su!==st.defSuit) return 'Speel de kleur van partner terug: partner koos zelf voor deze kleur, daar liggen jullie slagen.';
       if(def && st.defSuit===su && seat===1) return 'Speel de kleur van partner terug: daar liggen jullie slagen.';
       if(def && st.defSuit===su) return 'Speel jullie kleur door: zo worden de lage kaarten ook slagen.';
       if(def && (su!==tr || tr===4)){
