@@ -3252,6 +3252,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>0–5 punten: pas. Vanaf 6 punten antwoord je.</li>
         <li>Partner opent 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> en jij hebt <span class="alleen5">drie</span><span class="alleen4">vier</span> of meer kaarten mee: steun. Met 6–9 punten naar 2, met 10–12 punten en vier troeven naar 3 (uitnodigend), met 13–15 punten de manche. Hoe, dat kies je op de systeemkaart (Bijbod › Sprong naar 4): standaard is de sprong naar 4 zwak (vijf troeven of meer, tot 8 punten, een korte kleur) en bied je met 13–15 eerst een nieuwe kleur en steun je daarna; bij Manche bied je meteen 4. Omdat er een fit is, tel je hier je distributiepunten mee: doubleton 1, singleton 2, renonce 3.</li>
         <li>Na de enkele verhoging (1<span class="H">♥︎</span> – 2<span class="H">♥︎</span>) nodigt de openaar met 16–18 punten uit. Met een bijkleur van drie of meer kaarten met twee of drie verliezers biedt hij die kleur: een hulpkleur (bijvoorbeeld 3<span class="C">♣︎</span>). Dat is een manchepoging en forcing. Partner biedt de manche met hulp in die kleur (hooguit één verliezer, zoals de aas, de heer of een doubleton) of met 8–9 punten; anders 3 in de afgesproken kleur. Zonder zo'n bijkleur nodigt de openaar uit met 3 in zijn kleur.</li>
+        <li>Steunt de openaar jouw kleur op 2-niveau (bijvoorbeeld 1<span class="C">♣︎</span> – 1<span class="S">♠︎</span> – 2<span class="S">♠︎</span>: vier troeven en 12–14 punten), dan tel je je doubletons en singletons mee, net als bij steunen. Met 10–12 punten nodig je uit met 3 in de kleur; partner biedt de manche met een maximum. Met 13 of meer bied je de manche, met minder pas je.</li>
         <li class="alleen5">Steun met 10–12 punten en maar drie troeven: bied eerst een eigen kleur en steun partner in de volgende ronde.</li>
         <li class="alleen4">Jullie spelen vierkaart hoog: partner kan maar vier kaarten hebben. Steunen doe je dus met vier troeven. Met drie bied je een eigen kleur of 1SA; herhaalt partner zijn kleur (dan een vijfkaart), dan steun je alsnog.</li>
         <li>Een nieuwe kleur op 1-niveau: vanaf 6 punten met een vierkaart of langer. Een vierkaart hoog sla je niet over.</li>
@@ -15042,6 +15043,8 @@ function brPlace(h, calls, dealer, last){
   const p = h.hcp + (major!==undefined && m.len[major]>=3 && h.len[major]>=3 ? distPts(h) : 0); let tot = p + mid;      // v624 (tip Bas): met steun voor partners hoge kleur tellen steunpunten mee
   const minor = [2,3].filter(i=>fit[i]>=8).sort((a,b)=>fit[b]-fit[a])[0];
   let target;
+  // v744 (Bas): noem de verdelingspunten als ze doorslaggevend zijn (zonder die punten een lagere strook)
+  const band = t=>t>=33 ? 3 : t>=25 ? 2 : t>=23 ? 1 : 0, dpW = w=>{ const dp = p - h.hcp; return dp>0 && band(tot)!==band(tot-dp) ? h.hcp+'p + '+dp+' voor je korte kleuren = '+p+' | '+w : w; };
   // v660 (vraag Bas): partner bood net natuurlijk 1SA/2SA en er is geen troefkleur: met slem als partner maximaal heeft 4SA kwantitatief (zoals de theorie)
   { const pi = calls.map((b,i)=>b!=='pas' && (dealer+i)%4===2).lastIndexOf(true);
     if(major===undefined && BR.bal(h) && pi>=0 && /^[12]N$/.test(calls[pi]) && ourLast===calls[pi] && last===calls[pi] && brTrump(calls.concat('4N'), dealer)==null && !calls.includes('4N') && calls.slice(0, pi).some((x,i)=>(dealer+i)%4===0 && x!=='pas')){
@@ -15067,7 +15070,7 @@ function brPlace(h, calls, dealer, last){
   }
   else if(tot>=25 && p + m.lo < 25 && m.hi - m.lo <= 6 && !brInvited(calls, dealer)){
     const inv = major!==undefined ? '3'+SUITS[major] : (minor!==undefined && !BR.bal(h)) ? '3'+SUITS[minor] : '2N';      // v615: fit in een lage kleur en onevenwichtig: 3m nodigt uit
-    if(bidRank(inv) > bidRank(last||'pas') && bidRank(inv) > bidRank(ourLast||'pas')) return {bid:inv, why:brPlaceWhy(h, m, inv, tot, 'samen ±23–24p → uitnodiging manche')};
+    if(bidRank(inv) > bidRank(last||'pas') && bidRank(inv) > bidRank(ourLast||'pas')) return {bid:inv, why:dpW(brPlaceWhy(h, m, inv, tot, 'samen ±23–24p → uitnodiging manche'))};
     target = major!==undefined ? '4'+SUITS[major] : (minor!==undefined && !BR.bal(h) && tot>=28) ? '5'+SUITS[minor] : '3N';
   }
   else if(tot>=25) target = major!==undefined ? '4'+SUITS[major] : (minor!==undefined && !BR.bal(h) && tot>=28) ? '5'+SUITS[minor] : '3N';
@@ -15105,7 +15108,10 @@ function brPlace(h, calls, dealer, last){
   // v733 (vraag Bas over N 3♥ met 8 troeven): in een biedstrijd zonder manchekracht niet hoger dan de wet van de troeven
   if(tot<25 && b[1]!=='N' && calls.some((x,i)=>(dealer+i)%2===1 && /^[1-7]/.test(x))){ const si = SI[b[1]], tr = h.len[si] + (m.len ? m.len[si] : 0);
     if(tr>=7 && +b[0] > tr-6) return {bid:'pas', why:'wet van de troeven: '+tr+' troeven samen → '+(tr-6)+'-niveau | '+b[0]+SYM[b[1]]+' is te hoog, laat ze spelen'}; }
-  return {bid:b, why:brPlaceWhy(h, m, b, tot)};
+  // v744 (vraag Bas over 1♣–1♠–2♠–3♠): zonder meebieden is 3 in de fit na partners 2 een uitnodiging (partner leest het zo), geen deelcontract
+  if(tot<25 && tot>=23 && b[0]==='3' && b[1]!=='N' && !calls.some((x,i)=>(dealer+i)%2===1 && x!=='pas') && pLastI>=0 && calls[pLastI]==='2'+b[1] && h.len[SI[b[1]]]+m.len[SI[b[1]]]>=8)
+    return {bid:b, why:dpW(brPlaceWhy(h, m, b, tot, 'samen 23–24p → uitnodiging manche, partner biedt '+'4'+SYM[b[1]]+' met een maximum'))};
+  return {bid:b, why:dpW(brPlaceWhy(h, m, b, tot))};
 }
 // v673 (vraag Bas: "wat wordt met deelcontract in de fit bedoeld?"): de reden zegt concreet welke kleur, hoeveel kaarten en of er manche-interesse is
 function brPlaceWhy(h, m, b, tot, doel0){
