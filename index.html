@@ -3863,6 +3863,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>De openaar herhaalt zijn kleur zo laag mogelijk met een zeskaart en 12–15 punten, zonder fit voor partner en zonder tweede vierkaart.</li>
         <li>Met een goede zeskaart (minstens twee van aas, heer en vrouw) en 16–18 punten springt hij naar 3 in zijn kleur. Dat nodigt uit voor de manche.</li>
         <li>Dat geldt ook na een tussenbod van de tegenpartij, en ook als partner gepast heeft.</li>
+        <li>Een vierkaart hoog sla je niet over: na 1<span class="C">♣︎</span> – 1<span class="D">♦︎</span> bied je met vier harten 1<span class="H">♥︎</span> en met vier schoppen 1<span class="S">♠︎</span>, ook met een evenwichtige hand. Met allebei begin je met 1<span class="H">♥︎</span>. Dat geldt ook met 18–19 punten evenwichtig: partner past niet op dit bod. 1SA ontkent dan een vierkaart hoog. Alleen bij Walsh sla je hem met een evenwichtige hand over, omdat partners 1<span class="D">♦︎</span> daar al een vierkaart hoog ontkent.</li>
         <li>Met vier kaarten bij partners hoge kleur steun je liever. Met een evenwichtige hand zonder zeskaart herbied je 1SA.</li>
         <li>Een tweede kleur bied je zo laag mogelijk met 12–17 punten. Met 18 of meer spring je in die kleur (bijvoorbeeld 1<span class="S">♠︎</span> – 1SA – 3<span class="C">♣︎</span>): dat is mancheforcing.</li>        <li>Opende je 1 in een lage kleur en antwoordt partner 1SA, dan heeft hij geen vierkaart hoog en dus minstens zeven kaarten in de lage kleuren. Heb je een singleton en vier of meer kaarten in je openingskleur (bijvoorbeeld 4-4-1-4 na 1<span class="C">♣︎</span>), dan bied je 2 in die kleur: dat speelt beter dan 1SA. Partner past.</li>
       </ul>
@@ -14873,7 +14874,7 @@ function brRespond(h, open){
   return {bid: p<=12 ? '2N' : '3N', why:'geen 4k hoog'};
 }
 // Herbieding van de openaar (Noord) na het antwoord van Zuid
-function brRebid(h, open, resp){
+function brRebid(h, open, resp, last){
   const p = h.hcp, L = h.len, bal = BR.bal(h), os = open[1], oi = SI[os], rs = resp[1], ri = SI[rs];
   if(resp==='pas') return {bid:'pas', why:'partner past'};
   if(open==='1N' || open==='2N'){
@@ -14924,7 +14925,10 @@ function brRebid(h, open, resp){
     const isMaj = rs==='H' || rs==='S';
     if(isMaj && L[ri]>=(resp[0]==='2' ? 3 : 4)) return resp[0]==='2' ? {bid: p>=15 ? '4'+rs : '3'+rs, why:'steun'} : {bid: p>=18 ? '4'+rs : p>=15 ? '3'+rs : '2'+rs, why:'4k steun'};
     if(resp[0]==='1'){
-      if(os!=='S' && rs!=='S' && L[0]>=4 && bidRank('1S')>bidRank(resp)) return {bid:'1S', why:'4k ♠︎ op 1-niveau'};
+      // v754 (vraag Bas, 1♣ – 1♦ – 1SA met ♥AH63): een vierkaart hoog sla je niet over, ook harten niet; van twee vierkaarten de laagste. Alleen bij Walsh ontkent 1♦ een hoge vierkaart
+      const wal = os==='C' && rs==='D' && bal && onCardK('walsh');
+      if(os==='C' && rs==='D' && L[1]>=4 && L[1]>=L[0] && !wal && !onCardK('twalsh') && (!last || bidRank('1H')>bidRank(last))) return {bid:'1H', why:'4k ♥︎ op 1-niveau'+(L[0]===4 && L[1]===4 ? ' (twee 4k hoog → laagste)' : '')};
+      if(os!=='S' && rs!=='S' && L[0]>=4 && !wal && bidRank('1S')>bidRank(resp)) return {bid:'1S', why:'4k ♠︎ op 1-niveau'};
       if(bal) return {bid: p<=14 ? '1N' : p>=18 ? '2N' : (L[oi]>=5 ? '2'+os : '1N'), why: p<=14 ? 'evenwichtig | 12–14p' : p>=18 ? 'evenwichtig | 18–'+Math.max(19, N2LO-1)+'p' : 'kleur herhalen'};
       if(L[oi]>=6) return {bid: p>=16 ? '3'+os : '2'+os, why:'6k'};
       const sec = [3,2,1,0].filter(i=>i!==oi && i!==ri && L[i]>=4 && (bidRank('2'+SUITS[i])<bidRank('2'+os) || p>=16));
@@ -15045,6 +15049,15 @@ function brModel(calls, dealer){
       else if(d){ if(nb==='X') jump ? set(16,18) : set(12,15); atLeast(si, 4); }      // v693 (tip): ook na ons doublet of een antwoord op 2-niveau is een nieuwe kleur van de opener een vierkaart (1♣ (1♥) X – 1♠)
       return;
     }
+    // v754: de antwoorder na 1x – 1y – 1z (zonder tussenbod): steun voor de tweede kleur is een vierkaart, SA heeft vaste grenzen (zoals hij zelf biedt, v541)
+    if(!zOpened && !theyOpen && k===1 && N.length===2 && /^1[CDH]$/.test(nOpen) && /^1[DH]$/.test(S[0].b) && /^1[HS]$/.test(N[1].b) && N[1].b[1]!==S[0].b[1] && N[1].b[1]!==nOpen[1] && N[1].i===x.i-2 && !twN && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas')){
+      if(d===N[1].b[1] && lvl<=4){ lvl===2 ? set(6,9) : lvl===3 ? set(10,12) : set(13,16); atLeast(si, 4); return; }
+      if(b==='1N'){ set(6,10); m.bal = true; return; }
+      if(b==='2N'){ set(11,12); m.bal = true; return; } }
+    if(zOpened && k===2 && x.i===N[1]?.i+2 && S[0].b==='1C' && N[0].b==='1D' && S[1].b==='1H' && N[1].b==='1S' && !onCardK('twalsh') && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas')){      // v754: 1♣ – 1♦ – 1♥ – 1♠ en dan de openaar
+      if(d==='S'){ lvl===2 ? set(12,14) : lvl===3 ? set(15,17) : set(18,21); atLeast(0, 4); return; }
+      if(b==='1N'){ set(12,14); m.bal = true; return; } if(b==='2N'){ set(18,19); m.bal = true; return; }
+      if(d==='C'){ lvl===2 ? set(12,15) : set(16,18); atLeast(3, 5); return; } }
     // latere biedingen: nieuwe kleur = vier kaarten, steun = drie
     if(d==='N'){ m.bal = true; return; }
     const pBid = N.some((y, j)=>y.b[1]===d && !(n2c && j===0));
@@ -17103,7 +17116,7 @@ function brBid(h, calls, dealer){
       return legal({bid: brCheapest(open[1], last), why:'kleur herhalen'});
     }
     const ppN = all.slice(0, N[0].i).some(x=>x.seat===2);      // v633: na 2SA van een gepaste partner is het geen Jacoby: 10–11 natuurlijk (met 12 had hij geopend)
-    const r = ppN && sb==='2N' && all[N[0].i+1].b==='pas' && /^1[HS]$/.test(open) ? (p>=15 ? {bid:'3N', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → manche'} : {bid:'pas', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → pas'}) : brRebid(h, open, sb);
+    const r = ppN && sb==='2N' && all[N[0].i+1].b==='pas' && /^1[HS]$/.test(open) ? (p>=15 ? {bid:'3N', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → manche'} : {bid:'pas', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → pas'}) : brRebid(h, open, sb, last);
     if(r.bid==='pas' || !last || bidRank(r.bid)>bidRank(last)) return r;
     return legal(brPlace(h, calls, dealer, last));
   }
@@ -17144,8 +17157,9 @@ function brBid(h, calls, dealer){
   if(!their.length && N.length===1 && S.length===2 && S[0].i<N[0].i && /^1[CDHS]$/.test(N[0].b) && /^1[DHS]$/.test(S[1].b) && S[1].i>N[0].i){
     const p = h.hcp, s2 = S[1].b[1], i2 = SI[s2];
     if((s2==='H' || s2==='S') && h.len[i2]>=4) return legal({bid:(p<=9 ? '2' : p<=12 ? '3' : '4')+s2, why:'4k steun '+SYM[s2]+(p<=9 ? ' (6–9)' : p<=12 ? ' (10–12, uitnodigend)' : ' (manche)')});
-    if(s2!=='S' && N[0].b!=='1S' && h.len[0]>=4 && p<=12) return legal({bid:'1S', why:'4k ♠︎ op 1-niveau'});
+    if(s2!=='S' && N[0].b!=='1S' && h.len[0]>=4 && (p<=12 || N[0].b==='1D')) return legal({bid:'1S', why:'4k ♠︎ op 1-niveau'});      // v754: ook met manchekracht, de openaar past hier niet
     if(p<=10 && BR.bal(h)) return legal({bid:'1N', why:'evenwichtig, geen fit | 6–10p'});
+    if(N[0].b==='1D' && S[0].b==='1C' && p>=6 && p<=10 && h.len[2]<6) return legal(h.len[3]>=5 ? {bid:'2C', why:h.len[3]+'k steun ♣︎, geen fit '+SYM[s2]+' | 6–10p'} : {bid:'1N', why:'geen fit '+SYM[s2]+', geen 6k ♦︎ | 6–10p'});      // v754: partner kan tot 19 hebben, dus niet passen
     if(p>=11 && p<=12 && BR.bal(h)) return legal({bid:'2N', why:'evenwichtig | 11–12p'});
   }
   // vierde kleur: drie kleuren geboden door ons, geen fit, mancheforcing kracht, geen stop in de vierde
@@ -17156,6 +17170,14 @@ function brBid(h, calls, dealer){
       const fitAny = suits.some(d=>h.len[SI[d]]+ (d===S[0].b[1] ? 5 : 4) >= 8 && (d==='H'||d==='S'));
       if(!fitAny && stops(h, four)===0){ const b = brCheapest(four, last); if(+b[0]<=3) return {bid:b, why:'4e kleur: forcing'}; }
     }
+  }
+  // v754: de openaar na 1♣ – 1♦ – 1♥ – 1♠: vierkaart schoppen steunen, anders 1SA of klaveren herhalen (met Vierde kleur op de kaart volgt zonder fit het blok hieronder)
+  if(!their.length && N.length===2 && S.length===2 && N[0].b==='1C' && S[0].b==='1D' && N[1].b==='1H' && S[1].b==='1S' && !onCardK('twalsh')){
+    const p = h.hcp, L = h.len;
+    if(L[0]>=4) return legal({bid:(p<=14 ? '2' : p<=17 ? '3' : '4')+'S', why:'4k steun ♠︎'+(p<=14 ? ' | 12–14p' : p<=17 ? ' | 15–17p, uitnodigend' : ' | 18+p → manche')});
+    if(!onCardK('vierde')){
+      if(L[3]>=6 || (L[3]>=5 && Math.min(...L)<=1)) return legal({bid:(p>=16 ? '3' : '2')+'C', why:L[3]+'k ♣︎, geen fit ♠︎'+(p>=16 ? ' | 16+p' : ' | 12–15p')});
+      return legal(p>=18 ? {bid:'2N', why:'geen fit ♠︎ | 18–19p'} : {bid:'1N', why:'geen fit ♠︎ | 12–17p'}); }
   }
   // antwoord op partners vierde kleur
   if(onCardK('vierde') && !their.length && N.length===2 && S.length===2 && N[0].i<S[0].i){
@@ -25082,7 +25104,7 @@ function partnerCheck(){
   const ld = (rs, sa) => NM(gRank(gLeadCard(rs.map(r=>r-2), sa)));
   const q = [];
   q.push(['Partner opent '+B('1C')+', jij biedt '+B('1H')+' en partner '+B('1N')+'. Kan hij vier schoppen hebben?',
-    'Nee. Met vier schoppen biedt hij '+B('1S')+'. Zijn 1SA is 12–14 evenwichtig'+(on('walsh') || on('twalsh') ? '' : '; na '+B('1C')+' – '+B('1D')+' – 1SA kan hij wél nog een hoge vierkaart hebben')+'.']);
+    'Nee. Met vier schoppen biedt hij '+B('1S')+'. Zijn 1SA is 12–14 evenwichtig'+(on('walsh') ? '; na '+B('1C')+' – '+B('1D')+' – 1SA kan hij wél nog een hoge vierkaart hebben, want jullie spelen Walsh' : '')+'.']);
   q.push(['Tot en met welk volgbod is jullie doublet negatief?', on('negatief') ? 'Tot en met '+B(ndlV())+'. Daarboven is het doublet voor straf.' : 'Jullie spelen geen negatief doublet: een doublet op hun volgbod is voor straf.']);
   if(MULTI) q.push(['De tegenstander doubleert partners Multi '+B('2D')+'. Wat betekent jouw pas?', ({sys:'Niets bijzonders: alles blijft gelden. '+B('2H')+' is pas of corrigeer.', pc:'Geen voorkeur: partner biedt zijn kleur. Redoublet is sterk.', xx:'Je wilt '+B('2D')+' gedoubleerd spelen. Redoublet = geen voorkeur.'})[muxV()]]);
   else q.push(['De tegenstander doubleert jullie 1SA. Wat betekent '+B('2D')+' van partner?', state.rux==='trans' || state.rux==='tr' ? 'Een transfer: partner heeft harten.' : 'Om te spelen: partner heeft ruiten. De openaar past.']);
