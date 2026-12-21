@@ -17585,7 +17585,7 @@ function bidSummary(){
       }
     }
     const po = {};
-    if(!play) setTimeout(()=>dblBid(B), 600);      // v740: doubletten verzamelen (alleen bieden)
+    if(!play) setTimeout(()=>dblBid(B), 600);      // v741: doubletten verzamelen (alleen bieden)
     ddParInfo(H, sideVul(B.vul, 0), sideVul(B.vul, 1), 0, ()=>run===gRun && BIDS===B, po).then(x=>{ if(B.ign && !play && po.parNs!=null && run===gRun && BIDS===B) selfChkBid(B, ct, po.parNs); const o2 = $('bidopen'); if(x && o2 && run===gRun && BIDS===B) o2.insertAdjacentHTML('beforeend', ' '+x); }).catch(()=>{});
     const o = $('bidopen'); if(o) o.innerHTML = txt;
   }).catch(()=>{ const o = $('bidopen'); if(o) o.textContent = ''; });
@@ -20542,7 +20542,7 @@ async function taConv(){
     + (L.map(([k, z])=>taRow([esc(taNm(k)), z.n, z.n ? Math.round(100*z.ok/z.n)+'%' : '–', z.p])).join('') || taRow(['nog niets', '', '', '']))+'</table>';
 }
 // v598 (stap 7): per afspraak over alle spelers, gesorteerd op wat het kost
-const taAfNav = () => '<nav class="modes ta-tabs" style="margin-top:6px">'+[['af','Afspraken'],['dbl','Doubletten']].map(([k,l])=>'<button data-taaf="'+k+'" aria-pressed="'+((TA.afSub||'af')===k)+'">'+l+'</button>').join('')+'</nav>';      // v740
+const taAfNav = () => '<nav class="modes ta-tabs" style="margin-top:6px">'+[['af','Afspraken'],['dbl','Doubletten']].map(([k,l])=>'<button data-taaf="'+k+'" aria-pressed="'+((TA.afSub||'af')===k)+'">'+l+'</button>').join('')+'</nav>';      // v741
 async function taAf(){
   if(TA.afSub==='dbl'){ taDbl(); return; }
   if(!(await taData())) return;
@@ -22404,7 +22404,7 @@ function zcStore(g, items){ try{ const z = zcPack(items); g.zc = z;
   const e = g.glId ? gl().find(x=>x.id===g.glId) : null; if(e){ e.zc = z; glPut(e); }
   if(g===G && typeof gAnaDraw==='function') gAnaDraw();
   if(g.smId && typeof smAnaDraw==='function') smAnaDraw(); }catch(err){} }
-// v740 (wens Bas 20 dec): na elk spel nagaan of een doublet of redoublet op het eindcontract achteraf gunstig was.
+// v741 (wens Bas 20 dec): na elk spel nagaan of een doublet of redoublet op het eindcontract achteraf gunstig was.
 // Elk spel komt als klein record in dblstat/ (los van de tips), met open kaarten én het gespeelde resultaat, en wat de systeemkaart adviseerde.
 // Zo kun je uit veel spellen afleiden wanneer X en XX goed zijn; die regels gaan daarna op de systeemkaart. Het overzicht staat bij Webmaster › Afspraken › Doubletten.
 const DBL_IMP = 3;      // vanaf 3 IMP verschil telt een (re)doublet als duidelijk gemist of ten onrechte
@@ -24552,7 +24552,7 @@ async function smEntry(g){
       if(g.decl===(me+2)%4) pg.smPd = 1;      // v703: jij was dummy: partner speelde, dus niet als jouw afspelen in Mijn voortgang
       if(pg.smPd) glGame(pg, null); else { try{ progGame(pg); }catch(e){} if(!pg.pgDone) glGame(pg, null); }      // v703: telt mee in Mijn voortgang, net als Heel spel (progGame maakt ook het logboek)
       // v695: de zelfcontrole van tips, net als na Heel spel (alleen tips aan deze speler)
-      if([0,1,2,3].find(x=>x===me || smHuman(g, x))===me) dblGame(Object.assign({}, pg, {samen:true}), {H:B.hands, dealer:B.dealer, vul:B.vul, calls:B.calls}, me);      // één speler per tafel stuurt het record      // v740: doubletten verzamelen
+      if([0,1,2,3].find(x=>x===me || smHuman(g, x))===me) dblGame(Object.assign({}, pg, {samen:true}), {H:B.hands, dealer:B.dealer, vul:B.vul, calls:B.calls}, me);      // één speler per tafel stuurt het record      // v741: doubletten verzamelen
       const ig = SMV.ign[g.id], bi = SMV.bidIgn[g.id];
       if((ig && ig.length) || bi){ Object.assign(pg, {samen:true, smId:g.id, need:g.level+6, ign:ig && ig.length ? ig : null, bidIgn:bi || null});
         selfChkGame(pg, {H:B.hands, dealer:B.dealer, vul:B.vul, calls:B.calls, k:0}).catch(()=>{}); } } }
