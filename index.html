@@ -17605,6 +17605,7 @@ function bidSummary(){
       }
     }
     const po = {};
+    if(!play) setTimeout(()=>dblBid(B), 600);      // v741: doubletten verzamelen (alleen bieden)
     ddParInfo(H, sideVul(B.vul, 0), sideVul(B.vul, 1), 0, ()=>run===gRun && BIDS===B, po).then(x=>{ if(B.ign && !play && po.parNs!=null && run===gRun && BIDS===B) selfChkBid(B, ct, po.parNs); const o2 = $('bidopen'); if(x && o2 && run===gRun && BIDS===B) o2.insertAdjacentHTML('beforeend', ' '+x); }).catch(()=>{});
     const o = $('bidopen'); if(o) o.innerHTML = txt;
   }).catch(()=>{ const o = $('bidopen'); if(o) o.textContent = ''; });
@@ -20561,14 +20562,18 @@ async function taConv(){
     + (L.map(([k, z])=>taRow([esc(taNm(k)), z.n, z.n ? Math.round(100*z.ok/z.n)+'%' : '–', z.p])).join('') || taRow(['nog niets', '', '', '']))+'</table>';
 }
 // v598 (stap 7): per afspraak over alle spelers, gesorteerd op wat het kost
+const taAfNav = () => '<nav class="modes ta-tabs" style="margin-top:6px">'+[['af','Afspraken'],['dbl','Doubletten'],['mc','Manches'],['mb','Meebieden'],['uk','Uitkomst']].map(([k,l])=>'<button data-taaf="'+k+'" aria-pressed="'+((TA.afSub||'af')===k)+'">'+l+'</button>').join('')+'</nav>';      // v741
 async function taAf(){
+  if(['dbl','mc','mb','uk'].includes(TA.afSub)){ taDbl(); return; }
   if(!(await taData())) return;
+  await dblLoad();
+  const IM = dblConvImps(DBL.list || []), f1 = v => v==null ? '–' : (v>0 ? '+' : v<0 ? '−' : '')+Math.abs(v).toFixed(1).replace('.', ','), gr = (v, w) => v!=null && w!=null && v>w ? '<b style="color:#1e8449">'+f1(v)+'</b>' : f1(v);
   const M = {}; Object.values(TAU.v).forEach(x=>Object.entries(x.a||{}).forEach(([k, y])=>{ const z = M[k] || (M[k] = {n:0, ok:0, d:0, p:0}); z.n += y.n||0; z.ok += y.ok||0; z.d += y.d||0; z.p++; }));
   const nm = k => { const c = k.split(':')[0], r = k.slice(2), T = (HSTECH.l.concat(HSTECH.t).find(([x])=>x===r)||[])[1]; return (AF_CAT[c] ? AF_CAT[c]+' · ' : '')+(r==='keuzesa' ? 'welke kleur tegen SA' : r==='keuzekl' ? 'welke kleur tegen een kleur' : r==='signaal' ? 'signaal op partners uitkomst' : T || r); };
   const L = Object.entries(M).filter(([, z])=>z.n>0).sort((a, b)=>(a[1].ok/a[1].n - b[1].ok/b[1].n) || b[1].n - a[1].n);
-  $('tabody').innerHTML = taTabs()+'<p class="leadnote">Hoe vaak een afspraak voorkwam in de hele spellen en hoe vaak hij gevolgd werd. Wat bij veel spelers misgaat, is vaak een uitlegprobleem in de app.</p>'
-    + '<table class="ta-tab"><tr><th>Afspraak</th><th class="num">keer</th><th class="num">goed</th><th class="num">slagen/keer</th><th class="num">spelers</th></tr>'
-    + (L.map(([k, z])=>taRow([esc(nm(k)), z.n, Math.round(100*z.ok/z.n)+'%', k[0]==='b' ? '–' : (z.d/z.n).toFixed(2).replace('.', ','), z.p])).join('') || taRow(['nog niets', '', '', '', '']))+'</table>';
+  $('tabody').innerHTML = taTabs()+taAfNav()+'<p class="leadnote">Hoe vaak een afspraak voorkwam in de hele spellen en hoe vaak hij gevolgd werd. Wat bij veel spelers misgaat, is vaak een uitlegprobleem in de app. <i>Per keer</i>: bij bieden IMP tegen par als de afspraak gevolgd werd, anders slagen. <i>IMP anders</i>: als er iets anders geboden werd (groen = dat leverde meer op).</p>'
+    + '<table class="ta-tab" style="font-size:.88em"><tr><th>Afspraak</th><th class="num">keer</th><th class="num">goed</th><th class="num">per<br>keer</th><th class="num">IMP<br>anders</th><th class="num">spelers</th></tr>'
+    + (L.map(([k, z])=>{ const m = IM[k]; return taRow([esc(nm(k)), z.n, Math.round(100*z.ok/z.n)+'%', k[0]==='b' ? (m ? f1(m.g) : '–') : (z.d/z.n).toFixed(2).replace('.', ','), k[0]==='b' && m ? gr(m.a, m.g) : '–', z.p]); }).join('') || taRow(['nog niets', '', '', '', '', '']))+'</table>';
 }
 // Systeemkaarten: welke kaart en welke afspraken staan erop
 async function taCards(){
@@ -20714,6 +20719,8 @@ $('tabody').addEventListener('click', async e=>{
   if(tr){ TAU.who = tr.dataset.tawho; taWhoDraw(); $('tabody').scrollTop = 0; return; }
   if(!b) return;
   if(b.dataset.tatab){ TA.tab = b.dataset.tatab; TAU.who = null; taRoute(); return; }
+  if(b.dataset.taaf){ TA.afSub = b.dataset.taaf; taAf(); return; }
+  if(b.dataset.dbl){ const d = b.dataset.dbl; if(d==='csv') dblCsv(); else if(/^w[amr]$/.test(d)){ DBL.who = d[1]; dblDraw(); } else if(/^m[ms]$/.test(d)){ DBL.mc = d[1]; dblDraw(); } else { DBL.cases = !DBL.cases; dblDraw(); } return; }
   if(b.dataset.tacs){ TA.csort = b.dataset.tacs; taConv(); return; }
   if(b.dataset.tawho!==undefined){ TAU.who = b.dataset.tawho || null; taWhoDraw(); return; }
   if(b.dataset.taf){ TA.filter = b.dataset.taf; taDraw(); return; }
@@ -22419,6 +22426,176 @@ function zcStore(g, items){ try{ const z = zcPack(items); g.zc = z;
   const e = g.glId ? gl().find(x=>x.id===g.glId) : null; if(e){ e.zc = z; glPut(e); }
   if(g===G && typeof gAnaDraw==='function') gAnaDraw();
   if(g.smId && typeof smAnaDraw==='function') smAnaDraw(); }catch(err){} }
+// v741 (wens Bas 20 dec): na elk spel nagaan of een doublet of redoublet op het eindcontract achteraf gunstig was.
+// Elk spel komt als klein record in dblstat/ (los van de tips), met open kaarten én het gespeelde resultaat, en wat de systeemkaart adviseerde.
+// Zo kun je uit veel spellen afleiden wanneer X en XX goed zijn; die regels gaan daarna op de systeemkaart. Het overzicht staat bij Webmaster › Afspraken › Doubletten.
+const DBL_IMP = 3;      // vanaf 3 IMP verschil telt een (re)doublet als duidelijk gemist of ten onrechte
+function dblVerdict(ct, vul, tr){ if(tr==null || tr<0) return null;
+  const v = sideVul(vul, ct.decl%2), s = [0,1,2].map(d=>bridgeScore(ct.level, ct.trump, d, v, tr));
+  if(ct.dbl===0) return glImpOf(s[0]-s[1])>=DBL_IMP ? 'xm' : 'ok';
+  if(ct.dbl===1) return glImpOf(s[1]-s[0])>=DBL_IMP ? 'xw' : glImpOf(s[2]-s[1])>=DBL_IMP ? 'xxm' : 'ok';
+  return glImpOf(s[1]-s[2])>=DBL_IMP ? 'xxw' : 'ok'; }
+function dblRecOf(H, dealer, vul, calls, pl, src, me){
+  const ct = brContract(calls, dealer); if(!ct) return null;
+  let dd = -1; try{ dd = 13 - window.DDS.solve(H.map(h=>h.slice()), ct.trump, (ct.decl+1)%4, []); }catch(e){}
+  if(dd<0 || dd>13) return null;
+  const li = calls.map(b=>b!=='pas' && b!=='X' && b!=='XX').lastIndexOf(true), hs = H.map(h=>makeHand(h)), sys = [];
+  for(let i=li+1; i<calls.length; i++){ const s = (dealer+i)%4, pre = calls.slice(0, i); let r = null;      // wat de systeemkaart na het laatste bod adviseerde (X, XX of pas)
+    try{ r = withSys(s%2===1, ()=>brBidV({we:sideVul(vul, s%2), they:sideVul(vul, 1-s%2)}, hs[s], pre, (dealer-s+4)%4)); }catch(e){}
+    sys.push([s, calls[i], r && r.bid || 'pas']); }
+  return {v:'', t:Date.now(), src, me, dl:dealer, vul, c:calls.slice(), H:H.map(h=>h.slice()), ct:[ct.level, ct.trump, ct.decl, ct.dbl||0], dd, pl:pl==null ? null : pl,
+    k:dblVerdict(ct, vul, dd), kp:pl==null ? null : dblVerdict(ct, vul, pl), sys}; }
+// v742 (Bas: "wat zou nog meer interessant zijn voor de database?"): hetzelfde record krijgt erbij wat nodig is voor manches en slems, meebieden,
+// uitkomsten en afwijkingen van de systeemkaart: de hele slagentabel met open kaarten (D, als b.dd), het par, de uitkomst met wat hij kostte,
+// en per bod van de speler de afspraak, of hij gevolgd werd en wat de kaart adviseerde. Geen nieuwe databaseregel nodig (record blijft ver onder 3000 tekens).
+async function dblMore(rec, lead, e){
+  if(!rec) return rec;
+  try{ const H = rec.H, dd = await glDD(H);
+    rec.D = dd.map(r=>r.map(v=>v<0 ? '-' : v.toString(16)).join('')).join('');
+    const par = clubPar({dd, vul:rec.vul, dealer:rec.dl}); rec.par = par.pass ? null : [par.level, par.trump, par.side, par.dbl ? 1 : 0, par.v];
+    if(lead!=null){ const tr = rec.ct[1], L = (rec.ct[2]+1)%4, hand = H[L];
+      if(hand.includes(lead)){ let best = -1, mine = -1, bc = null;      // per kaart: slagen van de verdediging na die uitkomst
+        for(const c of hand){ const h1 = H.map(x=>x.slice()); h1[L].splice(h1[L].indexOf(c), 1); const r = window.DDS.solve(h1, tr, L, [c]);      // na een gespeelde kaart geeft solve de slagen van de leider
+          if(typeof r!=='number' || r<0 || r>13) { best = -1; break; } const v = 13-r; if(v>best){ best = v; bc = c; } if(c===lead) mine = v; await glPause(); }
+        if(best>=0 && mine>=0) rec.ld = [L, lead, best-mine, best>mine ? bc : null]; } }
+  }catch(err){}
+  try{ if(e && e.b && e.b.c===rec.c.join(' ')) rec.bc = afOf(e).filter(x=>x.c==='b').map(x=>{ const dv = (e.b.dev||[]).find(d=>d[0]===x.i); return [x.i, x.nm, x.ok ? 1 : 0, dv ? dv[1] : '']; }); }catch(err){}
+  return rec; }
+async function dblSend(rec){
+  try{ if(!rec) return;
+    try{ const t = await (await fetch('sw.js', {cache:'no-store'})).text(); rec.v = (/bridge-v\d+/.exec(t)||[''])[0]; }catch(e){}
+    const s = JSON.stringify(rec); if(s.length>3000) return;
+    if(SAMEN_TEST){ const all = JSON.parse(localStorage.getItem('dblstattest')||'[]'); all.push(s); localStorage.setItem('dblstattest', JSON.stringify(all.slice(-500))); return; }
+    if(!FB_CONFIG || !navigator.onLine) return;
+    const {db} = await fbLoad(); await db.ref('dblstat').push(s);
+  }catch(e){} }
+// Heel spel en Samen spelen: na het spelen (auc = de bieding in de stand van de bieding; jij = Zuid bij Heel spel)
+async function dblGame(g, auc, me){
+  try{ if(!g || g.daily || g.dblDone) return; g.dblDone = 1;
+    if(!auc){ const A = GAUC; if(!A || !A.calls || g!==G) return; const k = A.k||0; auc = {H:[0,1,2,3].map(s=>g.start[(s+k)%4].slice()), dealer:A.dealer, vul:A.vul, calls:A.calls}; }
+    await ddsLoad(); if(!ddsOK()) return;
+    const ct = brContract(auc.calls, auc.dealer); if(!ct || ct.level!==gLevel(g) || ct.trump!==g.trump) return;      // alleen als het gespeelde contract uit deze bieding komt
+    const e = g.glId ? gl().find(x=>x.id===g.glId) : null, lead = g.log && g.log[0] ? g.log[0].card : null;
+    dblSend(await dblMore(dblRecOf(auc.H, auc.dealer, auc.vul, auc.calls, g.ns, g.samen || g.smId ? 'samen' : 'heel', me==null ? 2 : me), lead, e));
+  }catch(e){} }
+// Alleen bieden: geen gespeeld resultaat, alleen open kaarten
+async function dblBid(B){
+  try{ if(!B || B.daily || B.dblDone) return; B.dblDone = 1; await ddsLoad(); if(!ddsOK()) return;
+    let e = null; for(let i=0; i<20 && !e; i++){ e = B.glId ? gl().find(x=>x.id===B.glId && x.b) : null; if(!e) await new Promise(r=>setTimeout(r, 250)); }
+    dblSend(await dblMore(dblRecOf(B.hands, B.dealer, B.vul, B.calls, null, 'bied', 2), null, e)); }catch(e){} }
+// ---------- Webmaster › Afspraken › Doubletten ----------
+const DBL = {list:null, cases:false, who:'a', mc:'m'};
+async function dblLoad(){
+  if(SAMEN_TEST){ DBL.list = JSON.parse(localStorage.getItem('dblstattest')||'[]').map((s, i)=>{ try{ return Object.assign({id:'t'+i}, JSON.parse(s)); }catch(e){ return null; } }).filter(Boolean); return true; }
+  try{ const v = (await firebase.database().ref('dblstat').once('value')).val() || {};
+    DBL.list = Object.entries(v).map(([id, s])=>{ try{ return Object.assign({id}, JSON.parse(s)); }catch(e){ return null; } }).filter(Boolean).sort((a,b)=>a.t-b.t); return true; }
+  catch(e){ return false; } }
+async function taDbl(){
+  const el = $('tabody'); el.innerHTML = taTabs()+taAfNav()+'<p>Spellen ophalen…</p>';
+  if(!(await dblLoad())){ el.innerHTML = taTabs()+taAfNav()+'<p class="leadnote bad">Geen toegang tot dblstat. Staat de nieuwe databaseregel erin?</p>'; return; }
+  dblDraw();
+}
+function dblDraw(){ const k = TA.afSub; if(k==='mc') taMcDraw(); else if(k==='mb') taMbDraw(); else if(k==='uk') taUkDraw(); else taDblDraw(); }
+function dblStats(L){
+  const pct = (n, N) => N ? (100*n/N).toFixed(1).replace('.', ',').replace(/,0$/, '')+'%' : '–';
+  const P = L.filter(r=>r.kp!=null), cnt = (A, f, k) => A.filter(r=>r[f]===k).length;
+  const rows = [['X gemist (3+ IMP)', 'xm'], ['X ten onrechte', 'xw'], ['XX gemist', 'xxm'], ['XX ten onrechte', 'xxw']].map(([l, k])=>taRow([l, cnt(L, 'k', k), pct(cnt(L, 'k', k), L.length), P.length ? pct(cnt(P, 'kp', k), P.length) : '–']));
+  // voorwaarden vanuit de hand van elke verdediger: levert een doublet (met open kaarten) wat op?
+  const C = [['SA, wij meer punten', x=>x.T===4 && x.maj], ['SA, zij meer punten', x=>x.T===4 && !x.maj], ['Kleur, 5+ troeven', x=>x.T<4 && x.my>=5], ['Kleur, 4 troeven, wij meer punten', x=>x.T<4 && x.my===4 && x.maj],
+    ['Kleur, 4 troeven, zij meer punten', x=>x.T<4 && x.my===4 && !x.maj], ['Kleur, ≤3 troeven, wij meer punten', x=>x.T<4 && x.my<=3 && x.maj], ['Kleur, ≤3 troeven, zij meer punten', x=>x.T<4 && x.my<=3 && !x.maj]].map(([l, f])=>({l, f, n:0, w:0, s:0}));
+  L.forEach(r=>{ const [lv, T, d] = r.ct, hs = r.H.map(h=>makeHand(h)), v = sideVul(r.vul, d%2), s0 = bridgeScore(lv, T, 0, v, r.dd), s1 = bridgeScore(lv, T, 1, v, r.dd), g = glImpOf(s0-s1);
+    const defH = hs[(d+1)%4].hcp + hs[(d+3)%4].hcp, decH = hs[d].hcp + hs[(d+2)%4].hcp;
+    [(d+1)%4, (d+3)%4].forEach(o=>{ const x = {T, my:T<4 ? hs[o].len[T] : 0, maj:defH>decH}; C.forEach(c=>{ if(c.f(x)){ c.n++; c.s += g; if(g>0) c.w++; } }); }); });
+  const cond = C.map(c=>taRow([c.l, c.n, c.n ? Math.round(100*c.w/c.n)+'%' : '–', c.n ? (c.s>0 ? '+' : '')+(c.s/c.n).toFixed(1).replace('.', ',').replace('-', '−') : '–'])).join('');
+  return {rows:rows.join(''), cond};
+}
+function dblCt(r){ const [lv, T, d, x] = r.ct; return lv+(T===4 ? 'SA' : '<span class="'+SUITS[T]+'">'+SYM[SUITS[T]]+'</span>')+(x===2 ? ' XX' : x ? ' X' : '')+' '+'NOZW'[d]; }
+const DBL_K = {xm:'X gemist', xw:'X ten onrechte', xxm:'XX gemist', xxw:'XX ten onrechte', ok:'goed'};
+function taDblDraw(){
+  const L = DBL.list || [], el = $('tabody'), fd = t => new Date(t).toLocaleDateString('nl-NL', {day:'numeric', month:'short'});
+  let h = taTabs()+taAfNav()+'<p class="leadnote">Na elk spel kijkt de app of een doublet of redoublet op het eindcontract achteraf gunstig was. Open kaarten = met de beste kaarten; gespeeld = wat er echt gebeurde.</p>';
+  if(!L.length){ el.innerHTML = h+'<p>Nog geen spellen binnen.</p>'; return; }
+  const S = dblStats(L);
+  h += '<table class="ta-tab"><tr><th>Sinds '+fd(L[0].t)+'</th><th class="num">spellen</th><th class="num">open kaarten</th><th class="num">gespeeld</th></tr>'+taRow(['Alle spellen', L.length, '', L.filter(r=>r.kp!=null).length])+S.rows+'</table>';
+  h += '<p class="leadnote" style="margin-top:10px"><b>Voorwaarden</b> (vanuit de hand van de verdediger)</p><table class="ta-tab"><tr><th>Als je doubleert met…</th><th class="num">keer</th><th class="num">X wint</th><th class="num">IMP</th></tr>'+S.cond+'</table>';
+  h += '<p style="margin:10px 0 0;display:flex;gap:8px"><button class="gview" data-dbl="cases">'+(DBL.cases ? 'Gevallen verbergen' : 'Laatste gevallen')+'</button><button class="gview" data-dbl="csv">Download (CSV)</button></p>';
+  if(DBL.cases){ const X = L.filter(r=>r.k!=='ok' || (r.kp && r.kp!=='ok')).slice(-20).reverse();
+    h += '<table class="ta-tab" style="margin-top:8px"><tr><th>Spel</th><th class="num">open</th><th class="num">gespeeld</th></tr>'+(X.map(r=>taRow([fd(r.t)+' · '+dblCt(r)+'<br><small>'+r.c.map(selfBid).join(' ')+(r.sys.some(y=>y[2]!==y[1]) ? ' · kaart: '+r.sys.filter(y=>y[2]!==y[1]).map(y=>'NOZW'[y[0]]+' '+selfBid(y[2])).join(', ') : '')+'</small>', DBL_K[r.k]||'', r.kp ? DBL_K[r.kp] : '–'])).join('') || taRow(['nog geen', '', '']))+'</table>'; }
+  el.innerHTML = h;
+}
+// ---------- v742: Manches, Meebieden en Uitkomst (uit hetzelfde record) ----------
+const dblDDof = r => { if(!r.D || r.D.length!==20) return null; const d = [0,1,2,3].map(s=>[0,1,2,3,4].map(t=>{ const c = r.D[s*5+t]; return c==='-' ? -1 : parseInt(c, 16); })); return d; };
+const dblWho = (r, side) => DBL.who==='a' || (DBL.who==='m') === (side===r.me%2);
+const dblPct = (n, N) => N ? Math.round(100*n/N)+'%' : '–';
+const dblF1 = v => v==null || isNaN(v) ? '–' : (v>0 ? '+' : v<0 ? '−' : '')+Math.abs(v).toFixed(1).replace('.', ',');
+const dblRed = (v, bad) => bad ? '<b style="color:#c0392b">'+v+'</b>' : v;
+const dblSw = (pre, opts, cur) => '<div class="vgsw" style="margin:6px 0">'+opts.map(([k, l])=>'<button data-dbl="'+pre+k+'" aria-pressed="'+(cur===k)+'">'+l+'</button>').join('')+'</div>';
+const dblTab = (hd, rows) => '<table class="ta-tab" style="font-size:.88em"><tr>'+hd.map((h, i)=>'<th'+(i ? ' class="num"' : '')+'>'+h+'</th>').join('')+'</tr>'+(rows.length ? rows.map(taRow).join('') : taRow(['nog niets'].concat(hd.slice(1).map(()=>''))))+'</table>';
+const dblHead = (L, txt) => taTabs()+taAfNav()+'<p class="leadnote">'+L.length+' spellen'+(L.length ? ' sinds '+new Date(L[0].t).toLocaleDateString('nl-NL', {day:'numeric', month:'short'}) : '')+'. '+txt+'</p>'+dblSw('w', [['a','Alle'],['m','Mensen'],['r','Robots']], DBL.who);
+const dblBidIdx = (r, side) => r.c.map((c, i)=>({c, s:(r.dl+i)%4})).filter(x=>x.s%2===side && /^[1-7]/.test(x.c));
+// IMP tegen par voor de kant van de speler, per afspraak gevolgd (g) of niet (a)
+function dblConvImps(L){ const M = {};
+  L.forEach(r=>{ if(!r.bc || !r.bc.length || !r.D) return; const h = r.me%2, [lv, T, d, x] = r.ct, sd = (d%2===h ? 1 : -1)*bridgeScore(lv, T, x, sideVul(r.vul, d%2), r.dd), pv = r.par ? (h===0 ? 1 : -1)*r.par[4] : 0, im = glImpOf(sd - pv);
+    r.bc.forEach(([, nm, ok])=>{ const k = afSafe('b:'+nm), m = M[k] || (M[k] = {gs:0, gn:0, as:0, an:0}); if(ok){ m.gs += im; m.gn++; } else { m.as += im; m.an++; } }); });
+  Object.values(M).forEach(m=>{ m.g = m.gn ? m.gs/m.gn : null; m.a = m.an ? m.as/m.an : null; }); return M; }
+function taMcDraw(){
+  const L = (DBL.list || []).filter(r=>r.D), slem = DBL.mc==='s', el = $('tabody');
+  const B = slem ? [['29–30', 29, 30], ['31', 31, 31], ['32', 32, 32], ['33–34', 33, 34], ['35+', 35, 40]] : [['22–23', 22, 23], ['24', 24, 24], ['25', 25, 25], ['26–27', 26, 27], ['28+', 28, 40]];
+  const R = B.map(b=>({b, n:0, z:0, g:0, m:0, h:0})), C = [['Met 8+ fit in een hoge kleur'], ['Zonder 8+ fit'], ['Zij boden mee']].map(([l])=>({l, m:0, h:0}));
+  L.forEach(r=>{ const dd = dblDDof(r); if(!dd) return; const hs = r.H.map(h=>makeHand(h)), [lv, T, d] = r.ct, P = r.par;
+    [0, 1].forEach(side=>{ if(!dblWho(r, side)) return; const pts = hs[side].hcp + hs[side+2].hcp, row = R.find(x=>pts>=x.b[1] && pts<=x.b[2]); if(!row) return;
+      const top = l => slem ? l>=6 : l>=glGameLvl(T) && l<6, zat = !!P && P[2]===side && (slem ? P[0]>=6 : P[0]>=glGameLvl(P[1]) && P[0]<6);
+      const ours = d%2===side, bid = ours && top(lv), bidAny = ours && (slem ? lv>=6 : lv>=glGameLvl(T)), down = dd[d][T]<lv+6;
+      const mis = zat && !bidAny, hoog = bid && down;
+      row.n++; if(zat) row.z++; if(bid) row.g++; if(mis) row.m++; if(hoog) row.h++;
+      if(mis || hoog){ const fit = [0,1,2,3].map(t=>hs[side].len[t]+hs[side+2].len[t]), opp = r.c.some((c, i)=>(r.dl+i)%2!==side && c!=='pas');
+        [fit[0]>=8 || fit[1]>=8, Math.max(...fit)<8, opp].forEach((on, i)=>{ if(on){ if(mis) C[i].m++; else C[i].h++; } }); } }); });
+  const mx = Math.max(...R.map(x=>x.m));
+  let h = dblHead(L, '<i>Zat erin</i> = het par (open kaarten) is '+(slem ? 'een slem' : 'een manche')+' voor die kant. Gemist en te hoog: aantal keer.') + dblSw('m', [['m','Manche'],['s','Slem']], DBL.mc);
+  h += dblTab(['Punten', 'keer', 'zat erin', 'geboden', 'gemist', 'te hoog'], R.filter(x=>x.n).map(x=>[x.b[0], x.n, dblPct(x.z, x.n), dblPct(x.g, x.n), dblRed(x.m, x.m && x.m===mx), x.h]));
+  h += '<p class="leadnote" style="margin-top:10px"><b>Waar het misgaat</b></p>'+dblTab(['Soort', 'gemist', 'te hoog'], C.map(c=>[c.l, c.m, c.h]));
+  el.innerHTML = h; }
+function taMbDraw(){
+  const L = (DBL.list || []).filter(r=>r.D), el = $('tabody');
+  const B = [['≤15', 0, 15], ['16', 16, 16], ['17', 17, 17], ['18', 18, 18], ['19+', 19, 26]], R = B.map(b=>({b, n:0, k:0, o:0, w:0, s:0}));
+  const V = [['niet / wel'], ['gelijk'], ['wel / niet']].map(([l])=>({l, n:0, w:0, s:0}));
+  L.forEach(r=>{ const dd = dblDDof(r); if(!dd) return; const [lv, T, d, x] = r.ct, D = d%2, O = 1-D;
+    if(!dblBidIdx(r, 0).length || !dblBidIdx(r, 1).length) return;      // biedstrijd: beide kanten deden een bod
+    const hs = r.H.map(h=>makeHand(h)), fit = side => { const f = [0,1,2,3].map(t=>hs[side].len[t]+hs[side+2].len[t]), m = Math.max(...f); return [m, f.indexOf(m)]; };
+    const [fa, ta] = fit(0), [fb, tb] = fit(1), tot = fa+fb, tricks = Math.max(dd[0][ta], dd[2][ta]) + Math.max(dd[1][tb], dd[3][tb]);
+    if(!dblWho(r, D)) return; const row = R.find(y=>tot>=y.b[1] && tot<=y.b[2]); if(!row) return; row.n++; if(tricks===tot) row.k++;
+    const ob = dblBidIdx(r, O), j = r.c.lastIndexOf(ob[ob.length-1].c), oc = brContract(r.c.slice(0, j+1).concat(['pas','pas','pas']), r.dl); if(!oc || oc.level<2) return;      // pas een echte keuze vanaf hun 2-niveau
+    const oT = dd[oc.decl][oc.trump], ourDef = -bridgeScore(oc.level, oc.trump, 0, sideVul(r.vul, O), oT), mDown = dd[d][T]<lv+6;
+    const sac = oc.level>=glGameLvl(oc.trump) && oT>=oc.level+6 && mDown, ourBid = bridgeScore(lv, T, sac ? Math.max(x, 1) : x, sideVul(r.vul, D), dd[d][T]), g = glImpOf(ourBid - ourDef);
+    row.o++; row.s += g; if(g>0) row.w++;
+    if(sac){ const wv = sideVul(r.vul, D), zv = sideVul(r.vul, O), v = V[wv===zv ? 1 : wv ? 2 : 0]; v.n++; v.s += g; if(g>0) v.w++; } });
+  let h = dblHead(L, 'Biedstrijd: beide kanten boden. <i>Troeven samen</i> = de langste fit van elke kant opgeteld (wet van de troeven); <i>klopte</i> = zoveel slagen samen. <i>Hoger</i>: de kant die het contract kocht, bood over een bod van de ander op 2-niveau of hoger; <i>loonde</i> = beter dan dat bod laten spelen.');
+  h += dblTab(['Troeven samen', 'keer', 'klopte', 'hoger', 'loonde', 'IMP'], R.filter(y=>y.n).map(y=>[y.b[0], y.n, dblPct(y.k, y.n), y.o, dblPct(y.w, y.o), y.o ? dblF1(y.s/y.o) : '–']));
+  h += '<p class="leadnote" style="margin-top:10px"><b>Opofferen</b> (hun manche zat erin, wij hoger en down, gedoubleerd gerekend)</p>'+dblTab(['Kwetsbaar wij/zij', 'keer', 'loonde', 'IMP'], V.map(v=>[v.l, v.n, dblPct(v.w, v.n), v.n ? dblF1(v.s/v.n) : '–']));
+  el.innerHTML = h; }
+function dblLeadType(r){ const [L, c] = r.ld, T = r.ct[1], su = gSuit(c), mine = r.H[L].filter(x=>gSuit(x)===su), R = mine.map(gRank).sort((a, b)=>b-a);
+  if(r.c.some((b, i)=>(r.dl+i)%4===(L+2)%4 && /^[1-7][SHDC]$/.test(b) && SI[b[1]]===su)) return 'Partners kleur';
+  if(T<4 && su===T) return 'Troef';
+  if(R.length===1) return 'Singleton';
+  if(T<4 && R[0]===14 && gRank(c)!==14) return 'Onder een aas';
+  return afLeadType(R); }
+function taUkDraw(){
+  const L = (DBL.list || []).filter(r=>r.ld), el = $('tabody'), G = [{l:'Tegen SA', f:r=>r.ct[1]===4, M:{}}, {l:'Tegen een kleur', f:r=>r.ct[1]<4, M:{}}];
+  L.forEach(r=>{ const L0 = r.ld[0]; if(DBL.who!=='a' && (DBL.who==='m') !== (L0===r.me)) return; const g = G.find(x=>x.f(r)), t = dblLeadType(r), m = g.M[t] || (g.M[t] = {n:0, k:0, s:0}); m.n++; if(r.ld[2]>0) m.k++; m.s += r.ld[2]; });
+  let h = taTabs()+taAfNav()+'<p class="leadnote">'+L.length+' uitkomsten, met open kaarten nagerekend. <i>Kost slag</i> = een andere kaart had de verdediging meer opgeleverd. Mensen = de speler kwam zelf uit.</p>'+dblSw('w', [['a','Alle'],['m','Mensen'],['r','Robots']], DBL.who);
+  G.forEach(g=>{ const rows = Object.entries(g.M).sort((a, b)=>b[1].n-a[1].n).map(([t, m])=>{ const bad = m.n>=5 && m.k/m.n>=0.35; return [t, m.n, dblRed(dblPct(m.k, m.n), bad), dblRed((m.s/m.n).toFixed(2).replace('.', ','), bad)]; });
+    h += '<p class="leadnote" style="margin-top:10px"><b>'+g.l+'</b></p>'+dblTab(['Uitkomst', 'keer', 'kost slag', 'slagen'], rows); });
+  el.innerHTML = h; }
+function dblCsv(){
+  const L = DBL.list || [], q = s => '"'+String(s).replace(/"/g, '""')+'"', hd = H => selfHands(H);
+  const rows = [['datum','bron','versie','gever','kwetsbaar','bieding','contract','leider','doublet','slagen open','slagen gespeeld','oordeel open','oordeel gespeeld','punten N','punten O','punten Z','punten W','troeven N','troeven O','troeven Z','troeven W','handen','systeemkaart na laatste bod','par','uitkomst','uitkomst kost slagen','afspraken (gevolgd 1/0)'].join(';')];
+  L.forEach(r=>{ const [lv, T, d, x] = r.ct, hs = r.H.map(h=>makeHand(h));
+    rows.push([new Date(r.t).toISOString().slice(0, 16), r.src, r.v, 'NOZW'[r.dl], r.vul, r.c.map(selfBid).join(' '), lv+(T===4 ? 'SA' : '♠♥♦♣'[T]), 'NOZW'[d], x===2 ? 'XX' : x ? 'X' : '', r.dd, r.pl==null ? '' : r.pl, r.k, r.kp||'']
+      .concat(hs.map(h=>h.hcp), hs.map(h=>T<4 ? h.len[T] : ''), [hd(r.H), r.sys.map(y=>'NOZW'[y[0]]+' '+selfBid(y[1])+'/'+selfBid(y[2])).join(' '),
+        r.par ? r.par[0]+(r.par[1]===4 ? 'SA' : '♠♥♦♣'[r.par[1]])+(r.par[3] ? 'X' : '')+' '+(r.par[2] ? 'OW' : 'NZ')+' '+r.par[4] : (r.D ? 'rondpas' : ''),
+        r.ld ? 'NOZW'[r.ld[0]]+' '+selfCard(r.ld[1]) : '', r.ld ? r.ld[2] : '', (r.bc||[]).map(y=>y[1]+' '+y[2]).join(', ')]).map(q).join(';')); });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\n')], {type:'text/csv'})); a.download = 'doubletten.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
 async function selfSend(items, ctx, src){
   try{
     const lines = items.map(x=>x.kind==='bied' ? 'biedtip bij '+selfBid(x.call)+' (app: '+selfBid(x.adv)+'), score '+x.score+' ≥ par '+x.par
@@ -22501,7 +22678,7 @@ async function gSysCalc(g){
   }catch(err){ window.__sysErr = String(err && err.stack || err); }
   if(g) g.sysBusy = 0;
 }
-{ const gf0 = gFinish; gFinish = function(){ const r = gf0.apply(this, arguments); try{ const g = G; Promise.resolve(selfChkGame(g)).catch(()=>{}).finally(()=>setTimeout(()=>gSysCalc(g), 300)); }catch(e){} $('gnew').textContent = G && G.daily ? 'Terug naar het hoofdscherm' : G && clubSerActive('speel', G.clubNr) ? clubSerNextLab() : 'Nieuw spel'; return r; }; }
+{ const gf0 = gFinish; gFinish = function(){ const r = gf0.apply(this, arguments); try{ const g = G; Promise.resolve(selfChkGame(g)).catch(()=>{}).finally(()=>{ setTimeout(()=>gSysCalc(g), 300); setTimeout(()=>dblGame(g), 900); }); }catch(e){} $('gnew').textContent = G && G.daily ? 'Terug naar het hoofdscherm' : G && clubSerActive('speel', G.clubNr) ? clubSerNextLab() : 'Nieuw spel'; return r; }; }
 // v593: het spel direct bewaren, vóór het overzicht wordt getekend; dat leest daarna uit het bewaarde spel
 { const gf4 = gFinish; gFinish = function(){ try{ glPlay0(G); }catch(e){} return gf4.apply(this, arguments); }; }
 setTimeout(()=>{ try{ gDefRender(); }catch(e){} }, 0);
@@ -24484,6 +24661,7 @@ async function smEntry(g){
       if(g.decl===(me+2)%4) pg.smPd = 1;      // v703: jij was dummy: partner speelde, dus niet als jouw afspelen in Mijn voortgang
       if(pg.smPd) glGame(pg, null); else { try{ progGame(pg); }catch(e){} if(!pg.pgDone) glGame(pg, null); }      // v703: telt mee in Mijn voortgang, net als Heel spel (progGame maakt ook het logboek)
       // v695: de zelfcontrole van tips, net als na Heel spel (alleen tips aan deze speler)
+      if([0,1,2,3].find(x=>x===me || smHuman(g, x))===me) dblGame(Object.assign({}, pg, {samen:true}), {H:B.hands, dealer:B.dealer, vul:B.vul, calls:B.calls}, me);      // één speler per tafel stuurt het record      // v741: doubletten verzamelen
       const ig = SMV.ign[g.id], bi = SMV.bidIgn[g.id];
       if((ig && ig.length) || bi){ Object.assign(pg, {samen:true, smId:g.id, need:g.level+6, ign:ig && ig.length ? ig : null, bidIgn:bi || null});
         selfChkGame(pg, {H:B.hands, dealer:B.dealer, vul:B.vul, calls:B.calls, k:0}).catch(()=>{}); } } }
