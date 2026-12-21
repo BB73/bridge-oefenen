@@ -5678,6 +5678,26 @@ function explainR(q){
 // ---------- Bijbod: antwoorden op partners opening van 1 in een kleur ----------
 // Distributiepunten: tel je mee zodra er een troeffit is. Doubleton 1, singleton 2, renonce 3.
 function distPts(h){ return h.len.reduce((a,n)=>a+(n===0 ? 3 : n===1 ? 2 : n===2 ? 1 : 0), 0); }
+// v741 (Bas): bij een antwoord niet het woord "antwoord", maar het aantal kaarten (de punten staan in het groene pilletje)
+function respWhy(r, open){
+  const b = r.bid, su = /^[1-7][CDHS]$/.test(b) ? b[1] : null, sy = su ? SYM[su] : '', sm = steunMin();
+  switch(r.kind){
+    case 'steun2': return sm+'+k steun '+sy;
+    case 'steun3': return '4k steun '+sy+' | uitnodigend';
+    case 'steun4': return su===open[1] ? sm+'+k steun '+sy+' | manche' : '4+k '+sy;
+    case 'steunlaag2': case 'steunlaag3': return '5+k steun '+sy;
+    case 'sa': case 'sa2': return 'geen steun, geen 4k op 1-niveau';
+    case 'sa3': return '1SA: 3k steun '+SYM[open[1]]+', steunt later';
+    case 'salang': return '1SA: geen steun, lange eigen kleur';
+    case 'gf': return (su==='H' ? '5+k ' : '4+k ')+sy+' | 2 over 1, mancheforcing';
+    case 'pre3': return '4+k steun '+sy+' | zwak, storend';
+    case 'pre4': return '5+k steun '+sy+' | zwak, storend';
+    case 'bergc': case 'bergd': return 'Bergen: 4k steun '+SYM[open[1]];
+    case 'sprong': return 'sprong: '+(r.n || 6)+'k '+sy+(r.tp!=null && r.tp<=6 ? ' | zwak' : ' | sterk');
+  }
+  if(su) return (b[0]==='2' && su==='H' && open==='1S' ? '5+k ' : '4+k ')+sy;
+  return b==='1N' ? 'geen 4k op 1-niveau' : b==='2N' || b==='3N' ? 'evenwichtig, geen 4k hoog'+(b==='2N' ? ' | uitnodigend' : '') : '';
+}
 function respAction(h, open){
   const os = open[1], oi = SI[os], p = h.hcp, [S,H,D,C] = h.len;
   if(state.jsr==='zwak7' && p>=3 && p<=6 && h.len[oi]<=2){      // v504: zwak met een zevenkaart: sprong naar 3-niveau (een zeskaart met 0–5 punten past)
@@ -16137,7 +16157,7 @@ function brResp1(h, all, bids){
   if(on('twee1') && key==='2:1D 3:pas' && bids[0].i<2 && state.t1d!=='tien' && L[3]>=5 && L[3]<=6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && h.hcp>=10 && h.hcp<=11){      // v573: zoals de oefening 2 over 1 (2♣ na 1♦ is mancheforcing)
     const cl = h.suits[3], upg = L[3]===6 && (cl.includes(14) || cl.includes(13)) && cl.filter(r=>r>=10).length>=2 && L.some(l=>l<=1);
     return upg ? {bid:'2C', why:'2/1: goede 6k ♣︎ + korte kleur → mancheforcing'} : {bid:'1N', why:'2/1: 2♣ mancheforcing, dus 1SA | 10–11p'}; }
-  if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && on('bergen'))){ let r = null; try{ r = on('twee1') && /^1[HS]$/.test(m[1]) ? resp21(h, m[1]) : respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak', jac:'Jacoby 2SA: 4+k steun | mancheforcing'})[r.kind] || 'antwoord'}; }      // v670 (tip Bas): Jacoby 2SA via de oefenregels kreeg alleen 'antwoord'
+  if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && on('bergen'))){ let r = null; try{ r = on('twee1') && /^1[HS]$/.test(m[1]) ? resp21(h, m[1]) : respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak', jac:'Jacoby 2SA: 4+k steun | mancheforcing'})[r.kind] || respWhy(r, m[1])}; }      // v670 (tip Bas): Jacoby 2SA via de oefenregels kreeg alleen 'antwoord'
   return null;
 }
 // v639 (vraag Bas): Exclusion overal waar de troefkleur vaststaat: een sprong naar 5 in een andere kleur (boven de manche, niet eerder door ons geboden) vraagt sleutelkaarten buiten die kleur.
