@@ -4016,6 +4016,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
       <h3>Tegenspel: uitkomen</h3>
       <ul>
         <li>Heeft partner een kleur geboden, kom dan uit in partners kleur. Met twee kaarten de hoogste; met drie kleintjes de hoogste; met drie of meer en een plaatje erbij een kleintje. Tegen troef met de aas zonder de heer: de aas.</li>
+        <li>Een doublet op een kunstmatig bod van de tegenpartij (Stayman, een transfer) vraagt partner om die kleur uit te komen: 1SA – pas – 2<span class="H">♥︎</span> (transfer) – doublet toont harten, met een vijfkaart en twee van de drie hoogste honneurs. Dat telt als partners geboden kleur.</li>
         <li>Uitzonderingen: met een sterke eigen serie (A H V, H V B, V B 10 of H V 10; tegen SA met minstens vier kaarten) kom je daarin uit. Tegen troef met een singleton in een andere kleur en één tot drie troeven: de singleton. Tegen SA met maar één kaart in partners kleur en zelf een vijfkaart met twee honneurs: je eigen kleur.</li>
         <li>Tegen SA zonder bod van partner: kom uit in je langste kleur.</li>
         <li>Heb je daar een serie van drie hoge kaarten (H V B, V B T) of bijna een serie (H V T), kom dan uit met de hoogste van de serie.</li>
@@ -6830,9 +6831,9 @@ function gPartnerSuit(st, seat){
     const real = s => (s - (A.k||0) + 8) % 4, me = real(seat), pa = (me+2)%4, who = i => (A.dealer+i)%4;
     const nat = (b, i) => /^[1-7][SHDC]$/.test(b) && !AL.has(i);
     const opp = new Set(A.calls.map((b,i)=>who(i)%2!==me%2 && nat(b,i) ? SI[b[1]] : -1).filter(x=>x>=0));
-    const pi = A.calls.map((b,i)=>who(i)===pa && nat(b,i) && !opp.has(SI[b[1]]) ? i : -1).filter(i=>i>=0).pop();
+    const pi = A.calls.map((b,i)=>who(i)===pa && (nat(b,i) && !opp.has(SI[b[1]]) || xLeadSuit(A.calls, A.dealer, i)>=0) ? i : -1).filter(i=>i>=0).pop();      // v739: ook partners uitkomstdoublet
     if(pi===undefined) return null;
-    const ps = SI[A.calls[pi][1]], tr = st.trump===undefined ? 4 : st.trump;
+    const ps = A.calls[pi]==='X' ? xLeadSuit(A.calls, A.dealer, pi) : SI[A.calls[pi][1]], tr = st.trump===undefined ? 4 : st.trump;
     return ps!==tr && st.hands[seat].some(c=>gSuit(c)===ps) ? ps : null;
   }catch(e){ return null; }
 }
@@ -16752,6 +16753,17 @@ function brFP(h, calls, dealer){
   if(canOn && ts!=='N' && tl<=1) return {bid:on, why:'partner paste forcing en ik ben kort in '+SYM[ts]+' → doorbieden'};
   return {bid:'X', why:'partner paste forcing → doublet voor straf'};
 }
+// v739 (Bas): een doublet op een kunstmatig bod van de tegenpartij (Stayman, een transfer, direct na hun SA-opening) is een uitkomstdoublet: het toont die kleur.
+// Geeft de kleur (index) als calls[i] zo'n doublet is, anders -1. Gebruikt door de robot (bieden en uitkomen) en de uitleg.
+function xLeadSuit(calls, dealer, i){
+  if(calls[i]!=='X' || i<1) return -1; const a = calls[i-1], s = (dealer+i)%4;
+  if(!/^[23][CDHS]$/.test(a) || (dealer+i-1)%4%2===s%2) return -1;
+  let o = -1; for(let j=i-2; j>=0; j--) if(calls[j]!=='pas'){ o = j; break; }
+  if(o<0 || (dealer+o)%4!==(dealer+i-1+2)%4 || !/^[12]N$/.test(calls[o])) return -1;
+  if(calls.slice(0, i).some((b, j)=>b!=='pas' && (dealer+j)%4%2===s%2)) return -1;
+  let AL; try{ AL = alertSet(calls.slice(0, i), ''); }catch(e){ return -1; }
+  return AL && AL.has(i-1) ? SI[a[1]] : -1;
+}
 function brBid(h, calls, dealer){
   const seat = (dealer+calls.length)%4;
   if(seat!==0) return {bid:'pas', why:''};
@@ -16773,6 +16785,14 @@ function brBid(h, calls, dealer){
       const cand = [0,1,2,3].filter(i=>!theirS.has(i)).sort((a,b)=>h.len[b]-h.len[a] || (a<=1 ? 0 : 1)-(b<=1 ? 0 : 1) || hon(b)-hon(a) || a-b);
       const bb = cand.length ? brCheapest(SUITS[cand[0]], last) : null;
       if(bb && +bb[0]<=3) return {bid:bb, why:'na X – XX – pas – pas: je beste kleur zo laag mogelijk'}; } }
+  // v739: uitkomstdoublet op hun kunstmatige bod na hun SA-opening: vijfkaart met twee van de drie hoogste honneurs
+  if(canX && !our.length && xLeadSuit(calls.concat('X'), dealer, calls.length)>=0){ const xs = SI[lastAct.b[1]], top = (h.suits[xs]||[]).filter(r=>r>=12).length;
+    if(h.len[xs]>=5 && top>=2) return {bid:'X', why:'uitkomstdoublet: vraagt '+SYM[lastAct.b[1]]+' uit te komen (5k, twee hoge honneurs)'}; }
+  // v739: partner deed een uitkomstdoublet (geen informatiedoublet): met vier kaarten in die kleur verhoog je zo laag mogelijk tot 3-niveau, anders pas
+  { const px = S.length===1 && S[0].b==='X' && !N.some(x=>x.i>S[0].i) && our.length===1 ? xLeadSuit(calls, dealer, S[0].i) : -1;
+    if(px>=0){ const bb = brCheapest(SUITS[px], last);
+      if(h.len[px]>=4 && h.hcp>=5 && bb && +bb[0]<=3) return legal({bid:bb, why:'partners uitkomstdoublet: 4k steun '+SYM[SUITS[px]]});
+      return {bid:'pas', why:'partners doublet vroeg alleen om de uitkomst → pas'}; } }
   // v627 (standaardafspraak): een nieuwe kleur van een gepaste hand is niet forcing; met een minimum en drie kaarten mee (op 2-niveau twee) mag de openaar passen
   if(!brBid.noPP && bids.length===2 && bids[0].seat===0 && bids[1].seat===2 && all.length===bids[1].i+2 && all[all.length-1].b==='pas' && all.slice(0, bids[0].i).some(x=>x.seat===2)){
     const op = bids[0].b, sb = bids[1].b;
@@ -17226,7 +17246,7 @@ function bidRender(){
   // v632 (Bas): alle biedingen tot nu toe terug te lezen, met hun uitleg en alerts, achter één uitklapper
   const alAll = (()=>{ try{ return alertSet(B.calls, ''); }catch(e){ return new Map(); } })();
   const myWhy = i => { const a = (B.adv||{})[i]; return a && a.why && (a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ? a.why : ''; };      // v650 (Bas): je eigen bod staat er altijd bij; de uitleg als het bod bij je systeemkaart past
-  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || abCueTxt(B, i));
+  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || abCueTxt(B, i) || (s===2 && c!=='pas' ? AB_NOAFS : ''));
     return '<p class="aball"><b>'+'NOZW'[s]+' '+tblBidTxt(c)+'</b>'+(alAll.has(i) ? ' <i class="alc vast">A</i>' : '')+(w ? ' – '+w : '')+'</p>'; };
   const rowsW = B.calls.map((c, i)=>[allRow(c, i), (B.dealer+i)%4===2 && c!=='pas']).filter(([r, mine])=>mine || r.includes(' – ')).map(x=>x[0]);      // alleen biedingen met uitleg: geen kale passen en geen eigen biedingen zonder uitleg
   // v658 (Bas, mock-up goedgekeurd): op de laptop een paneel rechts met de alert groot en alle uitleg open; het A-kaartje staat bij het bod zelf
@@ -17289,6 +17309,24 @@ function abCueTxt(B, i){ const c = B.calls[i]; if(!/^[2-5][CDHS]$/.test(c)) retu
   return 'bod in hun kleur (cuebid); hier staat geen afspraak voor op jullie systeemkaart'; }
 function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(B.why[i]) || (q4N(B.calls, B.dealer, i) ? '4SA kwantitatief: een uitnodiging voor 6SA, geen azenvraag (er is geen troefkleur afgesproken). Partner past met een minimum en biedt 6SA met een maximum.' : ab4N(B, i));      // v657 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
   return abPenPas(B, i) ? 'laat partners doublet staan: nu voor straf' : ''; }
+// v739 (Bas): ook je eigen bod krijgt uitleg. Past het bij je systeemkaart, dan de uitleg van de biedrobot bij jouw hand. Wijkt het af, dan wat het bod volgens je systeemkaart betekent:
+// de app trekt handen waarmee de robot op deze plek precies dit bod doet en neemt de uitleg die het vaakst voorkomt. Doet de robot dit bod hier nooit, dan staat er dat er geen afspraak voor is.
+const AB_NOAFS = 'geen afspraak op je systeemkaart voor dit bod';
+function abOwnWhy(B, i, call, adv){
+  if(call==='pas') return '';
+  if(adv && adv.why && adv.bid===call) return adv.why;
+  const vul = {we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, pre = B.calls.slice(0, i), rel = (B.dealer+2)%4, cnt = {}, t0 = performance.now();
+  let seed = (i+1)*7919 + B.dealer*104729, n = 0, ok = 0;
+  const rand = () => { seed = (seed + 0x6D2B79F5)|0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; };
+  const HI = [], LO = []; for(let c=0; c<52; c++) (c%13>=8 ? HI : LO).push(c);      // kaart c: c%13 8..12 = 10 B V H A
+  const pick = (a, k) => { a = a.slice(); for(let q=0; q<k; q++){ const j = q+Math.floor(rand()*(a.length-q)), z = a[q]; a[q] = a[j]; a[j] = z; } return a.slice(0, k); };
+  while(ok<40 && n<3000 && (n<400 || performance.now()-t0<120)){ n++;
+    const nh = Math.floor(rand()*11), d = n%2 ? pick(HI.concat(LO), 13) : pick(HI, nh).concat(pick(LO, 13-nh));
+    let r = null; try{ r = brBidV(vul, makeHand(d), pre, rel); }catch(e){}
+    if(!r || r.bid!==call || !r.why) continue; ok++; cnt[r.why] = (cnt[r.why]||0)+1; }
+  const best = Object.entries(cnt).sort((a, b)=>b[1]-a[1])[0];
+  return best ? best[0] : '';
+}
 // v659 (Bas): bij de uitleg ook het aantal punten. Slim: de app trekt honderden handen en houdt alleen die waarmee de biedrobot (volgens de systeemkaart van die speler)
 // precies dezelfde biedingen had gedaan als deze speler tot nu toe, passen meegeteld. Zo nemen de vorige biedingen de range vanzelf mee, en is hij overal gelijk aan wat de robot speelt.
 // Voor de anderen trekt hij uit de kaarten die jij niet hebt. Past je eigen eerdere bod niet bij de systeemkaart, dan telt alleen dit bod.
@@ -17346,7 +17384,7 @@ function kbhHTML(B, AL, turn){
   let i = sel!=null ? sel : B.calls.length-1;
   if(sel==null) while(i>=0 && B.calls[i]==='pas' && !abWhy(B, i)) i--;      // v637: zonder keuze de laatste uitleg, een kale pas slaat hij over
   let ex = '';
-  if(i>=0){ const c = B.calls[i], s = (B.dealer+i)%4, w = abPtsAdd(B, i, abWhy(B, i) || (AL.has(i) ? suitTxtHTML(AL.get(i)) : ''));
+  if(i>=0){ const c = B.calls[i], s = (B.dealer+i)%4, w = abPtsAdd(B, i, abWhy(B, i) || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '') || abCueTxt(B, i) || (s===2 && c!=='pas' ? AB_NOAFS : ''));
     ex = '<h4>'+'NOZW'[s]+': '+(c==='pas' ? 'Pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(AL.has(i) ? ' <i class="alc vast">A</i>' : '')+'</h4><p>'+(w ? w : '<span class="kmut">Geen uitleg bij dit bod.</span>')+'</p>'; }
   else ex = '<h4 class="kbx0">Bieden</h4><p class="kmut">Klik op een bod in de tabel om de uitleg te zien.</p>';
   return '<div class="kbh"><div class="kbt"><div class="kbhd">'+ord.map(s=>'<span class="'+(vulOf(s) ? 'kv' : '')+(s===B.dealer ? ' kg' : '')+'">'+nm(s)+'</span>').join('')+'</div><div class="kbb">'+cells.join('')+'</div></div><div class="kbx">'+ex+'</div></div>'; }
@@ -17398,14 +17436,15 @@ function kvAsk(B, ct){
   const passes = s => B.calls.every((b,i)=>seat(i)!==s || b==='pas');
   if(ct.decl===1){      // jij komt uit
     const oppS = new Set(B.calls.map((b,i)=>seat(i)%2===1 && nat(b,i) ? SI[b[1]] : -1).filter(x=>x>=0));
-    const pi = B.calls.map((b,i)=>seat(i)===0 && nat(b,i) && !oppS.has(SI[b[1]]) ? i : -1).filter(i=>i>=0).pop();
-    if(pi!==undefined && by(SI[B.calls[pi][1]]).length && SI[B.calls[pi][1]]!==tr){
-      const ps = SI[B.calls[pi][1]], b = by(ps), ex = gLeadException(cs, tr, ps);
+    const pi = B.calls.map((b,i)=>seat(i)===0 && (nat(b,i) && !oppS.has(SI[b[1]]) || xLeadSuit(B.calls, B.dealer, i)>=0) ? i : -1).filter(i=>i>=0).pop();      // v739: ook partners uitkomstdoublet
+    const pS = pi===undefined ? -1 : B.calls[pi]==='X' ? xLeadSuit(B.calls, B.dealer, pi) : SI[B.calls[pi][1]];
+    if(pi!==undefined && by(pS).length && pS!==tr){
+      const ps = pS, b = by(ps), ex = gLeadException(cs, tr, ps);
       if(ex){ const pc = gPartnerLeadCard(b, tr===4); let opts = kvOpts(cs, ex.card, tr);      // v736: uitzondering, partners kleur staat er als keuze bij
         if(opts && !opts.includes(pc)){ const i = opts.findIndex(c=>c!==ex.card); if(i>=0) opts[i] = pc; else opts.push(pc); opts = opts.sort((a,c)=>gSuit(a)-gSuit(c) || gRank(c)-gRank(a)); }
-        if(opts) return {lab:'Uitkomst', q:'Partner bood '+kvBid(B.calls[pi])+'. Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(ex.card), why:'Vuistregel: '+ex.why.replace(/^./, m=>m.toLowerCase())+' Dat is '+kvC(ex.card)+'.'}; }
+        if(opts) return {lab:'Uitkomst', q:(B.calls[pi]==='X' ? 'Partner doubleerde '+kvBid(B.calls[pi-1])+' (uitkomstdoublet)' : 'Partner bood '+kvBid(B.calls[pi]))+'. Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(ex.card), why:'Vuistregel: '+ex.why.replace(/^./, m=>m.toLowerCase())+' Dat is '+kvC(ex.card)+'.'}; }
       const good = gPartnerLeadCard(b, tr===4), opts = kvOpts(cs, good, tr);
-      if(opts) return {lab:'Uitkomst', q:'Partner bood '+kvBid(B.calls[pi])+'. Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(good),
+      if(opts) return {lab:'Uitkomst', q:(B.calls[pi]==='X' ? 'Partner doubleerde '+kvBid(B.calls[pi-1])+' (uitkomstdoublet)' : 'Partner bood '+kvBid(B.calls[pi]))+'. Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(good),
         why:'Vuistregel: kom uit in partners kleur. '+(b.length===2 ? 'Met twee kaarten de hoogste' : b.length===1 ? 'Je hebt er maar één' : tr!==4 && gRank(b[0])===14 && gRank(b[1])!==13 ? 'Tegen troef niet onder de aas vandaan, dus de aas' : b.length===3 && gRank(b[0])<11 ? 'Met drie kleintjes de hoogste' : gRank(b[0])>=11 ? 'Met een plaatje volgens je uitkomstafspraak' : 'Zonder plaatje volgens je uitkomstafspraak')+': '+kvC(good)+'.'};
     }
     const L = kvLeadSuit(cs, tr); if(!L) return null;
@@ -17540,7 +17579,7 @@ document.addEventListener('click', e=>{
     if(adv && !bidLegal(B, adv.bid)) adv = {bid:'pas', why:adv.why};
     try{ if(adv && brUnk(makeHand(B.hands[2]), B.calls, (B.dealer+2)%4)) adv = null; }catch(err){}      // v544: vangnet, geen oordeel waar de robot jullie conventie nog niet kent
     const call = x.dataset.abid, at = B.calls.length, commit = () => { if(BIDS!==B || B.done || B.calls.length!==at) return; if(adv && adv.bid==='pas' && call!=='pas'){ const no = brWhyNotV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4, call); if(no) adv = Object.assign({}, adv, {no}); } (B.adv = B.adv || {})[at] = adv; if(adv && adv.bid!==call && !(adv.ok||[]).includes(call) && !B.dev) B.dev = {at, call, adv:adv.bid, tip:1}; B.calls.push(call);      // v575 (tip): ook een gewone biedtip gaat mee in de zelfcontrole
-     B.why.push(''); if(B.daily && DAILY[B.daily] && DAILY[B.daily].type==='bieden' && at===DAILY[B.daily].calls.length) dailyBid(B, call); bidAdvance(); };
+     B.why.push(abOwnWhy(B, at, call, adv)); if(B.daily && DAILY[B.daily] && DAILY[B.daily].type==='bieden' && at===DAILY[B.daily].calls.length) dailyBid(B, call); bidAdvance(); };
     // Controle op een bod dat een vergissing kan zijn. Alle drie moeten gelden: het wijkt af van je systeemkaart, het ligt minstens twee niveaus boven dat bod (of op 5-niveau of hoger), en met open kaarten gaat het minstens drie down.
     const lv = b => /^[1-7][SHDCN]$/.test(b) ? +b[0] : 0, lvl = lv(call), ref = adv ? (lv(adv.bid) || Math.max(0, ...B.calls.map(lv))) : 0;
     if(lvl && adv && adv.bid!==call && !(adv.ok||[]).includes(call) && (lvl>=ref+2 || lvl>=5) && B.sure!==at+'|'+call){
