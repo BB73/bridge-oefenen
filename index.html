@@ -3739,8 +3739,8 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>3 in partners kleur: drie kaarten mee met een zwakke hand. Storend, niet uitnodigend.</li>
         <li>4 in partners kleur: vier of meer kaarten mee met een zwakke hand (storend), of een sterke hand vanaf 18 punten met steun (om te spelen).</li>
         <li>2SA: 15–17 punten met twee of drie kaarten mee. Het enige forcing bod; partner omschrijft zijn hand nader.</li>
-        <li>De openaar na 2SA, volgens Ogust: 3<span class="C">♣︎</span> minimum met een slechte kleur, 3<span class="D">♦︎</span> minimum met een goede kleur, 3<span class="H">♥︎</span> maximum met een slechte kleur, 3<span class="S">♠︎</span> maximum met een goede kleur, 3SA met aas, heer en vrouw. Goed is twee van de drie tophonneurs. Een minimum is 6–8 punten, een maximum 9–10.</li>
-        <li>De vrager na het antwoord: tegenover een minimum sluit hij af met 3 in partners kleur. Tegenover een maximum biedt hij de manche. Met twee of drie kaarten steun is dat 4 in partners kleur (een fit van acht of negen kaarten in een hoge kleur). 3SA alleen zonder steun (singleton of renonce) en met een stop in alle andere kleuren.</li>
+        <li>De openaar na 2SA, volgens Ogust: 3<span class="C">♣︎</span> minimum met een slechte kleur, 3<span class="D">♦︎</span> minimum met een goede kleur, 3<span class="H">♥︎</span> maximum met een slechte kleur, 3<span class="S">♠︎</span> maximum met een goede kleur, 3SA een dichte kleur met aas, heer en vrouw. Goed is twee van de drie tophonneurs (A, H, V). Een minimum is 6–8 punten, een maximum 9–10. De stappen liggen vast, ook als een stap je eigen kleur is.</li>
+        <li>De vrager na het antwoord: tegenover een minimum sluit hij af met 3 in partners kleur. Tegenover een maximum, en bij Ogust ook na 3SA (aas, heer en vrouw), biedt hij de manche. Met twee of drie kaarten steun is dat 4 in partners kleur (een fit van acht of negen kaarten in een hoge kleur). 3SA alleen zonder steun (singleton of renonce) en met een stop in alle andere kleuren.</li>
         <li>Biedt of doubleert de tegenpartij na 2SA, dan vervalt het vraagbod, tenzij jullie iets anders afspreken.</li>
         <li>De openaar na 2SA, andere afspraak: met een minimum je kleur herhalen, met een maximum een bijkleur bieden waarin je aas of heer hebt, en anders 3SA. Je stelt in welke jullie spelen.</li>
         <li>Zoals bij Berry Westra: met een minimum je kleur herhalen, met een maximum je singleton of renonce bieden, en zonder korte kleur 3SA.</li>
@@ -9686,21 +9686,23 @@ function newA2Q3(){
 function newOGV(conv, idx){
   const B = bidHTML, KN = {14:'A', 13:'H', 12:'V', 11:'B'};
   const stopIn = (h, i) => { const s = h.suits[i]; return s.includes(14) || (s.includes(13) && s.length>=2) || (s.includes(12) && s.length>=3); };
-  const want = ['stop','4M'][rnd(2)], og = W2==='ogust';
+  const og = W2==='ogust', want = og ? ['stop','4M','stop','4M','ahv'][rnd(5)] : ['stop','4M'][rnd(2)];      // ahv: Ogust 3SA, aas-heer-vrouw in de kleur
   for(;;){
     const M = rnd(2) ? 'S' : 'H', mi = SI[M], open = '2'+M, suit = SNAME[M];
-    const o = drawHand(fullDeck(), h=>h.len[mi]===6 && h.hcp>=6 && h.hcp<=10 && h.len[1-mi]<=3 && Math.min(...h.len)>=1 && h.len.filter(x=>x>=5).length===1 && h.suits[mi].filter(r=>r>=12).length<3
+    const o = drawHand(fullDeck(), h=>h.len[mi]===6 && h.hcp>=6 && h.hcp<=10 && h.len[1-mi]<=3 && Math.min(...h.len)>=1 && h.len.filter(x=>x>=5).length===1 && (h.suits[mi].filter(r=>r>=12).length===3)===(want==='ahv')
       && (want==='stop' ? h.hcp<=8 : h.hcp>=9), 60000);
     if(!o) continue;
     const me = drawHand(o.rest, h=>h.hcp>=15 && h.hcp<=(want==='stop' ? 16 : 17) && h.len[mi]>=2 && h.len[mi]<=3 && Math.max(...h.len)<=5 && Math.min(...h.len)>=2, 20000);
     if(!me) continue;
     const O = o.h, R = me.h, p = O.hcp, max = p>=9, good = O.suits[mi].filter(r=>r>=12).length>=2, sup = R.len[mi];
     let ans;
-    if(og) ans = !max ? (good ? '3D' : '3C') : (good ? '3S' : '3H');
+    if(want==='ahv') ans = '3N';
+    else if(og) ans = !max ? (good ? '3D' : '3C') : (good ? '3S' : '3H');
     else if(!max) ans = '3'+M;
     else if(W2==='kort'){ const sh = [3,2,1,0].filter(i=>i!==mi && O.len[i]<=1).sort((a,b)=>bidRank('3'+SUITS[a])-bidRank('3'+SUITS[b])); ans = sh.length ? '3'+SUITS[sh[0]] : '3N'; if(ans==='3N') continue; }
     else{ const feat = [3,2,1,0].filter(i=>i!==mi && (O.suits[i].includes(14) || O.suits[i].includes(13))).sort((a,b)=>bidRank('3'+SUITS[a])-bidRank('3'+SUITS[b])); if(!feat.length) continue; ans = '3'+SUITS[feat[0]]; }
-    const toont = og ? 'Partner toont met '+B(ans)+' een '+(max ? 'maximum (9–10 punten)' : 'minimum (6–8 punten)')+' met een '+(good ? 'goede' : 'slechte')+' kleur. '
+    const toont = want==='ahv' ? 'Partner toont met '+B(ans)+' een dichte kleur: aas, heer en vrouw in '+suit+'. Dat is al 9 punten, dus altijd een maximum (9–10 punten). '
+      : og ? 'Partner toont met '+B(ans)+' een '+(max ? 'maximum (9–10 punten)' : 'minimum (6–8 punten)')+' met een '+(good ? 'goede' : 'slechte')+' kleur. '
       : max && W2==='kort' ? 'Partner toont met '+B(ans)+' een maximum (9–10 punten) met een singleton of renonce in '+SNAME[ans[1]]+'. '
       : max ? 'Partner toont met '+B(ans)+' een maximum (9–10 punten) met een aas of heer in '+SNAME[ans[1]]+'. ' : 'Partner herhaalt zijn kleur met '+B(ans)+': een minimum (6–8 punten). ';
     const side = [0,1,2,3].filter(i=>i!==mi), open3 = side.filter(i=>!stopIn(R,i));
@@ -9710,7 +9712,7 @@ function newOGV(conv, idx){
       why = toont+'Jij hebt '+pts(R.hcp)+': samen hooguit '+(R.hcp+8)+', te weinig voor de manche. '+(answer==='pas' ? 'Pas: '+B(ans)+' is het eindcontract.' : 'Sluit af met '+B(answer)+'; partner past.');
     }else{
       // met twee of drie kaarten steun is er een fit van acht of negen kaarten in een hoge kleur: speel de manche in die kleur
-      answer = '4'+M; kind = 'v-4M';
+      answer = '4'+M; kind = want==='ahv' ? 'v-ahv' : 'v-4M';
       why = toont+'Samen minstens '+(R.hcp+9)+' punten: de manche. '+(sup===3 ? 'Met drie '+suit+' mee hebben jullie negen troeven: bied '+B(answer)+'.'
         : 'Met twee '+suit+' mee hebben jullie acht troeven in een hoge kleur. Dan speel je de manche in '+B(answer)+': partners zeskaart levert als troef meer slagen op dan in SA, en in SA kan de tegenpartij een zwakke kleur afspelen'+(open3.length ? ' (zoals '+SNAME[SUITS[open3[0]]]+')' : '')+'. 3SA kies je alleen zonder steun (een singleton of renonce) met alle kleuren gestopt.');
     }
@@ -17919,9 +17921,9 @@ const INFO = {
     ['Driekleurenspel', 'Gevorderd', 'Weinig', 'Een sterke hand met 4-4-4-1 of 5-4-4-0. Lost handen op die anders moeilijk te bieden zijn, maar komt zelden voor.'],
     ['Beide hoge kleuren', 'Gevorderd', 'Weinig', 'Zwak met minstens 5-4 in harten en schoppen. Storend en lastig te verdedigen; vooral in wedstrijdbridge.']]},
   'set:w2':{t:'Na 2SA op de zwakke twee', w:'Partner vraagt met 2SA hoe goed je zwakke twee is. Wat antwoord je?', o:[
-    ['Ogust', 'Gemiddeld', 'Veel', 'Vier stapjes: minimum of maximum, en een slechte of goede kleur. Partner weet het meeste, wat vooral voor 3SA van belang is.'],
-    ['Minimum, of bijkleur tonen', 'Gemiddeld', 'Regelmatig', 'Met een minimum herhaal je je kleur; met een maximum toon je een aas of heer in een bijkleur. Eenvoudiger te onthouden en handig om een entree te vinden.'],
-    ['Minimum, of korte kleur tonen', 'Gemiddeld', 'Regelmatig', 'Zoals bij Berry Westra: met een minimum herhaal je je kleur; met een maximum toon je een singleton of renonce, en zonder korte kleur bied je 3SA.']]},
+    ['Ogust', 'Gemiddeld', 'Veel', 'Vijf antwoorden:<br>{3C} minimum (6–8 punten) met een slechte kleur<br>{3D} minimum met een goede kleur<br>{3H} maximum (9–10 punten) met een slechte kleur<br>{3S} maximum met een goede kleur<br>{3N} een dichte kleur: aas, heer en vrouw</p><p>Goed is twee van de drie tophonneurs (A, H, V). De stappen liggen vast, ook als een stap je eigen kleur is. De vrager sluit na een minimum af met 3 in jouw kleur; na een maximum of {3N} biedt hij de manche. Partner weet zo het meeste, wat vooral voor 3SA van belang is.'],
+    ['Minimum, of bijkleur tonen', 'Gemiddeld', 'Regelmatig', 'Met een minimum (6–8 punten) herhaal je je kleur. Met een maximum (9–10 punten) toon je een bijkleur met aas of heer, bij twee de laagste; zonder zo\'n bijkleur bied je {3N}. De vrager sluit na een minimum af en biedt na een maximum de manche. Eenvoudiger te onthouden en handig om een entree te vinden.'],
+    ['Minimum, of korte kleur tonen', 'Gemiddeld', 'Regelmatig', 'Zoals bij Berry Westra: met een minimum (6–8 punten) herhaal je je kleur. Met een maximum (9–10 punten) toon je een singleton of renonce, bij twee de laagste; zonder korte kleur bied je {3N}. De vrager sluit na een minimum af en biedt na een maximum de manche.']]},
   'set:muid':{t:'Na 2SA op Muiderberg', w:'Partner vraagt met 2SA naar je hand. Wat toon je?', o:[
     ['Minimum of maximum', 'Gemiddeld', 'Veel', 'Je toont je lage kleur en of je sterk of zwak bent. Helpt partner beslissen of de manche erin zit.'],
     ['Vier- of vijfkaart', 'Gemiddeld', 'Regelmatig', 'Je toont je lage kleur en hoe lang die is. Helpt partner de beste troefkleur kiezen.']]},
