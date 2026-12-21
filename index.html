@@ -761,6 +761,7 @@ dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 .sheet .sknm{font-size:15px;margin:0 0 2px} .sheet .sknm b{color:#1f3f8f}
 .sheet .skbs{font-size:16.5px;font-weight:700;color:#1f3f8f;margin:14px 0 10px}
 .sheet .sknt{margin:4px 0 0;font-size:inherit}
+.sheet .sks{white-space:nowrap}
 .sheet .S{color:var(--kS)} .sheet .H{color:var(--kH)} .sheet .D{color:var(--kD)} .sheet .C{color:var(--kC)}
 @media print{
   @page{size:A4 portrait;margin:0}
@@ -18106,7 +18107,11 @@ function skArt(html){
     return '<tr>'+row.replace(/<td>([\s\S]*?)<\/td>/g, (m2, c) => { const k = n++; if(k===0) rowArt = ART_RE.test(strip(c)) && !/^\s*Tegen /.test(strip(c));
       return '<td>'+c.split('<br>').map(seg=>(ART_RE.test(strip(seg)) || (rowArt && k>0)) ? mark(seg) : seg).join('<br>')+'</td>'; })+'</tr>'; });
 }
-function cardSheetHTML(flat){ return skArt(cardSheetHTML0(flat)); }
+// v754 (Bas): grotere letters op de afgedrukte kaart; een lange regel breekt dan alleen op een | (een natuurlijke overgang), nooit midden in een afspraak
+function skSegs(html){ const ok = x => (x.match(/<span/g)||[]).length===(x.match(/<\/span>/g)||[]).length && (x.match(/<b>/g)||[]).length===(x.match(/<\/b>/g)||[]).length;
+  return html.replace(/<td>([\s\S]*?)<\/td>/g, (m, c) => c.indexOf(' | ')<0 ? m : '<td>'+c.split('<br>').map(seg=>{ const ps = seg.split(' | ');
+    return ps.length>1 && ps.every(ok) ? ps.map(x=>'<span class="sks">'+x+'</span>').join('<span class="skb">&nbsp;| </span>') : seg; }).join('<br>')+'</td>'); }
+function cardSheetHTML(flat){ return skSegs(skArt(cardSheetHTML0(flat))); }
 function cardSheetHTML0(flat){
   const B = bidHTML, on = k => state.card.includes(k), esc = s => String(s || '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const sk = state.sk || {};
@@ -18390,14 +18395,18 @@ function renderCardView(){
 }
 // v462: een vol vak krijgt kleinere letters, zodat er niets van de kaart wegvalt (op het scherm en bij het afdrukken)
 // v748 (Bas): elke regel van de kaart op één regel; loopt hij toch over, dan alleen op een bedoelde overgang (<br>)
-function skWraps(el){ for(const c of el.querySelectorAll('td, th, p')){ const segs = c.innerHTML.split(/<br\s*\/?>/i).length, rg = document.createRange(); rg.selectNodeContents(c);
+function skWraps(el){ for(const c of el.querySelectorAll('td, th, p')){
+    if(c.querySelector('.sks')){ const r = c.getBoundingClientRect(); for(const sp of c.querySelectorAll('.sks')) if(sp.getBoundingClientRect().right > r.right-2) return true; continue; }      // v754: breken mag op de |, een stuk zelf blijft op één regel
+    const segs = c.innerHTML.split(/<br\s*\/?>/i).length, rg = document.createRange(); rg.selectNodeContents(c);
     const tops = [...rg.getClientRects()].filter(r=>r.width>0).map(r=>r.top).sort((x,y)=>x-y); let n = tops.length ? 1 : 0;
     for(let i=1; i<tops.length; i++) if(tops[i]-tops[i-1]>3) n++;
     if(n>segs) return true; }
   return false; }
-function skFit(root){ try{ if(!root) return; const ps = [...root.querySelectorAll('.skpn')]; let zmin = 1;      // v469: overal dezelfde lettergrootte: het voller vak bepaalt de schaal voor alle vakken
-  ps.forEach(el=>{ el.style.zoom = ''; let z = 1; while((el.scrollHeight>el.clientHeight+1 && z>.62) || (z>.72 && skWraps(el))){ z = Math.round((z-.04)*100)/100; el.style.zoom = z; } zmin = Math.min(zmin, z); });
-  ps.forEach(el=>{ el.style.zoom = zmin<1 ? zmin : ''; }); }catch(e){} }
+function skFit(root){ try{ if(!root) return; const ps = [...root.querySelectorAll('.skpn')]; let zmin = SK_ZMAX;      // v469: overal dezelfde lettergrootte: het voller vak bepaalt de schaal voor alle vakken
+  ps.forEach(el=>{ let z = SK_ZMAX; el.style.zoom = z; while((el.scrollHeight>el.clientHeight+1 && z>.62) || (z>.72 && skWraps(el))){ z = Math.round((z-.04)*100)/100; el.style.zoom = z; } zmin = Math.min(zmin, z); });
+  ps.forEach(el=>{ el.style.zoom = zmin; });
+  root.querySelectorAll('.skb').forEach(b=>{ const a = b.previousElementSibling, n = b.nextElementSibling; b.style.visibility = (a && n && n.getBoundingClientRect().top > a.getBoundingClientRect().top+3) ? 'hidden' : ''; }); }catch(e){} }      // aan het eind van een regel geen losse |
+const SK_ZMAX = 1.4;      // v754: begin groter, zodat een kaart met ruimte over even grote letters krijgt als een gewone papieren systeemkaart
 function skFitPrint(){ const ps = $('printsheet'); if(!ps || ps.classList.contains('ovz')) return; ps.classList.add('skmeasure'); skFit(ps); ps.classList.remove('skmeasure'); }      // v505: meten in de maten van het papier
 addEventListener('beforeprint', ()=>{ try{ if(document.body.classList.contains('pr-card')) skFitPrint(); }catch(e){} });
 $('infobody').addEventListener('click', e=>{
