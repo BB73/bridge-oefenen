@@ -3980,10 +3980,11 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Tel vanuit de hand met de meeste troeven, meestal je eigen hand. De dummy gebruik je alleen om te zien welke hoge kaarten helpen.</li>
         <li>Per kleur tel je de kaarten in je hand, hooguit drie. Elke aas, heer of vrouw van hand en dummy samen dekt er één, zolang ze vanaf de aas aansluiten: A H dekt twee kaarten.</li>
         <li>Een kleur van twee kaarten kan hooguit twee verliezers opleveren, een singleton hooguit één.</li>
+        <li>Introevers: is de dummy korter in een kleur en heeft hij troef, dan tel je in die kleur maar zoveel kaarten als de dummy heeft. De rest troef je in de dummy. <span class="H">♥︎</span>H 9 7 3 tegenover <span class="H">♥︎</span>8 2 is zo één verliezer in plaats van twee. De app rekent beide tellingen goed.</li>
         <li>De app vraagt dit op vier manieren: alle verliezers tellen, één kleur apart, hoeveel je er te veel hebt, en of je je contract zo haalt.</li>
         <li>Vergelijk met je contract: in 4<span class="H">♥︎</span> of 4<span class="S">♠︎</span> mag je drie slagen afgeven. Heb je er meer, dan moet je verliezers kwijt: aftroeven in de dummy of weggooien op hoge kaarten.</li>
       </ul>
-      <p>In de app zijn de hoge kaarten steeds aansluitend vanaf de aas, zodat de telling eenduidig is. Een losse heer of vrouw zonder de kaart erboven komt niet voor.</p>
+      <p>In de oefening zijn de hoge kaarten steeds aansluitend vanaf de aas, zodat de telling eenduidig is. In een heel spel kan een heer zonder aas voorkomen: H x x telt als twee verliezers, want de aas en de vrouw ontbreken.</p>
       <h3>Spelen: troef trekken of eerst aftroeven</h3>
       <ul>
         <li>Hoofdregel: trek eerst de troeven van de tegenpartij. Daarna kunnen ze je hoge kaarten in de andere kleuren niet meer aftroeven.</li>
@@ -6551,18 +6552,21 @@ function newVLQ(){
     });
     const total = per.reduce((a,x)=>a+x.losers, 0);
     if(total<2 || total>5) continue;
+    // v751: met introevers tel je in een kleur waarin de dummy korter is maar zoveel kaarten als de dummy heeft (zoals gLosersRuff bij heel spel); dat is ook goed
+    let room = dLen[ti]; const total2 = per.reduce((a,x)=>{ if(x.si===ti) return a+x.losers; const n = sLen[x.si], k = Math.min(tops[x.si].length, n), l2 = Math.max(0, Math.min(n, dLen[x.si])-k), cut = Math.min(x.losers-l2, room); room -= cut; return a+x.losers-cut; }, 0);
     const sym = s => '<span class="'+s+'">'+SYM[s]+'</span>';
     let why = per.map(x=>sym(SUITS[x.si])+' '+x.losers+' ('+x.note+')').join(' · ')+'. Samen '+total+' verliezer'+(total===1 ? '' : 's')+'.';
     if(total<=3) why += ' In 4'+sym(T)+' mag je er 3 afgeven, dus dit contract haal je.';
     else why += ' In 4'+sym(T)+' mag je er maar 3 afgeven: je moet er '+(total-3)+' kwijt, door af te troeven in de dummy of door ze weg te gooien op hoge kaarten.';
+    const why2 = total2<total ? ' Tel je de introevers in de dummy meteen mee, dan kom je op '+total2+': dat is ook goed.' : '';
     const mode = ['tel','tel','tel','teveel','haal','kleur'][rnd(6)];      // v412: vier soorten vragen
     if(mode==='kleur') return newVLQ1();
-    if(mode==='teveel') return {conv:'verliezers', idx:1, d:{why, total, kind:'teveel-'+Math.max(0,total-3), numlbl:'Te veel verliezers', prompt:'Je speelt 4'+sym(T)+'. Tel je verliezers. Hoeveel heb je er te veel?'},
+    if(mode==='teveel') return {conv:'verliezers', idx:1, accept:total2<total && Math.max(0,total2-3)!==Math.max(0,total-3) ? [String(Math.max(0,total2-3))] : undefined, d:{why:why+(Math.max(0,total2-3)!==Math.max(0,total-3) ? why2 : ''), total, kind:'teveel-'+Math.max(0,total-3), numlbl:'Te veel verliezers', prompt:'Je speelt 4'+sym(T)+'. Tel je verliezers. Hoeveel heb je er te veel?'},
             me:S, dummy:D, partner:null, answer:String(Math.max(0,total-3)), box:'num', last:null, auction:null, hasNext:false, check:{per, tops, sLen, ti}};
     if(mode==='haal') return {conv:'verliezers', idx:1, d:{why, total, kind:'haal-'+(total<=3 ? 'ja' : 'nee'), goodText:total<=3 ? 'Ja' : 'Nee', prompt:'Je speelt 4'+sym(T)+'. Haal je je contract als je alleen je verliezers afgeeft?'},
             me:S, dummy:D, partner:null, only:null, answer:total<=3 ? 'c0' : 'c1', box:'choice', last:null, auction:null, hasNext:false, check:{per, tops, sLen, ti},
             choices:[{id:'c0', text:'Ja', title:'Ja', sub:'Ik heb hooguit drie verliezers'}, {id:'c1', text:'Nee', title:'Nee', sub:'Ik moet eerst verliezers kwijt'}]};
-    return {conv:'verliezers', idx:1, d:{why, total, kind:'tel-'+total, prompt:'Je speelt 4'+sym(T)+'. Hoeveel verliezers tel je in je eigen hand, met hulp van de hoge kaarten in de dummy?'},
+    return {conv:'verliezers', idx:1, accept:total2<total ? [String(total2)] : undefined, d:{why:why+why2, total, kind:'tel-'+total, prompt:'Je speelt 4'+sym(T)+'. Hoeveel verliezers tel je in je eigen hand, met hulp van de hoge kaarten in de dummy?'},
             me:S, dummy:D, partner:null, answer:String(total), box:'num', last:null, auction:null, hasNext:false, check:{per, tops, sLen, ti}};
   }
 }
@@ -6578,6 +6582,8 @@ function newVLQ1(){                                   // één kleur apart: hoev
     const los = n-Math.min(k,n), kaart = n===1 ? 'één kaart' : NW[n]+' kaarten';
     const why = 'Tel in je eigen hand: je hebt '+kaart+' in deze kleur. '+(k ? 'Samen met de dummy heb je '+TN[k]+': '+(Math.min(k,n)===1 ? 'die dekt één kaart' : 'die dekken '+NW[Math.min(k,n)]+' kaarten')+'.' : 'Aas, heer en vrouw ontbreken alle drie.')+' Er '+(los===1 ? 'blijft 1 verliezer' : 'blijven '+los+' verliezers')+' over.'+(k>n ? ' De extra hoge kaart in de dummy is later een plek om een verliezer uit een andere kleur op weg te gooien.' : '');
     const q0 = pxN('verliezers', si, Dr, Sr, 'Je speelt 4<span class="S">'+SYM.S+'</span>. Dit is één kleur: boven de dummy, onder jouw hand. Hoeveel verliezers heb je in deze kleur?', los, why, '4S', {contract4S:true});
+    const los2 = Math.max(0, Math.min(n, nD)-Math.min(k, n));      // v751: met introevers (de dummy is korter) is dat ook goed
+    if(los2<los){ q0.accept = [String(los2)]; q0.d.why += ' Is de dummy korter en heeft hij troef, dan mag je ook maar '+(nD===1 ? 'één kaart' : NW[nD]+' kaarten')+' tellen en de rest introeven: dan '+(los2===1 ? 'is het 1 verliezer' : 'zijn het er '+los2)+'. Dat is ook goed.'; }
     q0.d.kind = 'kleur-'+los; return q0;
   }
 }
@@ -6737,6 +6743,18 @@ function gLosers(h, d){
     n += [14,13,12].slice(0, L).filter(r=>!have(r)).length;
   });
   return n;
+}
+// v751 (Bas: "ik tel hier maar 1 verliezer bij harten"): de telling met introevers. Is de dummy korter in een bijkleur en heeft hij troef,
+// dan tel je in die kleur maar zoveel kaarten als de dummy heeft; de rest troef je in de dummy. Hooguit zoveel als de dummy troeven heeft.
+function gLosersRuff(h, d, tr){
+  const sT = tr>=0 && tr<4 ? h.suits[tr].length : 0, dT = tr>=0 && tr<4 ? d.suits[tr].length : 0, per = [];
+  let n = 0, room = dT>0 && dT<=sT ? dT : 0;
+  h.suits.forEach((rs, i)=>{
+    const have = r => rs.includes(r) || d.suits[i].includes(r), cnt = L => [14,13,12].slice(0, L).filter(r=>!have(r)).length, dl = d.suits[i].length;
+    const k = cnt(Math.min(rs.length, 3)), k0 = i!==tr && dl<rs.length ? cnt(Math.min(rs.length, 3, dl)) : k, cut = Math.min(k-k0, room);
+    room -= cut; n += k; per.push({i, k, k2:k-cut, len:rs.length, dl});
+  });
+  return {n, n2:per.reduce((a, p)=>a+p.k2, 0), per};
 }
 function gameNew(){
   if(CLUB_PRESET){
@@ -17572,17 +17590,22 @@ function kvDummy(){
   const hS = makeHand(G.start[2]), hN = makeHand(G.start[0]), need = G.need, NMs = ['♠','♥','♦','♣'];
   let n, parts;
   if(G.trump===4){ const T = topTricks(hN, hS); n = T.total; parts = T.suits.map((x,i)=>x.tricks ? kvS(i)+' '+x.tricks : '').filter(Boolean); }
-  else { parts = []; n = 0; hS.suits.forEach((rs, i)=>{ const L = Math.min(rs.length, 3), have = r => rs.includes(r) || hN.suits[i].includes(r), k = [14,13,12].slice(0, L).filter(r=>!have(r)).length; n += k; if(k) parts.push(kvS(i)+' '+k); }); }
-  const o = [n-1, n, n+1].filter(x=>x>=0), ctT = gLevel(G)+(G.trump===4 ? 'SA' : kvS(G.trump)), may = 13-need;
+  let n2 = null, R = null;
+  if(G.trump!==4){ R = gLosersRuff(hS, hN, G.trump); n = R.n; parts = R.per.filter(p=>p.k).map(p=>kvS(p.i)+' '+p.k); if(R.n2<n) n2 = R.n2; }      // v751: ook de telling met introevers is goed
+  const o = n2!=null ? [n2, n, n+1] : [n-1, n, n+1].filter(x=>x>=0), ctT = gLevel(G)+(G.trump===4 ? 'SA' : kvS(G.trump)), may = 13-need;
+  const NWd = ['geen','één','twee','drie','vier','vijf','zes'];
+  const ruffTxt = n2==null ? '' : (()=>{ const rs = R.per.filter(p=>p.k2<p.k);
+    return ' Met introevers '+n2+': '+rs.map(p=>'de dummy heeft '+(p.dl ? 'maar '+NWd[p.dl] : 'geen')+' '+kvS(p.i)+', dus daar '+p.k2).join('; ')+' en de rest troef je in de dummy.'; })();
+  const plan = G.trump===4 ? '' : n<=may ? ': trek eerst troef.' : n2!=null && n2<=may ? ': troef eerst '+(n-may===1 ? 'een verliezer' : (n-may)+' verliezers')+' in de dummy, trek daarna troef.' : ': werk er '+((n2!=null ? n2 : n)-may)+' weg of troef ze in de dummy, en trek daarna troef.';
   const why = G.trump===4
     ? (parts.length ? parts.join(', ')+': samen '+n+'.' : 'Geen enkele.')+' Je hebt er '+need+' nodig'+(n<need ? ': maak er '+(need-n)+' bij in een lange kleur, voordat je je vaste slagen opspeelt.' : ': dat is genoeg, haal ze op voordat de tegenpartij aan slag komt.')
-    : (parts.length ? parts.join(', ')+': samen '+n+'.' : 'Geen enkele.')+' Je mag er '+may+' kwijt'+(n>may ? ': werk er '+(n-may)+' weg of troef ze in de dummy, en trek daarna troef.' : ': trek eerst troef.');
-  return G.kvd = {lab:'Spelplan', q:'De dummy ligt. Hoeveel '+(G.trump===4 ? 'vaste slagen' : 'verliezers')+' heb je in '+ctT+'?', opts:o.map(String), good:o.indexOf(n), why};
+    : (n2!=null ? 'Zonder introevers ' : '')+(parts.length ? parts.join(', ')+': samen '+n+'.' : 'Geen enkele.')+ruffTxt+' Je mag er '+may+' kwijt'+plan;
+  return G.kvd = {lab:'Spelplan', q:'De dummy ligt. Hoeveel '+(G.trump===4 ? 'vaste slagen' : 'verliezers')+' heb je in '+ctT+'?', opts:o.map(String), good:o.indexOf(n), alt:n2!=null ? [o.indexOf(n2)] : [], why};
 }
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-kvb],[data-kvd]'); if(!x) return;
-  if(x.dataset.kvb!==undefined){ const B = BIDS; if(!B || !B.kvq || B.kvp!=null) return; B.kvp = +x.dataset.kvb; gcEvent(B.kvp===B.kvq.good ? 'kernvraag-goed' : 'kernvraag-fout');
+  if(x.dataset.kvb!==undefined){ const B = BIDS; if(!B || !B.kvq || B.kvp!=null) return; B.kvp = +x.dataset.kvb; gcEvent(B.kvp===B.kvq.good || (B.kvq.alt||[]).includes(B.kvp) ? 'kernvraag-goed' : 'kernvraag-fout');
     const el = document.querySelector('#bidsum .kvq'); if(el) el.outerHTML = kvHTML(B.kvq, B.kvp, 'data-kvb'); const pb = document.querySelector('#bidsum [data-abplay]'); if(pb){ pb.removeAttribute('aria-disabled'); if(pb.dataset.ablab) pb.textContent = pb.dataset.ablab; } return; }      // v727 (tip "er staat Speel het, maar het kan niet"): de grijze knop heet tot het antwoord "Eerst de vraag"
-  if(!G || !G.kvd || G.kvp!=null) return; G.kvp = +x.dataset.kvd; gcEvent(G.kvp===G.kvd.good ? 'kernvraag-goed' : 'kernvraag-fout'); gRender(); });
+  if(!G || !G.kvd || G.kvp!=null) return; G.kvp = +x.dataset.kvd; gcEvent(G.kvp===G.kvd.good || (G.kvd.alt||[]).includes(G.kvp) ? 'kernvraag-goed' : 'kernvraag-fout'); gRender(); });
 function bidSummary(){
   gcEvent(BIDS && BIDS.clubNr ? 'clubspel-geboden' : 'spel-geboden');
   const B = BIDS, el = $('bidsum'); if(!el) return;
