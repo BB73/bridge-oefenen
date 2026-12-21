@@ -762,6 +762,7 @@ dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 .sheet .skbs{font-size:16.5px;font-weight:700;color:#1f3f8f;margin:14px 0 10px}
 .sheet .sknt{margin:4px 0 0;font-size:inherit}
 .sheet .sks{white-space:nowrap}
+.sheet .skpn table{table-layout:auto} .sheet .skpn td:first-child, .sheet .skpn table.w3 td:nth-child(-n+3), .sheet .skpn table.w3 th:nth-child(-n+3){width:1%;white-space:nowrap}      /* v754: de linker kolom zo smal als zijn langste regel, de uitleg rechts krijgt de rest */
 .sheet .S{color:var(--kS)} .sheet .H{color:var(--kH)} .sheet .D{color:var(--kD)} .sheet .C{color:var(--kC)}
 @media print{
   @page{size:A4 portrait;margin:0}
@@ -18109,8 +18110,8 @@ function skArt(html){
 }
 // v754 (Bas): grotere letters op de afgedrukte kaart; een lange regel breekt dan alleen op een | (een natuurlijke overgang), nooit midden in een afspraak
 function skSegs(html){ const ok = x => (x.match(/<span/g)||[]).length===(x.match(/<\/span>/g)||[]).length && (x.match(/<b>/g)||[]).length===(x.match(/<\/b>/g)||[]).length;
-  return html.replace(/<td>([\s\S]*?)<\/td>/g, (m, c) => c.indexOf(' | ')<0 ? m : '<td>'+c.split('<br>').map(seg=>{ const ps = seg.split(' | ');
-    return ps.length>1 && ps.every(ok) ? ps.map(x=>'<span class="sks">'+x+'</span>').join('<span class="skb">&nbsp;| </span>') : seg; }).join('<br>')+'</td>'); }
+  return html.replace(/(<td>|<p class="skbs">)([\s\S]*?)(<\/td>|<\/p>)/g, (m, o, c, e) => c.indexOf(' | ')<0 ? m : o+c.split('<br>').map(seg=>{ const ps = seg.split(' | ');
+    return ps.length>1 && ps.every(ok) ? ps.map(x=>'<span class="sks">'+x+'</span>').join('<span class="skb">&nbsp;| </span>') : seg; }).join('<br>')+e); }
 function cardSheetHTML(flat){ return skSegs(skArt(cardSheetHTML0(flat))); }
 function cardSheetHTML0(flat){
   const B = bidHTML, on = k => state.card.includes(k), esc = s => String(s || '').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -18395,18 +18396,54 @@ function renderCardView(){
 }
 // v462: een vol vak krijgt kleinere letters, zodat er niets van de kaart wegvalt (op het scherm en bij het afdrukken)
 // v748 (Bas): elke regel van de kaart op één regel; loopt hij toch over, dan alleen op een bedoelde overgang (<br>)
+let SK_STRICT = false;      // streng: ook niet op een | breken
 function skWraps(el){ for(const c of el.querySelectorAll('td, th, p')){
-    if(c.querySelector('.sks')){ const r = c.getBoundingClientRect(); for(const sp of c.querySelectorAll('.sks')) if(sp.getBoundingClientRect().right > r.right-2) return true; continue; }      // v754: breken mag op de |, een stuk zelf blijft op één regel
+    if(c.scrollWidth > c.clientWidth+1) return true;
+    if(c.querySelector('.sks') && !SK_STRICT){ const r = c.getBoundingClientRect(); for(const sp of c.querySelectorAll('.sks')) if(sp.getBoundingClientRect().right > r.right-2) return true; continue; }      // v754: breken mag op de |, een stuk zelf blijft op één regel
     const segs = c.innerHTML.split(/<br\s*\/?>/i).length, rg = document.createRange(); rg.selectNodeContents(c);
     const tops = [...rg.getClientRects()].filter(r=>r.width>0).map(r=>r.top).sort((x,y)=>x-y); let n = tops.length ? 1 : 0;
     for(let i=1; i<tops.length; i++) if(tops[i]-tops[i-1]>3) n++;
     if(n>segs) return true; }
   return false; }
-function skFit(root){ try{ if(!root) return; const ps = [...root.querySelectorAll('.skpn')]; let zmin = SK_ZMAX;      // v469: overal dezelfde lettergrootte: het voller vak bepaalt de schaal voor alle vakken
-  ps.forEach(el=>{ let z = SK_ZMAX; el.style.zoom = z; while((el.scrollHeight>el.clientHeight+1 && z>.62) || (z>.72 && skWraps(el))){ z = Math.round((z-.04)*100)/100; el.style.zoom = z; } zmin = Math.min(zmin, z); });
-  ps.forEach(el=>{ el.style.zoom = zmin; });
-  root.querySelectorAll('.skb').forEach(b=>{ const a = b.previousElementSibling, n = b.nextElementSibling; b.style.visibility = (a && n && n.getBoundingClientRect().top > a.getBoundingClientRect().top+3) ? 'hidden' : ''; }); }catch(e){} }      // aan het eind van een regel geen losse |
-const SK_ZMAX = 1.4;      // v754: begin groter, zodat een kaart met ruimte over even grote letters krijgt als een gewone papieren systeemkaart
+// v754 (Bas): grotere letters. De inhoud loopt als één stroom door de vier vlakken (pagina 1 t/m 4), zodat geen vlak vol zit terwijl een ander leeg is.
+// Een tabel mag over twee vlakken lopen: het nieuwe vlak herhaalt dan de kop. Gezocht wordt de grootste letter waarbij alles past.
+function skUnits(root){ const pn = [...root.querySelectorAll('.skpn')], num = el => +((el.querySelector('.skpg')||{}).textContent||0), out = [];
+  let sec = '', prev = null, grp = null;
+  pn.slice().sort((x,y)=>num(x)-num(y)).forEach(el=>{ for(const c of [...el.children]){ if(c.classList.contains('skpg')) continue;
+    if(c.tagName==='TABLE'){ const rows = [...c.rows], head = rows[0] && rows[0].querySelector('th') ? rows[0] : null;
+      if(!(prev && prev.cont && grp)) grp = [];      // dezelfde kop nog eens (Openingen op pagina 2): de rijen horen bij de tabel ervoor
+      rows.filter(r=>r!==head).forEach(r=>{ const u = {row:r, cls:c.className, head, grp}; grp.push(u); out.push(u); }); prev = null; }
+    else { const cont = c.tagName==='H4' && c.textContent===sec; if(c.tagName==='H4') sec = c.textContent; prev = {cont}; if(!cont) grp = null; out.push({el:c}); } } });
+  out.forEach(u=>{ if(u.grp){ u.j = u.grp.indexOf(u); u.n = u.grp.length; } });
+  return {pn, units:out}; }
+function skFlow(root, z){ const {pn, units} = root._sk, order = pn.slice().sort((x,y)=>+x.querySelector('.skpg').textContent - +y.querySelector('.skpg').textContent);
+  order.forEach(el=>{ [...el.children].forEach(c=>{ if(!c.classList.contains('skpg')) c.remove(); }); el.style.zoom = z; });
+  let i = 0, sec = null;
+  for(let k=0; k<order.length; k++){ const el = order[k], pg = el.querySelector('.skpg'), add = n => el.insertBefore(n, pg), full = () => el.scrollHeight>el.clientHeight+1;
+    let tb = null, n0 = 0;      // n0: hoeveel stukken er al op dit vlak staan
+    for(; i<units.length; i++){ const u = units[i];
+      if(u.el){ if(u.el.tagName==='H4'){ if(sec && sec.textContent===u.el.textContent) continue; sec = u.el; } tb = null;
+        add(u.el); if(full() && n0){ u.el.remove(); if(u.el.tagName==='H4') sec = null; break; } n0++; continue; }
+      const neu = !tb, hs = []; if(neu){ if(!n0 && sec){ const h = sec.cloneNode(true); add(h); hs.push(h); }      // vervolg op een nieuw vlak: kop herhalen
+        tb = document.createElement('table'); if(u.cls) tb.className = u.cls; if(u.head) tb.appendChild(u.head.cloneNode(true)); add(tb); }
+      tb.appendChild(u.row);
+      if(full() && n0){ u.row.remove(); hs.forEach(h=>h.remove()); if(neu) tb.remove();
+        const back = u.j>0 && (u.n<=5 || u.j<2 || u.n-u.j<2) ? (u.n<=5 ? u.j : u.j<2 ? u.j : 2-(u.n-u.j)) : 0;      // kleine tabel heel houden; nooit één losse rij
+        if(back && tb && !neu){ for(let t=0; t<back; t++){ const r = tb.lastElementChild; if(r) r.remove(); } i -= back; if(!tb.querySelector('td')){ tb.remove(); } }
+        const last = [...el.children].filter(c=>!c.classList.contains('skpg')).pop(); if(last && last.tagName==='TABLE' && !last.querySelector('td')) last.remove();
+        const l2 = [...el.children].filter(c=>!c.classList.contains('skpg')).pop(); if(l2 && l2.tagName==='H4' && l2===sec){ l2.remove(); i = units.findIndex(x=>x.el===sec); sec = null; }      // geen losse kop onderaan
+        break; }
+      n0++; }
+  }
+  return i>=units.length && order.every(el=>el.scrollHeight<=el.clientHeight+1) && !order.some(el=>skWraps(el)); }
+function skFit(root){ try{ if(!root) return; const ps = [...root.querySelectorAll('.skpn')]; if(!ps.length) return;
+  if(!root._sk || !root.contains(root._sk.pn[0])) root._sk = skUnits(root);
+  let z = SK_ZMAX; while(z>.6 && !skFlow(root, z)) z = Math.round((z-.02)*100)/100;
+  if(z<=.6) skFlow(root, .6);
+  else { SK_STRICT = true; let zs = z; while(zs>z-.05 && !skFlow(root, zs)) zs = Math.round((zs-.02)*100)/100; SK_STRICT = false;      // Bas: liever alles op één regel, als dat de letters nauwelijks kleiner maakt
+    if(zs<=z-.05) skFlow(root, z); }
+  root.querySelectorAll('.skb').forEach(b=>{ const a = b.previousElementSibling, n = b.nextElementSibling; b.style.visibility = (a && n && Math.abs(n.getBoundingClientRect().top - a.getBoundingClientRect().top)>3) ? 'hidden' : ''; }); }catch(e){ console.error(e); } }      // aan het eind van een regel geen losse |
+const SK_ZMAX = 1.2;
 function skFitPrint(){ const ps = $('printsheet'); if(!ps || ps.classList.contains('ovz')) return; ps.classList.add('skmeasure'); skFit(ps); ps.classList.remove('skmeasure'); }      // v505: meten in de maten van het papier
 addEventListener('beforeprint', ()=>{ try{ if(document.body.classList.contains('pr-card')) skFitPrint(); }catch(e){} });
 $('infobody').addEventListener('click', e=>{
