@@ -762,7 +762,7 @@ dialog h2{font-family:var(--display);font-size:1.2rem;margin:0 0 .5rem}
 .sheet .skbs{font-size:16.5px;font-weight:700;color:#1f3f8f;margin:14px 0 10px}
 .sheet .sknt{margin:4px 0 0;font-size:inherit}
 .sheet .sks{white-space:nowrap}
-.sheet .skpn table{table-layout:auto} .sheet .skpn td:first-child, .sheet .skpn table.w3 td:nth-child(-n+3), .sheet .skpn table.w3 th:nth-child(-n+3){width:1%;white-space:nowrap}      /* v754: de linker kolom zo smal als zijn langste regel, de uitleg rechts krijgt de rest */
+.sheet .skpn table{table-layout:auto} .sheet .skpn td:first-child, .sheet .skpn table.w3 td:nth-child(-n+3), .sheet .skpn table.w3 th:nth-child(-n+3){width:1%;white-space:nowrap}      /* v755: de linker kolom zo smal als zijn langste regel, de uitleg rechts krijgt de rest */
 .sheet .S{color:var(--kS)} .sheet .H{color:var(--kH)} .sheet .D{color:var(--kD)} .sheet .C{color:var(--kC)}
 @media print{
   @page{size:A4 portrait;margin:0}
@@ -18130,7 +18130,7 @@ function skArt(html){
     return '<tr>'+row.replace(/<td>([\s\S]*?)<\/td>/g, (m2, c) => { const k = n++; if(k===0) rowArt = ART_RE.test(strip(c)) && !/^\s*Tegen /.test(strip(c));
       return '<td>'+c.split('<br>').map(seg=>(ART_RE.test(strip(seg)) || (rowArt && k>0)) ? mark(seg) : seg).join('<br>')+'</td>'; })+'</tr>'; });
 }
-// v754 (Bas): grotere letters op de afgedrukte kaart; een lange regel breekt dan alleen op een | (een natuurlijke overgang), nooit midden in een afspraak
+// v755 (Bas): grotere letters op de afgedrukte kaart; een lange regel breekt dan alleen op een | (een natuurlijke overgang), nooit midden in een afspraak
 function skSegs(html){ const ok = x => (x.match(/<span/g)||[]).length===(x.match(/<\/span>/g)||[]).length && (x.match(/<b>/g)||[]).length===(x.match(/<\/b>/g)||[]).length;
   return html.replace(/(<td>|<p class="skbs">)([\s\S]*?)(<\/td>|<\/p>)/g, (m, o, c, e) => c.indexOf(' | ')<0 ? m : o+c.split('<br>').map(seg=>{ const ps = seg.split(' | ');
     return ps.length>1 && ps.every(ok) ? ps.map(x=>'<span class="sks">'+x+'</span>').join('<span class="skb">&nbsp;| </span>') : seg; }).join('<br>')+e); }
@@ -18421,13 +18421,13 @@ function renderCardView(){
 let SK_STRICT = false;      // streng: ook niet op een | breken
 function skWraps(el){ for(const c of el.querySelectorAll('td, th, p')){
     if(c.scrollWidth > c.clientWidth+1) return true;
-    if(c.querySelector('.sks') && !SK_STRICT){ const r = c.getBoundingClientRect(); for(const sp of c.querySelectorAll('.sks')) if(sp.getBoundingClientRect().right > r.right-2) return true; continue; }      // v754: breken mag op de |, een stuk zelf blijft op één regel
+    if(c.querySelector('.sks') && !SK_STRICT){ const r = c.getBoundingClientRect(); for(const sp of c.querySelectorAll('.sks')) if(sp.getBoundingClientRect().right > r.right-2) return true; continue; }      // v755: breken mag op de |, een stuk zelf blijft op één regel
     const segs = c.innerHTML.split(/<br\s*\/?>/i).length, rg = document.createRange(); rg.selectNodeContents(c);
     const tops = [...rg.getClientRects()].filter(r=>r.width>0).map(r=>r.top).sort((x,y)=>x-y); let n = tops.length ? 1 : 0;
     for(let i=1; i<tops.length; i++) if(tops[i]-tops[i-1]>3) n++;
     if(n>segs) return true; }
   return false; }
-// v754 (Bas): grotere letters. De inhoud loopt als één stroom door de vier vlakken (pagina 1 t/m 4), zodat geen vlak vol zit terwijl een ander leeg is.
+// v755 (Bas): grotere letters. De inhoud loopt als één stroom door de vier vlakken (pagina 1 t/m 4), zodat geen vlak vol zit terwijl een ander leeg is.
 // Een tabel mag over twee vlakken lopen: het nieuwe vlak herhaalt dan de kop. Gezocht wordt de grootste letter waarbij alles past.
 function skUnits(root){ const pn = [...root.querySelectorAll('.skpn')], num = el => +((el.querySelector('.skpg')||{}).textContent||0), out = [];
   let sec = '', prev = null, grp = null;
