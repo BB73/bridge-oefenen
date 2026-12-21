@@ -3314,7 +3314,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Met drie of meer kaarten mee en 6–9 punten: de enkele verhoging, 2 in partners kleur.</li>
         <li>Met drie of meer kaarten mee en 10–12 punten: bied hun kleur (cue). Dat toont steun en is forcing; met een minimum biedt partner daarna 2 in zijn kleur.</li>
         <li>Met drie of meer kaarten mee en 13 of meer punten: in een hoge kleur meteen de manche.</li>
-        <li>Zonder steun, met 9–12 punten en een stop in hun kleur: 1SA.</li>
+        <li>Zonder steun, met 9–12 punten en een stop in hun kleur: 1SA. Een singleton in partners kleur mag daarbij (4-4-4-1): passen met 9 of meer punten laat een manche liggen als partner sterk is.</li>
         <li>Zonder steun, met een eigen vijfkaart en 10–12 punten, of een zeskaart en 8–12 punten: je eigen kleur. Dat is niet forcing; partner past of nodigt uit, en springt niet zomaar naar de manche.</li>
         <li>Dat niet forcing is de standaardinstelling van de systeemkaart (Volgbod › Nieuwe kleur na partners volgbod). Kies je Forcing, dan belooft de nieuwe kleur een vijfkaart en 10 of meer punten zonder bovengrens, en moet partner nog één keer bieden: steun, zijn eigen kleur nog eens, of SA met een stop. Bij Forcing op 1-niveau geldt dat alleen op 1-niveau. Een gepaste hand biedt nooit forcing.</li>
         <li>Na die nieuwe kleur: met een hoge kleur die bovenin vaste slagen heeft (een vijfkaart met A-H-V, of een zeskaart met twee van de drie hoogste) en 15–17 punten springt de volgbieder in zijn kleur, bijvoorbeeld 1<span class="C">♣︎</span>–1<span class="H">♥︎</span>–pas–2<span class="D">♦︎</span>–pas–3<span class="H">♥︎</span>. Dat nodigt uit: met twee kaarten mee en 10 punten (9 met een eigen zeskaart) bied je de manche. Met A-H-V heb je drie vaste slagen: zit de kleur bij de tegenpartij 3-3, dan is een tweekaart mee genoeg. En voor 4 in een hoge kleur heb je een slag minder nodig dan voor 5 in een lage kleur.</li>
@@ -7130,6 +7130,8 @@ const NKAART = ['','','','driekaart','vierkaart','vijfkaart','zeskaart','zevenka
 const NTAL = ['geen','één','twee','drie','vier','vijf','zes','zeven','acht'];
 const TRW = n => ['geen','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien'][n];      // v699: aantal troeven samen in woorden
 const pts = p => p===1 ? '1 punt' : p+' punten';
+// SA na partners volgbod: evenwichtig, of 4-4-4-1 met de singleton in partners kleur (v746, tip: met 10 punten passen mist de manche)
+const vsaShape = (L, pi) => Math.max(...L)<=4 && L.every((n, i)=>n>=2 || (i===pi && n===1));
 const stopIn = (h, si) => { const r = h.suits[si], n = r.length; return r.includes(14) || (r.includes(13) && n>=2) || (r.includes(12) && n>=3); };
 function handFrom(hold){ const c = []; hold.forEach((rs,si)=>rs.forEach(r=>c.push(si*13+r-2))); return makeHand(c); }
 function mkQ(conv, idx, d, me, partner, answer, box, last, auction){
@@ -10057,7 +10059,7 @@ function newVQ3(){
       if(want==='wet') return sup>=4 && sup<=5 && p>=3 && p<=9;
       if(want==='cue') return sup>=3 && p>=10 && p<=12;
       if(want==='manche') return sup>=3 && p>=13 && p<=15;
-      if(want==='sa') return sup<=2 && p>=9 && p<=12 && stopIn(h,oi) && Math.min(...h.len)>=2 && Math.max(...h.len)<=4;
+      if(want==='sa') return sup<=2 && p>=9 && p<=12 && stopIn(h,oi) && vsaShape(h.len, mi);
       return p<=5 && sup<=3;
     }, 30000);
     if(!me) continue;
@@ -10069,7 +10071,7 @@ function newVQ3(){
     else if(want==='wet'){ const tr = 5 + sup, lv = tr - 6; answer = lv+M; why += 'Jij hebt '+NTAL[sup]+' '+suit+' mee en '+pts(p)+'. Samen '+tr+' troeven, dus volgens de Wet van de troeven het '+lv+'-niveau: '+B(answer)+'. Die sprong is zwak en storend: hij neemt de tegenpartij biedruimte af. Met 10 of meer punten bied je hun kleur (cue).'; }
     else if(want==='cue'){ answer = '2'+open[1]; why += 'Jij hebt '+NTAL[sup]+' '+suit+' mee en '+pts(p)+': te sterk voor '+B('2'+M)+'. Bied hun kleur: '+B(answer)+' (cue). Dat toont steun en 10 of meer punten; met een minimum biedt partner daarna '+B('2'+M)+'.'; }
     else if(want==='manche'){ answer = '4'+M; why += 'Jij hebt '+NTAL[sup]+' '+suit+' mee en '+pts(p)+': samen genoeg voor de manche. Bied meteen '+B(answer)+'.'; }
-    else if(want==='sa'){ answer = '1N'; why += 'Jij hebt geen steun, maar wel '+pts(p)+' en een stop in '+SNAME[open[1]]+': 1SA.'; }
+    else if(want==='sa'){ answer = '1N'; why += 'Jij hebt geen steun, maar wel '+pts(p)+' en een stop in '+SNAME[open[1]]+': 1SA.'+(sup===1 ? ' Een singleton in partners kleur mag daarbij: passen met '+pts(p)+' laat een manche liggen als partner sterk is.' : ''); }
     else { answer = 'pas'; why += 'Met '+pts(p)+' heb je te weinig om mee te doen: pas. Partner kan zelf nog een keer bieden als hij sterk is.'; }
     return {conv:'volgbod', idx:3, d:{open, act:pa.r, why, kind:'p-'+want, prompt:'West opent '+B(open)+', partner biedt '+B(over)+' en Oost past. Wat doe je?'}, me:me.h, partner:pa.h, answer, box:'dbl', last:over,
             auction:{start:0, calls:[open, over, 'pas']}, hasNext:false};
@@ -16073,7 +16075,7 @@ function brConv2(h, all, bids, calls, dealer){
       if(sup>=3 && p>=6 && p<=9) return {bid:'2'+M, why:'op volgbod: steun | 6–9p'};      // v630: gelijk met de robot (brBid) en de theorie
       if(sup>=3 && p>=10 && p<=12) return {bid:'2'+m[1], why:'op volgbod: cuebid = steun | 10–12p'};
       if(sup>=3 && p>=13) return {bid:'4'+M, why:'op volgbod: steun | 13+p → manche'};
-      if(sup<=2 && p>=9 && p<=12 && stopIn(oi) && Math.min(...L)>=2 && Math.max(...L)<=4) return {bid:'1N', why:'op volgbod: geen steun, stop'};
+      if(sup<=2 && p>=9 && p<=12 && stopIn(oi) && vsaShape(L, mi)) return {bid:'1N', why:'op volgbod: geen steun, stop'+(sup===1 ? ' (singleton in partners kleur mag)' : '')};      // v746 (tip): ook 4-4-4-1 met de singleton in partners kleur
       if(p<=5) return {bid:'pas', why:'te weinig p'}; } }
   // --- 2 over 1: de openaar na 1SA (forcing) en na het mancheforcing 2-niveaubod (zoals de oefening 2 over 1) ---
   if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:1N 3:pas$/.exec(key))){ let r = null; try{ r = open21rebid(h, m[1]); }catch(e){} if(r) return {bid:r.bid, why:'2/1: 1SA forcing'}; }
@@ -16990,7 +16992,7 @@ function brBid(h, calls, dealer){
           const wb = brCheapest(ys, last);
           if(onCardK('wet') && p>=4 && lastC.seat===3 && wb && +wb[0]<=h.len[yi]-1) return legal({bid:wb, why:'wet van de troeven: partner 5k + '+h.len[yi]+' = '+(5+h.len[yi])+' troeven → '+wb[0]+'-niveau (ook met '+p+'p)'});      // v738: standaard
         }
-        if(p>=9 && stops(h, os)>=1 && BR.bal(h) && bidRank(brCheapest('N', last))<=bidRank('3N')) return legal({bid: p>=13 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'});
+        if(p>=9 && stops(h, os)>=1 && (BR.bal(h) || vsaShape(h.len, yi)) && bidRank(brCheapest('N', last))<=bidRank('3N')) return legal({bid: p>=13 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'+(h.len[yi]===1 ? ' (singleton in partners kleur mag)' : '')});      // v746 (tip): ook 4-4-4-1 met de singleton in partners kleur
         const nw = [0,1,2,3].filter(i=>SUITS[i]!==os && i!==yi && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
         const nwB = nw!==undefined ? brCheapest(SUITS[nw], last) : null, nwPas = all.some(x=>x.seat===0 && x.b==='pas'), nwF = !!nwB && nkvForcing(nwB[0], nwPas);      // v626: forcing volgens de systeemkaart (een gepaste hand nooit)
         if(nw!==undefined && (p>=10 || (!nwF && p>=8 && h.len[nw]>=6))){      // v615 (vraag Bas): nieuwe kleur na partners volgbod is niet forcing: vijfkaart 10+ of zeskaart 8+      // v543 (tip): een nieuwe kleur hoger dan het 2-niveau vraagt een goede kleur; op 4-niveau niet

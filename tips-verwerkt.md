@@ -48,7 +48,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 -P8Lpoww87-O0-iqjGCo · v534 · biedadvies kent DONT (en Landy/Multi-Landy) tegen hun 1SA; geen "pas was beter" meer bij een goed DONT-bod
 
 ## Wacht op de schermafbeelding of op Bas
--P9Iurur_4UCH_GZOnlk · – · "Dit was dus niet goed, Bas" (heel spel, zonder plaatje): niet te zien welk spel; Bas kan het bewaarde spel via de M openen
 -P8KLGEDyT0d-JEJLtqT · v534 · "nog maar 4 harten over": waarschuwing schrijft nu de telling uit (13 − gespeeld − bij jullie); verder schermafbeelding nodig
 -P8KNtnCv8F39jEpjr7s · – · "2 tips die ik heb genegeerd": schermafbeelding nodig
 -P8LoAMWZyP-dARrnmoJ · – · "vreemde tip": schermafbeelding nodig
@@ -146,3 +145,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 ## v727 (20 dec 2026)
 - -P9IxDWxyW0iY0LHAJnt (er staat: Speel het, maar het kan niet): zolang de kernvraag (Spelplan/Uitkomst) open staat, heet de grijze knop "Eerst de vraag"; na je antwoord weer "Speel het" / "Verdedig het".
 - -P9Iw2nnGcEqxe52yryp (ik heb de tips genegeerd; 3SA+1 en toch Bieding −8, par 4♠): realistisch par klopt (3SA lukt hier lang niet altijd); bij een gehaald contract met een rode bieding staat nu hoe vaak het lukt ("3SA lukt in …%"). Wat de tipgever met de genegeerde tips bedoelt: vraag aan Bas.
+
+## v746 (21 dec 2026)
+- -P9KKyhfb-UYZzrVlhEd (auto: biedtip bij 1SA, app: pas, 4♠ = par): na 1♣ (1♠) pas adviseerde de app pas met 10 punten en 4-4-4-1 (singleton in partners kleur). 1SA na partners volgbod (9–12, stop) mag nu ook met een singleton in partners kleur: robot, advies, oefening en theorie.
+- -P9Iurur_4UCH_GZOnlk ("Dit was dus niet goed, Bas", zonder plaatje en spel): niet na te gaan; gevraagd opnieuw te sturen met schermafbeelding.
