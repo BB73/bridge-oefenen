@@ -3251,6 +3251,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
       <ul>
         <li>0–5 punten: pas. Vanaf 6 punten antwoord je.</li>
         <li>Partner opent 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> en jij hebt <span class="alleen5">drie</span><span class="alleen4">vier</span> of meer kaarten mee: steun. Met 6–9 punten naar 2, met 10–12 punten en vier troeven naar 3 (uitnodigend), met 13–15 punten de manche. Hoe, dat kies je op de systeemkaart (Bijbod › Sprong naar 4): standaard is de sprong naar 4 zwak (vijf troeven of meer, tot 8 punten, een korte kleur) en bied je met 13–15 eerst een nieuwe kleur en steun je daarna; bij Manche bied je meteen 4. Omdat er een fit is, tel je hier je distributiepunten mee: doubleton 1, singleton 2, renonce 3.</li>
+        <li>Na de enkele verhoging (1<span class="H">♥︎</span> – 2<span class="H">♥︎</span>) nodigt de openaar met 16–18 punten uit. Met een bijkleur van drie of meer kaarten met twee of drie verliezers biedt hij die kleur: een hulpkleur (bijvoorbeeld 3<span class="C">♣︎</span>). Dat is een manchepoging en forcing. Partner biedt de manche met hulp in die kleur (hooguit één verliezer, zoals de aas, de heer of een doubleton) of met 8–9 punten; anders 3 in de afgesproken kleur. Zonder zo'n bijkleur nodigt de openaar uit met 3 in zijn kleur.</li>
         <li class="alleen5">Steun met 10–12 punten en maar drie troeven: bied eerst een eigen kleur en steun partner in de volgende ronde.</li>
         <li class="alleen4">Jullie spelen vierkaart hoog: partner kan maar vier kaarten hebben. Steunen doe je dus met vier troeven. Met drie bied je een eigen kleur of 1SA; herhaalt partner zijn kleur (dan een vijfkaart), dan steun je alsnog.</li>
         <li>Een nieuwe kleur op 1-niveau: vanaf 6 punten met een vierkaart of langer. Een vierkaart hoog sla je niet over.</li>
@@ -16537,7 +16538,30 @@ let BRV = null;      // v515: kwetsbaarheid aan de beurt: {we, they}, of null al
 // v697: de echte kleur van een bod; bij Transfer Walsh toont 1♦/1♥ direct op partners 1♣ (eerste bod) harten/schoppen
 function brTwS(x, all){ const b = x.b; if(!/^1[DH]$/.test(b) || !onCardK('twalsh') || x.i<2) return b[1];
   const o = all[x.i-2], f = all.find(y=>y.b!=='pas'); return (o && o.b==='1C' && o===f && all[x.i-1].b==='pas' && (o.seat+2)%4===x.seat) ? (b==='1D' ? 'H' : 'S') : b[1]; }
-function brBidV(vul, h, calls, dealer){ const o = BRV; BRV = vul; try{ return brFix4(h, calls, dealer, brBid(h, calls, dealer)); } finally{ BRV = o; } }
+function brBidV(vul, h, calls, dealer){ const o = BRV; BRV = vul; try{ return brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))); } finally{ BRV = o; } }
+// v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
+// die om hulp in die kleur vraagt. De openaar doet hem met een uitnodigende hand (die anders 3M bood) en een bijkleur van drie of meer kaarten met twee of drie verliezers.
+// Partner biedt 4M met hulp in die kleur (hooguit één verliezer) of met een maximum en twee verliezers, anders 3M. Zo staat het ook in de theorie en de Exclusion-oefening.
+function brHelpLos(h, i){ const r = (h.suits[i]||[]).slice().sort((a,b)=>b-a).slice(0, 3); let l = 0; ['A','H','V'].slice(0, r.length).forEach((x, k)=>{ const want = 14-k; if(!r.includes(want)) l++; }); return l; }
+function brTry(h, calls, dealer, r){
+  try{
+    const at = calls.map((b, i)=>({b, s:(dealer+i)%4, i})), bids = at.filter(x=>x.b!=='pas');
+    if(bids.length<2 || bids.some(x=>x.s%2===1)) return r;
+    const [o, rs] = bids; if(!/^1[HS]$/.test(o.b) || rs.b!=='2'+o.b[1] || rs.s!==(o.s+2)%4 || rs.i!==o.i+2) return r;
+    const M = o.b[1], mi = SI[M];
+    if(bids.length===2 && o.s===0 && calls.length===rs.i+2 && r && r.bid==='3'+M && /uitnodig/.test(r.why||'')){
+      const c = [0,1,2,3].filter(i=>i!==mi && bidRank(brCheapest(SUITS[i], '2'+M))<bidRank('3'+M) && h.len[i]>=3 && brHelpLos(h, i)>=2).sort((a,b)=>brHelpLos(h, b)-brHelpLos(h, a) || h.len[b]-h.len[a]);
+      if(c.length){ const b = brCheapest(SUITS[c[0]], '2'+M); return {bid:b, why:'hulpkleur: manchepoging, vraagt hulp in '+SYM[SUITS[c[0]]]}; } }
+    if(bids.length===3 && rs.s===0 && bids[2].s===2 && bids[2].i===rs.i+2 && calls.length===bids[2].i+2 && bids[2].b[1]!==M && bidRank(bids[2].b)<bidRank('3'+M)){
+      const i = SI[bids[2].b[1]], l = h.len[i]<=2 ? Math.min(h.len[i], brHelpLos(h, i)) : brHelpLos(h, i), max = h.hcp>=8;
+      if(l<=1 || (l===2 && max)) return {bid:'4'+M, why:'hulpkleur: '+(l<=1 ? 'hulp in '+SYM[SUITS[i]] : 'max (8–9p)')+' → manche'};
+      return {bid:'3'+M, why:'hulpkleur: geen hulp in '+SYM[SUITS[i]]+' → 3'+SYM[M]};
+    }
+    if(bids.length===4 && o.s===0 && bids[2].s===0 && bids[2].b[1]!==M && bidRank(bids[2].b)<bidRank('3'+M) && bids[3].b==='3'+M && bids[3].s===2 && calls.length===bids[3].i+2)
+      return {bid:'pas', why:'partner sloeg de hulpkleur af → pas'};
+  }catch(e){}
+  return r;
+}
 // v697 (controle 19 dec): met Vierde kleur forcing op de kaart is 1x – 1y – z – (vierde kleur) kunstmatig; met een zwakke hand dus geen natuurlijk bod in die kleur
 function brFix4(h, calls, dealer, r){
   if(!r || !onCardK('vierde') || !/^[23][CDHS]$/.test(r.bid) || h.hcp>=12 || /4e kleur/.test(r.why||'')) return r;
@@ -16836,7 +16860,7 @@ function brBid(h, calls, dealer){
       if(ans==='6'+den) return {bid:'pas', why:'heer mist → klein slem'};
       return legal(bidRank('6'+den)>bidRank(ans) ? {bid:'6'+den, why:'heer mist → klein slem'} : {bid: bidRank('6N')>bidRank(ans) ? '6N' : '7'+den, why:'heer mist'}); } }
   // v575 (tip): 2 over 1 is mancheforcing; met steun voor partners hoge kleur geldt fast arrival: 4M is minimum, 3M is sterker (sleminteresse)
-  if(onCardK('twee1') && bids[0].seat===2 && /^1[HS]$/.test(bids[0].b) && N.length===1 && /^2[CDH]$/.test(N[0].b) && N[0].i===bids[0].i+2 && calls[bids[0].i+1]==='pas' && S.length===2 && S[1].i===calls.length-2 && bidRank(S[1].b)<bidRank('3'+bids[0].b[1])){
+  if(onCardK('twee1') && bids[0].seat===2 && /^1[HS]$/.test(bids[0].b) && N.length===1 && /^2[CDH]$/.test(N[0].b) && N[0].b[1]!==bids[0].b[1] && N[0].i===bids[0].i+2 && calls[bids[0].i+1]==='pas' && S.length===2 && S[1].i===calls.length-2 && bidRank(S[1].b)<bidRank('3'+bids[0].b[1])){
     const M = bids[0].b[1];
     if(h.len[SI[M]]>=3) return legal(h.hcp<=14 ? {bid:'4'+M, why:'2/1 fast arrival: steun + min → manche', ok:['3'+M]} : {bid:'3'+M, why:'2/1: 3'+SYM[M]+' = steun + slem (min → 4'+SYM[M]+')'});
   }
