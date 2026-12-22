@@ -19544,12 +19544,17 @@ function rlBody(e, b, RI){ const H = glHDec(e.H), ok = RI && RI.R;
   const V = heroVal ? {lv:R.lv, tr:R.tr, dc:R.dc, pct:R.pct, dr, hero:1} : rows.find(y=>y.val);
   h += '<div class="rlwhy'+(V ? ' v' : '')+'">'+chips.map(c=>'<span class="'+c[0]+'">'+c[1]+'</span>').join('')+'</div>'+(V ? '' : ruleH);
   if(V) h += '<div class="rlval">⚠ Open kaarten: '+rlCtt(V.lv, V.tr)+' '+'NOZW'[V.dc]+' maakt. Zonder open kaarten '+V.pct+'%, onder de '+rlKind(V.lv, V.tr)+'drempel ('+V.dr+'%).'
-    + (V.hero ? ' Toch het beste bod'+(oBest ? ': anders maken zij '+rlCtt(oBest.lv, oBest.tr)+' ('+oBest.p+'%)' : '')+'.' : '')+'</div>';
+    + (V.hero ? ' Toch het beste bod'+(oBest && oBest.lv>=2 ? ': anders maken '+(sd ? 'jullie' : 'zij')+' '+rlCtt(oBest.lv, oBest.tr)+' ('+oBest.p+'%)' : '')+'.' : '')+'</div>';
   const col = y => y.pct>=y.dr ? '#1F8A4C' : y.pct>=y.dr-10 ? '#C98A1E' : '#B23A2E';
   h += rows.slice(0, 3).map((y, i)=>'<div class="rlrow'+(y.tab ? ' tab' : '')+(y.val ? ' val' : '')+(i>=2 ? ' rlx' : '')+'"><span>'+hsCt(y.lv, y.tr, 0)+' '+'NOZW'[y.dc]+'</span><span class="rlbar"><i style="width:'+Math.max(2, y.pct)+'%;background:'+col(y)+'"></i><em style="left:'+y.dr+'%" title="drempel '+y.dr+'%"></em></span><b>'+y.pct+'%</b></div>').join('');
   // de andere kant: punten, fit, wat haalbaar is (vanaf het 2-niveau)
   const ofit = [0,1,2,3].filter(s=>O.len[s]>=8).sort((x, y)=>O.len[y]-O.len[x])[0];
   let one = null; [0,1,2,3,4].forEach(tr=>{ const x = rlX(b, 1-sd, tr); if(x){ const p = rlPct(x, 1); if(!one || p>one.p) one = {tr, p}; } });
+  // v764 (vraag Bas: "waarom kost me dit −5 IMP?"): speelden jullie een ander contract dan het par, dan staat hier wat dat gemiddeld oplevert en wat de bieding dus kost
+  const ourCt = b.ct && b.ct[2]%2===0 && !tab && RI.bied!=null && sd===1 ? rlX(b, 0, b.ct[1]) : null;
+  if(ourCt){ const [cl, ctr, , cx] = b.ct, hh = ourCt.h, t = hh.indexOf(Math.max(...hh)), ce = rlCtEv(b);
+    const most = t>=cl+6 ? (t===cl+6 ? 'meestal precies' : 'meestal +'+(t-cl-6)) : 'meestal '+(cl+6-t)+' down';
+    return h + '<div class="rlzij"><b>Jullie '+hsCt(cl, ctr, cx||0)+':</b> '+most+' · gem. '+scoreTxt(ce)+' (par '+scoreTxt(R.pv)+')</div>'; }      // even kort als de regel die hij vervangt: geen scrollen op de telefoon
   h += '<div class="rlzij"><b>'+(sd ? 'Jullie' : 'Zij')+':</b> '+O.hcp+' punten'+(ofit!=null ? ', '+O.len[ofit]+'-kaart '+rlSym(ofit) : '')+' · '
     + (oBest && oBest.lv>=2 ? 'haalbaar: '+rlCtt(oBest.lv, oBest.tr)+' ('+oBest.p+'%)' : one && one.p>=50 ? 'hooguit 1'+rlSym(one.tr)+' ('+one.p+'%)' : '<b>niets haalbaar</b>')
     + (b.par && b.par[2]===1-sd && b.par[3] ? ' · open kaarten: offer '+rlCtt(b.par[0], b.par[1])+'x' : '')+'</div>';
