@@ -3298,7 +3298,8 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Zou de sprong op 3-niveau uitkomen, dan heb je daar een zevenkaart voor nodig. Met een zwakke zeskaart pas je dan.</li>
         <li>Zevenkaart en 5–10 punten: bied direct op 3-niveau, net als een opening op 3-niveau. In de kleur twee van de vijf hoogste honneurs; <span class="sto-deg">kwetsbaar twee van de drie hoogste, of drie van de vijf (Storend bieden: Degelijk).</span><span class="sto-agr">kwetsbaar mag dat bij jullie ook (Storend bieden: Agressief).</span></li>
         <li class="sto-agr">Partner steunt je storende sprong met drie kaarten meteen volgens de wet van de troeven: 7 + 3 = 10 troeven, dus het 4-niveau. Ook na een tussenbod van de tegenpartij.</li>
-        <li>1SA-volgbod: 15–18 punten, een evenwichtige hand en een dekking in hun kleur.</li>
+        <li>1SA-volgbod: 15–18 punten, een evenwichtige hand en een dekking in hun kleur. Met 19 of meer doubleer je eerst.</li>
+        <li>Na het 1SA-volgbod biedt partner verder zoals na een 1SA-opening van jullie: 2<span class="C">♣︎</span> is Stayman en 2<span class="D">♦︎</span> en 2<span class="H">♥︎</span> zijn transfers, als die op jullie systeemkaart staan. Hun kleur maakt daarvoor niet uit. Voorbeeld: 1<span class="C">♣︎</span> – 1SA – pas – 2<span class="D">♦︎</span> toont een vijfkaart harten. Bieden of doubleren zij nog, dan vervalt dit.</li>
         <li>Na je volgbod past partner en bieden zij verder op 2-niveau: met een tweede vijfkaart of een zeskaart bied je nog een keer op 2-niveau (niet forcing). Direct achter hun bod vanaf 11 punten; in de uitpaspositie, als zij met een fit op 2-niveau stoppen, is je volgbod al genoeg. Voorbeeld: 1<span class="C">♣︎</span>–1<span class="S">♠︎</span>–pas–2<span class="C">♣︎</span>–pas–pas: met ♠AHB62 ♥A9872 bied je 2<span class="H">♥︎</span>.</li>
       </ul>
       <h3>In de uitpaspositie</h3>
@@ -3541,7 +3542,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Voor de hoogste en de laagste ongeboden kleur samen is er geen bod: doe een gewoon volgbod in je hoogste kleur.</li>
         <li>Partner kiest zijn langste van de twee kleuren, zo laag mogelijk. Bij gelijke lengte het goedkoopste bod. Hij moet kiezen, ook met 0 punten.</li>
         <li>Tegen hun Unusual 2SA (bijvoorbeeld 1<span class="H">♥︎</span> – 2SA): 3 in partners kleur is steun met 6–9, het cuebid in hun laagste kleur (meestal 3<span class="C">♣︎</span>) steun met 10 of meer, 4 in partners hoge kleur de manche. Doublet belooft 10+ zonder steun en strafbelang in hun kleuren. Een vijfkaart in de vierde kleur bied je op 3-niveau, niet forcing.</li>
-        <li>Unusual 4SA: bieden zij 4<span class="H">♥︎</span> of 4<span class="S">♠︎</span> en heb jij nog niet geboden, dan toont 4SA ook beide lage kleuren, minstens 5-5, met hooguit één kaart in hun kleur. Op dat niveau telt de verdeling, niet de punten. Kwetsbaar tegen niet kwetsbaar alleen met 6-5 of meer. Partner biedt 5<span class="C">♣︎</span> of 5<span class="D">♦︎</span>.</li>
+        <li>Unusual 4SA: bieden zij 4<span class="H">♥︎</span> of 4<span class="S">♠︎</span> en heb jij nog niet geboden en ook nog niet gepast, dan toont 4SA ook beide lage kleuren, minstens 5-5, met hooguit één kaart in hun kleur. Heb je eerder gepast, dan pas je weer. Op dat niveau telt de verdeling, niet de punten. Kwetsbaar tegen niet kwetsbaar alleen met 6-5 of meer. Partner biedt 5<span class="C">♣︎</span> of 5<span class="D">♦︎</span>.</li>
       </ul>
       <p>Dit is het Upper cuebid zoals Berry Westra het beschrijft: op een lage kleur altijd harten met schoppen, op een hoge kleur de andere hoge kleur met ruiten. In de app heb je 8–11 punten voor een tweekleurenbod; die grens is een eigen invulling.</p>
       <h3>Ballumer: het idee in één zin</h3>
@@ -13190,7 +13191,13 @@ function tblBidTxt(b){ return b==='pas' ? 'pas' : b==='X' || b==='XX' ? b : b[0]
 // Alerts tijdens Heel spel: wat de anderen sinds jouw laatste bod alerteerbaar boden, met de betekenis.
 function bidAlerts(B){ let al; try{ al = alertSet(B.calls, ''); }catch(e){ return new Map(); }
   return al; }      // v645 (Bas): alle alerts tijdens het bieden, ook bij je eigen biedingen (partner alerteert die), en ze blijven staan
+// v758 (keuze Bas 22 dec): na ons 1SA-volgbod (direct na hun opening van 1 in een kleur) bieden we verder zoals na een 1SA-opening: Stayman, Jacoby en wat er verder op de kaart staat.
+// Zolang zij passen telt hun opening niet mee: deze functie geeft de bieding vanaf 1SA. Bieden of doubleren zij nog, dan geldt het gewone vervolg.
+function volgSA(calls){ const o = calls.findIndex(b=>b!=='pas'); if(o<0 || !/^1[CDHS]$/.test(calls[o]) || calls[o+1]!=='1N') return -1;
+  for(let i=o+2; i<calls.length; i+=2) if(calls[i]!=='pas') return -1;
+  return o+1; }
 function alertSet(calls, conv){
+  { const v = volgSA(calls); if(v>0){ const m = alertSet(calls.slice(0, v), conv); alertSet(calls.slice(v), conv).forEach((t, i)=>m.set(i+v, t)); return m; } }
   const out = new Map(), has = k => conv===k || onCardK(k);
   const lv = b => /^[1-7]/.test(b||'') ? +b[0] : 0, su = b => (b||'').slice(1);
   const o = calls.findIndex(b=>b!=='pas');
@@ -14971,6 +14978,7 @@ function brRebid(h, open, resp, last){
 }
 // Wat weten we over Zuid (de gebruiker) uit zijn biedingen? Grof: punten van–tot en minimale lengtes.
 function brModel(calls, dealer){
+  { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0){ const m = brModel(calls.slice(v), (dealer+v)%4); if((dealer+v)%4===2) m.hi = Math.min(m.hi+1, 18); return m; } }      // v758: 1SA-volgbod is 15–18
   const m = {lo:0, hi:37, len:[0,0,0,0], bal:false}, ours = [];
   calls.forEach((b, i)=>{ const seat = (dealer+i)%4; if(b!=='pas' && (seat===0 || seat===2)) ours.push({seat, b, i}); });
   const S = ours.filter(x=>x.seat===2), N = ours.filter(x=>x.seat===0);
@@ -16701,7 +16709,8 @@ let BRV = null;      // v515: kwetsbaarheid aan de beurt: {we, they}, of null al
 // v697: de echte kleur van een bod; bij Transfer Walsh toont 1♦/1♥ direct op partners 1♣ (eerste bod) harten/schoppen
 function brTwS(x, all){ const b = x.b; if(!/^1[DH]$/.test(b) || !onCardK('twalsh') || x.i<2) return b[1];
   const o = all[x.i-2], f = all.find(y=>y.b!=='pas'); return (o && o.b==='1C' && o===f && all[x.i-1].b==='pas' && (o.seat+2)%4===x.seat) ? (b==='1D' ? 'H' : 'S') : b[1]; }
-function brBidV(vul, h, calls, dealer){ const o = BRV; BRV = vul; try{ return brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer)))); } finally{ BRV = o; } }
+function brBidV(vul, h, calls, dealer){ { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
+  const o = BRV; BRV = vul; try{ return brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer)))); } finally{ BRV = o; } }
 // v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
 // die om hulp in die kleur vraagt. De openaar doet hem met een uitnodigende hand (die anders 3M bood) en een bijkleur van drie of meer kaarten met twee of drie verliezers.
 // Partner biedt 4M met hulp in die kleur (hooguit één verliezer) of met een maximum en twee verliezers, anders 3M. Zo staat het ook in de theorie en de Exclusion-oefening.
@@ -16741,6 +16750,7 @@ function brFix4(h, calls, dealer, r){
 // v544 (Bas: tips te weinig tegen de systeemkaart): vangnet. In deze situaties staat een conventie op jullie kaart die de biedrobot nog niet goed kent
 // (gemeten met tools/kruistoets.js). Het advies geeft dan geen biedtip en het bod telt niet mee als afwijking. Geeft de sleutel uit CONVS terug, of null.
 function brUnk(h, calls, dealer){
+  { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0) return brUnk(h, calls.slice(v), (dealer+v)%4); }      // v758
   const on = onCardK, L = h.len, p = h.hcp, all = calls.map((b,i)=>({b, r:'MLPR'[(dealer+i)%4]})), f = all.findIndex(x=>x.b!=='pas');
   if(f<0) return null;      // v569: openen met Acol-tweeën en Benjamin kent de robot
   const S = all.slice(f).map(x=>x.r+x.b).join(' ')+' M?', t = re => re.test(S), O = '[MP]', T = '[LR]';
@@ -17494,7 +17504,8 @@ function q4N(calls, dealer, i){
 }
 // v670 (tip Bas): 4SA met een afgesproken troefkleur kreeg geen uitleg als het je eigen bod was en de robot iets anders adviseerde. De robot leest het altijd als azenvraag (brAnswer4N), dus zo staat het er ook.
 // v683 (keuze Bas): 4SA direct over hun 4♥/4♠, terwijl jullie nog niet geboden hebben, is met Unusual 2SA op de kaart ook beide lage kleuren
-function u4At(calls, i, on){ if(calls[i]!=='4N' || !(on===undefined ? onCardK('unusual') : on)) return false;
+// v758 (keuze Bas 22 dec): alleen als de 4SA-bieder zelf nog niet gepast heeft, dus in zijn eerste beurt (na een eerdere pas kostte het gemiddeld bijna 6 IMP)
+function u4At(calls, i, on){ if(i>=4 || calls[i]!=='4N' || !(on===undefined ? onCardK('unusual') : on)) return false;
   let pv = -1; for(let j=i-1; j>=0; j--) if(calls[j]!=='pas'){ pv = j; break; }
   if(pv<0 || !/^4[HS]$/.test(calls[pv]) || (i-pv)%2===0) return false;
   for(let j=i-2; j>=0; j-=2) if(calls[j]!=='pas') return false;
@@ -17924,7 +17935,7 @@ const INFO = {
   steundbl:{n:'Gemiddeld', g:'Veel', w:'Jij opent, partner biedt {1H} of {1S} en rechts wordt gevolgd. Doublet = precies drie kaarten steun; verhogen = vier; pas of iets anders = minder dan drie.', v:'Partner weet meteen of er een 5-3 of 4-4 fit is. Het geldt zolang hun bod onder 2 in partners kleur blijft. Na een doublet van rechts doet het redoublet hetzelfde. Je geeft er het strafdoublet in deze positie voor op.'},
   michaels:{n:'Gemiddeld', g:'Veel', w:'Na hun opening van 1 in een kleur toont 2 in hún kleur een 5-5. Na een lage kleur: beide hoge kleuren. Na een hoge kleur: de andere hoge kleur en een lage kleur; partner vraagt met 2SA welke.', v:'Wereldwijd het meest gespeelde tweekleurenbod. Je biedt het zwak (8–12 punten) of sterk (vanaf 16); met 13–15 bied je eerst je hoogste kleur. Het gebruikt hetzelfde bod als het Upper cuebid, dus je kiest één van de twee.'},
   uppercue:{n:'Gemiddeld', g:'Regelmatig', w:'Na hun opening van 1 in een kleur toont 2 in hún kleur de twee hoogste ongeboden kleuren, minstens 5-5.', v:'Samen met Unusual 2SA (de twee laagste kleuren) dek je de tweekleurenspelen af. Het lijkt op Michaels, waar het cuebid net andere kleuren toont. Je moet het alerteren.'},
-  unusual:{n:'Gemiddeld', g:'Veel', w:'Na hun opening van 1 in een kleur toont een sprong naar 2SA de twee laagste ongeboden kleuren, minstens 5-5.', v:'Zonder deze afspraak zou 2SA een zeer sterke evenwichtige hand zijn, maar die doubleert eerst. Heel gangbaar. Hetzelfde idee geldt voor 4SA over hun 4♥︎/4♠︎: beide lage kleuren (Unusual 4SA).'},
+  unusual:{n:'Gemiddeld', g:'Veel', w:'Na hun opening van 1 in een kleur toont een sprong naar 2SA de twee laagste ongeboden kleuren, minstens 5-5.', v:'Zonder deze afspraak zou 2SA een zeer sterke evenwichtige hand zijn, maar die doubleert eerst. Heel gangbaar. Hetzelfde idee geldt voor 4SA over hun 4♥︎/4♠︎ als je nog niet gepast hebt: beide lage kleuren (Unusual 4SA).'},
   responsive:{n:'Gemiddeld', g:'Regelmatig', w:'Links opent, partner doubleert informatief en rechts steunt. Jouw doublet is dan niet voor straf: het toont punten zonder duidelijke kleur.', v:'Na een lage kleur toont het beide hoge kleuren; na een hoge kleur de twee lage. Partner kiest. Met een duidelijke eigen kleur bied je die gewoon.'},
   cappelletti:{n:'Gemiddeld', g:'Regelmatig', w:'Tegen hun 1SA: doublet is straf, {2C} één lange kleur, {2D} beide hoge kleuren, {2H} of {2S} die kleur met een lage kleur, 2SA beide lage.', v:'Ook bekend als Hamilton. Je houdt het strafdoublet, en met {2C} kun je elke lange kleur tonen. Je kiest één verdediging tegen 1SA: dit, DONT, Landy of Multi-Landy.'},
   dopi:{n:'Gevorderd', g:'Soms', w:'De tegenpartij komt tussen jullie azenvraag van 4SA. DOPI: doublet = 0, pas = 1, het volgende bod = 2. Na hun doublet ROPI: redoublet = 0, pas = 1.', v:'Zonder afspraak weet je niet meer wat je antwoorden betekenen. De naam is de ezelsbrug: D0P1 en R0P1. De app telt sleutelkaarten als RKC op je kaart staat, en anders azen.'},
@@ -18317,13 +18328,13 @@ function cardSheetHTML0(flat){
   let p3 = '<h4>Openingen en antwoorden</h4>'+tbl(o3)+'<h4>Na tussenbieden van de tegenpartij</h4>'+tbl(tus);
   // vlak 4 (rechtsonder): tegenbieden, slem, overig
   const vb = [];
-  if(on('volgbod')){ vb.push(['Zonder sprong', '5k+, 8–15 | 2-niveau: 11–15<br>3-niveau: 6k, of 5k met 2 van A-H-V en 12+']); vb.push(['Sprongbod', jovV()==='inter' ? 'Intermediate: goede 6k, 11–15' : jovV()==='sterk' ? 'Sterk: goede 6k, 16–18' : 'Zwak: 6k, 6–10']); vb.push(['Storend, kwetsbaar', stoV()==='agr' ? 'Agressief: 7k, 2 van A-H-V-B-10<br>Partner steunt volgens de Wet' : 'Degelijk: 7k, 2 van A-H-V of 3 van A-H-V-B-10']); vb.push(['1SA', '15–18, evenwichtig, met stop']); vb.push(['Nieuwe kleur na volgbod', nkvV()==='f1' ? 'Forcing: 5k, 10+' : nkvV()==='f1n' ? 'Forcing op 1-niveau (5k, 10+), op 2-niveau niet' : 'Niet forcing: 5k 10–12 of 6k 8–12']); }
+  if(on('volgbod')){ vb.push(['Zonder sprong', '5k+, 8–15 | 2-niveau: 11–15<br>3-niveau: 6k, of 5k met 2 van A-H-V en 12+']); vb.push(['Sprongbod', jovV()==='inter' ? 'Intermediate: goede 6k, 11–15' : jovV()==='sterk' ? 'Sterk: goede 6k, 16–18' : 'Zwak: 6k, 6–10']); vb.push(['Storend, kwetsbaar', stoV()==='agr' ? 'Agressief: 7k, 2 van A-H-V-B-10<br>Partner steunt volgens de Wet' : 'Degelijk: 7k, 2 van A-H-V of 3 van A-H-V-B-10']); vb.push(['1SA', '15–18, evenwichtig, met stop<br>Vervolg als na een 1SA-opening']); vb.push(['Nieuwe kleur na volgbod', nkvV()==='f1' ? 'Forcing: 5k, 10+' : nkvV()==='f1n' ? 'Forcing op 1-niveau (5k, 10+), op 2-niveau niet' : 'Niet forcing: 5k 10–12 of 6k 8–12']); }
   if(on('doublet')) vb.push(['Informatiedoublet', '12+, kort in hun kleur | t/m '+B(tdlV())]);
   if(on('doublet')) vb.push(['Doublet na 1x – pas – 1y', 'De twee ongeboden kleuren, 12+']);
   if(on('responsive')) vb.push(['Responsief doublet', 'Na partners X en hun steun: punten, geen kleur']);
   if(on('uppercue')) vb.push(['Upper cuebid', '5-5 in de hoogste ongeboden kleuren']);
   if(on('michaels')) vb.push(['Michaels cuebid', '5-5, 8–12 of 16+ | over een lage kleur: beide hoge<br>Over een hoge: de andere hoge + een lage (2SA vraagt)']);
-  if(on('unusual')) vb.push(['Unusual 2SA', '5-5 laagste ongeboden | ook 4SA over hun 4'+B('4H').slice(1)+'/'+B('4S').slice(1)]);
+  if(on('unusual')) vb.push(['Unusual 2SA', '5-5 laagste ongeboden | ook 4SA over hun 4'+B('4H').slice(1)+'/'+B('4S').slice(1)+', niet na een pas']);
   if(on('leaping')) vb.push(['Wereldconventie', 'Na hun zwakke twee'+(state.lm3 ? ' of 3-opening' : '')+': sprong naar '+B('4C')+'/'+B('4D').slice(1)+'<br>Sterk 5-5: die lage kleur + een hoge, MF']);
   const t1 = on('dont') ? 'DONT' : on('landy') ? 'Landy' : on('mlandy') ? 'Multi-Landy' : on('cappelletti') ? 'Cappelletti' : '';
   if(t1) vb.push(['Tegen hun 1SA', t1]);
@@ -23094,7 +23105,7 @@ const LTH = {
     <li>Op 1-niveau heb je 8–15 punten nodig. Moet je naar 2-niveau, dan 11–15 punten en een sterkere kleur.</li>
     <li>Te weinig punten of een te zwakke kleur: pas.</li>
     <li>Een zeskaart met 6–10 punten: spring naar 2-niveau. Dat is een zwak sprongvolgbod.</li>
-    <li>1SA als volgbod: 15–18 punten, evenwichtig, met een hoge kaart in hun kleur.</li>
+    <li>1SA als volgbod: 15–18 punten, evenwichtig, met een hoge kaart in hun kleur. Partner antwoordt zoals na een 1SA-opening.</li>
     <li>Deed partner een volgbod, steun hem dan met drie of meer kaarten mee: een gewone verhoging met 6–9 punten. Met 10–12 bied je hun kleur (cue), met 13 of meer in een hoge kleur meteen de manche.</li>
   </ul>
   <p class="ex"><b>Voorbeeld.</b> Rechts opent {1D}. Jij hebt ♠ A V T 8 5 · ♥ 7 3 · ♦ 9 6 2 · ♣ H 8 4: 9 punten en een goede vijfkaart schoppen. Bied {1S}.</p>`),

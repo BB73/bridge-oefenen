@@ -9,6 +9,11 @@ const T = [
   {v:'v757', dl:3, vul:'', c:'pas 1C X 1S pas 1N pas pas 2S pas'.split(' '), hand:'5.AK104.K83.A9742', goed:['3H'], t:'partners cuebid na mijn doublet is forcing'},
   {v:'v757', dl:2, vul:'', c:'pas 1D pas 1S X pas'.split(' '), hand:'AQ42.1063.J8732.Q', goed:['2C','2H'], t:'antwoord op doublet: niet hun tweede kleur'},
   {v:'v757', dl:0, vul:'', c:['1C'], hand:'K106.AQ10.AJ92.AK7', goed:['X'], t:'1SA-volgbod is 15–18: met 21 eerst doublet'},
+  {v:'v758', dl:0, vul:'', c:'1C 1N pas'.split(' '), hand:'62.KJ985.Q74.863', goed:['2D'], t:'na ons 1SA-volgbod: Jacoby naar harten'},
+  {v:'v758', dl:0, vul:'', c:'1C 1N pas 2D pas'.split(' '), hand:'AQ4.Q63.KJ85.A92', goed:['2H'], t:'na ons 1SA-volgbod: transfer uitvoeren'},
+  {v:'v758', dl:0, vul:'', c:'1D 1N pas'.split(' '), hand:'KJ62.A985.74.Q63', goed:['2C'], t:'na ons 1SA-volgbod: Stayman'},
+  {v:'v758', dl:0, vul:'', c:'pas 1H pas 4H'.split(' '), hand:'83.2.KQ985.KJ764', goed:['pas'], t:'4SA voor de lage kleuren niet na een eerdere pas'},
+  {v:'v758', dl:3, vul:'', c:'1H pas 4H'.split(' '), hand:'83.2.KQ985.KJ764', goed:['4N'], t:'4SA voor de lage kleuren als je nog niet paste'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
   const r = await p.evaluate(T=>{ CT.apply('app'); return T.map(x=>{ const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
