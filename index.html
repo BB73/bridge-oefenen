@@ -4021,7 +4021,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
       <h3>Spelen: de kernvraag</h3>
       <ul>
         <li>Na de bieding stelt de app één vraag aan wie uitkomt of het spel speelt. Pas na je antwoord ga je spelen. Komt partner uit, dan krijg je geen vraag.</li>
-        <li>Uitkomen: heeft partner een kleur geboden, kom daarin uit. Tegen SA je langste kleur; zijn er twee even lang, dan de sterkste (de meeste honneurs). Tegen een troefcontract eerst een honneurreeks, dan een singleton, en niet onder een losse aas.</li>
+        <li>Uitkomen: heeft partner een kleur geboden, kom daarin uit. Tegen SA je langste kleur die de leider niet bood (tegen 6SA of 7SA passief); zijn er twee even lang, dan de sterkste (de meeste honneurs). Tegen een troefcontract eerst een honneurreeks, dan een singleton, en niet onder een losse aas.</li>
         <li>Weinig geboden? Tel dan eerst wat partner heeft: 40 punten min die van jou en wat de anderen met hun biedingen beloofden.</li>
         <li>Heeft een tegenstander geopend en paste zijn partner, dan zitten bijna alle ontbrekende heren en vrouwen bij de openaar.</li>
         <li>Speel je SA, dan komt de tegenpartij meestal uit in de kleur die niemand bood.</li>
@@ -4043,7 +4043,13 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Heeft partner een kleur geboden, kom dan uit in partners kleur. Met twee kaarten de hoogste; met drie kleintjes de hoogste; met drie of meer en een plaatje erbij een kleintje. Tegen troef met de aas zonder de heer: de aas.</li>
         <li>Een doublet op een kunstmatig bod van de tegenpartij (Stayman, een transfer) vraagt partner om die kleur uit te komen: 1SA – pas – 2<span class="H">♥︎</span> (transfer) – doublet toont harten, met een vijfkaart en twee van de drie hoogste honneurs. Dat telt als partners geboden kleur.</li>
         <li>Uitzonderingen: met een sterke eigen serie (A H V, H V B, V B 10 of H V 10; tegen SA met minstens vier kaarten) kom je daarin uit. Tegen troef met een singleton in een andere kleur en één tot drie troeven: de singleton. Tegen SA met maar één kaart in partners kleur en zelf een vijfkaart met twee honneurs: je eigen kleur.</li>
-        <li>Tegen SA zonder bod van partner: kom uit in je langste kleur.</li>
+        <li>Tegen SA zonder bod van partner, in deze volgorde:
+          <ol>
+            <li>Tegen 6SA of 7SA: passief. Je hebt maar twee slagen nodig; kom niet van een heer of vrouw af, maar uit een kleur zonder plaatjes of van een serie.</li>
+            <li>Je langste kleur die de leider niet geboden heeft. Een kleur van de dummy mag wel: dan speel je door zijn kracht heen.</li>
+            <li>Twee even lange kleuren: de sterkste. Even sterk: een hoge kleur boven een lage. Dan nog gelijk: de kleur zonder aas.</li>
+            <li>Heeft de leider al je lange kleuren geboden, kom dan toch uit in je langste.</li>
+          </ol></li>
         <li>Heb je daar een serie van drie hoge kaarten (H V B, V B T) of bijna een serie (H V T), kom dan uit met de hoogste van de serie.</li>
         <li>Zonder serie kom je klein uit. Welke kleine kaart hangt af van jullie afspraak: de vierde van boven, of derde of vijfde (uit een even aantal de derde van boven, uit een oneven aantal de laagste). Je stelt dit in bij het kiezen van de oefening, apart voor SA-contracten en voor troefcontracten.</li>
         <li>Tegen een troefcontract is een serie van twee hoge kaarten al genoeg: de heer van H V, de vrouw van V B. Van A H kom je uit met de aas of met de heer, afhankelijk van jullie afspraak; ook dat stel je in.</li>
@@ -6957,8 +6963,9 @@ function gAI(st, seat){
   }
   if(!st.trick.length){
     if(st.defSuit===null){
-      let best = 0;
-      for(let s=1;s<4;s++) if(bySuit(s).length>bySuit(best).length) best = s;
+      let ctx = {decl:new Set(), slam:false};      // v767: dezelfde volgorde als de vraag na het bieden en de theorie (ntLeadPick)
+      try{ const A = st.auc; if(A && A.calls && !st.played.length) ctx = ntLeadCtx(A.calls, A.dealer); }catch(e){}      // alleen bij de uitkomst
+      const P = ntLeadPick(hand, ctx.decl, ctx.slam), best = P ? P.s : 0;
       st.defSuit = best;
       return gLeadCard(bySuit(best), true);
     }
@@ -17668,14 +17675,37 @@ const kvS = si => '<span class="'+SUITS[si]+'">'+SYM[SUITS[si]]+'</span>';
 const kvBid = b => b[1]==='N' ? b[0]+'SA' : b[0]+kvS(SI[b[1]]);
 const kvOn = () => state.gtips!=='uit';
 // Uitkomen tegen een kleurcontract zonder bod van partner: een honneurreeks, anders een singleton, anders de langste kleur zonder losse aas (zoals de theorie en de robot het doen)
-function kvLeadSuit(cs, tr){
+// v767 (keuze Bas, volgens de bronnen): de uitkomstkleur tegen SA zonder kleur van partner. 1) tegen 6SA/7SA passief; 2) je langste kleur die de leider
+// niet geboden heeft (een kleur van de dummy mag wel), bij gelijke lengte de sterkste, dan hoog boven laag, dan zonder aas; 3) anders toch je langste.
+// Robot (gAI) en de vraag na het bieden (kvLeadSuit) gebruiken allebei deze functie, de theorie zegt hetzelfde.
+function ntLeadPick(cs, decl, slam){ decl = decl || new Set();
+  const by = s => cs.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a)), R = s => by(s).map(gRank), side = [0,1,2,3].filter(s=>by(s).length);
+  if(!side.length) return null;
+  const hp = s => R(s).reduce((t,r)=>t+Math.max(0, r-10), 0), ace = s => R(s)[0]===14 ? 1 : 0;
+  const cmp = (a,b) => by(b).length-by(a).length || hp(b)-hp(a) || (a<=1 ? 0 : 1)-(b<=1 ? 0 : 1) || ace(a)-ace(b) || a-b;
+  const nm = s => '<span class="'+SUITS[s]+'">'+SYM[SUITS[s]]+'</span>';
+  if(slam){      // passief: geen kleur met een losse heer of vrouw (die geeft de leider een slag), liefst een kleur zonder plaatjes
+    const risk = s => { const r = R(s); if(r[0]<11) return 0; if(r.length>=2 && r[0]-r[1]===1 && r[0]>=11) return 0; if(r[0]===14) return 1; return 2; };
+    const pick = side.slice().sort((a,b)=>risk(a)-risk(b) || hp(a)-hp(b) || by(b).length-by(a).length || a-b)[0];
+    return {s:pick, alt:[], why:'Vuistregel tegen slem in SA: kom passief uit, niet van een heer of vrouw af. De leider moet zijn slagen zelf vinden.'}; }
+  const long = side.filter(s=>by(s).length>=4 && !decl.has(s)).sort(cmp);
+  const pool = long.length ? long : side.slice().sort(cmp), L = pool[0];
+  const eq = pool.filter(s=>s!==L && by(s).length===by(L).length), same = eq.filter(s=>hp(s)===hp(L) && (s<=1)===(L<=1) && ace(s)===ace(L));
+  const hon = s => { const h = by(s).filter(c=>gRank(c)>=11).map(c=>RANK[gRank(c)]); return h.length ? h.join('') : ' geen honneur'; };
+  const skip = long.length ? side.filter(s=>decl.has(s) && by(s).length>=by(L).length).sort(cmp)[0] : undefined;
+  const tieW = !eq.length ? '' : same.length ? '; even lang en even sterk, dus allebei goed' : eq.some(s=>hp(s)!==hp(L)) ? ', bij gelijke lengte de sterkste ('+nm(L)+hon(L)+' tegen '+eq.map(s=>nm(s)+hon(s)).join(', ')+')' : (L<=1) && eq.some(s=>s>1) ? ', bij gelijke lengte en sterkte de hoge kleur' : ', bij gelijke lengte en sterkte de kleur zonder aas';
+  return {s:L, alt:same, why:'Vuistregel tegen SA: je langste kleur'+(skip!==undefined ? ', maar niet de kleur die de leider bood ('+nm(skip)+')' : '')+tieW+'.'}; }
+// de kleuren die de leider zelf (natuurlijk) bood, en of het een slem is; calls/dealer in echte zitplaatsen
+function ntLeadCtx(calls, dealer){ try{ const ct = brContract(calls, dealer); if(!ct) return {decl:new Set(), slam:false};
+    const AL = (()=>{ try{ return alertSet(calls, ''); }catch(e){ return new Map(); } })();
+    return {decl:new Set(calls.map((b,i)=>(dealer+i)%4===ct.decl && /^[1-7][SHDC]$/.test(b) && !AL.has(i) ? SI[b[1]] : -1).filter(x=>x>=0)), slam:ct.level>=6}; }catch(e){ return {decl:new Set(), slam:false}; } }
+function kvLeadSuit(cs, tr, ctx){
   const by = s => cs.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a)), side = [0,1,2,3].filter(s=>s!==tr && by(s).length);
   const hp = s => by(s).reduce((t,c)=>t+Math.max(0, gRank(c)-10), 0), lng = (a,b) => by(b).length-by(a).length || hp(b)-hp(a);      // v672 (Bas): bij even lange kleuren de sterkste (de meeste honneurpunten)
   const tie = (L, pool) => { const eq = pool.filter(s=>s!==L && by(s).length===by(L).length); return {eq, same:eq.filter(s=>hp(s)===hp(L))}; };
   const hon = s => { const h = by(s).filter(c=>gRank(c)>=11).map(c=>RANK[gRank(c)]); return h.length ? h.join('') : ' geen honneur'; };
   const tieTxt = (L, t) => t.same.length ? '; even lang en even sterk, dus allebei goed' : t.eq.length ? ', bij gelijke lengte de sterkste ('+kvS(L)+hon(L)+' tegen '+t.eq.map(s=>kvS(s)+hon(s)).join(', ')+')' : '';
-  if(tr===4){ const L = side.slice().sort(lng)[0]; if(L===undefined) return null; const t = tie(L, side);
-    return {s:L, alt:t.same, why:'Vuistregel tegen SA: je langste kleur'+tieTxt(L, t)+'.'}; }
+  if(tr===4) return ntLeadPick(cs, ctx && ctx.decl, ctx && ctx.slam);      // v767
   const R = s => by(s).map(gRank), seq = side.filter(s=>{ const r = R(s); return r.length>=2 && r[0]-r[1]===1 && (r[0]>=12 || (r[0]>=11 && r.length>=3 && r[1]-r[2]===1)); }).sort((a,b)=>gRank(by(b)[0])-gRank(by(a)[0]))[0];
   if(seq!==undefined) return {s:seq, why:'Vuistregel: kom uit met de top van een honneurreeks.'};
   const single = side.find(s=>by(s).length===1 && gRank(by(s)[0])<14 && tr!==4 && by(tr).length>=1);
@@ -17715,7 +17745,7 @@ function kvAsk(B, ct){
       if(opts) return {lab:'Uitkomst', q:(B.calls[pi]==='X' ? 'Partner doubleerde '+kvBid(B.calls[pi-1])+' (uitkomstdoublet)' : 'Partner bood '+kvBid(B.calls[pi]))+'. Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(good),
         why:'Vuistregel: kom uit in partners kleur. '+(b.length===2 ? 'Met twee kaarten de hoogste' : b.length===1 ? 'Je hebt er maar één' : tr!==4 && gRank(b[0])===14 && gRank(b[1])!==13 ? 'Tegen troef niet onder de aas vandaan, dus de aas' : b.length===3 && gRank(b[0])<11 ? 'Met drie kleintjes de hoogste' : gRank(b[0])>=11 ? 'Met een plaatje volgens je uitkomstafspraak' : 'Zonder plaatje volgens je uitkomstafspraak')+': '+kvC(good)+'.'};
     }
-    const L = kvLeadSuit(cs, tr); if(!L) return null;
+    const L = kvLeadSuit(cs, tr, ntLeadCtx(B.calls, B.dealer)); if(!L) return null;
     const good = gLeadCard(by(L.s), tr===4), opts = kvOpts(cs, good, tr); if(!opts) return null;
     const alt = (L.alt||[]).map(s=>opts.findIndex(c=>gSuit(c)===s)).filter(i=>i>=0);
     // Weinig geboden: eerst tellen wat partner heeft. Alleen als de opening een kleur op 1-niveau was, de partner van de openaar steeds paste en partner al vóór de opening paste.
