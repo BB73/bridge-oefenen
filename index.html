@@ -14987,7 +14987,7 @@ function brRebid(h, open, resp, last){
 }
 // Wat weten we over Zuid (de gebruiker) uit zijn biedingen? Grof: punten van–tot en minimale lengtes.
 function brModel(calls, dealer){
-  { const c = dontXwe(calls, dealer); if(c) return brModel(c, dealer); }      // v762
+  { const c = dontXwe(calls, dealer); if(c) return brModel(c, dealer); }      // v763
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0){ const m = brModel(calls.slice(v), (dealer+v)%4); if((dealer+v)%4===2) m.hi = Math.min(m.hi+1, 18); return m; } }      // v758: 1SA-volgbod is 15–18
   const m = {lo:0, hi:37, len:[0,0,0,0], bal:false}, ours = [];
   calls.forEach((b, i)=>{ const seat = (dealer+i)%4; if(b!=='pas' && (seat===0 || seat===2)) ours.push({seat, b, i}); });
@@ -16756,7 +16756,7 @@ function brUp2(h, calls, dealer, r){
   if(tr>=9 && bidRank(b3)>bidRank(last)) return {bid:b3, why:'wet van de troeven: '+L[u.y]+' + '+pard+' = '+tr+' troeven → 3-niveau'};
   return {bid:'pas', why:'hun uitpasdoublet: maar '+tr+' troeven zeker → laat ze spelen'};
 }
-function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v762
+function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v763
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
   const o = BRV; BRV = vul; try{ return brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))))); } finally{ BRV = o; } }
 // v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
@@ -16798,7 +16798,7 @@ function brFix4(h, calls, dealer, r){
 // v544 (Bas: tips te weinig tegen de systeemkaart): vangnet. In deze situaties staat een conventie op jullie kaart die de biedrobot nog niet goed kent
 // (gemeten met tools/kruistoets.js). Het advies geeft dan geen biedtip en het bod telt niet mee als afwijking. Geeft de sleutel uit CONVS terug, of null.
 function brUnk(h, calls, dealer){
-  { const c = dontXwe(calls, dealer); if(c) return brUnk(h, c, dealer); }      // v762
+  { const c = dontXwe(calls, dealer); if(c) return brUnk(h, c, dealer); }      // v763
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0) return brUnk(h, calls.slice(v), (dealer+v)%4); }      // v758
   const on = onCardK, L = h.len, p = h.hcp, all = calls.map((b,i)=>({b, r:'MLPR'[(dealer+i)%4]})), f = all.findIndex(x=>x.b!=='pas');
   if(f<0) return null;      // v569: openen met Acol-tweeën en Benjamin kent de robot
@@ -21939,8 +21939,8 @@ const DAILY = {
     pointe:"De dummy legt \u2660B. Speel je klein, dan houdt die boer de slag en heeft de leider met \u2660A nog een stop: de schoppens van partner komen nooit meer aan de beurt. Leg je \u2660V op de boer, dan moet de leider meteen zijn aas nemen. Partners \u2660H 10 en jouw \u26609 8 zijn daarna samen goed voor de rest van de kleur. Regel: dek een honneur van de dummy als je daarmee een kaart van partner of van jezelf hoger maakt. 3SA gaat zo twee down."},
   derdehoog2: {type:'tegenspel', hands:["J94.AJ765.Q962.J", "Q5.94.KJT.AKQ653", "K763.K83.743.872", "AT82.QT2.A85.T94"], dealer:1, vul:'-',
     calls:["1C", "pas", "1S", "pas", "2C", "pas", "2N", "pas", "3N", "pas", "pas", "pas"],
-    why:["", "", "", "", "", "", "", "", "", "", "", ""], alert:[], play:[".6..", ".4.."], good:[".K.."], opts:[".K..", ".8..", ".3.."],
-    pointe:"Derde hand hoog: speel \u2665H. Speel je klein, dan wint de leider goedkoop met \u266510 en heeft hij met \u2665V nog een stop. Daarna haalt hij negen slagen met de lange klaverkleur van de dummy. Met \u2665H win jij de slag. Speel daarna \u26658 terug, door de \u2665V 10 van de leider heen: partners \u2665A B liggen erachter en jullie maken vijf hartenslagen. 3SA gaat \u00e9\u00e9n down."},
+    why:["", "", "", "", "", "", "", "", "", "", "", ""], alert:[], play:[".6..", ".4..", "", ".2.."], good:[".K.."], opts:[".K..", ".8..", ".3.."], good2:[".8..", ".3.."], opts2:[".8..", "3...", "..7.", "...8"],      // v763 (Bas): ook slag 2 vragen; met DDS: alleen harten terug verslaat 3SA
+    pointe:"Derde hand hoog: speel \u2665H. Speel je klein, dan wint de leider goedkoop met \u266510 en heeft hij met \u2665V nog een stop. Daarna haalt hij negen slagen met de lange klaverkleur van de dummy. Met \u2665H win jij de slag. Speel daarna harten terug (de hoogste van je laatste twee: \u26658), door de \u2665V 10 van de leider heen: partners \u2665A B liggen erachter en jullie maken vijf hartenslagen. 3SA gaat \u00e9\u00e9n down."},
   dekken2: {type:'tegenspel', hands:["K2.T5.A873.K7642", "985.K8732.T42.AJ", "QJT63.4.J95.QT95", "A74.AQJ96.KQ6.83"], dealer:3, vul:'-',
     calls:["1H", "pas", "2H", "pas", "3H", "pas", "4H", "pas", "pas", "pas"],
     why:["", "", "", "", "", "", "", "", "", ""], alert:[], play:["...4", "...J"], good:["...Q"], opts:["...Q", "...T", "...9", "...5"],
@@ -22027,7 +22027,7 @@ async function dailyStart(){
   gcEvent('probleem-van-de-dag');
   BIDS_LAST_DAILY[t.id] = t.date;
   bidStart({hands:p.hands.map(DPH), dealer:p.dealer, vul:p.vul, calls:p.calls.slice(), why:p.why.slice(), alerts:p.alert, club:'Probleem van de dag', daily:t.id, ddate:t.date,
-    ask: p.ask || (p.type==='uitkomen' ? 'Jij komt uit. Welke kaart kies je?' : p.type==='bieden' ? 'Wat bied je?' : p.type==='tegenspel' ? 'Jij verdedigt. Partner komt uit; wat speel je in slag 1?' : 'Jij speelt '+bidHTML(p.calls.filter(c=>/^[1-7]/.test(c)).pop())+'. Hoe maak je het zeker?')});
+    ask: p.ask || (p.type==='uitkomen' ? 'Jij komt uit. Welke kaart kies je?' : p.type==='bieden' ? 'Wat bied je?' : p.type==='tegenspel' ? (p.good2 ? 'Jij verdedigt. Partner komt uit. Wat speel je in slag 1, en wat speel je daarna?' : 'Jij verdedigt. Partner komt uit; wat speel je in slag 1?') : 'Jij speelt '+bidHTML(p.calls.filter(c=>/^[1-7]/.test(c)).pop())+'. Hoe maak je het zeker?')});
 }
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-daily]'); if(x) dailyStart(); });
 function dailyDone(id, date, ans){
@@ -22074,8 +22074,16 @@ function dailyForced(seat){ const P = G && G.daily && DAILY[G.daily]; if(!P || (
 function dailyVerdict(ok, txt, P){ $('gtiptext').innerHTML = '<div class="dverd"><p>'+txt+'</p><p>'+P.pointe+'</p>'+(P.odds ? '<p>'+P.odds+'</p>' : '')+'<div id="dothers"></div></div>';
   gTipMode(true); $('gtip').classList.toggle('dok', ok); $('gtip').hidden = false; }
 function dailyDef(card){ const g = G, P = DAILY[g.daily], date = (BIDS_LAST_DAILY||{})[g.daily] || dailyToday().date, good = P.good.map(x=>DPH(x)[0]), ok = good.includes(card), code = (RANK[gRank(card)]||gRank(card))+SUITS[gSuit(card)];
+  if(ok && P.good2){ g.dailyDef = {card, ok}; $('gtiptext').innerHTML = '<div class="dverd"><p><b>Goed!</b> '+hsCard(card)+' is de beste kaart. Jij wint de slag.</p><p><b>Slag 2:</b> wat speel je nu?</p></div>'; gTipMode(true); $('gtip').classList.toggle('dok', true); $('gtip').hidden = false; return; }      // v763: nog een vraag
   g.dailyDone = true; g.dailyDef = {card, ok}; dailyDone(g.daily, date, code+(ok ? '1' : '0'));
   dailyVerdict(ok, ok ? '<b>Goed!</b> '+hsCard(card)+' is de beste kaart.' : '<b>Helaas:</b> '+hsCard(card)+' is niet de beste kaart. Goed was '+good.map(hsCard).join(' of ')+'.', P);
+  const lab = {}; (P.opts || P.good).forEach(x=>{ const c = DPH(x)[0]; lab[(RANK[gRank(c)]||gRank(c))+SUITS[gSuit(c)]] = hsCard(c); }); lab.anders = 'anders';
+  dailyOthers(date, code+(ok ? '1' : '0')).then(v=>{ const o = $('dothers'); if(!o || G!==g) return;
+    o.innerHTML = v ? dailyBars(v, a=>lab[a.slice(0,-1)] ? a.slice(0,-1) : 'anders', lab, code) : '<p><small>De vergelijking met andere bezoekers is nog niet beschikbaar.</small></p>'; }); }
+// v763 (Bas): het tweede deel, slag 2. De vergelijking met andere bezoekers blijft over slag 1; goed is pas goed als slag 2 ook goed is.
+function dailyDef2(card){ const g = G, P = DAILY[g.daily], date = (BIDS_LAST_DAILY||{})[g.daily] || dailyToday().date, c1 = g.dailyDef.card, good = P.good2.map(x=>DPH(x)[0]), ok = good.includes(card), code = (RANK[gRank(c1)]||gRank(c1))+SUITS[gSuit(c1)];
+  g.dailyDone = true; g.dailyDef = {card:c1, ok, c2:card, ok1:true}; dailyDone(g.daily, date, code+(ok ? '1' : '0'));
+  dailyVerdict(ok, ok ? '<b>Goed!</b> '+hsCard(c1)+' in slag 1 en '+hsCard(card)+' in slag 2.' : '<b>Bijna:</b> '+hsCard(c1)+' in slag 1 was goed, maar '+hsCard(card)+' in slag 2 niet. Goed was '+good.map(hsCard).join(' of ')+'.', P);
   const lab = {}; (P.opts || P.good).forEach(x=>{ const c = DPH(x)[0]; lab[(RANK[gRank(c)]||gRank(c))+SUITS[gSuit(c)]] = hsCard(c); }); lab.anders = 'anders';
   dailyOthers(date, code+(ok ? '1' : '0')).then(v=>{ const o = $('dothers'); if(!o || G!==g) return;
     o.innerHTML = v ? dailyBars(v, a=>lab[a.slice(0,-1)] ? a.slice(0,-1) : 'anders', lab, code) : '<p><small>De vergelijking met andere bezoekers is nog niet beschikbaar.</small></p>'; }); }
@@ -22338,7 +22346,10 @@ document.addEventListener('click', e=>{
   if(DEMO.kind==='rev'){ RV.why = null; RV.i = Math.max(0, Math.min(RV.rows.length-1, RV.i + (+b.dataset.dm))); demoRender(); return; }
   DEMO.i = Math.max(0, Math.min(DEMO.steps.length-1, DEMO.i + (+b.dataset.dm))); demoRender(); });
 let BIDS_LAST_DAILY = {};
-{ const gd1 = gDo; gDo = function(seat, card){ const P = G && G.daily && DAILY[G.daily], first = P && P.type==='tegenspel' && !G.dailyDone && seat===G.me && G.log.length===(P.play||[]).length; const r = gd1.apply(this, arguments); if(first) dailyDef(card); return r; }; }
+{ const gd1 = gDo; gDo = function(seat, card){ const P = G && G.daily && DAILY[G.daily], k0 = P && (P.play||[]).filter(x=>x!=='').length ? P.play.indexOf('') : -1, n1 = P ? (k0>=0 ? k0 : (P.play||[]).length) : 0;
+  const first = P && P.type==='tegenspel' && !G.dailyDone && !G.dailyDef && seat===G.me && G.log.length===n1;
+  const second = P && P.type==='tegenspel' && P.good2 && !G.dailyDone && G.dailyDef && G.dailyDef.ok && seat===G.me && G.log.length===4;      // v763 (Bas): na slag 1 ook slag 2 vragen
+  const r = gd1.apply(this, arguments); if(first) dailyDef(card); if(second) dailyDef2(card); return r; }; }
 { const gd0 = gDo; gDo = function(seat, card){ const first = G && G.daily && DAILY[G.daily].type==='uitkomen' && !G.played.length && seat===G.me; const r = gd0.apply(this, arguments); if(first) dailyLead(card); return r; }; }
 { const gf1 = gFinish; gFinish = function(){ const r = gf1.apply(this, arguments); $('game').classList.toggle('dailyend', !!(G && G.daily));
   if(G && G.daily && DAILY[G.daily].type==='uitkomen' && G.dailyLead){
@@ -22359,7 +22370,10 @@ let BIDS_LAST_DAILY = {};
 // De uitleg (de pointe, de kansen, het par en hoe de andere bezoekers het deden) staat achter de laatste regel.
 let PVD_OPEN = false; const PVD_BID = {};      // je antwoord op een biedprobleem, ook nadat je het spel bent gaan spelen
 function pvdAns(g){ const P = DAILY[g.daily], t = P.type;
-  if(t==='tegenspel' && g.dailyDef){ const D = g.dailyDef, good = P.good.map(x=>DPH(x)[0]); return {ok:D.ok, row:'slag 1: '+hsCard(D.card)+(D.ok ? ' · goed gevonden' : ' · goed was '+good.map(hsCard).join(' of ')), pic:gaCard(D.card),
+  if(t==='tegenspel' && g.dailyDef){ const D = g.dailyDef, good = P.good.map(x=>DPH(x)[0]), g2 = D.c2!=null ? P.good2.map(x=>DPH(x)[0]) : null;
+    if(g2) return Object.assign(pvdAns(Object.assign({}, g, {dailyDef:{card:D.card, ok:true}})), {ok:D.ok, row:'slag 1: '+hsCard(D.card)+' · slag 2: '+hsCard(D.c2)+(D.ok ? ' · goed gevonden' : ' · goed was '+g2.map(hsCard).join(' of ')),
+      head:D.ok ? '<b>Goed!</b> '+hsCard(D.card)+' in slag 1 en '+hsCard(D.c2)+' in slag 2.' : '<b>Bijna:</b> '+hsCard(D.card)+' in slag 1 was goed, maar '+hsCard(D.c2)+' in slag 2 niet. Goed was '+g2.map(hsCard).join(' of ')+'.'});      // v763
+    return {ok:D.ok, row:'slag 1: '+hsCard(D.card)+(D.ok ? ' · goed gevonden' : ' · goed was '+good.map(hsCard).join(' of ')), pic:gaCard(D.card),
     head:D.ok ? '<b>Goed!</b> '+hsCard(D.card)+' is de beste kaart.' : '<b>Helaas:</b> '+hsCard(D.card)+' is niet de beste kaart. Goed was '+good.map(hsCard).join(' of ')+'.',
     key:(RANK[gRank(D.card)]||gRank(D.card))+SUITS[gSuit(D.card)], lab:(()=>{ const l = {}; (P.opts || P.good).forEach(x=>{ const c = DPH(x)[0]; l[(RANK[gRank(c)]||gRank(c))+SUITS[gSuit(c)]] = hsCard(c); }); l.anders = 'anders'; return l; })(), kof:'card'}; }
   if(t==='uitkomen' && g.dailyLead){ const L = g.dailyLead; return {ok:L.ok, row:'uitkomst: '+(L.lab || DSYM[L.su])+(L.ok ? ' · goed gevonden' : ' · niet de goede uitkomst'), pic:g.log && g.log[0] ? gaCard(g.log[0].card) : '',
