@@ -156,3 +156,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -P9MpMmpOqsNygjcoMtr (tegenspel 2SA, ♦3 terwijl Zuids 2♦ Stayman-antwoord was): tip klopt, gaat over de zwakke ruiten van de dummy (♦86), niet over Zuids bod. Alleen uitleg.
 - -P9MxyAvIxNI1kI1KAXx (1♣ – 2SA met 18p en ♥AH63 ♦A753): klopt, eerst 1♦ (vierkaarten: laagste eerst), harten later. Alleen uitleg.
 - -P9N-EgRuTuJjcpmWcfL (1♠ – 1SA – 3♦ met 18p): tipgever had gelijk; met 2 over 1 (of Bart) gaf de app 2♦. Nu ook dan de sprong 3♦ met 18–21 (theorie Tweede bod openaar).
+
+## v761 (22 dec 2026)
+- -P9NgnmDCcH0I0-6WdpZ (na mijn 1SA moet partner met 9 punten iets doen): klopt. 1SA (2♥) en de robot paste met 9p en ♠HBT943, omdat er geen afspraak na hun volgbod op de kaart stond (NBB clubstandaard, SAYC, Noorwegen, SEF hebben geen Rubensohl/Lebensohl). Zonder afspraak biedt de robot nu natuurlijk: hier 3♠ (mancheforcing), partner 4♠ (= par).

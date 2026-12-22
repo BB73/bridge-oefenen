@@ -16606,7 +16606,8 @@ function brConv(h, all, bids, calls, dealer){
       return (p>=16 && /^[23][HS]$/.test(pb) && h.len[SI[pb[1]]]>=5) ? {bid:'4'+pb[1], why:'Michaels sterk → manche'} : {bid:'pas', why:'Michaels: partner koos → pas'}; }
   }
   // --- v451: natuurlijk na hun volgbod op onze 1SA (ook na hun echte 2♣ als Stayman en Jacoby dan vervallen) ---
-  { const nat = onCardK('ntnat'), natC = state.nt2c==='vervalt' && (onCardK('stayman') || onCardK('jacoby') || onCardK('puppet1'));
+  { const nat = onCardK('ntnat') || !['lebensohl','rubensohl'].some(k=>onCardK(k)), natC = state.nt2c==='vervalt'      // v761 (tip): zonder afspraak na hun volgbod op 1SA bied je natuurlijk (eerst paste de robot met 9p en een zeskaart)
+     && (onCardK('stayman') || onCardK('jacoby') || onCardK('puppet1'));
     if(nat || natC){ const okX = X => X==='C' ? natC : nat;
       if((m = /^2:1N 3:2([CDHS])$/.exec(key)) && okX(m[1])){ const X = m[1], xi = SI[X];
         const long = [0,1,2,3].filter(i=>i!==xi && h.len[i]>=5), oM = [0,1].filter(i=>i!==xi && h.len[i]===4), st = stopIn(h, xi), bal = !long.length && Math.min(...h.len)>=2;
