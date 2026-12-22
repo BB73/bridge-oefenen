@@ -3286,7 +3286,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
       <ul>
         <li>De tegenpartij opent rechts van je met 1 in een kleur en jij hebt een eigen kleur van vijf kaarten of langer.</li>
         <li>Een volgbod belooft een goede kleur: minstens twee van de vijf honneurs (A, H, V, B, 10).</li>
-        <li>Op 1-niveau: 8–15 punten.</li>
+        <li>Op 1-niveau: 8–15 punten. Niet kwetsbaar mag het al met 7 punten, als je kleur heel goed is: twee van de drie tophonneurs (A, H, V) of drie van de vijf.</li>
         <li>Naar 2-niveau (je kleur is lager dan die van de tegenpartij): 11–15 punten, en een kleur met twee van de drie tophonneurs of drie van de vijf honneurs.</li>
         <li>Te weinig punten of een te zwakke kleur: pas.</li>
         <li>Met 17 of meer punten doubleer je eerst (zie Informatiedoublet).</li>
@@ -5325,6 +5325,7 @@ function volgAction(h, open){
   if(r20 && weak) return Object.assign(out((one ? '1' : '2')+su, 'v20'), {l2:LL[0]===n ? LL[1] : LL[0], r:p+LL[0]+LL[1]});
   if(n===5){
     if(p>15) return null;
+    if(p===7 && one && KW===false && hon>=2 && (top>=2 || hon>=3)) return out('1'+su,'v1l');      // v766 (keuze Bas): niet kwetsbaar, goede kleur (2 van A-H-V of 3 van de 5 hoogste): op 1-niveau al vanaf 7 punten
     if(p<8) return p>=4 ? out('pas','paszwak') : null;
     if(!one && p<=10) return out('pas','pas2');
     if(hon<2) return p<=11 ? out('pas','paskleur') : null;
@@ -5349,8 +5350,8 @@ function volgAction(h, open){
   return one ? out('2'+su,'sprong') : out('pas','pas6');
 }
 const V_TARGETS = {
-  alles:['v1','v1','v2','v2','pas2','pas2','paszwak','paskleur','sprong','sprong','v6','pas6','v20','sto7','sto7kw'],
-  1:['v1','v1','v2','v2','pas2','pas2','paszwak','paskleur'],
+  alles:['v1','v1','v1l','v2','v2','pas2','pas2','paszwak','paskleur','sprong','sprong','v6','pas6','v20','sto7','sto7kw'],
+  1:['v1','v1','v1l','v2','v2','pas2','pas2','paszwak','paskleur'],
   2:['sprong','sprong','v6','v6','pas6','v20','sto7','sto7kw']
 };
 function newVQ(stepKey){
@@ -5359,7 +5360,8 @@ function newVQ(stepKey){
     let want = list[rnd(list.length)]; const open = '1'+SUITS[rnd(4)];
     const full = Array.from({length:52},(_,i)=>i);
     const learn = typeof state!=='undefined' && state.learn && state.learn.on;
-    const kw = learn ? null : rnd(2)===0;
+    if(want==='v1l' && learn) continue;
+    const kw = want==='v1l' ? false : learn ? null : rnd(2)===0;
     if(want==='sprong' && kw && rnd(3)===0) want = 'paskwv';
     if(J==='inter' && want==='v6' && rnd(2)) want = 'spri';
     if(want==='sto7' || want==='sto7kw'){      // v732: storend sprongvolgbod op 3-niveau met een zevenkaart (zoals brOverOpen); sto7kw: kwetsbaar met maar 2 van de 5 hoogste
@@ -5399,7 +5401,8 @@ function explainV(q){
     case 'v1': return 'Je hebt een goede vijfkaart '+suit+' (minstens twee van de vijf honneurs A, H, V, B, 10) en '+punten+'. Dat is genoeg voor een volgbod op 1-niveau (8–15 punten): '+B(a.bid)+'.'+geenDbl;
     case 'v2': return 'Je kleur is lager dan hun '+opp+', dus je moet naar 2-niveau. Dat mag vanaf 11 punten met een goede vijfkaart: twee van de drie hoogste honneurs, of drie van de vijf. Je hebt '+punten+': '+B(a.bid)+'.'+geenDbl;
     case 'pas2': return 'Je hebt een vijfkaart '+suit+', maar die is lager dan hun '+opp+': je zou naar 2-niveau moeten. Daarvoor heb je 11 punten nodig en je hebt er '+p+'. Pas.';
-    case 'paszwak': return 'Je hebt wel een vijfkaart '+suit+', maar met '+punten+' ben je te zwak. Een volgbod belooft minstens 8 punten. Pas.';
+    case 'v1l': return 'Je hebt maar '+punten+', maar wel een heel goede vijfkaart '+suit+' (twee van de drie hoogste honneurs, of drie van de vijf) en jullie zijn niet kwetsbaar. Dan mag een volgbod op 1-niveau al vanaf 7 punten: '+B(a.bid)+'. Het vraagt ook om de goede uitkomst.';
+    case 'paszwak': return 'Je hebt wel een vijfkaart '+suit+', maar met '+punten+' ben je te zwak. Een volgbod belooft minstens 8 punten'+(q.vul && q.vul.we===false ? ', of 7 met een heel goede kleur (twee van A-H-V, of drie van de vijf hoogste)' : '')+'. Pas.';
     case 'paskleur': return 'Je hebt '+punten+' en een vijfkaart '+suit+', maar de kleur zelf is te zwak. Een volgbod belooft een goede kleur: minstens twee van de vijf honneurs (A, H, V, B, 10). Pas.';
     case 'sprong': return 'Je hebt een goede zeskaart '+suit+' en maar '+punten+'. Bied met een sprong: '+B(a.bid)+'. Dit zwakke sprongvolgbod lijkt op een zwakke twee en neemt de tegenpartij biedruimte af.'+(q.vul ? (q.vul.we ? ' Jullie zijn kwetsbaar, maar je kleur is goed genoeg (twee van de drie hoogste honneurs, of drie van de hoogste vijf).' : goodSuit(q.me, SI[a.suit]) ? '' : ' Jullie zijn niet kwetsbaar: dan mag het met deze kleur. Kwetsbaar zou je passen.') : '');
     case 'paskwv': return 'Je hebt een zeskaart '+suit+' en '+punten+'. Niet kwetsbaar zou je met een sprong '+B('2'+a.suit)+' bieden. Maar jullie zijn kwetsbaar en je kleur is niet goed genoeg: je mist twee van de drie hoogste honneurs (of drie van de hoogste vijf). Pas.';
@@ -16927,8 +16930,9 @@ function brWhyNot(h, calls, dealer, call){
   const jump = lvl - +cheap[0], no = []; let eis, kort = false;
   if(jump===0){
     if(lvl===1){
-      eis = 'Een volgbod op 1-niveau vraagt 8+ punten en een vijfkaart met twee honneurs (A H V B 10)';
-      if(p<8){ no.push('je hebt '+pt); kort = true; } if(n<5) no.push(lenT(si, 'vijfkaart')); else if(hon(si)<2) no.push(honT(si));
+      eis = 'Een volgbod op 1-niveau vraagt 8+ punten (niet kwetsbaar met een heel goede kleur 7+) en een vijfkaart met twee honneurs (A H V B 10)';
+      const lightOk = p===7 && n>=5 && !(BRV && BRV.we) && (h.suits[si].filter(r=>r>=12).length>=2 || h.suits[si].filter(r=>r>=10).length>=3);      // v766 (keuze Bas)
+      if(p<8 && !lightOk){ no.push('je hebt '+pt); kort = true; } if(n<5) no.push(lenT(si, 'vijfkaart')); else if(hon(si)<2) no.push(honT(si));
     } else {
       const hi = lvl>=3 && +lb[0]>=3, need = hi ? 13 : 11;
       eis = 'Een volgbod op '+lvl+'-niveau vraagt '+need+'+ punten en een goede '+(hi ? 'zeskaart' : 'kleur');
@@ -18382,7 +18386,7 @@ function cardSheetHTML0(flat){
   let p3 = '<h4>Openingen en antwoorden</h4>'+tbl(o3)+'<h4>Na tussenbieden van de tegenpartij</h4>'+tbl(tus);
   // vlak 4 (rechtsonder): tegenbieden, slem, overig
   const vb = [];
-  if(on('volgbod')){ vb.push(['Zonder sprong', '5k+, 8–15 | 2-niveau: 11–15<br>3-niveau: 6k, of 5k met 2 van A-H-V en 12+']); vb.push(['Sprongbod', jovV()==='inter' ? 'Intermediate: goede 6k, 11–15' : jovV()==='sterk' ? 'Sterk: goede 6k, 16–18' : 'Zwak: 6k, 6–10']); vb.push(['Storend, kwetsbaar', stoV()==='agr' ? 'Agressief: 7k, 2 van A-H-V-B-10<br>Partner steunt volgens de Wet' : 'Degelijk: 7k, 2 van A-H-V of 3 van A-H-V-B-10']); vb.push(['1SA', '15–18, evenwichtig, met stop<br>Vervolg als na een 1SA-opening']); vb.push(['Nieuwe kleur na volgbod', nkvV()==='f1' ? 'Forcing: 5k, 10+' : nkvV()==='f1n' ? 'Forcing op 1-niveau (5k, 10+), op 2-niveau niet' : 'Niet forcing: 5k 10–12 of 6k 8–12']); }
+  if(on('volgbod')){ vb.push(['Zonder sprong', '5k+, 8–15 (niet kw.: 7+, goede kleur) | 2-niveau: 11–15<br>3-niveau: 6k, of 5k met 2 van A-H-V en 12+']); vb.push(['Sprongbod', jovV()==='inter' ? 'Intermediate: goede 6k, 11–15' : jovV()==='sterk' ? 'Sterk: goede 6k, 16–18' : 'Zwak: 6k, 6–10']); vb.push(['Storend, kwetsbaar', stoV()==='agr' ? 'Agressief: 7k, 2 van A-H-V-B-10<br>Partner steunt volgens de Wet' : 'Degelijk: 7k, 2 van A-H-V of 3 van A-H-V-B-10']); vb.push(['1SA', '15–18, evenwichtig, met stop<br>Vervolg als na een 1SA-opening']); vb.push(['Nieuwe kleur na volgbod', nkvV()==='f1' ? 'Forcing: 5k, 10+' : nkvV()==='f1n' ? 'Forcing op 1-niveau (5k, 10+), op 2-niveau niet' : 'Niet forcing: 5k 10–12 of 6k 8–12']); }
   if(on('doublet')) vb.push(['Informatiedoublet', '12+, kort in hun kleur | t/m '+B(tdlV())]);
   if(on('doublet')) vb.push(['Doublet na 1x – pas – 1y', 'De twee ongeboden kleuren, 12+']);
   if(on('responsive')) vb.push(['Responsief doublet', 'Na partners X en hun steun: punten, geen kleur']);
