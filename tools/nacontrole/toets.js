@@ -1,4 +1,5 @@
 // Vaste toets: gespeelde spellen waarin de robot een fout maakte. Draaien vóór elke versie (python3 -m http.server 8765 in de repo).
+// k = afwijkende systeemkaart (ntx: variant na 1SA–doublet, dont:0 = zonder DONT).
 // Nieuw foutspel: zet het erbij met de versie waarin het is opgelost. hand = ♠.♥.♦.♣, goed = biedingen die mogen.
 const T = [
   {v:'v754', dl:0, vul:'', c:['1C','pas','1D','pas'], hand:'64.AK63.AJ5.QT83', goed:['1H'], t:'vierkaart harten niet overslaan'},
@@ -14,6 +15,9 @@ const T = [
   {v:'v758', dl:0, vul:'', c:'1D 1N pas'.split(' '), hand:'KJ62.A985.74.Q63', goed:['2C'], t:'na ons 1SA-volgbod: Stayman'},
   {v:'v758', dl:0, vul:'', c:'pas 1H pas 4H'.split(' '), hand:'83.2.KQ985.KJ764', goed:['pas'], t:'4SA voor de lage kleuren niet na een eerdere pas'},
   {v:'v758', dl:3, vul:'', c:'1H pas 4H'.split(' '), hand:'83.2.KQ985.KJ764', goed:['4N'], t:'4SA voor de lage kleuren als je nog niet paste'},
+  {v:'v761', dl:3, vul:'Allen', c:'pas pas 1N X'.split(' '), hand:'KJT943.J.K943.JT', goed:['2H'], k:{ntx:'dont'}, t:'hun DONT-doublet op onze 1SA is geen strafdoublet: gewoon transfer'},
+  {v:'v761', dl:3, vul:'Allen', c:'pas pas 1N X 2H pas 2S pas'.split(' '), hand:'KJT943.J.K943.JT', goed:['3S','4S'], k:{ntx:'dont'}, t:'na hun DONT-doublet en onze transfer verder bieden'},
+  {v:'v761', dl:3, vul:'Allen', c:'pas pas 1N X'.split(' '), hand:'KJT943.J.K943.JT', goed:['pas'], k:{ntx:'dont', dont:0}, t:'na een strafdoublet: ontsnappen in DONT-stijl, sterk = pas'},
   {v:'v760', dl:3, vul:'', c:'1D pas 1S pas 2S pas pas'.split(' '), hand:'74.J853.A83.AJ93', goed:['X'], t:'uitpasdoublet na twee kleuren met 4-4'},
   {v:'v760', dl:3, vul:'NZ', c:'1D pas 1S pas 2S pas pas'.split(' '), hand:'74.J853.A83.QJ93', goed:['pas'], t:'uitpasdoublet kwetsbaar pas vanaf 10'},
   {v:'v760', dl:3, vul:'', c:'1D pas 1S pas 2S pas pas'.split(' '), hand:'74.J85.A832.AJ93', goed:['pas'], t:'geen uitpasdoublet met een driekaart ongeboden'},
@@ -23,6 +27,6 @@ const T = [
   {v:'v760', dl:3, vul:'', c:'1H pas 2H pas pas X 3H'.split(' '), hand:'AK92.J6.95.JT862', goed:['pas'], t:'partner niet naar 4-niveau na het uitpasdoublet'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
-  const r = await p.evaluate(T=>{ CT.apply('app'); return T.map(x=>{ const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
+  const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
   let fout = 0; T.forEach((x, i)=>{ const ok = r[i].n===13 && x.goed.includes(r[i].bod); if(!ok) fout++; console.log(ok ? 'goed' : 'FOUT', x.v, x.t, '→', r[i].bod); });
   await b.close(); process.exit(fout ? 1 : 0); })();

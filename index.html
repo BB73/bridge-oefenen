@@ -3506,6 +3506,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li class="ntx-n"><b>Natuurlijk:</b> 2<span class="C">♣︎</span>, 2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span> = een vijfkaart, om te spelen. Redoublet = 8 punten of meer. Pas = vlak en zwak.</li>
         <li class="ntx-d"><b>DONT-stijl:</b> redoublet = één lange kleur; partner biedt 2<span class="C">♣︎</span> en jij past of verbetert. 2<span class="C">♣︎</span> = klaveren en ruiten, 2<span class="D">♦︎</span> = ruiten en harten, 2<span class="H">♥︎</span> = harten en schoppen, 2<span class="S">♠︎</span> = schoppen. Pas = vlak, of 8+ punten.</li>
         <li>Met 8 punten of meer hebben jullie samen de meeste punten: dan gaat 1SA gedoubleerd meestal gewoon.</li>
+        <li>Spelen zij DONT, dan toont het doublet één lange kleur en is het niet voor straf. Dan vlucht je niet: jullie gewone antwoorden op 1SA (zoals Stayman en transfers) blijven gelden.</li>
       </ul>
       <h3>Good-Bad 2SA</h3>
       <ul>
@@ -3674,7 +3675,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>De openaar met een superfit: is partners transfer naar een hoge kleur zeker manchekracht (zijn kleur is hoger dan die van de tegenpartij) en heb jij een maximum met vier kaarten mee, bied dan meteen de manche.</li>
         <li>De openaar zonder stop na 3<span class="S">♠︎</span>: bied niet 3SA, maar je langste lage kleur op 4-niveau.</li>
         <li>Na een conventioneel volgbod: is één kleur bekend (DONT 2<span class="D">♦︎</span>: ruiten en een hoge kleur), dan geldt Rubensohl alsof die kleur gewoon geboden is. Na Multi 2<span class="D">♦︎</span> zijn 2<span class="H">♥︎</span> en 2<span class="S">♠︎</span> echt en zwak, met transfers vanaf 2SA. Na Landy 2<span class="C">♣︎</span> (beide hoge kleuren) toont een doublet punten, is 2<span class="D">♦︎</span> echt en zwak, 2SA de transfer naar klaveren en 3<span class="C">♣︎</span> de transfer naar ruiten.</li>
-        <li>Doubleert de tegenpartij 1SA, dan is dat geen Rubensohl meer maar een aparte afspraak. Je kiest bij de variant: alles echt (een kleur op 2-niveau is om te spelen), of transfers vanaf het redoublet: redoublet toont klaveren, 2<span class="C">♣︎</span> ruiten, 2<span class="D">♦︎</span> harten, 2<span class="H">♥︎</span> schoppen.</li>
+        <li>Doubleert de tegenpartij 1SA, dan is dat geen Rubensohl meer maar een aparte afspraak. Je kiest bij de variant: alles echt (een kleur op 2-niveau is om te spelen), of transfers vanaf het redoublet: redoublet toont klaveren, 2<span class="C">♣︎</span> ruiten, 2<span class="D">♦︎</span> harten, 2<span class="H">♥︎</span> schoppen. Dit geldt na een strafdoublet; toont het doublet bij DONT één lange kleur, dan blijven jullie gewone antwoorden op 1SA gelden.</li>
         <li>Na 1<span class="C">♣︎</span> van partner en een zwak sprongvolgbod (2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span>) gelden dezelfde transfers: 2SA klaveren, 3<span class="C">♣︎</span> ruiten, 3<span class="D">♦︎</span> harten, 3<span class="H">♥︎</span> schoppen, 3<span class="S">♠︎</span> naar SA zonder stop, 3SA met een stop.</li>
       </ul>
       <p>Dit volgt de Rubensohl-pagina van pecona.nl. Pecona noemt geen punten. In de app is manchekracht na 1SA 9 of meer punten en zwak tot 7, een maximum is 17, en na 1<span class="C">♣︎</span> is manchekracht 12 of meer; die grenzen zijn een eigen invulling. Dat geldt ook voor het vervolg na de transfer, en voor de zwakke hand bij de transfers na een doublet. De laatste vijf punten hierboven (tweede kleur en splinter, alles blijft gelden na 2<span class="C">♣︎</span>, de superfit, de openaar zonder stop na 3<span class="S">♠︎</span> en de conventionele volgboden) beschrijft Pecona niet; die zijn een eigen, gangbare invulling. Spreek ze met je partner af.</p>
@@ -13200,9 +13201,13 @@ function bidAlerts(B){ let al; try{ al = alertSet(B.calls, ''); }catch(e){ retur
 function volgSA(calls){ const o = calls.findIndex(b=>b!=='pas'); if(o<0 || !/^1[CDHS]$/.test(calls[o]) || calls[o+1]!=='1N') return -1;
   for(let i=o+2; i<calls.length; i+=2) if(calls[i]!=='pas') return -1;
   return o+1; }
+// v761 (tip): onze 1SA en hun DONT-doublet (één lange kleur, niet voor straf): wij bieden verder alsof er gepast is (Stayman, transfers enz. blijven gelden)
+function dontX(calls){ const o = calls.findIndex(b=>b!=='pas'); if(o<0 || calls[o]!=='1N' || calls[o+1]!=='X') return null; const c = calls.slice(); c[o+1] = 'pas'; return c; }
+function dontXwe(calls, dealer){ const c = dontX(calls); return c && (dealer+calls.findIndex(b=>b!=='pas'))%2===0 && oppOn('dont') ? c : null; }
 function alertSet(calls, conv){
   { const v = volgSA(calls); if(v>0){ const m = alertSet(calls.slice(0, v), conv); alertSet(calls.slice(v), conv).forEach((t, i)=>m.set(i+v, t)); return m; } }
   const out = new Map(), has = k => conv===k || onCardK(k);
+  { const c = dontX(calls), o1 = calls.indexOf('1N'); if(c && (has('dont') || oppOn('dont'))) alertSet(c, conv).forEach((t, i)=>{ if(i>o1 && (i-o1)%2===0) out.set(i, t); }); }      // v761: de biedingen van de 1SA-kant na hun DONT-doublet
   const lv = b => /^[1-7]/.test(b||'') ? +b[0] : 0, su = b => (b||'').slice(1);
   const o = calls.findIndex(b=>b!=='pas');
   if(o<0) return out;
@@ -14982,6 +14987,7 @@ function brRebid(h, open, resp, last){
 }
 // Wat weten we over Zuid (de gebruiker) uit zijn biedingen? Grof: punten van–tot en minimale lengtes.
 function brModel(calls, dealer){
+  { const c = dontXwe(calls, dealer); if(c) return brModel(c, dealer); }      // v761
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0){ const m = brModel(calls.slice(v), (dealer+v)%4); if((dealer+v)%4===2) m.hi = Math.min(m.hi+1, 18); return m; } }      // v758: 1SA-volgbod is 15–18
   const m = {lo:0, hi:37, len:[0,0,0,0], bal:false}, ours = [];
   calls.forEach((b, i)=>{ const seat = (dealer+i)%4; if(b!=='pas' && (seat===0 || seat===2)) ours.push({seat, b, i}); });
@@ -16064,7 +16070,7 @@ function brConv2(h, all, bids, calls, dealer){
     if((m = /^3:([23][CDHS])$/.exec(key))){ let a = null; try{ a = dblAction(h, m[1]); }catch(e){} if(a && a.bid==='X') return {bid:'X', why:'informatiedoublet op hun '+m[1][0]+'-opening'}; }
   }
   // --- Na 1SA – doublet voor straf (zoals de oefening newNTXQ): natuurlijk, of ontsnappen in DONT-stijl ---
-  if(on('ntx')){
+  if(on('ntx') && !oppOn('dont')){      // v761 (tip): hun DONT-doublet is geen strafdoublet; dan blijft het gewone systeem gelden (zoals al bij Rubensohl)
     const V = ntxV(), lng = [0,1,2,3].filter(i=>L[i]>=5);
     if(key==='2:1N 3:X'){
       if(V==='nat'){
@@ -16749,7 +16755,8 @@ function brUp2(h, calls, dealer, r){
   if(tr>=9 && bidRank(b3)>bidRank(last)) return {bid:b3, why:'wet van de troeven: '+L[u.y]+' + '+pard+' = '+tr+' troeven → 3-niveau'};
   return {bid:'pas', why:'hun uitpasdoublet: maar '+tr+' troeven zeker → laat ze spelen'};
 }
-function brBidV(vul, h, calls, dealer){ { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
+function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v761
+  { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
   const o = BRV; BRV = vul; try{ return brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))))); } finally{ BRV = o; } }
 // v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
 // die om hulp in die kleur vraagt. De openaar doet hem met een uitnodigende hand (die anders 3M bood) en een bijkleur van drie of meer kaarten met twee of drie verliezers.
@@ -16790,6 +16797,7 @@ function brFix4(h, calls, dealer, r){
 // v544 (Bas: tips te weinig tegen de systeemkaart): vangnet. In deze situaties staat een conventie op jullie kaart die de biedrobot nog niet goed kent
 // (gemeten met tools/kruistoets.js). Het advies geeft dan geen biedtip en het bod telt niet mee als afwijking. Geeft de sleutel uit CONVS terug, of null.
 function brUnk(h, calls, dealer){
+  { const c = dontXwe(calls, dealer); if(c) return brUnk(h, c, dealer); }      // v761
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0) return brUnk(h, calls.slice(v), (dealer+v)%4); }      // v758
   const on = onCardK, L = h.len, p = h.hcp, all = calls.map((b,i)=>({b, r:'MLPR'[(dealer+i)%4]})), f = all.findIndex(x=>x.b!=='pas');
   if(f<0) return null;      // v569: openen met Acol-tweeën en Benjamin kent de robot
@@ -16801,7 +16809,7 @@ function brUnk(h, calls, dealer){
     ['mlandy', on('mlandy') && !on('dont') && !on('cappelletti') && t(/^[LR]1N ([MP]pas [LR]pas )?[MP]2[CDHS] [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v547: volgbod en antwoord kent de robot
     ['lebensohl', on('lebensohl') && t(/^[MP]1N [LR](2[CDHS]|X) [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/) && !t(/^[MP]1N [LR]2[CDHS] [MP]2N [LR]pas [MP]3C [LR]pas M\?$/)],      // v571: ook het bod na 2SA–3♣ kent de robot      // v565: eerste bod en het antwoord daarop kent de robot (kruistoets 100%)
     ['ntnat', on('ntnat') && t(/^[MP]1N [LR]2[CDHS] [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/)],      // v565: idem (kruistoets 94%)
-    ['ntx', on('ntx') && (ntxV()==='nat' ? t(/^[MP]1N [LR]X [MP]\S+ [LR]\S+ [MP]/) : t(/^[MP]1N [LR]X [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/))],      // v569: het eerste bod (en in DONT-stijl het ontsnappen) kent de robot
+    ['ntx', on('ntx') && !oppOn('dont') && (ntxV()==='nat' ? t(/^[MP]1N [LR]X [MP]\S+ [LR]\S+ [MP]/) : t(/^[MP]1N [LR]X [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/))],      // v569: het eerste bod (en in DONT-stijl het ontsnappen) kent de robot
     ['lebzw', on('lebzw') && (t(/^[LR]2D ([LR]pas )?[MP]X /) || t(/^[LR]2[HS] [MP]X [LR]pas [MP]2N [LR]pas [MP]3C [LR]pas [MP]\S+ [LR]\S+ [MP]/) || t(/^[LR]2[HS] [MP]X [LR]pas [MP](?!2N)\S+ [LR]\S+ [MP]/))],      // v569: het antwoord op het doublet en 2SA–3♣ kent de robot
     ['leaping', on('leaping') && (t(/^[LR]2[DHS] [MP]pas [LR]pas [MP]4[CD] /) || t(/^[LR][23][CDHS] [MP]4[CD] [LR]\S+ [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ [MP]/))],      // v569: het bod, het antwoord en de hoge kleur kent de robot
     ['twalsh', on('twalsh') && t(/^[MP]1C [LR]pas [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ /)],      // v547: antwoord en herbod kent de robot; daarna nog niet
