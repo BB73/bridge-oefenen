@@ -13201,13 +13201,13 @@ function bidAlerts(B){ let al; try{ al = alertSet(B.calls, ''); }catch(e){ retur
 function volgSA(calls){ const o = calls.findIndex(b=>b!=='pas'); if(o<0 || !/^1[CDHS]$/.test(calls[o]) || calls[o+1]!=='1N') return -1;
   for(let i=o+2; i<calls.length; i+=2) if(calls[i]!=='pas') return -1;
   return o+1; }
-// v761 (tip): onze 1SA en hun DONT-doublet (één lange kleur, niet voor straf): wij bieden verder alsof er gepast is (Stayman, transfers enz. blijven gelden)
+// v762 (tip): onze 1SA en hun DONT-doublet (één lange kleur, niet voor straf): wij bieden verder alsof er gepast is (Stayman, transfers enz. blijven gelden)
 function dontX(calls){ const o = calls.findIndex(b=>b!=='pas'); if(o<0 || calls[o]!=='1N' || calls[o+1]!=='X') return null; const c = calls.slice(); c[o+1] = 'pas'; return c; }
 function dontXwe(calls, dealer){ const c = dontX(calls); return c && (dealer+calls.findIndex(b=>b!=='pas'))%2===0 && oppOn('dont') ? c : null; }
 function alertSet(calls, conv){
   { const v = volgSA(calls); if(v>0){ const m = alertSet(calls.slice(0, v), conv); alertSet(calls.slice(v), conv).forEach((t, i)=>m.set(i+v, t)); return m; } }
   const out = new Map(), has = k => conv===k || onCardK(k);
-  { const c = dontX(calls), o1 = calls.indexOf('1N'); if(c && (has('dont') || oppOn('dont'))) alertSet(c, conv).forEach((t, i)=>{ if(i>o1 && (i-o1)%2===0) out.set(i, t); }); }      // v761: de biedingen van de 1SA-kant na hun DONT-doublet
+  { const c = dontX(calls), o1 = calls.indexOf('1N'); if(c && (has('dont') || oppOn('dont'))) alertSet(c, conv).forEach((t, i)=>{ if(i>o1 && (i-o1)%2===0) out.set(i, t); }); }      // v762: de biedingen van de 1SA-kant na hun DONT-doublet
   const lv = b => /^[1-7]/.test(b||'') ? +b[0] : 0, su = b => (b||'').slice(1);
   const o = calls.findIndex(b=>b!=='pas');
   if(o<0) return out;
@@ -14987,7 +14987,7 @@ function brRebid(h, open, resp, last){
 }
 // Wat weten we over Zuid (de gebruiker) uit zijn biedingen? Grof: punten van–tot en minimale lengtes.
 function brModel(calls, dealer){
-  { const c = dontXwe(calls, dealer); if(c) return brModel(c, dealer); }      // v761
+  { const c = dontXwe(calls, dealer); if(c) return brModel(c, dealer); }      // v762
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0){ const m = brModel(calls.slice(v), (dealer+v)%4); if((dealer+v)%4===2) m.hi = Math.min(m.hi+1, 18); return m; } }      // v758: 1SA-volgbod is 15–18
   const m = {lo:0, hi:37, len:[0,0,0,0], bal:false}, ours = [];
   calls.forEach((b, i)=>{ const seat = (dealer+i)%4; if(b!=='pas' && (seat===0 || seat===2)) ours.push({seat, b, i}); });
@@ -16070,7 +16070,7 @@ function brConv2(h, all, bids, calls, dealer){
     if((m = /^3:([23][CDHS])$/.exec(key))){ let a = null; try{ a = dblAction(h, m[1]); }catch(e){} if(a && a.bid==='X') return {bid:'X', why:'informatiedoublet op hun '+m[1][0]+'-opening'}; }
   }
   // --- Na 1SA – doublet voor straf (zoals de oefening newNTXQ): natuurlijk, of ontsnappen in DONT-stijl ---
-  if(on('ntx') && !oppOn('dont')){      // v761 (tip): hun DONT-doublet is geen strafdoublet; dan blijft het gewone systeem gelden (zoals al bij Rubensohl)
+  if(on('ntx') && !oppOn('dont')){      // v762 (tip): hun DONT-doublet is geen strafdoublet; dan blijft het gewone systeem gelden (zoals al bij Rubensohl)
     const V = ntxV(), lng = [0,1,2,3].filter(i=>L[i]>=5);
     if(key==='2:1N 3:X'){
       if(V==='nat'){
@@ -16612,7 +16612,8 @@ function brConv(h, all, bids, calls, dealer){
       return (p>=16 && /^[23][HS]$/.test(pb) && h.len[SI[pb[1]]]>=5) ? {bid:'4'+pb[1], why:'Michaels sterk → manche'} : {bid:'pas', why:'Michaels: partner koos → pas'}; }
   }
   // --- v451: natuurlijk na hun volgbod op onze 1SA (ook na hun echte 2♣ als Stayman en Jacoby dan vervallen) ---
-  { const nat = onCardK('ntnat'), natC = state.nt2c==='vervalt' && (onCardK('stayman') || onCardK('jacoby') || onCardK('puppet1'));
+  { const nat = onCardK('ntnat') || !['lebensohl','rubensohl'].some(k=>onCardK(k)), natC = state.nt2c==='vervalt'      // v761 (tip): zonder afspraak na hun volgbod op 1SA bied je natuurlijk (eerst paste de robot met 9p en een zeskaart)
+     && (onCardK('stayman') || onCardK('jacoby') || onCardK('puppet1'));
     if(nat || natC){ const okX = X => X==='C' ? natC : nat;
       if((m = /^2:1N 3:2([CDHS])$/.exec(key)) && okX(m[1])){ const X = m[1], xi = SI[X];
         const long = [0,1,2,3].filter(i=>i!==xi && h.len[i]>=5), oM = [0,1].filter(i=>i!==xi && h.len[i]===4), st = stopIn(h, xi), bal = !long.length && Math.min(...h.len)>=2;
@@ -16755,7 +16756,7 @@ function brUp2(h, calls, dealer, r){
   if(tr>=9 && bidRank(b3)>bidRank(last)) return {bid:b3, why:'wet van de troeven: '+L[u.y]+' + '+pard+' = '+tr+' troeven → 3-niveau'};
   return {bid:'pas', why:'hun uitpasdoublet: maar '+tr+' troeven zeker → laat ze spelen'};
 }
-function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v761
+function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v762
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
   const o = BRV; BRV = vul; try{ return brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))))); } finally{ BRV = o; } }
 // v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
@@ -16797,7 +16798,7 @@ function brFix4(h, calls, dealer, r){
 // v544 (Bas: tips te weinig tegen de systeemkaart): vangnet. In deze situaties staat een conventie op jullie kaart die de biedrobot nog niet goed kent
 // (gemeten met tools/kruistoets.js). Het advies geeft dan geen biedtip en het bod telt niet mee als afwijking. Geeft de sleutel uit CONVS terug, of null.
 function brUnk(h, calls, dealer){
-  { const c = dontXwe(calls, dealer); if(c) return brUnk(h, c, dealer); }      // v761
+  { const c = dontXwe(calls, dealer); if(c) return brUnk(h, c, dealer); }      // v762
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0) return brUnk(h, calls.slice(v), (dealer+v)%4); }      // v758
   const on = onCardK, L = h.len, p = h.hcp, all = calls.map((b,i)=>({b, r:'MLPR'[(dealer+i)%4]})), f = all.findIndex(x=>x.b!=='pas');
   if(f<0) return null;      // v569: openen met Acol-tweeën en Benjamin kent de robot

@@ -41,7 +41,8 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 - Al opgeloste tips staan in `tips-verwerkt.md`: sla die over, en zet een nieuw opgeloste tip daar bij (met de versie).
 - Het e-mailadres en het afsluiten van een tip kan alleen ingelogd als webmaster (browser op de laptop van Bas, of de M in de app).
 - Een tip afsluiten: `tips/<id>` → `{status:'verwerkt', note}`, `tipreply/<id>` → `{status, note, t}`, `tipopen/<id>` → weg.
-- Het antwoord aan de tipgever: eerst bedanken, dan uitleggen hoe het is opgelost. Antwoordteksten eerst aan Bas laten zien.
+- Het antwoord aan de tipgever: eerst bedanken, dan uitleggen hoe het is opgelost. Zet de antwoordteksten in het overzicht aan Bas.
+- Versturen (keuze Bas, 22 dec 2026): zegt Bas ja op een versie, dan geldt dat ook voor de antwoorden bij die versie. Zet ze dan in `tip-antwoorden.json` (`{"<tip-id>": {"status":"verwerkt"|"niet", "note":"…"}}`) en push mee. Bas tikt daarna bij de M op "Versturen en afsluiten".
 - In een mail aan een gebruiker niet noemen dat hij een oude versie van de app heeft.
 
 ## Veiligheid

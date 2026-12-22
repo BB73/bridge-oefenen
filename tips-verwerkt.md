@@ -158,4 +158,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -P9N-EgRuTuJjcpmWcfL (1♠ – 1SA – 3♦ met 18p): tipgever had gelijk; met 2 over 1 (of Bart) gaf de app 2♦. Nu ook dan de sprong 3♦ met 18–21 (theorie Tweede bod openaar).
 
 ## v761 (22 dec 2026)
-- -P9NgnmDCcH0I0-6WdpZ (na mijn 1SA moet partner met 9 punten iets doen): tipgever had gelijk. Zij speelden DONT (doublet = één lange kleur), maar met "Na 1SA – doublet: ontsnappen in DONT-stijl" op de kaart las partner het als strafdoublet en paste. Na hun DONT-doublet gelden nu overal de gewone antwoorden op 1SA (robot, advies, alerts, theorie); hier 1SA (X) 2♥ – 2♠ – 3♠ – 4♠.
+- -P9NgnmDCcH0I0-6WdpZ (na mijn 1SA moet partner met 9 punten iets doen): klopt. 1SA (2♥) en de robot paste met 9p en ♠HBT943, omdat er geen afspraak na hun volgbod op de kaart stond (NBB clubstandaard, SAYC, Noorwegen, SEF hebben geen Rubensohl/Lebensohl). Zonder afspraak biedt de robot nu natuurlijk: hier 3♠ (mancheforcing), partner 4♠ (= par).
+
+## v762 (22 dec 2026)
+- -P9NgnmDCcH0I0-6WdpZ (na mijn 1SA moet partner met 9 punten iets doen, vervolg): het bewaarde spel laat zien dat het geen 2♥-volgbod was maar een doublet (1SA (X) pas (2♣) X (2♥)). Zij speelden DONT (doublet = één lange kleur), maar met "Na 1SA – doublet: ontsnappen in DONT-stijl" op de kaart las partner het als strafdoublet en paste. Na hun DONT-doublet gelden nu overal de gewone antwoorden op 1SA (robot, advies, alerts, theorie); hier 1SA (X) 2♥ – 2♠ – 3♠ – 4♠.
