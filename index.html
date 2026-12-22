@@ -14992,6 +14992,13 @@ function brModel(calls, dealer){
       else if(c){ set(12,14); atLeast(si, 6); }
       return;
     }
+    if(theyOpen && k===0 && theirOpen==='1N' && x.i===fi+1){      // v757 (nacontrole tussenbiedingen): onze verdediging tegen 1SA zoals op de systeemkaart; partner las 2♣ als echte klaveren
+      const cap = onCardK('cappelletti'), dont = !cap && onCardK('dont'), lan = !cap && !dont && (onCardK('landy') || onCardK('mlandy')), ml = lan && onCardK('mlandy') && !onCardK('landy');
+      if(dont){ set(9,14); if(b==='2C' || b==='2D' || b==='2H'){ atLeast(si, 4); if(b==='2H') atLeast(0, 4); } else if(b==='2S') atLeast(0, 6); if(b==='X' || /^2[CDHS]$/.test(b)) return; m.lo = 0; m.hi = 37; }
+      else if((lan && b==='2C') || (cap && b==='2D')){ set(8,37); atLeast(0, 4); atLeast(1, 4); return; }
+      else if((ml && b==='2D') || (cap && b==='2C')){ set(8,37); return; }
+      else if((ml || cap) && (b==='2H' || b==='2S')){ set(8,37); atLeast(si, 5); return; }
+    }
     if(theyOpen && k===0){
       const before = calls.slice(0, x.i).filter(c=>c!=='pas' && c!=='X' && c!=='XX').pop();
       const cheap = d && d!=='N' && b===brCheapest(d, before);
