@@ -1,0 +1,3 @@
+const fs=require('fs');let N=0,D=0;const T={},all=[];for(const f of fs.readdirSync('.').filter(f=>/^duel\d+\.json$/.test(f))){const r=JSON.parse(fs.readFileSync(f));N+=r.N;D+=r.diff;for(const x of r.r){all.push(x[1]);const o=T[x[0]]||(T[x[0]]={v:[],ex:[]});o.v.push(x[1]);o.ex.push(x);}}
+const st=v=>{const m=v.reduce((a,b)=>a+b,0)/v.length,s=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length/v.length);return m.toFixed(2)+' ±'+s.toFixed(2);};console.log('spellen',N,'anders',D,'IMP per anders spel',st(all),'n',all.length);
+Object.entries(T).sort((a,b)=>b[1].v.length-a[1].v.length).slice(0,22).forEach(([k,o])=>{console.log(o.v.length,st(o.v),k);const w=o.ex.sort((a,b)=>a[1]-b[1])[Math.floor(o.ex.length*.2)];console.log('     ',w[1],w[2],'=>',w[3],'|',w[4]);});

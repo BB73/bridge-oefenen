@@ -15008,7 +15008,7 @@ function brModel(calls, dealer){
           else { cheap ? set(0,8) : set(9,11); atLeast(si, 4); }
           return;
         }
-        if(d===nb[1]){ set(6,9); atLeast(si, 3); return; }               // steun voor Noords volgbod
+        if(d===nb[1]){ const ch = brCheapest(d, before), jp = ch && lvl>+ch[0]; jp ? (set(3,9), atLeast(si, 4)) : (set(lvl===2 ? 4 : 6, 9), atLeast(si, 3)); return; }               // steun voor Noords volgbod (v757: sprong = zwak, storend)
         if(d===theirOpen[1]){ set(10,37); atLeast(SI[nb[1]], 3); return; } // cuebid: steun met 10+
         if(d==='N'){ set(9,14); m.bal = true; return; }
         if(nkvForcing(lvl, passedFirst)){ set(10,37); atLeast(si, 5); return; }      // v626: forcing volgens de systeemkaart
@@ -15049,6 +15049,10 @@ function brModel(calls, dealer){
     const z2c = zOpened && S[0].b===(D2==='benji' ? (BENR ? '2C' : '2D') : '2C') && N.length && N[0].i===S[0].i+2;
     if(z2c && k===1 && d==='N'){ if(lvl===2){ set(N2HI+1, 24); m.bal = true; return; } if(lvl===3){ set(25,27); m.bal = true; return; } }      // v697: 2♣ – 2♦ – 2SA = 23–24, 3SA = 25–27 (theorie)
     if(z2c && k===1 && d){ set(22,26); atLeast(si, 5); return; }      // meestal 22–26: zo rekent de partner niet te snel op slem
+    if(!zOpened && k===0 && /^1[CDHS]$/.test(nOpen) && d){      // v757 (nacontrole tussenbiedingen): na hun tussenbod is hun kleur een cuebid (steun 10+) en de sprong in partners kleur zwak (theorie Steunen)
+      const tb = calls.slice(N[0].i+1, x.i).filter((c,j)=>c!=='pas' && (dealer+N[0].i+1+j)%2===1)[0];
+      if(tb){ if(tb!=='X' && d===tb[1] && d!=='N'){ set(10,37); atLeast(SI[nOpen[1]], nOpen[1]==='H' || nOpen[1]==='S' ? 3 : 4); return; }
+        if(d===nOpen[1] && lvl===3 && (d==='H' || d==='S') && (tb==='X' || +(brCheapest(d, tb)||'9')[0]===2)){ set(0,9); atLeast(si, 4); return; } } }
     if(!zOpened && k===0){
       if(b==='1N') set(6, BR.t1() && (nOpen[1]==='H'||nOpen[1]==='S') ? 11 : 10);
       else if(b==='2N') set(11,12); else if(b==='3N') set(13,15);
@@ -15397,6 +15401,44 @@ function brAnsTO(h, open, last){
   if(lvl>=2 && p<=5 && +b[0]>=4) return {bid:'pas', why:'te zwak → doublet laten staan'};
   return {bid:b, why: p<=8 ? 'op X: beste kleur | 0–8p' : 'op X: beste kleur'};
 }
+// v757 (nacontrole tussenbiedingen): antwoord op partners informatiedoublet als zij al twee kleuren boden: de langste ongeboden kleur (bij gelijke lengte hoog).
+// Dezelfde grenzen als na één kleur: 0–8 zo laag mogelijk, 9–11 met een sprong, 12+ de manche in een hoge kleur, 3SA met een stop, of hun eerste kleur (cuebid).
+function brAns2(h, thS, last, os){
+  const p = h.hcp, un = [0,1,2,3].filter(i=>!thS.includes(SUITS[i])); if(!un.length) return null;
+  const best = un.slice().sort((a,b)=>h.len[b]-h.len[a] || a-b)[0], su = SUITS[best], L = h.len[best], ch = brCheapest(su, last); if(!ch) return null;
+  const st = thS.every(x=>stops(h, x)>=1);
+  if(p>=12){ if(best<=1 && L>=4) return {bid:'4'+su, why:'samen manche | '+L+'k '+SYM[su]};
+    if(st && BR.bal(h) && bidRank('3N')>bidRank(last)) return {bid:'3N', why:'samen manche | stop in hun kleuren'};
+    const cue = brCheapest(os, last); if(cue && +cue[0]<=3) return {bid:cue, why:'cuebid op partners doublet: manchekracht, forcing'}; }
+  if(L<4 && p>=6 && p<=10 && BR.bal(h) && st && bidRank('1N')>bidRank(last)) return {bid:'1N', why:'op X: geen vierkaart in een ongeboden kleur, stop in hun kleuren | 6–10p'};
+  const jp = (+ch[0]+1)+su;
+  if(p>=9 && L>=4 && +jp[0]<=3) return {bid:jp, why:'op X: sprong met '+L+'k '+SYM[su]+' | 9–11p'};
+  if(p<9 && +ch[0]>=4) return {bid:'pas', why:'te zwak → doublet laten staan'};
+  return {bid:ch, why:'op X: beste ongeboden kleur'+(p<=8 ? ' | 0–8p' : '')};
+}
+// v757: partners cuebid (hun kleur, door ons nooit geboden) is forcing: niet passen zolang zij er niets boven bieden. Zelfde antwoorden als na partners cuebid op 2-niveau:
+// met extra de manche, anders je kleur zo laag mogelijk terug. Na je eigen doublet laat je je beste ongeboden kleur of een stop zien.
+function brCueF(h, calls, dealer, r){
+  if(!r || r.bid!=='pas') return r;
+  const n = calls.length, at = calls.map((b,i)=>({b, i, s:(dealer+i)%4})), cu = at[n-2]; if(!cu || cu.s!==2 || !/^[23][CDHS]$/.test(cu.b) || !['pas','X'].includes(calls[n-1])) return r;
+  const real = at.filter(x=>x.i<n-2 && /^[1-7]/.test(x.b)), c = cu.b[1], th = real.filter(x=>x.s%2===1), us = real.filter(x=>x.s%2===0);
+  if(!th.some(x=>x.b[1]===c && x.b[0]==='1') || us.some(x=>x.b[1]===c)) return r;
+  const mine = at.filter(x=>x.s===0 && x.i<n-2 && x.b!=='pas'), his = at.filter(x=>x.s===2 && x.i<n-2 && x.b!=='pas'); if(!mine.length) return r;      // rechtstreeks over hun opening is het Michaels of Upper cuebid
+  if(at.some(x=>x.s===1 && x.i<n-2 && /^1N$/.test(x.b)) && !mine.some(x=>/^[1-3][CDHS]$/.test(x.b))) return r;
+  const p = h.hcp, own = mine.filter(x=>/^[1-3][CDHS]$/.test(x.b)).map(x=>x.b[1]), y = own[0], thK = [...new Set(th.filter(x=>x.b[1]!=='N').map(x=>x.b[1]))], M = x=>x==='H' || x==='S';
+  if(y){ const b = brCheapest(y, cu.b), bal = at.slice(0, mine[0].i).filter(x=>x.b==='pas').length>=2 && th.length && real[0].s%2===1 && at[mine[0].i-1].b==='pas' && at[mine[0].i-2] && at[mine[0].i-2].b==='pas', ex = bal ? 12 : 14;
+    if(p>=ex && M(y) && bidRank('4'+y)>bidRank(cu.b)) return {bid:'4'+y, why:'cuebid (steun, 10+p) + extra → manche'};
+    if(p>=ex && !M(y) && thK.every(x=>stops(h, x)>=1)) return {bid:'3N', why:'cuebid (steun, 10+p) + extra, stop in hun kleur → 3SA'};
+    return b && +b[0]<=4 ? {bid:b, why:'cuebid (steun, 10+p) is forcing; met een minimum je kleur terug'} : r; }
+  if(!mine.some(x=>x.b==='X')) return r;
+  const hisS = his.filter(x=>/^[1-3][CDHS]$/.test(x.b)).map(x=>x.b[1]), un = [0,1,2,3].filter(i=>!thK.includes(SUITS[i]));
+  const fit = hisS.find(x=>M(x) && h.len[SI[x]]>=3), maj = un.filter(i=>i<=1 && h.len[i]>=4)[0];
+  if(fit){ const b = brCheapest(fit, cu.b); if(b && +b[0]<=4) return {bid:b, why:'partners cuebid is forcing → steun '+SYM[fit]}; }
+  if(maj!==undefined){ const b = brCheapest(SUITS[maj], cu.b); if(b && +b[0]<=4) return {bid:b, why:'partners cuebid is forcing → vierkaart '+SYM[SUITS[maj]]}; }
+  if(thK.every(x=>stops(h, x)>=1)){ const b = brCheapest('N', cu.b); if(b && +b[0]<=3) return {bid:b, why:'partners cuebid is forcing → stop in hun kleur'}; }
+  const bs = un.sort((a,b)=>h.len[b]-h.len[a] || a-b)[0], b = bs!==undefined ? brCheapest(SUITS[bs], cu.b) : null;
+  return b && +b[0]<=4 ? {bid:b, why:'partners cuebid is forcing → beste ongeboden kleur'} : r;
+}
 // v516: eisen voor een tweekleurenbod (Unusual 2SA, Upper cuebid), naar de richtlijn van Bas.
 // Punten tellen alleen in de twee lange kleuren; een aas buiten telt mee, een heer of vrouw buiten niet.
 const hcpOf = cs => cs.reduce((a, r)=>a + (r>10 ? r-10 : 0), 0);
@@ -15467,7 +15509,8 @@ function brOverOpen(h, open, bal2){
   if(v && v.bid && v.bid!=='pas'){      // v726 (Bas): zeg bij een sprong dat het een sprongvolgbod is en wat hij belooft
     const zs = SYM[v.suit], jw = {sprong:'zwak sprongvolgbod: 6k '+zs+', twee honneurs', spri:'intermediate sprongvolgbod: goede 6k '+zs, sprs:'sterk sprongvolgbod: goede 6k '+zs}[v.kind];
     return {bid:v.bid, why: jw || 'volgbod: '+v.n+'k '+zs}; }
-  if(p>=15 && BR.bal(h) && stops(h, os)>=1) return {bid: brCheapest('N', open), why:'evenwichtig, stop | 15+p'};
+  if(p>=19 && BR.bal(h) && +open[0]===1) return {bid:'X', why:'te sterk voor 1SA (15–18p) → eerst doublet, daarna SA'};      // v757: 1SA-volgbod is 15–18 (systeemkaart, theorie)
+  if(p>=15 && BR.bal(h) && stops(h, os)>=1) return {bid: brCheapest('N', open), why:'evenwichtig, stop | '+(+open[0]===1 ? '15–18p' : '15+p')};
   if(p>=13 && h.len[oi]<=2 && [0,1,2,3].every(i=>i===oi || h.len[i]>=3)) return {bid:'X', why:'informatiedoublet'};
   if(p>=16) return {bid:'X', why:'sterk → doublet'};
   const ls = [0,1,2,3].filter(i=>i!==oi && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
@@ -16651,7 +16694,7 @@ let BRV = null;      // v515: kwetsbaarheid aan de beurt: {we, they}, of null al
 // v697: de echte kleur van een bod; bij Transfer Walsh toont 1♦/1♥ direct op partners 1♣ (eerste bod) harten/schoppen
 function brTwS(x, all){ const b = x.b; if(!/^1[DH]$/.test(b) || !onCardK('twalsh') || x.i<2) return b[1];
   const o = all[x.i-2], f = all.find(y=>y.b!=='pas'); return (o && o.b==='1C' && o===f && all[x.i-1].b==='pas' && (o.seat+2)%4===x.seat) ? (b==='1D' ? 'H' : 'S') : b[1]; }
-function brBidV(vul, h, calls, dealer){ const o = BRV; BRV = vul; try{ return brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))); } finally{ BRV = o; } }
+function brBidV(vul, h, calls, dealer){ const o = BRV; BRV = vul; try{ return brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer)))); } finally{ BRV = o; } }
 // v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
 // die om hulp in die kleur vraagt. De openaar doet hem met een uitnodigende hand (die anders 3M bood) en een bijkleur van drie of meer kaarten met twee of drie verliezers.
 // Partner biedt 4M met hulp in die kleur (hooguit één verliezer) of met een maximum en twee verliezers, anders 3M. Zo staat het ook in de theorie en de Exclusion-oefening.
@@ -17024,7 +17067,10 @@ function brBid(h, calls, dealer){
       if(lastC.seat%2===1 && /^(4[HS]|5[CD]|3N|4N)$/.test(last) && lastC.i>S[0].i) return {bid:'pas', why:'hun manche na een biedstrijd: niet ons spel, te weinig snelle slagen voor een doublet → pas'};      // v738 (brGame besliste al over doublet en offer)
       if(sb==='X'){
         if(lastC.seat===3 && lastC.b!=='pas' && p<9) return {bid:'pas', why:'zwak, tegenpartij bood → pas'};
-        const a = open[0]==='1' && open[1]!=='N' && p<=16 ? dblAnswer(h, open) : null;
+        // v757 (nacontrole tussenbiedingen): zij boden twee kleuren vóór partners doublet (1♣ – pas – 1♠ – X): kies uit de andere kleuren, niet hun tweede kleur
+        const thS = [...new Set(their.filter(x=>x.i<S[0].i && /^[1-3][CDHS]$/.test(x.b)).map(x=>x.b[1]))], a0 = open[0]==='1' && open[1]!=='N' && p<=16 ? dblAnswer(h, open) : null;
+        if(thS.length>=2 && open[1]!=='N'){ if(lastC.b!=='X' && p<9) return {bid:'pas', why:'zwak, tegenpartij bood over het doublet → pas'}; const r2 = brAns2(h, thS, last, os); if(r2) return legal(r2); }
+        const a = a0;
         if(a && a.bid) return legal({bid:a.bid, why:dblWhy(a, open, S[0].i===bids[0].i+3)});      // v642 (Bas): uitleg was te summier
         return legal(brAnsTO(h, open, last));
       }

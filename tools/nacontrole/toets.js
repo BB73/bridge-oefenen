@@ -4,8 +4,13 @@ const T = [
   {v:'v754', dl:0, vul:'', c:['1C','pas','1D','pas'], hand:'64.AK63.AJ5.QT83', goed:['1H'], t:'vierkaart harten niet overslaan'},
   {v:'v756', dl:1, vul:'', c:'pas 2D X pas 3C pas 3N X pas pas'.split(' '), hand:'AQ8.AKJT.Q5.AQT2', goed:['pas'], t:'3SA gedoubleerd: niet naar 4SA'},
   {v:'v756', dl:1, vul:'', c:'pas 1S 2H pas 3H pas 4H pas pas X'.split(' '), hand:'A.AQJ62.QJ875.84', goed:['pas'], t:'4♥ gedoubleerd: niet naar 5♥'},
+  // tussenbiedingen
+  {v:'v757', dl:2, vul:'', c:'1H 1S 2H 3H pas'.split(' '), hand:'KQJ96.K2.104.8542', goed:['3S'], t:'partners cuebid na het volgbod is forcing'},
+  {v:'v757', dl:3, vul:'', c:'pas 1C X 1S pas 1N pas pas 2S pas'.split(' '), hand:'5.AK104.K83.A9742', goed:['3H'], t:'partners cuebid na mijn doublet is forcing'},
+  {v:'v757', dl:2, vul:'', c:'pas 1D pas 1S X pas'.split(' '), hand:'AQ42.1063.J8732.Q', goed:['2C','2H'], t:'antwoord op doublet: niet hun tweede kleur'},
+  {v:'v757', dl:0, vul:'', c:['1C'], hand:'K106.AQ10.AJ92.AK7', goed:['X'], t:'1SA-volgbod is 15–18: met 21 eerst doublet'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
-  const r = await p.evaluate(T=>{ CT.apply('app'); return T.map(x=>{ const h = CK.parse(x.hand), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
+  const r = await p.evaluate(T=>{ CT.apply('app'); return T.map(x=>{ const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
   let fout = 0; T.forEach((x, i)=>{ const ok = r[i].n===13 && x.goed.includes(r[i].bod); if(!ok) fout++; console.log(ok ? 'goed' : 'FOUT', x.v, x.t, '→', r[i].bod); });
   await b.close(); process.exit(fout ? 1 : 0); })();
