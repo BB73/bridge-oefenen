@@ -14,6 +14,13 @@ const T = [
   {v:'v758', dl:0, vul:'', c:'1D 1N pas'.split(' '), hand:'KJ62.A985.74.Q63', goed:['2C'], t:'na ons 1SA-volgbod: Stayman'},
   {v:'v758', dl:0, vul:'', c:'pas 1H pas 4H'.split(' '), hand:'83.2.KQ985.KJ764', goed:['pas'], t:'4SA voor de lage kleuren niet na een eerdere pas'},
   {v:'v758', dl:3, vul:'', c:'1H pas 4H'.split(' '), hand:'83.2.KQ985.KJ764', goed:['4N'], t:'4SA voor de lage kleuren als je nog niet paste'},
+  {v:'v760', dl:3, vul:'', c:'1D pas 1S pas 2S pas pas'.split(' '), hand:'74.J853.A83.AJ93', goed:['X'], t:'uitpasdoublet na twee kleuren met 4-4'},
+  {v:'v760', dl:3, vul:'NZ', c:'1D pas 1S pas 2S pas pas'.split(' '), hand:'74.J853.A83.QJ93', goed:['pas'], t:'uitpasdoublet kwetsbaar pas vanaf 10'},
+  {v:'v760', dl:3, vul:'', c:'1D pas 1S pas 2S pas pas'.split(' '), hand:'74.J85.A832.AJ93', goed:['pas'], t:'geen uitpasdoublet met een driekaart ongeboden'},
+  {v:'v760', dl:3, vul:'', c:'1D pas 1S pas 2S pas pas X pas'.split(' '), hand:'J6.KQ42.96.K8654', goed:['3C'], t:'partner antwoordt laag op het uitpasdoublet'},
+  {v:'v760', dl:3, vul:'', c:'1D pas 1S pas 2S pas pas X'.split(' '), hand:'AT53.AT6.KQ742.7', goed:['pas'], t:'openaar biedt niet zelf door na hun uitpasdoublet'},
+  {v:'v760', dl:3, vul:'', c:'1D pas 1S pas 2S pas pas X pas 3C'.split(' '), hand:'KQ982.97.JT5.QT2', goed:['3S'], t:'negen troeven: door naar 3 na hun uitpasdoublet'},
+  {v:'v760', dl:3, vul:'', c:'1H pas 2H pas pas X 3H'.split(' '), hand:'AK92.J6.95.JT862', goed:['pas'], t:'partner niet naar 4-niveau na het uitpasdoublet'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
   const r = await p.evaluate(T=>{ CT.apply('app'); return T.map(x=>{ const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
