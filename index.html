@@ -273,6 +273,7 @@ table.clubsum.wzt td.none{text-align:left !important;font-weight:400 !important;
 .kvq .kvw{font-size:.88rem;margin:.4rem 0 0;color:#8A5A00;font-weight:600} .kvq.kvpulse{animation:kvpulse .7s ease 2} @keyframes kvpulse{50%{box-shadow:0 0 0 4px #E0A10066}}
 @media (max-width:999px), (max-aspect-ratio:5/4), (max-height:499px){ #game.bidmode:has(#bidsum .kvq) .bstep{display:none} }
 #gstatus .kvq{font-size:1rem;margin:.35rem 0 .2rem}
+@media (max-width:999px){ #gstatus .kvq .kvt{font-size:.92rem;letter-spacing:-.01em} #gstatus .kvq .kvl{font-size:.6rem;margin-right:.3rem} }      /* v759: de korte spelplanvraag past op de telefoon op één regel */
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){ .kvq{max-width:38rem;padding:.6rem 1rem .65rem;margin:.4rem 0} .kvq .kvl{font-size:.6rem} .kvq .kvt{font-size:1.1rem} .kvq .kvo button{font-size:1.1rem;padding:.55rem .4rem} .kvq .kva{font-size:1rem} }
 .abpt{display:inline-block;white-space:nowrap;font-size:.78em;font-weight:600;line-height:1.25;padding:0 .4em;border-radius:.7em;background:rgba(31,107,71,.12);color:#1F6B47;vertical-align:.05em} .abptx{color:#1F6B47} :root[data-theme="dark"] .abptx{color:#9fd8b4} :root[data-theme="dark"] .abpt{background:rgba(120,200,150,.18);color:#9fd8b4}
 #gbid .box{margin-top:.3rem}
@@ -17707,7 +17708,7 @@ function kvDummy(){
   if(G.trump===4){ const T = topTricks(hN, hS); n = T.total; parts = T.suits.map((x,i)=>x.tricks ? kvS(i)+' '+x.tricks : '').filter(Boolean); }
   let n2 = null, R = null;
   if(G.trump!==4){ R = gLosersRuff(hS, hN, G.trump); n = R.n; parts = R.per.filter(p=>p.k).map(p=>kvS(p.i)+' '+p.k); if(R.n2<n) n2 = R.n2; }      // v751: ook de telling met introevers is goed
-  const o = n2!=null ? [n2, n, n+1] : [n-1, n, n+1].filter(x=>x>=0), ctT = gLevel(G)+(G.trump===4 ? 'SA' : kvS(G.trump)), may = 13-need;
+  const o = n2!=null ? [n2, n, n+1] : [n-1, n, n+1].filter(x=>x>=0), may = 13-need;
   const NWd = ['geen','één','twee','drie','vier','vijf','zes'];
   const ruffTxt = n2==null ? '' : (()=>{ const rs = R.per.filter(p=>p.k2<p.k);
     return ' Met introevers '+n2+': '+rs.map(p=>'de dummy heeft '+(p.dl ? 'maar '+NWd[p.dl] : 'geen')+' '+kvS(p.i)+', dus daar '+p.k2).join('; ')+' en de rest troef je in de dummy.'; })();
@@ -17715,7 +17716,7 @@ function kvDummy(){
   const why = G.trump===4
     ? (parts.length ? parts.join(', ')+': samen '+n+'.' : 'Geen enkele.')+' Je hebt er '+need+' nodig'+(n<need ? ': maak er '+(need-n)+' bij in een lange kleur, voordat je je vaste slagen opspeelt.' : ': dat is genoeg, haal ze op voordat de tegenpartij aan slag komt.')
     : (n2!=null ? 'Zonder introevers ' : '')+(parts.length ? parts.join(', ')+': samen '+n+'.' : 'Geen enkele.')+ruffTxt+' Je mag er '+may+' kwijt'+plan;
-  return G.kvd = {lab:'Spelplan', q:'De dummy ligt. Hoeveel '+(G.trump===4 ? 'vaste slagen' : 'verliezers')+' heb je in '+ctT+'?', opts:o.map(String), good:o.indexOf(n), alt:n2!=null ? [o.indexOf(n2)] : [], why};
+  return G.kvd = {lab:'Spelplan', q:'Hoeveel '+(G.trump===4 ? 'vaste slagen' : 'verliezers')+' tel je?', opts:o.map(String), good:o.indexOf(n), alt:n2!=null ? [o.indexOf(n2)] : [], why};
 }
 document.addEventListener('click', e=>{ const x = e.target.closest && e.target.closest('[data-kvb],[data-kvd]'); if(!x) return;
   if(x.dataset.kvb!==undefined){ const B = BIDS; if(!B || !B.kvq || B.kvp!=null) return; B.kvp = +x.dataset.kvb; gcEvent(B.kvp===B.kvq.good || (B.kvq.alt||[]).includes(B.kvp) ? 'kernvraag-goed' : 'kernvraag-fout');
