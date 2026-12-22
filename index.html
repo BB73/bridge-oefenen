@@ -19567,11 +19567,13 @@ function rlX(b, sd, tr){ const r = b.rl && b.rl.s[sd] && b.rl.s[sd].find(x=>x[0]
   return n ? {tr, dc:r[1], h:rlSD(h), n} : null; }
 // v729 (Bas: "hoe realistisch is 6♥ als je 2 heren mist?"): met open kaarten raadt de leider altijd goed, dus manches en slems lijken te makkelijk.
 // Gemeten (81+120 spellen, iedereen zonder open kaarten, par-puntentabel/sd/): per aantal slagen met open kaarten (t) de kans dat er d slagen minder gehaald worden.
-// Die speler zonder open kaarten is wat te streng, dus de helft van de correctie: de verdeling is half open kaarten, half zonder.
+// Die speler zonder open kaarten is te streng, dus maar een deel van de correctie (RL_SDW).
 const RL_SDT = [[-7,0.02,0.01,0.02,0.082,0.173,0.214,0.235,0.194,0.051],[-7,0.02,0.01,0.02,0.082,0.173,0.214,0.235,0.194,0.051],[-7,0.02,0.01,0.02,0.082,0.173,0.214,0.235,0.194,0.051],[-7,0.02,0.01,0.02,0.082,0.173,0.214,0.235,0.194,0.051],[-7,0.011,0,0.022,0.067,0.178,0.211,0.256,0.2,0.056],[-7,0.014,0,0.014,0.029,0.129,0.243,0.271,0.243,0.057],[-5,0.005,0.018,0.037,0.155,0.315,0.292,0.132,0.037,0.009],[-4,0.002,0.02,0.118,0.279,0.366,0.151,0.046,0.018],[-4,0.002,0.019,0.065,0.25,0.345,0.209,0.068,0.03,0.01,0.002],[-3,0.001,0.034,0.163,0.371,0.237,0.127,0.053,0.007,0.006,0.001],[-2,0.013,0.134,0.359,0.305,0.127,0.045,0.013,0.004],[-2,0.003,0.04,0.319,0.327,0.17,0.086,0.044,0.009,0.003],[-1,0.003,0.201,0.319,0.237,0.14,0.061,0.018,0.016,0.003,0.003],[0,0.267,0.188,0.242,0.139,0.097,0.042,0.018,0,0.006]];
-function rlSD(h){ if(!RL_SDT.length) return h; const o = Array(14).fill(0);
-  h.forEach((c, t)=>{ if(!c) return; o[t] += c/2; const r = RL_SDT[t]; if(!r) { o[t] += c/2; return; }
-    for(let i=1; i<r.length; i++) o[Math.min(13, Math.max(0, t - (r[0]+i-1)))] += c/2*r[i]; });
+// v765 (keuze Bas 23 dec: "te streng"): de correctie telt nog voor een kwart mee (was de helft). Met precies 12 slagen met open kaarten maakt een klein slem dan 80% (was 60%).
+const RL_SDW = 0.25;
+function rlSD(h){ if(!RL_SDT.length) return h; const o = Array(14).fill(0), w = RL_SDW;
+  h.forEach((c, t)=>{ if(!c) return; o[t] += c*(1-w); const r = RL_SDT[t]; if(!r) { o[t] += c*w; return; }
+    for(let i=1; i<r.length; i++) o[Math.min(13, Math.max(0, t - (r[0]+i-1)))] += c*w*r[i]; });
   return o; }
 const RL_C = new WeakMap();      // v618: het realistische par per spel maar één keer uitrekenen
 function rlParC(b){ if(!b || !b.rl) return null; if(!RL_C.has(b)) RL_C.set(b, rlPar(b)); return RL_C.get(b); }
@@ -21566,7 +21568,7 @@ function gaTexts(V){ const e = V.e, p = V.p, b = V.b, def = V.def, d = V.ns - V.
     + (p ? ' Dat is <b>'+hsI(glImpOf(p.sc - ref))+' IMP</b> '+(b && b.pv!=null ? 'tegen het '+(RR ? 'realistische ' : '')+'par ('+(par ? par+', '+scoreTxt(pvR) : 'rondpas, 0')+').' : 'tegen de computer met open kaarten in hetzelfde contract ('+scoreTxt(ref)+').') : '');
   if(p && V.bid && b && b.pv!=null){ const ce = RR ? rlCtEv(b) : null, im = glImpOf(p.sc - ref), iB = ce!=null ? glImpOf(ce - RR.pv) : glImpOf(b.sd - b.pv), f = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0';      // v596: zo tellen bieding en spel op
     T.score += ' Bieding '+f(iB)+(ce!=null ? ' (wat jullie contract gemiddeld oplevert, tegen het realistische par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging, inclusief de ligging)' : ' (jullie contract met open kaarten tegen het par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging)')+': samen <b>'+f(im)+' IMP</b>.'; }
-  if(RR) T.score += ' Het realistische par rekent met wat je zelf weet: alleen jullie eigen kaarten, de rest '+RL_N+' keer opnieuw verdeeld'+(b.rl && b.rl.f ? ' zoals past bij de bieding van de tegenpartij, met de uitkomst die een tegenspeler aan tafel kiest,' : ',')+' en nooit met meer slagen dan er met open kaarten in zitten. Omdat een leider aan tafel niet altijd goed raadt, telt de helft van elke verdeling met de slagen die spelers zonder open kaarten gemiddeld halen.';
+  if(RR) T.score += ' Het realistische par rekent met wat je zelf weet: alleen jullie eigen kaarten, de rest '+RL_N+' keer opnieuw verdeeld'+(b.rl && b.rl.f ? ' zoals past bij de bieding van de tegenpartij, met de uitkomst die een tegenspeler aan tafel kiest,' : ',')+' en nooit met meer slagen dan er met open kaarten in zitten. Omdat een leider aan tafel niet altijd goed raadt, telt een kwart van elke verdeling met de slagen die spelers zonder open kaarten gemiddeld halen.';
   T.par = (b && b.pv!=null ? (par ? (RR ? 'Realistisch par is <b>' : 'Par is <b>')+par+'</b>: '+scoreTxt(pvR)+' voor jullie.' : 'Par is rondpas.')+(b.ct && b.td!=null ? ' '+(b.ct[2]%2 ? 'Het eindcontract' : 'Jullie eindcontract')+' '+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+mv(b.td, 'slag')+': '+scoreTxt(b.sd)+(b.sd>b.pv && !RR ? ', '+(b.sd-b.pv)+' beter dan par' : '')+'.' : '') : '')
     + (e && e.sy ? ' '+gaSysTxt(e.sy) : '');
   T.bied = V.bid && b ? 'Zo werd er geboden (jij was Zuid):'+gAucHTML({calls:b.c.split(' '), dealer:b.dl})+(b.n - b.ok ? 'Je kreeg '+(b.n - b.ok)+' tip'+(b.n - b.ok===1 ? '' : 's')+' bij je biedingen.' : 'Je bood steeds zoals je systeemkaart.')+gConvLine(e)
