@@ -1,4 +1,4 @@
-# Nacontrole van gespeelde spellen (v755)
+# Nacontrole van gespeelde spellen (v756)
 - `toets.js [poort]`: vaste toets met spellen waarin de robot een fout maakte; moet goed zijn vóór elke versie.
 - `scan.js <poort> <uit.json> <sec>`: bieden. Eigen hand vast, andere handen opnieuw verdeeld met dezelfde bieding, elk ander bod vergeleken (IMP).
 - `play.js <poort> <uit.json> <sec> <gewoon|sterk>`: uitkomst, tegenspel en afspelen op dezelfde manier (slagen).
