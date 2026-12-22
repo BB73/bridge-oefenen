@@ -1,0 +1,9 @@
+// node cmp.js <port> <gewoon|sterk> <seed0> <n> <uit>: zelfde spellen (seed), slagen met open kaarten weggegeven per kant, en rekentijd
+(async()=>{const [,,port,mode,s0,n,out]=process.argv;const {b,p}=await require('./open')(+port);const r=await p.evaluate(async([mode,s0,n])=>{CT.apply('app');const R=[];const T=Date.now();let mxT=0,sumT=0,cT=0;
+for(let g=0;g<n;g++){let x=(s0+g)*7919+13;const rn=()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648;};const a=[...Array(52).keys()];for(let i=51;i>0;i--){const j=rn()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}
+ const HB=[0,1,2,3].map(s=>a.slice(s*13,s*13+13)),hb=HB.map(h=>makeHand(h)),dealer=g%4,vul=['','NZ','OW','Allen'][(g>>2)%4];const key=HB.map(h=>h.join()).join('|');const calls=CK.on(HB,hb,dealer,vul,[]),ct=brContract(calls,dealer);if(!ct){R.push(null);continue;}
+ const k=(2-ct.decl+4)%4,H=[];for(let s=0;s<4;s++)H[(s+k)%4]=HB[s];const st={hands:H.map(h=>h.slice()),trump:ct.trump,turn:3,trick:[],played:[],voids:[{},{},{},{}],defSuit:null,ns:0,ew:0,over:false,contract:ct.bid,need:6+ct.level,level:ct.level,dbl:ct.dbl,auc:{calls,dealer,k,vul,sys:(d,f)=>f()}};
+ const L={u:0,t:0,a:0};while(!st.over){const s=st.turn,legal=gLegal(st,s);let c=legal[0];if(legal.length>1){const t=Date.now();c=s%2===0?gDeclAI(st,s):mode==='sterk'?gAIStrong(st,s):gAI(st,s);const d=Date.now()-t;if(d>mxT)mxT=d;sumT+=d;cT++;
+  const q=DDS.solveAll(st.hands,st.trump,st.trick.length?st.trick[0].seat:s,st.trick.map(t=>t.card),legal);const m=Math.max(...legal.map(y=>q[y]))-q[c];L[!st.played.length?'u':s%2?'t':'a']+=m;}gPlay(st,s,c);}
+ R.push([calls.join(' '),L.u,L.t,L.a,st.ns]);await new Promise(r=>setTimeout(r));}
+ return {R,mxT,avg:sumT/cT,ms:Date.now()-T};},[mode,+s0,+n]);require('fs').writeFileSync(out,JSON.stringify(r));await b.close();})().catch(e=>{console.log(e.message);process.exit(1)});

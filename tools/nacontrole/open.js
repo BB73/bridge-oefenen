@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const fs=require('fs');
+module.exports=async port=>{const b=await chromium.launch();const c=await b.newContext({serviceWorkers:'block'});await c.route('**',r=>r.request().url().startsWith('http://localhost:')?r.continue():r.abort());const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://localhost:'+port+'/index.html?samentest');await p.waitForTimeout(1500);for(const f of ['lib','chk'])await p.addScriptTag({content:fs.readFileSync(f==='lib' ? __dirname+'/../controle/lib.js' : __dirname+'/chk.js','utf8')});await p.evaluate(async()=>{await ddsLoad();});return {b,p};};

@@ -1,0 +1,3 @@
+const fs=require('fs'),D={};for(const m of process.argv.slice(2)){const fl=fs.readdirSync('.').filter(f=>f.startsWith('cmp_'+m+'_'));D[m]=[];let mx=0,av=0;for(const f of fl.sort()){const r=JSON.parse(fs.readFileSync(f));D[m].push(...r.R);mx=Math.max(mx,r.mxT);av+=r.avg/fl.length;}console.log(m,'n',D[m].length,'max ms',mx,'gem ms',av.toFixed(0));}
+const ms=Object.keys(D),N=Math.min(...ms.map(m=>D[m].length));const idx=[...Array(N).keys()].filter(i=>ms.every(m=>D[m][i]&&D[m][i][0]===D[ms[0]][i][0]));console.log('gelijke bieding',idx.length);
+for(const m of ms){const a=j=>(idx.reduce((t,i)=>t+D[m][i][j],0)/idx.length).toFixed(3);console.log(m,'uitkomst',a(1),'tegenspel',a(2),'afspelen',a(3),'leiderslagen',a(4));}

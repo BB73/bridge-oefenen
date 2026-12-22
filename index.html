@@ -7562,20 +7562,41 @@ function ddSolve(h, turn, trick, memo, alpha, beta){
 // Laatste zes slagen: de kaarten die de leider niet ziet worden een aantal keren willekeurig verdeeld over West en Oost
 // (met wat al bekend is over kleuren die op zijn); per verdeling wordt het spel met open kaarten uitgerekend.
 const ddsOK = () => !!(window.DDS && window.DDS.ok && window.DDS.ok());
+// v755 (nacontrole gespeelde spellen): houd bij het verdelen van de onbekende kaarten rekening met de bieding.
+// Van een reeks willekeurige verdelingen blijven die over waarmee de twee verborgen spelers (zo veel mogelijk) hetzelfde geboden zouden hebben.
+// Een mens kan van de systeemkaart afwijken: daarom telt het aantal afwijkende biedingen, en valt een verdeling niet bij de eerste afwijking af.
+function gAucDeals(st, hidA, hidB, deal, want){
+  const X = st.auc; if(!X || !X.calls || !X.calls.length || X.vul===undefined) return null;
+  const k = X.k||0, own = [[],[],[],[]]; glLog(st.played, st.trump===undefined ? 4 : st.trump).forEach(e=>own[e.seat].push(e.card));
+  if([hidA, hidB].some(q=>own[q].length + st.hands[q].length!==13)) return null;
+  const seats = [hidA, hidB].map((q, j)=>{ const b = (q-k+4)%4; return {q, j, b, at:X.calls.map((c, i)=>i).filter(i=>(X.dealer+i)%4===b)}; });
+  const sys = X.sys || ((side, fn)=>fn()), t0 = Date.now(), all = [];
+  while(Date.now()-t0<120 && all.length<600){
+    const lot = []; for(let i=0;i<30;i++) lot.push({d:deal(), m:0});
+    seats.forEach(z=>sys(z.b%2, ()=>{ const v = {we:sideVul(X.vul, z.b%2), they:sideVul(X.vul, 1-z.b%2)};
+      lot.forEach(o=>{ const h = makeHand(own[z.q].concat(o.d[z.j]));
+        for(const i of z.at){ let b = 'pas'; const pre = X.calls.slice(0, i); try{ const r = brBidV(v, h, pre, (X.dealer-z.b+4)%4); b = r && r.bid || 'pas'; }catch(e){} if(!bidLegal({calls:pre, dealer:X.dealer}, b)) b = 'pas'; if(b!==X.calls[i]) o.m++; } }); }));
+    all.push(...lot); if(all.filter(o=>!o.m).length>=want) break;
+  }
+  return all.sort((a, b)=>a.m-b.m).slice(0, want).map(o=>o.d);
+}
 // Met DDS: de kaarten van de twee stoelen die deze speler niet ziet worden een aantal keren willekeurig verdeeld (met wat bekend is over kleuren die op zijn);
 // per verdeling rekent DDS voor elke kaart uit hoeveel slagen de eigen partij nog haalt. Het gemiddelde telt. Werkt vanaf de eerste slag.
 function gEvalDDS(st, seat, hidA, hidB, samples, budget){
   const legal = gLegal(st, seat), sum = {}; legal.forEach(c=>{ sum[c] = 0; });
   const pool = st.hands[hidA].concat(st.hands[hidB]), nA = st.hands[hidA].length;
   const trick = st.trick.map(t=>t.card), leader = st.trick.length ? st.trick[0].seat : seat;
-  const t0 = Date.now(); let done = 0;
-  for(let n=0;n<samples;n++){
-    if(n>=1 && Date.now()-t0>budget) break;
-    const A = [], B = [], free = [];
+  const deal = () => { const A = [], B = [], free = [];
     pool.forEach(c=>{ const s = gSuit(c); if(st.voids[hidA][s] && !st.voids[hidB][s]) B.push(c); else if(st.voids[hidB][s] && !st.voids[hidA][s]) A.push(c); else free.push(c); });
     for(let i=free.length-1;i>0;i--){ const j = rnd(i+1); const z = free[i]; free[i] = free[j]; free[j] = z; }
     free.forEach(c=>{ if(A.length<nA) A.push(c); else B.push(c); });
     while(A.length>nA) B.push(A.pop()); while(A.length<nA) A.push(B.pop());
+    return [A, B]; };
+  let fit = null; try{ fit = gAucDeals(st, hidA, hidB, deal, samples); }catch(e){}
+  const t0 = Date.now(); let done = 0;
+  for(let n=0;n<samples;n++){
+    if(n>=1 && Date.now()-t0>budget) break;
+    const [A, B] = fit && fit[n] || deal();
     const hands = st.hands.map(h=>h.slice()); hands[hidA] = A; hands[hidB] = B;
     const r = window.DDS.solveAll(hands, st.trump===undefined ? 4 : st.trump, leader, trick, legal);
     if(legal.some(c=>r[c]<0)) continue;
@@ -15175,6 +15196,10 @@ function brPlace(h, calls, dealer, last){
       const theirIn = A.filter(o=>o.s%2===1 && o.x[1]===last[1] && /^[1-7]/.test(o.x)).map(o=>o.s), fitT = new Set(theirIn).size>=2;
       if(both && !fitT && cs.length>=4 && cs.filter(r=>r>=10).length>=2) return {bid:'X', why:'strafdoublet: '+cs.length+'k '+SYM[last[1]]+' met honneurs, wij de meeste punten (samen '+tot+'p), zij zonder fit'}; } }
   if(!target) return {bid:'pas', why:'samen te weinig p'};
+  // v755 (nacontrole gespeelde spellen): zij doubleren ons eigen eindbod. ourLast is dan 'X', zodat de robot dacht dat de manche nog niet geboden was: 3SA X → 4SA (azen vragen) → 6SA X
+  { const li = calls.map(b=>b!=='pas').lastIndexOf(true), bi = calls.map(b=>/^[1-7]/.test(b)).lastIndexOf(true);
+    if(li>bi && calls[li]==='X' && (dealer+li)%2===1 && bi>=0 && (dealer+bi)%2===0 && bidRank(last)>=bidRank(target) && (last[1]===target[1] || last[1]==='N' || +last[0]>=+target[0]))
+      return {bid:'pas', why:'zij doubleren '+last[0]+(last[1]==='N' ? 'SA' : SYM[last[1]])+', ons eindcontract → pas, laten spelen'}; }
   if(bidRank(ourLast)>=bidRank(target)) {
     if(ourLast[1]===target[1] || ourLast[1]==='N' || +ourLast[0]>=+target[0]) return {bid:'pas', why: (()=>{ const i = calls.map(b=>b!=='pas').lastIndexOf(true); return i>=0 && (dealer+i)%2===1 && calls[i]===last; })() ? 'samen te weinig → '+last[0]+(last[1]==='N' ? 'SA' : SYM[last[1]])+' laten spelen' : 'contract is goed → pas', ok: h.hcp>=16 && /^4[HS]$/.test(ourLast) && ourLast===last ? ['4N'] : undefined};      // v539 (tip): met 16+ mag een slempoging ook
   }
@@ -22238,7 +22263,7 @@ function gDefRender(){
   $('goppbox').innerHTML = '<b>'+oppName()+'</b> <button data-goppedit="1">Wijzigen</button>';
   $('gdef').hidden = !ddsOK();
   $('gdeflab').textContent = state.grole==='tegen' ? 'Je partner:' : 'Tegenspel:';
-  $('gdef').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String((state.gdef==='sterk' ? 'sterk' : 'vuist')===b.dataset.gdef)));
+  $('gdef').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String((state.gdef!=='vuist' ? 'sterk' : 'vuist')===b.dataset.gdef)));
 }
 // Terugkijken per slag: na afloop speelt de app het spel opnieuw af en rekent bij elke kaart met DDS uit
 // of er met een andere kaart meer slagen in hadden gezeten (met open kaarten).
@@ -22394,7 +22419,7 @@ function gAdvance(){
     const run = gRun;
     setTimeout(()=>{ if(run!==gRun || state.conv!=='spel') return; const seat = G.turn;
       { const fc = dailyForced(seat); if(fc!=null){ gDo(seat, fc); return; } }
-      gDo(seat, withSys(G.role==='tegen' ? seat%2===0 : seat%2===1, ()=>seat%2===0 ? gDeclAI(G, seat) : state.gdef==='sterk' ? gAIStrong(G, seat) : gAI(G, seat))); }, 600);
+      gDo(seat, withSys(G.role==='tegen' ? seat%2===0 : seat%2===1, ()=>seat%2===0 ? gDeclAI(G, seat) : state.gdef!=='vuist' ? gAIStrong(G, seat) : gAI(G, seat))); }, 600);
   }else{
     gBusy = false; gRender();
     // alvast uitrekenen terwijl je nadenkt, zodat de vraag er meteen is als je een kaart aantikt
@@ -22602,18 +22627,30 @@ async function dblSend(rec){
     if(!FB_CONFIG || !navigator.onLine) return;
     const {db} = await fbLoad(); await db.ref('dblstat').push(s);
   }catch(e){} }
+// v755 (keuze Bas: "Alle spellen, anoniem"): elk gespeeld spel zonder naam of account in spelcheck/ (openbaar leesbaar), om het achteraf na te kijken op fouten
+// van de robot bij bieden, uitkomst, tegenspel en afspelen. H en bieding in de stand van de bieding, L = de kaarten op volgorde (de speler na de leider begint),
+// hu = plaatsen van mensen, sk = [systeemkaart NZ, OW] (null = dezelfde als NZ).
+async function chkSend(x){
+  try{ if(!x || !x.H || !x.c) return; const rec = Object.assign({v:'', d:new Date().toISOString().slice(0, 10)}, x);
+    try{ const t = await (await fetch('sw.js', {cache:'no-store'})).text(); rec.v = (/bridge-v\d+/.exec(t)||[''])[0]; }catch(e){}
+    const s = JSON.stringify(rec); if(s.length>6000) return;
+    if(SAMEN_TEST){ const all = JSON.parse(localStorage.getItem('spelchecktest')||'[]'); all.push(s); localStorage.setItem('spelchecktest', JSON.stringify(all.slice(-200))); return; }
+    if(!FB_CONFIG || !navigator.onLine) return;
+    const {db} = await fbLoad(); await db.ref('spelcheck').push(s);
+  }catch(e){} }
 // Heel spel en Samen spelen: na het spelen (auc = de bieding in de stand van de bieding; jij = Zuid bij Heel spel)
 async function dblGame(g, auc, me){
   try{ if(!g || g.daily || g.dblDone) return; g.dblDone = 1;
     if(!auc){ const A = GAUC; if(!A || !A.calls || g!==G) return; const k = A.k||0; auc = {H:[0,1,2,3].map(s=>g.start[(s+k)%4].slice()), dealer:A.dealer, vul:A.vul, calls:A.calls}; }
-    await ddsLoad(); if(!ddsOK()) return;
     const ct = brContract(auc.calls, auc.dealer); if(!ct || ct.level!==gLevel(g) || ct.trump!==g.trump) return;      // alleen als het gespeelde contract uit deze bieding komt
+    chkSend({src:g.samen ? 'samen' : 'heel', H:auc.H, dl:auc.dealer, vul:auc.vul||'', c:auc.calls, L:(g.log||[]).map(e=>e.card), hu:g.hu || [me==null ? 2 : me], gd:state.gdef!=='vuist' ? 'sterk' : 'vuist', sk:g.sk || [glSkSnap(), oppSysOf()]});
+    await ddsLoad(); if(!ddsOK()) return;
     const e = g.glId ? gl().find(x=>x.id===g.glId) : null, lead = g.log && g.log[0] ? g.log[0].card : null;
     dblSend(await dblMore(dblRecOf(auc.H, auc.dealer, auc.vul, auc.calls, g.ns, g.samen || g.smId ? 'samen' : 'heel', me==null ? 2 : me), lead, e));
   }catch(e){} }
 // Alleen bieden: geen gespeeld resultaat, alleen open kaarten
 async function dblBid(B){
-  try{ if(!B || B.daily || B.dblDone) return; B.dblDone = 1; await ddsLoad(); if(!ddsOK()) return;
+  try{ if(!B || B.daily || B.dblDone) return; B.dblDone = 1; chkSend({src:'bied', H:B.hands, dl:B.dealer, vul:B.vul||'', c:B.calls, hu:[2], sk:[glSkSnap(), oppSysOf()]}); await ddsLoad(); if(!ddsOK()) return;
     let e = null; for(let i=0; i<20 && !e; i++){ e = B.glId ? gl().find(x=>x.id===B.glId && x.b) : null; if(!e) await new Promise(r=>setTimeout(r, 250)); }
     dblSend(await dblMore(dblRecOf(B.hands, B.dealer, B.vul, B.calls, null, 'bied', 2), null, e)); }catch(e){} }
 // ---------- Webmaster › Afspraken › Doubletten ----------
@@ -22747,6 +22784,8 @@ async function selfSend(items, ctx, src){
   }catch(e){}
 }
 let GAUC = null;
+// v755: met welke systeemkaart bood deze kant? Ook goed als de robot net met de kaart van de tegenstanders rekent
+function gAucSys(){ const own = glSkSnap(); return (side, fn)=>side ? withSys(true, fn) : SYS_OTHER===null ? fn() : withSysObj(own, fn); }
 document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('[data-gauc]'); const pop = $('gaucpop');
   if(pop){ if(!e.target.closest('#gaucpop') || b) pop.remove(); return; }
   if(!b || !GAUC) return; const d = document.createElement('div'); d.id = 'gaucpop'; d.innerHTML = '<b>De bieding</b> <small>(jij was Zuid)</small>'+gAucHTML(GAUC)+'<button class="gview" data-gauc="x">Sluiten</button>'; document.body.appendChild(d); });
@@ -22761,7 +22800,7 @@ function gStart(){ GCL = null; demoClear(); if(GAUC && GAUC.fresh) GAUC.fresh = 
   gRun++; G = gameNew(); gShown = [null,null,null,null]; gBusy = false; gPending = null;
   G.role = state.grole==='tegen' ? 'tegen' : 'leider'; G.me = G.role==='tegen' ? (G.rk ? (2 + G.rk) % 4 : (rnd(2) ? 3 : 1)) : 2;      // na een bieding verdedig je met je eigen hand
   G.start = G.hands.map(h=>h.slice()); G.log = []; ddsLoad(); dealHide();
-  G.auc = GAUC ? {calls:GAUC.calls.slice(), dealer:GAUC.dealer, k:GAUC.k||0} : null;      // v734: de bieding voor de uitkomst van de robot (partners kleur)
+  G.auc = GAUC ? {calls:GAUC.calls.slice(), dealer:GAUC.dealer, k:GAUC.k||0, vul:GAUC.vul||'', sys:gAucSys()} : null;      // v734: de bieding voor de uitkomst van de robot (partners kleur)
   G.bidIgn = IGN_CARRY; IGN_CARRY = null;      // v538: een genegeerde biedtip uit de bieding vooraf
   $('gtip').hidden = true;
   $('gend').hidden = true;
@@ -22832,7 +22871,7 @@ function gLampText(){
   if(!G || G.over) return 'Een tip krijg je tijdens het bieden of spelen.';
   const s = G.turn; if(gBusy || !gMine(s)) return 'Een tip krijg je zodra jij aan de beurt bent.';
   const st = Object.assign({}, G); let c = null;
-  try{ c = G.role==='tegen' ? (state.gdef==='sterk' && ddsOK() ? gAIStrong(st, s) : gAI(st, s)) : gDeclAI(st, s); }catch(e){}
+  try{ c = G.role==='tegen' ? (state.gdef!=='vuist' && ddsOK() ? gAIStrong(st, s) : gAI(st, s)) : gDeclAI(st, s); }catch(e){}
   if(c==null) return 'Hier heb ik geen tip voor.';
   document.querySelectorAll('#game .card.hint').forEach(x=>x.classList.remove('hint'));
   const el = document.querySelector('#game .card[data-c="'+c+'"]'); if(el) el.classList.add('hint');
@@ -24329,7 +24368,9 @@ function smOnceAnswer(yes){ const R = SM.oreq; if(!R || !SM.seat) return;
 function smOnceResolve(){ const R = SM.oreq, P = SM.players || {}; if(!smIsHost() || !R || R.granted || R.no || !smReqLive(R, SM.game)) return;
   const all = r => SM_KEY.every(s=>!P[s] || !P[s].online || s===r.k || (r.ok||{})[s]);
   if(all(R)) SM.tr.get('meta/oreq').then(v=>{ if(v && v.t===R.t && !v.granted && !v.no && all(v)) SM.tr.set('meta/oreq/granted', true); }); }
-function smCardTip(g){ const st = g.st, is = st.turn, legal = gLegal(st, is); let ev = null, best = null;
+// v755: de bieding voor het rekenen tijdens het spelen (uitkomst in partners kleur, verdelen van de onbekende kaarten); alleen tijdens het rekenen aan g.st hangen, niet bewaren
+function smAuc(g){ return {calls:(g.calls||[]).slice(), dealer:g.dealer, k:(4-g.rot)%4, vul:g.vul||'', sys:(side, fn)=>smWith(g, side, fn)}; }
+function smCardTip(g){ const st = Object.assign({}, g.st, {auc:smAuc(g)}), is = st.turn, legal = gLegal(st, is); let ev = null, best = null;
   try{ ev = gTipEval(st, is, st.hands[is].length<=5 ? 20 : 8); }catch(e){ ev = null; }
   if(ev){ best = legal[0]; legal.forEach(c=>{ if(ev[c]>ev[best]+1e-9) best = c; }); }
   if(best==null){ try{ best = is%2===0 ? gDeclAI(st, is) : gAIStrong(st, is); }catch(e){ best = gAI(st, is); } }
@@ -24531,7 +24572,8 @@ function smHostStep(){
   const wait = g.pause ? 1600 : 800, n0 = g.st.played.length;
   setTimeout(()=>{ SMH.busy = false; if(SMH.g!==g || g.phase!=='play' || !smIsHost() || g.st.played.length!==n0) return;
     const is = g.st.turn; let c;
-    try{ c = smWith(g, real%2, ()=>is%2===0 ? gDeclAI(g.st, is) : state.gdef==='sterk' ? gAIStrong(g.st, is) : gAI(g.st, is)); }catch(e){ c = gAI(g.st, is); }      // v703: uitkomst en signalen met de kaart van dat paar; tegenspel Gewoon/Sterk zoals de gastheer het bij Heel spel heeft
+    try{ g.st.auc = smAuc(g);      // v755: ook hier uitkomen en rekenen met de bieding; niet bewaren
+      c = smWith(g, real%2, ()=>is%2===0 ? gDeclAI(g.st, is) : state.gdef!=='vuist' ? gAIStrong(g.st, is) : gAI(g.st, is)); }catch(e){ c = gAI(g.st, is); } finally{ delete g.st.auc; }      // v703: uitkomst en signalen met de kaart van dat paar; tegenspel Gewoon/Sterk zoals de gastheer het bij Heel spel heeft
     smPlayCard(real, c); }, wait);
 }
 // --- tekenen
@@ -24794,7 +24836,7 @@ async function smEntry(g){
       if(g.decl===(me+2)%4) pg.smPd = 1;      // v703: jij was dummy: partner speelde, dus niet als jouw afspelen in Mijn voortgang
       if(pg.smPd) glGame(pg, null); else { try{ progGame(pg); }catch(e){} if(!pg.pgDone) glGame(pg, null); }      // v703: telt mee in Mijn voortgang, net als Heel spel (progGame maakt ook het logboek)
       // v695: de zelfcontrole van tips, net als na Heel spel (alleen tips aan deze speler)
-      if([0,1,2,3].find(x=>x===me || smHuman(g, x))===me) dblGame(Object.assign({}, pg, {samen:true}), {H:B.hands, dealer:B.dealer, vul:B.vul, calls:B.calls}, me);      // één speler per tafel stuurt het record      // v741: doubletten verzamelen
+      if([0,1,2,3].find(x=>x===me || smHuman(g, x))===me) dblGame(Object.assign({}, pg, {samen:true, hu:[0,1,2,3].filter(x=>smHuman(g, x)), sk:[smPairSys(g, 0) || glSkSnap(), smPairSys(g, 1)]}), {H:B.hands, dealer:B.dealer, vul:B.vul, calls:B.calls}, me);      // één speler per tafel stuurt het record      // v741: doubletten verzamelen
       const ig = SMV.ign[g.id], bi = SMV.bidIgn[g.id];
       if((ig && ig.length) || bi){ Object.assign(pg, {samen:true, smId:g.id, need:g.level+6, ign:ig && ig.length ? ig : null, bidIgn:bi || null});
         selfChkGame(pg, {H:B.hands, dealer:B.dealer, vul:B.vul, calls:B.calls, k:0}).catch(()=>{}); } } }
@@ -24899,7 +24941,7 @@ function smPlaySync(g, me){ const st = g.st, my = (me - g.rot + 4) % 4, dum = my
   st.played.forEach(c=>{ const s = r.turn; if(gPlay(r, s, c)) log.push({seat:s, card:c}); });
   const fresh = !G || !G.samen || G.smId!==g.id;
   if(fresh){ try{ const rb = (2 - me + 4) % 4; glDD([0,1,2,3].map(i=>g.orig[(i-rb+4)%4].slice()), true).catch(()=>{}); }catch(e){}      // v691: het par alvast uitrekenen, met dezelfde draaiing als smEntry
-    gRun++; G = {samen:true, smId:g.id, rs:{}, start, contract:g.contract, level:g.level, need:g.level+6, top:st.top, los:st.los, dbl:g.dbl||0, dvul:sideVul(g.vul, g.decl%2), ovul:sideVul(g.vul, 1-g.decl%2)};
+    gRun++; G = {samen:true, smId:g.id, rs:{}, start, contract:g.contract, level:g.level, need:g.level+6, top:st.top, los:st.los, dbl:g.dbl||0, dvul:sideVul(g.vul, g.decl%2), ovul:sideVul(g.vul, 1-g.decl%2), auc:smAuc(g)};
     GAUC = {calls:g.calls.slice(), dealer:(g.dealer - g.rot + 4) % 4, vul:g.rot%2 ? ({NZ:'OW', OW:'NZ'})[g.vul] || g.vul : g.vul, k:0}; SMV.at = -1; $('gtip').hidden = true; }
   Object.assign(G, {hands:st.hands.map(h=>h.slice()), trick:st.trick.slice(), played:st.played.slice(), turn:st.turn, voids:st.voids, trump:g.trump, lead:st.lead, defSuit:st.defSuit, log, over:false,
     role:def || dum ? 'tegen' : 'leider', me:def || dum ? my : 2, smDum:dum, ns:dum ? st.ew : st.ns, ew:dum ? st.ns : st.ew});
