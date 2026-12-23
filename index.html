@@ -22862,7 +22862,7 @@ async function dblMore(rec, lead, e){
   try{ if(e && e.b && e.b.c===rec.c.join(' ')) rec.bc = afOf(e).filter(x=>x.c==='b').map(x=>{ const dv = (e.b.dev||[]).find(d=>d[0]===x.i); return [x.i, x.nm, x.ok ? 1 : 0, dv ? dv[1] : '']; }); }catch(err){}
   return rec; }
 async function dblSend(rec){
-  try{ if(!rec) return;
+  try{ if(!rec || state.noStats) return;      // v769: 'Liever niet?' geldt ook hier
     try{ const t = await (await fetch('sw.js', {cache:'no-store'})).text(); rec.v = (/bridge-v\d+/.exec(t)||[''])[0]; }catch(e){}
     const s = JSON.stringify(rec); if(s.length>3000) return;
     if(SAMEN_TEST){ const all = JSON.parse(localStorage.getItem('dblstattest')||'[]'); all.push(s); localStorage.setItem('dblstattest', JSON.stringify(all.slice(-500))); return; }
@@ -22873,7 +22873,7 @@ async function dblSend(rec){
 // van de robot bij bieden, uitkomst, tegenspel en afspelen. H en bieding in de stand van de bieding, L = de kaarten op volgorde (de speler na de leider begint),
 // hu = plaatsen van mensen, sk = [systeemkaart NZ, OW] (null = dezelfde als NZ).
 async function chkSend(x){
-  try{ if(!x || !x.H || !x.c) return; const rec = Object.assign({v:'', d:new Date().toISOString().slice(0, 10)}, x);
+  try{ if(!x || !x.H || !x.c || state.noStats) return; const rec = Object.assign({v:'', d:new Date().toISOString().slice(0, 10)}, x);      // v769 (keuze Bas): met 'Liever niet?' gaat er ook geen spel heen
     try{ const t = await (await fetch('sw.js', {cache:'no-store'})).text(); rec.v = (/bridge-v\d+/.exec(t)||[''])[0]; }catch(e){}
     const s = JSON.stringify(rec); if(s.length>6000) return;
     if(SAMEN_TEST){ const all = JSON.parse(localStorage.getItem('spelchecktest')||'[]'); all.push(s); localStorage.setItem('spelchecktest', JSON.stringify(all.slice(-200))); return; }
@@ -25311,7 +25311,7 @@ document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest(
     else { SM.joinCode = m[1]; setTimeout(samenOpen, 50); } } }
 // ---------- Rondleiding: drie schermpjes voor wie de app voor het eerst opent ----------
 const WEL = [
-  ['Welkom!', '<p>Met deze app oefen je bridge: bieden, afspelen en tegenspelen. Na elk antwoord krijg je uitleg waarom.</p><ul><li>Gratis, je hebt geen account nodig</li><li>Je voortgang blijft bewaard op dit apparaat</li><li>Werkt ook zonder internet</li><li>De app houdt bij wat je gebruikt, om hem te verbeteren: anoniem, of onder je naam als je een account hebt. <a href="#" data-nostats>Liever niet?</a></li></ul><p class="wtip">Je bouwt mee! Met het lipje <b>T</b> aan de rechterrand stuur je op elk scherm een tip of fout naar de bouwer. Elke tip wordt gelezen en zeer gewaardeerd.</p>'],
+  ['Welkom!', '<p>Met deze app oefen je bridge: bieden, afspelen en tegenspelen. Na elk antwoord krijg je uitleg waarom.</p><ul><li>Gratis, je hebt geen account nodig</li><li>Je voortgang blijft bewaard op dit apparaat</li><li>Werkt ook zonder internet</li><li>De app houdt bij wat je gebruikt en speelt, om hem te verbeteren: anoniem, of onder je naam als je een account hebt. <a href="#" data-nostats>Liever niet?</a></li></ul><p class="wtip">Je bouwt mee! Met het lipje <b>T</b> aan de rechterrand stuur je op elk scherm een tip of fout naar de bouwer. Elke tip wordt gelezen en zeer gewaardeerd.</p>'],
   ['Begin bij je systeemkaart', '<p>Onder <b>Mijn systeemkaart</b> zet je aan welke afspraken jij en je partner spelen, zoals Stayman, Jacoby of de zwakke twee. De app oefent alleen wat erop staat. Begin eventueel met een standaardkaart, zoals die van Berry Westra.</p><p class="wtip">Net begonnen met bridge? Kies <b>Overig</b> en volg het leerpad voor beginners.</p>'],
   ['Oefenen en naspelen', '<p><b>Spelen</b>: speel een heel spel, samen met je partner, of oefen losse onderdelen, zo vaak als je wilt.</p><p>Daar vind je ook <b>Clubspellen naspelen</b>: open de uitslag-pdf van je club en zie per spel wat erin zat, wie wat speelde en hoe je het zelf had kunnen bieden en spelen.</p><p class="wtip">Tip: zet de app op je beginscherm. Op de iPhone via Delen › Zet op beginscherm, op Android via het menu › App installeren. Via App delen op de home stuur je hem door.</p>']
 ];
