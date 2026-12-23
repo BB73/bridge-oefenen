@@ -41,8 +41,14 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 - Al opgeloste tips staan in `tips-verwerkt.md`: sla die over, en zet een nieuw opgeloste tip daar bij (met de versie).
 - Het e-mailadres en het afsluiten van een tip kan alleen ingelogd als webmaster (browser op de laptop van Bas, of de M in de app).
 - Een tip afsluiten: `tips/<id>` → `{status:'verwerkt', note}`, `tipreply/<id>` → `{status, note, t}`, `tipopen/<id>` → weg.
-- Het antwoord aan de tipgever: eerst bedanken, dan uitleggen hoe het is opgelost. Antwoordteksten eerst aan Bas laten zien.
+- Het antwoord aan de tipgever: eerst bedanken, dan uitleggen hoe het is opgelost. Zet de antwoordteksten in het overzicht aan Bas.
+- Versturen (keuze Bas, 22 dec 2026): zegt Bas ja op een versie, dan geldt dat ook voor de antwoorden bij die versie. Zet ze dan in `tip-antwoorden.json` (`{"<tip-id>": {"status":"verwerkt"|"niet", "note":"…"}}`) en push mee. Bas tikt daarna bij de M op "Versturen en afsluiten".
 - In een mail aan een gebruiker niet noemen dat hij een oude versie van de app heeft.
+
+## Dagelijkse evaluatie (keuze Bas, 23 dec 2026)
+- Elke avond, in dezelfde taak als de tips: de gespeelde spellen van de afgelopen dag nakijken. Ze staan anoniem in `spelcheck/` (openbaar leesbaar, sinds v756); de scripts staan in `tools/nacontrole` (lees eerst de LEESMIJ daar).
+- Zoek waar een regel van de app (robot, advies, tips, kernvragen, uitkomst) de meeste IMP's of slagen kost. Maak de vraag zo algemeen mogelijk, zoek op internet wat gangbaar is (pecona.nl en andere bronnen), en toets een variant op ±1000 spellen (`duel.js`, `cmp.js`, `toets.js`).
+- Levert het aantoonbaar iets op: pas robot, tips, theorie, systeemkaart en oefeningen aan in dezelfde versie als de tips. Zet in het overzicht aan Bas wat je vond, de bron en de cijfers (oud tegen nieuw). Een nieuwe functie of ontwerpwijziging: eerst een mock-up.
 
 ## Veiligheid
 - Geen wachtwoorden typen en geen accounts aanmaken.
