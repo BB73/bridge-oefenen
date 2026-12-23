@@ -12,3 +12,7 @@
 - `logic.js <nr>` + `lsum.js`: honderdduizenden biedingen met tussenbod; telt waar de partner een bod verkeerd leest en rare eindcontracten (uitvoer in de huidige map).
 - `cue.js [poort]`: passen op partners cuebid. `why.js '<regex>' [n]`: voorbeelden met de reden per bod.
 - `duel.js <vanaf> <aantal> <max>` + `dsum.js`: oude versie (poort 8766) tegen nieuwe (8765) op dezelfde spellen, IMP per reden.
+
+## Hulpjes (v771)
+- `esum.js <uit.json> ...`: de meldingen van echt.js per spel.
+- `hk.js`: hoe vaak een robot een kleur biedt die de tegenpartij al bood, per reden.

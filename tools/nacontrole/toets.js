@@ -25,6 +25,9 @@ const T = [
   {v:'v760', dl:3, vul:'', c:'1D pas 1S pas 2S pas pas X'.split(' '), hand:'AT53.AT6.KQ742.7', goed:['pas'], t:'openaar biedt niet zelf door na hun uitpasdoublet'},
   {v:'v760', dl:3, vul:'', c:'1D pas 1S pas 2S pas pas X pas 3C'.split(' '), hand:'KQ982.97.JT5.QT2', goed:['3S'], t:'negen troeven: door naar 3 na hun uitpasdoublet'},
   {v:'v760', dl:3, vul:'', c:'1H pas 2H pas pas X 3H'.split(' '), hand:'AK92.J6.95.JT862', goed:['pas'], t:'partner niet naar 4-niveau na het uitpasdoublet'},
+  {v:'v771', dl:0, vul:'', c:'pas 1D 1S 2C pas'.split(' '), hand:'9754.AQ4.AT84.QJ', goed:['2D'], t:'hun kleur is niet je tweede kleur (echt spel 22 dec)'},
+  {v:'v771', dl:1, vul:'', c:'pas 1C 1D 1S'.split(' '), hand:'KJT832.QJ4.9.QT3', goed:['pas'], t:'na partners volgbod: hun kleur niet als eigen kleur bieden'},
+  {v:'v771', dl:2, vul:'Allen', c:'1C 1S X 3S'.split(' '), hand:'94.A53.AKQ8.T532', goed:['pas'], t:'zij boden door na het negatief doublet: minimum past'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
   const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);

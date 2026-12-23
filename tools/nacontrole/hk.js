@@ -1,0 +1,6 @@
+// node hk.js <zaad>: hoe vaak biedt een robot natuurlijk een kleur die de tegenpartij al bood ("2e kleur" enz.)
+(async()=>{const {b,p}=await require('./open')(+(process.argv[3]||8765));const r=await p.evaluate(()=>{CT.apply('app');const R={};let g=0;const T=Date.now();
+while(Date.now()-T<50000){g++;const H=CT.deal(),hs=H.map(h=>makeHand(h)),dealer=Math.random()*4|0,vul=['','NZ','OW','Allen'][Math.random()*4|0];const c=CK.on(H,hs,dealer,vul,[]);
+for(let i=2;i<c.length;i++){const x=c[i];if(!/^[2-4][CDHS]$/.test(x))continue;const s=(dealer+i)%4;let th=false,us=false;for(let j=0;j<i;j++)if(c[j][1]===x[1]&&/^\d/.test(c[j])){if((i-j)%2)th=true;else us=true;}if(!th||us)continue;
+const r=withSys(s%2===1,()=>brBidV({we:sideVul(vul,s%2),they:sideVul(vul,1-s%2)},hs[s],c.slice(0,i),(dealer-s+4)%4));if(!r||!/2e kleur|herhalen|nieuwe kleur|langste|eigen/.test(r.why))continue;const fb=c.findIndex(y=>y!=='pas');const k=r.why.replace(/<[^>]*>/g,'').replace(/\d+/g,'#').slice(0,45);const o=R[k]||(R[k]={n:0,ex:[]});o.n++;if(o.ex.length<3)o.ex.push(c.slice(0,i+1).join(' ')+' | '+CK.str(H[s])+' => '+c.slice(i+1).join(' '));}}
+return {g,R};});console.log('spellen',r.g);Object.entries(r.R).sort((a,b)=>b[1].n-a[1].n).slice(0,14).forEach(([k,o])=>{console.log(o.n,k);o.ex.forEach(e=>console.log('     ',e));});await b.close();})();

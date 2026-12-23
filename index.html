@@ -3337,6 +3337,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>1SA: 6–10 punten, een stop in hun kleur en geen vierkaart in een ongeboden hoge kleur.</li>
         <li>Met 0–5 punten pas je.</li>
         <li>De openaar na het doublet biedt verder alsof partner de hoge kleur zelf geboden had: met een vierkaart mee die kleur zo laag mogelijk (12–14 punten) of met een sprong (15–17). Zonder fit 1SA met een stop in hun kleur, en anders de eigen kleur herhalen.</li>
+        <li>Biedt de tegenpartij na het doublet nog door tot op 3-niveau, dan hoeft de openaar niets meer te zeggen. Met minder dan 15 punten, zonder vierkaart mee in de beloofde kleur en zonder zeskaart past hij.</li>
       </ul>
       <h3>Wet van de troeven</h3>
       <ul>
@@ -3869,6 +3870,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>De openaar herhaalt zijn kleur zo laag mogelijk met een zeskaart en 12–15 punten, zonder fit voor partner en zonder tweede vierkaart.</li>
         <li>Met een goede zeskaart (minstens twee van aas, heer en vrouw) en 16–18 punten springt hij naar 3 in zijn kleur. Dat nodigt uit voor de manche.</li>
         <li>Dat geldt ook na een tussenbod van de tegenpartij, en ook als partner gepast heeft.</li>
+        <li>Bood de tegenpartij een kleur, dan is dat nooit jouw tweede kleur, ook niet met een vierkaart. Bied dan SA met een stop in hun kleur, en anders je eigen kleur.</li>
         <li>Een vierkaart hoog sla je niet over: na 1<span class="C">♣︎</span> – 1<span class="D">♦︎</span> bied je met vier harten 1<span class="H">♥︎</span> en met vier schoppen 1<span class="S">♠︎</span>, ook met een evenwichtige hand. Met allebei begin je met 1<span class="H">♥︎</span>. Dat geldt ook met 18–19 punten evenwichtig: partner past niet op dit bod. 1SA ontkent dan een vierkaart hoog. Alleen bij Walsh sla je hem met een evenwichtige hand over, omdat partners 1<span class="D">♦︎</span> daar al een vierkaart hoog ontkent.</li>
         <li>Met vier kaarten bij partners hoge kleur steun je liever. Met een evenwichtige hand zonder zeskaart herbied je 1SA.</li>
         <li>Een tweede kleur bied je zo laag mogelijk met 12–17 punten. Met 18 of meer spring je in die kleur (bijvoorbeeld 1<span class="S">♠︎</span> – 1SA – 3<span class="C">♣︎</span>): dat is mancheforcing.</li>        <li>Opende je 1 in een lage kleur en antwoordt partner 1SA, dan heeft hij geen vierkaart hoog en dus minstens zeven kaarten in de lage kleuren. Heb je een singleton en vier of meer kaarten in je openingskleur (bijvoorbeeld 4-4-1-4 na 1<span class="C">♣︎</span>), dan bied je 2 in die kleur: dat speelt beter dan 1SA. Partner past.</li>
@@ -14925,7 +14927,9 @@ function brRespond(h, open){
   return {bid: p<=12 ? '2N' : '3N', why:'geen 4k hoog'};
 }
 // Herbieding van de openaar (Noord) na het antwoord van Zuid
-function brRebid(h, open, resp, last){
+// zk = kleuren die de tegenpartij bood: die biedt de openaar niet als eigen tweede kleur (v771, spel van 22 dec: 1♦ – 1♠ – 2♣ – pas – 2♠ met ♠9754)
+function brRebid(h, open, resp, last, zk){
+  const vrijK = i => !(zk && zk.includes(SUITS[i]));
   const p = h.hcp, L = h.len, bal = BR.bal(h), os = open[1], oi = SI[os], rs = resp[1], ri = SI[rs];
   if(resp==='pas') return {bid:'pas', why:'partner past'};
   if(open==='1N' || open==='2N'){
@@ -14961,7 +14965,7 @@ function brRebid(h, open, resp, last){
     if(bal && p<=14) return {bid:'pas', why:'evenwichtig | min'};
     if(L[oi]>=6) return {bid: p>=16 ? '3'+os : '2'+os, why:'6+k'};
     const minO = os==='C' || os==='D';      // v575 (tip): 1SA op een lage kleur ontkent een vierkaart hoog, dus geen hoge kleur meer bieden
-    const sec = [3,2,1,0].filter(i=>i!==oi && L[i]>=4 && !(minO && i<=1) && (bidRank('2'+SUITS[i])<bidRank('2'+os) || p>=16));
+    const sec = [3,2,1,0].filter(i=>i!==oi && vrijK(i) && L[i]>=4 && !(minO && i<=1) && (bidRank('2'+SUITS[i])<bidRank('2'+os) || p>=16));
     if(sec.length){ const T = sec[0];      // v749 (tip): met 18+ spring je in je tweede lagere kleur (theorie Tweede bod openaar), ook als 1SA forcing is (2 over 1, Bart)
       if(p>=18 && p<=21 && L[oi]>=5 && bidRank('2'+SUITS[T])<bidRank('2'+os) && (L[oi]+L[T]>=10 || Math.min(...L)<=1)) return {bid:'3'+SUITS[T], why:'2e kleur, sprong | 18+p, mancheforcing'};
       return {bid:'2'+SUITS[T], why:'2e kleur'}; }
@@ -14982,17 +14986,18 @@ function brRebid(h, open, resp, last){
       if(os!=='S' && rs!=='S' && L[0]>=4 && !wal && bidRank('1S')>bidRank(resp)) return {bid:'1S', why:'4k ♠︎ op 1-niveau'};
       if(bal) return {bid: p<=14 ? '1N' : p>=18 ? '2N' : (L[oi]>=5 ? '2'+os : '1N'), why: p<=14 ? 'evenwichtig | 12–14p' : p>=18 ? 'evenwichtig | 18–'+Math.max(19, N2LO-1)+'p' : 'kleur herhalen'};
       if(L[oi]>=6) return {bid: p>=16 ? '3'+os : '2'+os, why:'6k'};
-      const sec = [3,2,1,0].filter(i=>i!==oi && i!==ri && L[i]>=4 && (bidRank('2'+SUITS[i])<bidRank('2'+os) || p>=16));
+      const sec = [3,2,1,0].filter(i=>i!==oi && i!==ri && vrijK(i) && L[i]>=4 && (bidRank('2'+SUITS[i])<bidRank('2'+os) || p>=16));
       if(sec.length) return {bid: brCheapest(SUITS[sec[0]], resp), why:'2e kleur'};
       if(L[ri]<=1 && L[oi]===4 && p<=15) return {bid:'1N', why:'4-4-4-1, singleton in partners kleur → 1SA (12–15p)', ok:['2'+os]};      // v537 (tip)
-      { const hi = [3,2,1,0].find(i=>i!==oi && i!==ri && L[i]>=4 && bidRank('2'+SUITS[i])>bidRank('2'+os));
+      { const hi = [3,2,1,0].find(i=>i!==oi && i!==ri && vrijK(i) && L[i]>=4 && bidRank('2'+SUITS[i])>bidRank('2'+os));
         return {bid:'2'+os, why:'5k herhalen: geen beter bod (onevenwichtig, geen 1SA)'+(hi!==undefined ? ' ('+bidHTML('2'+SUITS[hi])+' = 16+p)' : '')}; }
     }
     // 2-niveau-antwoord
     if(L[ri]>=4 && !isMaj) return {bid:'3'+rs, why:'steun', ok: L[oi]>=6 ? ['2'+os] : undefined};      // v539 (tip): een zeskaart herhalen mag ook
     if(L[oi]>=6) return {bid:'2'+os, why:'6k'};
-    const sec = [3,2,1,0].filter(i=>i!==oi && i!==ri && L[i]>=4 && bidRank('2'+SUITS[i])>bidRank(resp));
+    const sec = [3,2,1,0].filter(i=>i!==oi && i!==ri && vrijK(i) && L[i]>=4 && bidRank('2'+SUITS[i])>bidRank(resp));
     if(sec.length) return {bid:'2'+SUITS[sec[0]], why:'2e kleur'};
+    if(zk && bal && zk.some(k=>L[SI[k]]>=4 && stops(h, k)<1)) return {bid: brCheapest(os, resp), why:'geen 2e kleur en geen stop in hun kleur → eigen kleur'};
     if(bal) return {bid: BR.t1() || p>=15 ? '2N' : '2N', why:'evenwichtig'};
     return {bid: brCheapest(os, resp), why:'kleur herhalen'};
   }
@@ -17197,7 +17202,7 @@ function brBid(h, calls, dealer){
           if(onCardK('wet') && p>=4 && lastC.seat===3 && wb && +wb[0]<=h.len[yi]-1) return legal({bid:wb, why:'wet van de troeven: partner 5k + '+h.len[yi]+' = '+(5+h.len[yi])+' troeven → '+wb[0]+'-niveau (ook met '+p+'p)'});      // v738: standaard
         }
         if(p>=9 && stops(h, os)>=1 && (BR.bal(h) || vsaShape(h.len, yi)) && bidRank(brCheapest('N', last))<=bidRank('3N')) return legal({bid: p>=13 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'+(h.len[yi]===1 ? ' (singleton in partners kleur mag)' : '')});      // v746 (tip): ook 4-4-4-1 met de singleton in partners kleur
-        const nw = [0,1,2,3].filter(i=>SUITS[i]!==os && i!==yi && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
+        const nw = [0,1,2,3].filter(i=>SUITS[i]!==os && i!==yi && h.len[i]>=5 && !their.some(x=>x.b[1]===SUITS[i] && /^[1-7]/.test(x.b))).sort((a,b)=>h.len[b]-h.len[a])[0];
         const nwB = nw!==undefined ? brCheapest(SUITS[nw], last) : null, nwPas = all.some(x=>x.seat===0 && x.b==='pas'), nwF = !!nwB && nkvForcing(nwB[0], nwPas);      // v626: forcing volgens de systeemkaart (een gepaste hand nooit)
         if(nw!==undefined && (p>=10 || (!nwF && p>=8 && h.len[nw]>=6))){      // v615 (vraag Bas): nieuwe kleur na partners volgbod is niet forcing: vijfkaart 10+ of zeskaart 8+      // v543 (tip): een nieuwe kleur hoger dan het 2-niveau vraagt een goede kleur; op 4-niveau niet
           const b = brCheapest(SUITS[nw], last), top3 = h.suits[nw].filter(r=>r>=12).length;
@@ -17268,12 +17273,14 @@ function brBid(h, calls, dealer){
       if(os==='N') return {bid:'pas', why:'X straf → pas'};
       if(last && +last[0]>=4 && p<17) return {bid:'pas', why:'min, zij op '+last[0]+'-niveau → pas'};      // v650 (Bas): na hun sprong naar de manche biedt een minimale opening niet door (was: 4SA 'met een stop', dat partner als azenvraag las)
       const unM = [0,1].find(i=>SUITS[i]!==open[1] && SUITS[i]!==os && h.len[i]>=4);
+      // v771 (nachtcontrole): boden zij na partners doublet verder, dan hoeft de openaar niets te zeggen. Op 3-niveau alleen met een vierkaart in de beloofde kleur, een zeskaart of 15+
+      if(last && +last[0]>=3 && lastC.b!=='pas' && lastC.seat===3 && p<15 && unM===undefined && h.len[SI[open[1]]]<6) return {bid:'pas', why:'zij boden verder na partners doublet: min, geen steun en geen 6k → pas'};
       if(unM!==undefined) return legal({bid: p>=17 ? (+brCheapest(SUITS[unM], last)[0]+1)+SUITS[unM] : brCheapest(SUITS[unM], last), why:'neg. X: 4k ongeboden hoge kleur'});
       if(os && stops(h, os)>=1 && bidRank(brCheapest('N', last))<=bidRank('3N')) return legal({bid: p>=18 ? '3N' : brCheapest('N', last), why:'stop in hun kleur'});
       return legal({bid: brCheapest(open[1], last), why:'kleur herhalen'});
     }
     const ppN = all.slice(0, N[0].i).some(x=>x.seat===2);      // v633: na 2SA van een gepaste partner is het geen Jacoby: 10–11 natuurlijk (met 12 had hij geopend)
-    const r = ppN && sb==='2N' && all[N[0].i+1].b==='pas' && /^1[HS]$/.test(open) ? (p>=15 ? {bid:'3N', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → manche'} : {bid:'pas', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → pas'}) : brRebid(h, open, sb, last);
+    const r = ppN && sb==='2N' && all[N[0].i+1].b==='pas' && /^1[HS]$/.test(open) ? (p>=15 ? {bid:'3N', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → manche'} : {bid:'pas', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → pas'}) : brRebid(h, open, sb, last, their.filter(x=>/^[1-7][CDHS]$/.test(x.b)).map(x=>x.b[1]));
     if(r.bid==='pas' || !last || bidRank(r.bid)>bidRank(last)) return r;
     return legal(brPlace(h, calls, dealer, last));
   }
