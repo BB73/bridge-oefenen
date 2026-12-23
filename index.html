@@ -3346,7 +3346,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Tel zo: een opening van 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> belooft <span class="alleen5">vijf</span><span class="alleen4">vier</span> kaarten, een zwakke twee zes, een enkele steun <span class="alleen5">drie</span><span class="alleen4">vier</span>.</li>
         <li>Zo’n verhoging met een zwakke hand (tot 9 punten) is storend bedoeld, niet uitnodigend.</li>
         <li>Met 8 troeven ga je niet naar 3-niveau: laat de tegenpartij dan spelen.</li>
-        <li>Na partners volgbod (vijf troeven) geldt hetzelfde: met drie troeven 2-niveau (na hun tussenbod ook al met 4 punten), met vier een zwakke sprong naar 3, met vijf naar 4. Met 10 of meer punten bied je hun kleur (cue). Na hun doublet op partners opening is de sprong in partners kleur ook zwak.</li>
+        <li>Na partners volgbod (vijf troeven) geldt hetzelfde: met drie troeven 2-niveau (na hun tussenbod ook al met 4 punten), met vier een zwakke sprong naar 3 (kwetsbaar niet: dan 2-niveau, want één down kost dan te veel), met vijf naar 4. Met 10 of meer punten bied je hun kleur (cue). Na hun doublet op partners opening is de sprong in partners kleur ook zwak.</li>
         <li><b>Hun manche na een biedstrijd.</b> Hebben jullie samen de manche (25+) of boden jullie die zelf, dan is het jullie spel: doublet of doorbieden, en pas is forcing. Anders doubleer je vanaf 2½ snelle slagen in je eigen hand, en verder pas je.<span class="sto-agr"> Jullie spelen Storend bieden: Agressief, dus je offert ook: wij niet kwetsbaar en zij wel, tot het niveau van de wet, vanaf 5 punten en met weinig verdediging. Bij gelijke kwetsbaarheid alleen op 4-niveau (bijvoorbeeld 4<span class="S">♠︎</span> over 4<span class="H">♥︎</span>) met hooguit 8 verliezers. Heb je al preëmptief geboden, dan biedt partner.</span></li>
         <li><b>Strafdoublet laag.</b> Hebben jullie allebei geboden en samen de meeste punten, en komt de tegenpartij zonder fit op 2- of 3-niveau in een kleur waarin jij vier kaarten met honneurs hebt: doublet voor straf. Partner laat dat staan.</li>
         <li>Heb je samen genoeg punten voor de manche, dan bied je die gewoon.</li>
@@ -17193,8 +17193,8 @@ function brBid(h, calls, dealer){
           return {bid:'pas', ok:alt, why:'zwakke sprong (6k, 6–10p) + '+p+'p → geen manche'+(alt.length ? ' ('+r3[0]+SYM[r3[1]]+' storend mag ook)' : '')};
         }
         if(onCardK('wet') && h.len[yi]>=4 && p>=3 && p<=9){      // v738 (standaard): steun na partners volgbod volgens de wet van de troeven
-          const tr = 5 + h.len[yi], lv = Math.min(tr - 6, 4), b = lv+ys;
-          if(lv>+sb[0] && bidRank(b)>bidRank(last)) return legal({bid:b, why:'wet van de troeven: partner 5k + '+h.len[yi]+' = '+tr+' troeven → '+lv+'-niveau (zwak, storend)'}); }
+          const tr = 5 + h.len[yi], kw = !!(BRV && BRV.we) && h.len[yi]===4, lv = kw ? 2 : Math.min(tr - 6, 4), b = lv+ys;      // v773 (keuze Bas, getoetst: kwetsbaar is 2 in partners kleur 1,5 IMP beter dan de sprong naar 3)
+          if(lv>+sb[0] && bidRank(b)>bidRank(last)) return legal({bid:b, why:kw ? 'wet van de troeven, kwetsbaar: partner 5k + 4 = 9 troeven, maar kwetsbaar niet storend springen → 2-niveau' : 'wet van de troeven: partner 5k + '+h.len[yi]+' = '+tr+' troeven → '+lv+'-niveau (zwak, storend)'}); }
         if(h.len[yi]>=3){
           if(p>=13 && (ys==='H'||ys==='S')) return legal({bid:'4'+ys, why:'steun volgbod | manche'});
           if(p>=10){ const cue = brCheapest(os, last); if(cue && +cue[0]<=3) return legal({bid:cue, why:'cuebid: steun | 10+p'}); }
@@ -18443,7 +18443,7 @@ function cardSheetHTML0(flat){
   if(on('steundbl')) tus.push(['Steundoublet', (state.sdr===false ? 'X' : 'X of XX')+' van de openaar: precies 3k steun']);
   if(on('nadbl')) tus.push(['Na hun doublet', 'XX: 10+ zonder fit | 2SA: steun 10+ | sprong: zwak']);
   tus.push(['Nieuwe kleur na hun volgbod', '2-niveau: 5k, 11+'+(on('negatief') ? ' | zwakker: negatief X' : '')]);
-  if(on('wet')) tus.push(['Verhogen', 'Volgens de Wet van de troeven']);
+  if(on('wet')) tus.push(['Verhogen', 'Volgens de Wet van de troeven | na volgbod kwetsbaar: 4 troeven → 2-niveau']);
   if(on('steun')) tus.push(['Steun na hun volgbod', 'Sprong: storend | hun kleur: steun, 10+']);
   let p3 = '<h4>Openingen en antwoorden</h4>'+tbl(o3)+'<h4>Na tussenbieden van de tegenpartij</h4>'+tbl(tus);
   // vlak 4 (rechtsonder): tegenbieden, slem, overig
