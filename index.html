@@ -2272,7 +2272,7 @@ i.rls{font-style:normal}
 .abest2{display:grid;grid-template-columns:1.9rem 1fr auto;gap:.5rem;align-items:center;font-size:1rem;margin-bottom:.2rem} .abest2.np{grid-template-columns:1fr} .abest2 .cbd{--cb:1.9rem;--cbf:.9rem} .abest2 > span:last-child{font-size:.8rem;color:var(--muted, #56655E)}
 .abar{display:grid;grid-template-columns:3.4rem 1fr 2.6rem;column-gap:.5rem;align-items:center;font-size:.95rem;line-height:1.2;padding:.06rem .1rem} .abar .al{font-weight:700} .abar small{grid-column:2/4;font-size:.78rem;color:var(--muted, #56655E)}
 .rlbar{position:relative;display:block;height:.6rem;border-radius:4px;background:rgba(127,140,133,.2)} .rlbar i{position:absolute;left:0;top:0;height:100%;border-radius:4px;background:var(--ag)} .rlbar i.b1{background:var(--ag2)} .rlbar em{position:absolute;top:-.22rem;bottom:-.22rem;width:2px;background:currentColor}
-.apt > div{display:grid;grid-template-columns:7.2em 1fr auto;gap:.4rem;padding:.04rem .1rem;font-size:.95rem;line-height:1.3} .apt > div > span:first-child{color:var(--muted, #56655E)} .apt .al{min-width:0} .apt .tot{border-top:1px solid var(--line, #C9D4CD);font-weight:700;margin:.1rem 0} .apt .tot > span:first-child{color:inherit}
+.apt > div{display:grid;grid-template-columns:7.2em 1fr auto;gap:.4rem;padding:.02rem .1rem;font-size:.95rem;line-height:1.22} .apt > div > span:first-child{color:var(--muted, #56655E)} .apt .al{min-width:0} .apt .tot{border-top:1px solid var(--line, #C9D4CD);font-weight:700;margin:.1rem 0} .apt .tot > span:first-child{color:inherit}
 .awhy{margin-top:.2rem} .awhy > div{display:grid;grid-template-columns:1.1rem 1fr;gap:.4rem;padding:.04rem .1rem;font-size:.95rem;line-height:1.3} :is(#gana,.hsgana,.smgana) .awhy .av{text-align:left} .awhy small{font-size:.8rem;color:var(--ag);font-weight:700}
 .acon{display:grid;grid-template-columns:1.6rem 1fr 2.6rem;gap:.5rem;align-items:center;padding:.07rem .1rem;font-size:.9rem;line-height:1.1} .acon .cbd{--cb:1.6rem;--cbf:.78rem} .acon .al{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :is(#gana,.hsgana,.smgana) .gaact{margin-top:.6rem} :is(#gana,.hsgana,.smgana) .gaact button{border:1px solid var(--line, #C9D4CD);color:inherit;font-weight:600;font-size:.82rem;background:none}
@@ -19681,31 +19681,52 @@ function rlBody(e, b, RI){ const H = glHDec(e.H), ok = RI && RI.R;
     + BAR('Kans', R.pct, 0, dr, R.pct+'%', off ? '' : R.pct>=dr ? 'g' : 'r', off ? 'een offer hoeft niet te lukken' : (vulOf(sd) ? 'kwetsbaar: ' : 'niet kwetsbaar: ')+k+' vanaf '+dr+'%');
   // wens Bas 24 dec: concrete punten in plaats van "genoeg punten": honneurs, korte kleuren, korte honneurs, troeflengte, som, en wie er speelt
   const NW = 'NOZW', PT = (l, d, v, c) => '<div><span>'+l+'</span><span class="al">'+d+'</span><b class="av '+(c||'')+'">'+v+'</b></div>', sg = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0', yn = v => [v ? '✓' : '✗', v ? 'g' : 'r'];
-  const pt = [PT('Honneurs', NW[sd]+' '+S.a.hcp+' en '+NW[sd+2]+' '+S.c.hcp, S.hcp)];
+  const lgS = [0,1,2,3].filter(s=>S.len[s]>=8).sort((x, y)=>S.len[y]-S.len[x])[0];
+  let pt = [PT('Honneurs', NW[sd]+' '+S.a.hcp+' en '+NW[sd+2]+' '+S.c.hcp, S.hcp)];
   if(dp) pt.push(PT('Korte kleuren', sh.map((a, n)=>a.length ? (n===0 ? 'renonce' : n===1 ? 'singleton' : 'doubleton')+' '+[0,1,2,3].filter(s=>a.includes(s)).map(s=>rlSym(s)+(a.filter(z=>z===s).length>1 ? '2×' : '')).join('') : '').filter(Boolean).join(', '), sg(dp), 'g'));
   if(kort.length) pt.push(PT('Korte honneurs', kort.join(' '), sg(-kort.length), 'r'));
   if(suit) pt.push(PT('Troeven', tl+' samen ('+S.a.len[R.tr]+'-'+S.c.len[R.tr]+')', tl<8 ? '✗' : tp ? sg(tp) : '✓', tl<8 ? 'r' : 'g'));
-  else { pt.push(PT('Stops', noStop.length ? 'niet in '+noStop.map(rlSym).join('') : 'in elke kleur', ...yn(!noStop.length))); const lg = [0,1,2,3].filter(s=>S.len[s]>=8).sort((x, y)=>S.len[y]-S.len[x])[0]; if(lg!=null) pt.push(PT('Lange kleur', S.len[lg]+' '+rlSym(lg)+' samen ('+S.a.len[lg]+'-'+S.c.len[lg]+')', '✓', 'g')); }
+  else { pt.push(PT('Stops', noStop.length ? 'niet in '+noStop.map(rlSym).join('') : 'in elke kleur', ...yn(!noStop.length))); if(lgS!=null) pt.push(PT('Lange kleur', S.len[lgS]+' '+rlSym(lgS)+' samen ('+S.a.len[lgS]+'-'+S.c.len[lgS]+')', '✓', 'g')); }
   pt.push('<div class="tot"><span>Totaal</span><span class="al">'+(!enough ? (wants && !off ? 'krap · ' : 'te weinig · ') : '')+nm+' vanaf '+need+(enough && !wants && !off ? ', te riskant' : '')+'</span><b class="av '+(off ? '' : enough===wants ? 'g' : 'r')+'">'+tot+'</b></div>');
   const ld = R.dc===sd ? S.a : S.c, dm = R.dc===sd ? S.c : S.a;
   const lt = suit && ld.len[R.tr]>dm.len[R.tr] ? 'langste troef ('+ld.len[R.tr]+')' : ld.hcp>dm.hcp ? (suit ? 'meeste punten (' : 'sterkste hand (')+ld.hcp+')' : '';
   if(lt) pt.push(PT('Leider', NM[R.dc]+': '+lt, '✓', 'g'));
-  if(off) pt.push(PT('Offer', op && op.ev>0 ? 'hun '+rlCtt(op.lv, op.tr)+' levert '+Math.round(op.ev/10)*10 : 'goedkoper dan hun contract', '−'+(-evR)));
-  else if(R.pct<dr) pt.push(PT('Gok', 'elk ander bod levert minder op', '', ''));
-  h = h.replace('<div class="abar">', '<div class="apt">'+pt.join('')+'</div><div class="abar">');
+  // waar de kans vandaan komt (wens Bas): in een kleur de verliezers tegenover wat je mag missen, in SA de topslagen. Gemeten op 1400 troefcontracten: net zoveel zekere verliezers als
+  // je mag missen lukt ongeveer 45%, één minder 73%, twee minder 92%, één te veel 12%.
+  const why = [], bh = (s, r) => both.includes(s*13+r), RN = {12:'A', 11:'H', 10:'V'}, mag = 7-R.lv; let nZ = 0, nU = 0, nT = 0; const zk = [], oz = [], weg = [];
+  [0,1,2,3].forEach(s=>{ const la = S.a.len[s], lc = S.c.len[s], mx = Math.max(la, lc), mi = Math.min(la, lc), n = Math.min(3, s===R.tr ? mx : mi); let z = '', u = '', run = 0; while(run<13 && bh(s, 12-run)) run++; run = Math.min(run, mx); nT += run;
+    for(let q=0; q<n; q++) if(!bh(s, 12-q)){ if((q===1 && bh(s, 12) && bh(s, 10)) || (q===2 && bh(s, 12) && bh(s, 11) && (bh(s, 9) || (s===R.tr && la+lc>=9)))){ u += RN[12-q]; nU++; } else { z += RN[12-q]; nZ++; } }
+    if(!bh(s, 12) && bh(s, 11) && !bh(s, 10) && n>=2){ u += 'H'; nU++; }      // een heer zonder aas en vrouw: het aas moet goed zitten
+    if(z) zk.push(rlSym(s)+z); if(u) oz.push(rlSym(s)+u); if(s!==R.tr && run>mi) weg.push(rlSym(s)); });
+  if(suit){ why.push(PT('Verliezers', (zk.join(' ') || 'niets')+' · mag '+mag, nZ, off ? '' : nZ<=mag ? 'g' : 'r')); if(nU) why.push(PT('Onzeker', oz.join(' '), nU)); if(!off && nZ>mag && R.pct>=dr && weg.length) why.push(PT('Weggooien', 'verliezers op '+weg.join(''), '✓', 'g')); }
+  else why.push(PT('Topslagen', (R.lv+6)+' nodig'+(nT<R.lv+6 && lgS!=null ? ', rest uit '+rlSym(lgS) : ''), nT));
+  if(!off && R.pct<dr) why.push(PT('Gok', 'elk ander bod levert minder op', ''));
+  // een offer: niet de punten tellen, maar wat hun contract oplevert tegenover wat het offer kost
+  if(off){ const oe = op && op.ev>0 ? Math.round(op.ev/10)*10 : 0, t = rlX(b, sd, R.tr), dn = t ? R.lv+6-t.h.indexOf(Math.max(...t.h)) : 0, V = s => vulOf(s) ? 'kwetsbaar' : 'niet kwetsbaar';
+    pt = pt.filter(x=>/>(Troeven|Korte kleuren)</.test(x));
+    if(oe) pt.unshift(PT('Hun contract', rlCtt(op.lv, op.tr)+' lukt '+op.pct+'%', '−'+oe, 'r')); pt.splice(oe ? 1 : 0, 0, PT('Dit offer', (dn>0 ? 'meestal '+dn+' down' : 'gedoubleerd'), '−'+(-evR)));
+    if(oe) pt.splice(2, 0, '<div class="tot"><span>Voordeel</span><span class="al">'+(vulOf(sd)===vulOf(1-sd) ? 'beide '+V(sd) : V(sd)+', zij '+(vulOf(1-sd) ? 'wel' : 'niet'))+'</span><b class="av '+(oe+evR>=0 ? 'g' : 'r')+'">'+(oe+evR>=0 ? '+' : '−')+Math.abs(oe+evR)+'</b></div>'); }
+  h = h.replace('<div class="abar">', '<div class="apt">'+pt.join('')+'</div><div class="abar">')+'<div class="apt">'+why.join('')+'</div>';
   if(suit && S.hcp>=20 && !rows.some(y=>y.sd===sd && y.tr===4)){ const x = rlX(b, sd, 4), l = R.lv>=6 ? R.lv : 3; if(x) rows.push({sd, lv:l, tr:4, dc:x.dc, pct:rlPct(x, l), dr:rlDrempel(l, 4, vulOf(sd)), nt:1}); }
   const evD = (y, x) => Math.round(rlEV(rlX(b, y.sd, y.tr), y.lv, x, vulOf(y.sd))/10)*10, evOf = y => y.tab ? evD(y, b.ct[3]||0) : Math.min(evD(y, 0), evD(y, 1));      // wie te hoog biedt, wordt gedoubleerd
   const mn = v => v<0 ? '−'+(-v) : ''+v;
   const rsn = y => { const e = evOf(y), us = y.sd===0;
     if(!y.tab && e>0 && e>(y.sd===sd ? evR : -evR)+10) return (us ? 'zij' : 'jullie')+' bieden daar overheen';
+    if(y.tab && y.sd!==sd && e<0 && evR>0 && y.pct<50 && Math.abs(-e-evR)>=20) return -e<evR ? 'goed offer: '+(-e)+' &lt; '+evR : 'te duur offer: '+(-e)+' &gt; '+evR;
     if(y.sd!==sd){ const hh = rlX(b, y.sd, y.tr).h, t = hh.indexOf(Math.max(...hh)), d = y.lv+6-t; if(!y.tab && d>0) return (us ? 'jullie: ' : 'zij: ')+d+' down, gedoubleerd '+mn(e); return y.tab && d>0 ? 'meestal '+d+' down' : (y.tab ? '' : us ? 'jullie: ' : 'zij: ')+(d>0 ? 'meestal '+d+' down, ' : '')+'gem. '+mn(e); }
     if(y.tab && e>evR+10) return (us ? 'zij' : 'jullie')+' lieten dit toe';
     if(y.tr===4 && y.pct<y.dr){ if(noStop.length) return 'geen stop in '+noStop.map(rlSym).join(' '); return thin.length ? rlSym(thin[0])+' zonder aas en heer' : 'te weinig slagen'; }
     if(y.tr===R.tr && y.lv>R.lv && y.pct<y.dr) return 'te hoog: '+(y.lv+6)+' slagen nodig';
     if(y.tr<4 && S.len[y.tr]<8) return 'maar een '+S.len[y.tr]+'-kaart fit';
-    return (y.pct>R.pct && e<evR ? 'veilig, ' : '')+'gem. '+mn(e)+', '+cR+' '+mn(evR); };
+    return (y.pct>R.pct && e<evR ? 'veilig: ' : 'gem. ')+mn(e)+', '+cR+' '+mn(evR); };
   const pr = y => y.tab ? 0 : y.val ? 1 : y.sd===sd && y.tr===4 ? 2 : y.sd===sd && y.tr===R.tr && y.lv<R.lv ? 3 : y.sd===sd && y.tr!==R.tr ? 4 : 5;
-  if(rows.length) h += KOP('Waarom niet iets anders', 'kans')+rows.slice().sort((x, y)=>pr(x)-pr(y) || y.pct-x.pct).slice(0, 3).map(y=>'<div class="acon">'+bdg(y)+'<span class="al">'+(y.tab ? '<b>Geboden:</b> ' : '')+(y.val ? 'lukt alleen met open kaarten' : rsn(y))+'</span><b class="av '+(y.pct>=y.dr ? 'g' : 'r')+'">'+y.pct+'%</b></div>').join('');
+  if(rows.length) h += KOP('Waarom niet iets anders', 'kans')+rows.slice().sort((x, y)=>pr(x)-pr(y) || y.pct-x.pct).slice(0, pt.length+why.length>(innerWidth<400 ? 7 : 8) || (!off && R.pct<dr) ? 1 : 2).map(y=>'<div class="acon">'+bdg(y)+'<span class="al">'+(y.tab ? '<b>Geboden:</b> ' : '')+(y.val ? 'lukt alleen met open kaarten' : rsn(y))+'</span><b class="av '+(y.pct>=y.dr ? 'g' : 'r')+'">'+y.pct+'%</b></div>').join('');
+  // doublet op het contract aan tafel (wensen Bas): was het goed, en is er niet gedoubleerd, was het dan logisch geweest? Logisch = wat de verdedigers zelf kunnen zien: meer punten dan
+  // de leider (in een kleur met een vierkaart troef) of vijf troeven in één hand; in de meting van 2971 spellen won een doublet dan 69 tot 91%. Rechts wat het gemiddeld scheelt voor wie doubleert
+  if(b.ct){ const [lv, tr, dc, xd] = b.ct, s = dc%2, y = {sd:s, lv, tr}, x = rlX(b, s, tr); if(x){ const p = rlPct(x, lv), D = rlSide(H, 1-s), dcl = rlSide(H, s), cT = rlCtt(lv, tr);
+      const nt = tr===4 ? 0 : Math.max(D.a.len[tr], D.c.len[tr]), lg = nt>=5 || (D.hcp>dcl.hcp && (tr===4 || nt>=4)), g = xd===2 ? evD(y, 2)-evD(y, 1) : evD(y, 0)-evD(y, 1);
+      const t = xd ? (g>0 ? 'goed' : 'niet goed')+', '+cT+' lukt '+p+'%' : (lg ? 'was logisch' : 'niet logisch')+': '+D.hcp+'p'+(tr===4 ? '' : ', '+nt+' '+rlSym(tr));
+      if(xd || lg || g>0) h += '<div class="apt">'+PT((xd===2 ? 'Redoublet ' : 'Doublet ')+cT, !xd && lg && g<=0 ? 'leek logisch, '+cT+' lukt '+p+'%' : t, sg(g), xd ? (g>0 ? 'g' : 'r') : lg && g>0 ? 'r' : '')+'</div>'; } }
   return h; }
 // rekenen met de bewaarde uitkomst
 function rlX(b, sd, tr){ const r = b.rl && b.rl.s[sd] && b.rl.s[sd].find(x=>x[0]===tr); if(!r) return null; const h = r[2].split('.').map(Number), n = h.reduce((a, c)=>a+c, 0);
