@@ -38,4 +38,13 @@ const T = [
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
   const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
   let fout = 0; T.forEach((x, i)=>{ const ok = r[i].n===13 && x.goed.includes(r[i].bod); if(!ok) fout++; console.log(ok ? 'goed' : 'FOUT', x.v, x.t, '→', r[i].bod); });
+  // afspelen: vanaf een echt spel tot en met de gegeven kaarten; de robotleider mag de foute kaart in acht pogingen nooit kiezen
+  const S = [{v:'v782', dl:3, vul:'OW', c:'pas 1H 2C 2H 3H pas 4C pas pas pas'.split(' '), H:['KQ4.AKT942.J.854', 'T32.7.AK3.AQT972', '9875.J86.98652.K', 'AJ6.Q53.QT74.J63'],
+    L:'HJ H3 H9 H7 H6 H5 HK C2 DK D2 D4 DJ'.split(' '), fout:'DA', t:'plaatje onder de heer = singleton: ruitenaas niet laten introeven (echt spel 24 dec)'}];
+  const q = await p.evaluate(S=>S.map(x=>{ CT.apply('app'); sysGlobals(); const id = t=>'SHDC'.indexOf(t[0])*13+'23456789TJQKA'.indexOf(t[1]);
+    const ct = brContract(x.c, x.dl), k = (2-ct.decl+4)%4, H = []; x.H.forEach((h, s)=>{ H[(s+k)%4] = h.split('.').flatMap((g, i)=>[...g].map(r=>id('SHDC'[i]+r))); });
+    const st = {hands:H, trump:ct.trump, turn:3, trick:[], played:[], voids:[{},{},{},{}], defSuit:null, ns:0, ew:0, over:false, contract:ct.bid, need:6+ct.level, dbl:ct.dbl, auc:{calls:x.c, dealer:x.dl, k, vul:x.vul, sys:(d, f)=>f()}};
+    const stuk = x.L.some(c=>!gPlay(st, st.turn, id(c))); let n = 0; for(let i=0;i<8;i++) if(gDeclAI(st, st.turn)===id(x.fout)) n++;
+    return {stuk, n, ok:!stuk && !n && st.turn%2===0 && gLegal(st, st.turn).includes(id(x.fout))}; }), S);
+  S.forEach((x, i)=>{ if(!q[i].ok) fout++; console.log(q[i].ok ? 'goed' : 'FOUT', x.v, x.t, '→ fout gekozen', q[i].n, 'van 8'); });
   await b.close(); process.exit(fout ? 1 : 0); })();

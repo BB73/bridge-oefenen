@@ -7644,14 +7644,30 @@ function gAucDeals(st, hidA, hidB, deal, want){
   }
   return all.sort((a, b)=>a.m-b.m).slice(0, want).map(o=>o.d);
 }
+// v782 (Bas: robotleider sloeg ruitenaas nadat rechts de boer onder de heer bijspeelde, en die werd ingetroefd): legt een tegenspeler een plaatje
+// bij onder een kaart die al hoger was, dan heeft hij in die kleur geen lagere kaart (tot en met de tien) meer. Per stoel en kleur: het laagste plaatje dat zo viel (0 = geen).
+// Alleen voor de tegenspelers: een leider speelt wel eens een misleidende kaart.
+function gNoLower(st){
+  const no = [0,1,2,3].map(()=>[0,0,0,0]); if(!st.played.length) return no;
+  try{
+    const tr = st.trump===undefined ? 4 : st.trump, log = glLog(st.played, tr);
+    if([0,1,2,3].some(q=>log.filter(e=>e.seat===q).length + st.hands[q].length!==13)) return no;
+    for(let i=0;i<log.length;i+=4){ const T = log.slice(i, i+4), led = gSuit(T[0].card);
+      T.forEach((e, j)=>{ const r = gRank(e.card); if(!j || e.seat%2===0 || gSuit(e.card)!==led || r<11) return;
+        const w = gWinner(T.slice(0, j), tr), over = gSuit(w.card)!==led || gRank(w.card)>r;
+        if(over) no[e.seat][led] = no[e.seat][led] ? Math.min(no[e.seat][led], r) : r; }); }
+  }catch(e){}
+  return no;
+}
 // Met DDS: de kaarten van de twee stoelen die deze speler niet ziet worden een aantal keren willekeurig verdeeld (met wat bekend is over kleuren die op zijn);
 // per verdeling rekent DDS voor elke kaart uit hoeveel slagen de eigen partij nog haalt. Het gemiddelde telt. Werkt vanaf de eerste slag.
 function gEvalDDS(st, seat, hidA, hidB, samples, budget){
   const legal = gLegal(st, seat), sum = {}; legal.forEach(c=>{ sum[c] = 0; });
   const pool = st.hands[hidA].concat(st.hands[hidB]), nA = st.hands[hidA].length;
   const trick = st.trick.map(t=>t.card), leader = st.trick.length ? st.trick[0].seat : seat;
+  const no = gNoLower(st), out = (q, c) => !!st.voids[q][gSuit(c)] || (gRank(c)<=10 && gRank(c)<no[q][gSuit(c)]);
   const deal = () => { const A = [], B = [], free = [];
-    pool.forEach(c=>{ const s = gSuit(c); if(st.voids[hidA][s] && !st.voids[hidB][s]) B.push(c); else if(st.voids[hidB][s] && !st.voids[hidA][s]) A.push(c); else free.push(c); });
+    pool.forEach(c=>{ const a = out(hidA, c), b = out(hidB, c); if(a && !b) B.push(c); else if(b && !a) A.push(c); else free.push(c); });
     for(let i=free.length-1;i>0;i--){ const j = rnd(i+1); const z = free[i]; free[i] = free[j]; free[j] = z; }
     free.forEach(c=>{ if(A.length<nA) A.push(c); else B.push(c); });
     while(A.length>nA) B.push(A.pop()); while(A.length<nA) A.push(B.pop());
