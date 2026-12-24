@@ -162,3 +162,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 
 ## v762 (22 dec 2026)
 - -P9NgnmDCcH0I0-6WdpZ (na mijn 1SA moet partner met 9 punten iets doen, vervolg): het bewaarde spel laat zien dat het geen 2♥-volgbod was maar een doublet (1SA (X) pas (2♣) X (2♥)). Zij speelden DONT (doublet = één lange kleur), maar met "Na 1SA – doublet: ontsnappen in DONT-stijl" op de kaart las partner het als strafdoublet en paste. Na hun DONT-doublet gelden nu overal de gewone antwoorden op 1SA (robot, advies, alerts, theorie); hier 1SA (X) 2♥ – 2♠ – 3♠ – 4♠.
+
+## v780 (24 dec 2026)
+- -P9XZE4FloIfLw3O3JpM (steeds de tip om troef te spelen, kan niet met 5 troeven aan 1 kant): 4♠, West had ♠BT965 en Oost gooide af. De waarschuwing "meestal trek je eerst troef" en de reden "Troef trekken" vervallen nu zodra één tegenspeler bekend meer troeven heeft dan jouw langste troefhand. Theorie Troef trekken: bij 5-0 je vaste slagen halen en zelf aftroeven.
+- Nacontrole: na 1♦ (1♠) X (2♠) bood de openaar met 12p en een vijfkaart 2SA ("stop in hun kleur"); nu met een minimum en 5+k de eigen kleur herhalen (getoetst: +1,56 ±0,19 IMP op 852 verschillende spellen).
