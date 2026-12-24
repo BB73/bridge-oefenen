@@ -2257,7 +2257,7 @@ html.klas body #game.bidmode #gbid > .box.grid7, #game #gbid > .box.grid7, main.
 /* v608 (wens Bas): Score na een heel spel als tabellen in plaats van tekst */
 .gadet h4.gash{flex-wrap:nowrap} .gadet h4.gash .gaback{white-space:nowrap}
 .rln{text-transform:none;letter-spacing:0;font-weight:400;float:right} .rlwait{font-size:.84rem;color:var(--muted, #56655E);margin:.4rem 0} .gadet .rlpar{display:grid!important;border-bottom:0}
-.gash4 .gabt{display:none} .gash4 .gastab button{padding:.1rem .42rem}
+.gash4 .gastab button{padding:.1rem .42rem}
 .gaov.rlhd > span:nth-child(2){font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .gaov.rlhd .gaovs small{display:inline;font-weight:600} .gaov.rlhd sup{font-size:.6rem;font-weight:600}
 @media (min-width:900px){ .gaov.rlhd > span:nth-child(2){font-size:.76rem} }
 i.rls{font-style:normal;color:var(--s)} i.rls.c1{color:var(--h)} i.rls.c2{color:var(--d)} i.rls.c3{color:var(--c)}      /* dezelfde kleuren als de handen op tafel */
@@ -2312,6 +2312,10 @@ i.rls{font-style:normal;color:var(--s)} i.rls.c1{color:var(--h)} i.rls.c2{color:
 .galeg em{display:inline-block;width:.8rem;height:.8rem;border-radius:3px}
 @media (max-height:700px){ .gadet .gaddq,.gadet .gapar{display:none} }
 @media (min-width:900px){ .gastab button{padding:.08rem .4rem;font-size:.74rem} .gadet h4.gash .gaback{padding:.1rem .45rem} .gadet h4.gash{margin:0 0 .2rem} .gash .gabt{display:none} .gadet .gaovq{display:none} .gaov{padding:.04rem 0;gap:.4rem} .gaov > div{min-width:0} .gaov small{font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .gaov b{font-size:.88rem} .gadet h4.gash{gap:.3rem} .gasum div{padding:0 .2rem} .gasum small{font-size:.6rem} .gatb{border-spacing:3px 1px} .gatb td{height:.95rem;font-size:.82rem;line-height:1} .gatb th{font-size:.7rem} .gadd td{height:1.15rem;font-size:.85rem} .gadet .gaddq,.gadet .gapar{display:none} .gasum{margin:0 0 .2rem} .gasum b{font-size:.85rem} .gacvr{padding:.05rem 0} .galeg{font-size:.66rem} }
+/* v785 (wens Bas): de knop terug naar het overzicht van het spel valt op: donkere rand, lichte vulling, met woord */
+:is(#gana,.hsgana,.smgana) .gadet h4 .gaback[data-gaback]{display:inline-flex;align-items:center;gap:.3rem;flex:none;border:2px solid currentColor;background:color-mix(in srgb, currentColor 10%, var(--surface, #fff));color:inherit;font-weight:700;white-space:nowrap}
+:is(#gana,.hsgana,.smgana) .gaback[data-gaback] i{font-style:normal;font-size:1.45em;line-height:.6;margin-top:-.14em}
+@media (max-width:899px){ :is(#gana,.hsgana,.smgana) .gadet h4 .gaback[data-gaback]{padding:0 .6rem;align-self:stretch;min-height:1.75rem;font-size:.88rem} :is(#gana,.hsgana,.smgana) .gash4 .gastab{min-width:0} :is(#gana,.hsgana,.smgana) .gash4 .gastab button{flex:1 1 auto;padding-left:.2rem;padding-right:.2rem} }
 /* v379: knop "Niet mee eens?" bij een fout antwoord */
 .bzbtn{float:right;margin:-.1rem 0 .2rem .5rem;font:600 .85rem/1 var(--body, inherit);padding:.45rem .7rem;border-radius:999px;border:1.5px solid #B3141E;background:#fff;color:#B3141E;cursor:pointer}
 .bzbtn:disabled{border-color:#9AA59F;color:#56655E;cursor:default}
@@ -22007,7 +22011,7 @@ function gaScore(o, X, head){ const {e, p, b, V} = o, f = v => v>0 ? '+'+v : v<0
   const hasB = V.bid && b && b.c, hasD = !!(b && b.dd && b.dd.length===20), ov = hasD ? gaOver(b) : '', TB = [hasR ? 'r' : ov ? 'o' : '', hasB ? 'b' : '', hasD ? 'd' : ''].filter(Boolean), tab = TB.includes(GA_STAB) ? GA_STAB : TB.includes('b') ? 'b' : TB[0];
   if(!hasB && !hasD) return '<div class="gadet">'+head('Score')+'<p>'+X.score+'</p>'+(X.par ? '<p>'+X.par+'</p>' : '')+'</div>';
   const tabs = TB.length>1 ? '<span class="gastab">'+TB.map(k=>'<button data-gastab="'+k+'" class="'+(tab===k ? 'on' : '')+'">'+{o:'Overzicht', b:'Bieding', r:'Realistisch', d:hasR ? 'DDS' : 'DDS-tabel'}[k]+'</button>').join('')+'</span>' : '';
-  const h = '<h4 class="gash'+(hasR ? ' gash4' : '')+'"><button class="gaback" data-gaback="1" aria-label="Terug">‹<span class="gabt"> Terug</span></button>'+(TB.length>2 ? '' : 'Score')+tabs+'</h4>';
+  const h = '<h4 class="gash'+(hasR ? ' gash4' : '')+'"><button class="gaback" data-gaback="1" aria-label="Terug naar het overzicht van dit spel"><i>‹</i>'+(TB.includes('o') ? 'Terug' : 'Overzicht')+'</button>'+(TB.length>2 ? '' : 'Score')+tabs+'</h4>';
   const bodyOf = tab => { let body = '';      // v655 (wens Bas): alle tabbladen staan klaar, gestapeld; het vak is zo hoog als het hoogste, dus de tafel erboven verspringt niet
   if(tab==='o') body = ov;
   else if(tab==='r') body = rlBody(e, b, RI);
@@ -22045,7 +22049,7 @@ function gaScore(o, X, head){ const {e, p, b, V} = o, f = v => v>0 ? '+'+v : v<0
   return '<div class="gadet">'+h+body+'</div>'; }
 function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = gaTexts(V);
   if(v==='lig') v = 'afs';      // v724: de ligging staat uitgelegd bij het kaartspel
-  const head = t => '<h4><button class="gaback" data-gaback="1">‹ Terug</button>'+t+'</h4>';
+  const head = t => '<h4><button class="gaback" data-gaback="1" aria-label="Terug naar het overzicht van dit spel"><i>‹</i>Overzicht</button>'+t+'</h4>';
   if(v==='bied' && V.bid && b && b.c) return gaScore(o, X, head);      // v612: Bieding en Score zijn hetzelfde scherm met tabbladen
   if(v==='bied'){ const ov = gaOver(b);
     if(!ov) return '<div class="gadet">'+head('Bieding')+'<p>'+X.bied+'</p>'+(X.par ? '<p>'+X.par+'</p>' : '')+'</div>';
