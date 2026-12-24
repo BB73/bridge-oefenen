@@ -48,6 +48,7 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 ## Dagelijkse evaluatie (keuze Bas, 23 dec 2026)
 - Elke avond, in dezelfde taak als de tips: de gespeelde spellen van de afgelopen dag nakijken. Ze staan anoniem in `spelcheck/` (openbaar leesbaar, sinds v756); de scripts staan in `tools/nacontrole` (lees eerst de LEESMIJ daar).
 - Zoek waar een regel van de app (robot, advies, tips, kernvragen, uitkomst) de meeste IMP's of slagen kost. Maak de vraag zo algemeen mogelijk, zoek op internet wat gangbaar is (pecona.nl en andere bronnen), en toets een variant op ±1000 spellen (`duel.js`, `cmp.js`, `toets.js`).
+- Inschattingen (Bas, 24 dec 2026): elk robotbod heeft een herkomst (systeemkaart, standaardafspraak of inschatting), opgeslagen in `bk`; elke robotkaart in `pk`. Draai 's nachts `inschat.js` (zie de LEESMIJ), ruim de tijd, in delen naast elkaar. Doel: van veelvoorkomende inschattingen een afspraak maken. Leg per situatie een voorstel aan Bas voor: een vaste afspraak, of "hier schatten we in" met uitleg waarop. Pas na zijn ja overal in de app.
 - Levert het aantoonbaar iets op: pas robot, tips, theorie, systeemkaart en oefeningen aan in dezelfde versie als de tips. Zet in het overzicht aan Bas wat je vond, de bron en de cijfers (oud tegen nieuw). Een nieuwe functie of ontwerpwijziging: eerst een mock-up.
 
 ## Veiligheid

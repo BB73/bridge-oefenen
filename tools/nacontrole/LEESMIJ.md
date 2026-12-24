@@ -16,3 +16,7 @@
 ## Hulpjes (v771)
 - `esum.js <uit.json> ...`: de meldingen van echt.js per spel.
 - `hk.js`: hoe vaak een robot een kleur biedt die de tegenpartij al bood, per reden.
+
+## Herkomst van robotbiedingen (v784)
+- Elk record in `spelcheck/` heeft sinds v784 `bk` (per bod: k = systeemkaart, s = standaardafspraak, i = inschatting, - = mens, ? = niet na te rekenen) en, als er gespeeld is, `pk` (per kaart in `L`: v = vuistregel, w = tegenspeler wijkt af van de vuistregel, b = berekening van de leider, - = mens of geen keuze). Oudere records rekent `inschat.js` zelf na.
+- `inschat.js <spelcheck.json> <uit.json> [sec] [vanaf-id] [deel]`: groepeert de inschattingen en zoekt per soort bieding of een ander bod gemiddeld beter is. Een uitkomst is een aanwijzing: leg hem naast de theorie, toets hem met `duel.js` en leg hem voor aan Bas (vaste afspraak, of "hier schatten we in"). Nooit zelf een afspraak invoeren.
