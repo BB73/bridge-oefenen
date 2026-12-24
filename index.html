@@ -3296,6 +3296,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>1SA: 6–10 punten, als je niet kunt steunen en geen kleur op 1-niveau kunt bieden. Dat doe je ook met een onevenwichtige hand.</li>
         <li>Partners lage kleur steunen: alleen zonder vierkaart hoog en met vijf kaarten mee, want partner kan er maar <span class="alleen5">drie</span><span class="alleen4">vier</span> hebben. Met 6–9 punten naar 2, met 10–12 punten naar 3.</li>
         <li>Sprong in een nieuwe kleur: 16 of meer punten met een goede vijfkaart of langer (twee van de drie tophonneurs). Mancheforcing, met sleminteresse. Spelen jullie de zwakke sprong (systeemkaart, veel gespeeld bij 2 over 1), dan is de sprong juist zwak: een goede zeskaart en 3–6 punten, om te spelen. Met een sterke hand bied je dan eerst gewoon een nieuwe kleur. Er is ook een variant waarin je alleen met een zevenkaart zwak springt, direct naar 3-niveau; een zeskaart met 0–5 punten past dan.</li>
+        <li>Biedt partner daarna een tweede kleur op 1-niveau (1<span class="D">♦︎</span>–1<span class="H">♥︎</span>–1<span class="S">♠︎</span>) en heb jij 6–10 punten zonder steun: pas niet, want partner kan tot 17 punten hebben. Herhaal een zeskaart hoog, ga met een vierkaart terug naar partners eerste kleur (2<span class="D">♦︎</span>), of bied anders 1SA, ook met een singleton in zijn tweede kleur.</li>
         <li>16 of meer punten zonder goede eigen kleur: bied gewoon een nieuwe kleur zo laag mogelijk. Die is forcing; daarna bied je door tot minstens de manche.</li>
         <li>Partner opent 1<span class="C">♣︎</span> of 1<span class="D">♦︎</span> en jij hebt een evenwichtige hand zonder vierkaart hoog en zonder vijfkaart steun: 1SA met 6–10 punten, 2SA met 11–12 (uitnodigend) en 3SA met 13–15. Met 16 of meer bied je eerst forcing: een nieuwe kleur (desnoods een driekaart, bijvoorbeeld 2<span class="C">♣︎</span> op 1<span class="D">♦︎</span>) of, met Inverted minors en steun, 2 in partners kleur. Heb je vijf kaarten in partners lage kleur, dan vraag je daarna met 4SA naar sleutelkaarten met die kleur als troef; zonder fit bied je 3SA, of 6SA als jullie samen minstens 33 punten hebben. Na 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> bied je met 11 of meer punten eerst een eigen kleur; staat Jacoby 2SA op je kaart, dan is 2SA daar een sterke steun.</li>
       </ul>
@@ -15142,7 +15143,8 @@ function brModel(calls, dealer){
       return;
     }
     // v754: de antwoorder na 1x – 1y – 1z (zonder tussenbod): steun voor de tweede kleur is een vierkaart, SA heeft vaste grenzen (zoals hij zelf biedt, v541)
-    if(!zOpened && !theyOpen && k===1 && N.length===2 && /^1[CDH]$/.test(nOpen) && /^1[DH]$/.test(S[0].b) && /^1[HS]$/.test(N[1].b) && N[1].b[1]!==S[0].b[1] && N[1].b[1]!==nOpen[1] && N[1].i===x.i-2 && !twN && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas')){
+    if(!zOpened && !theyOpen && k===1 && N.length===2 && /^1[CDH]$/.test(nOpen) && /^1[DH]$/.test(S[0].b) && /^1[HS]$/.test(N[1].b) && N[1].b[1]!==S[0].b[1] && N[1].b[1]!==nOpen[1] && N[1].i===x.i-2 && !twN && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X')){
+      if(/^1[CD]$/.test(nOpen) && b==='2'+nOpen[1]){ set(6,10); atLeast(si, 4); return; }      // v778: terug naar partners lage kleur
       if(d===N[1].b[1] && lvl<=4){ lvl===2 ? set(6,9) : lvl===3 ? set(10,12) : set(13,16); atLeast(si, 4); return; }
       if(b==='1N'){ set(6,10); m.bal = true; return; }
       if(b==='2N'){ set(11,12); m.bal = true; return; } }
@@ -17353,12 +17355,18 @@ function brBid(h, calls, dealer){
     return legal(p<=9 ? (L[mi]>=5 ? {bid:'2'+M, why:'transfer afgemaakt: 5+k '+SYM[M]+' | 6–9p'} : {bid:'pas', why:'transfer afgemaakt | 6–9p → pas'}) : p<=12 ? {bid:'3'+M, why:'transfer afgemaakt: '+L[mi]+'k '+SYM[M]+' | 10–12p, uitnodigend'} : {bid:'4'+M, why:'transfer afgemaakt: '+L[mi]+'k '+SYM[M]+' | 13+p → manche'});
   }
   // v541 (tip): de antwoorder na een nieuwe kleur van de openaar op 1-niveau (1♣ 1♦ 1♥): steun, 1♠ of 1SA
-  if(!their.length && N.length===1 && S.length===2 && S[0].i<N[0].i && /^1[CDHS]$/.test(N[0].b) && /^1[DHS]$/.test(S[1].b) && S[1].i>N[0].i){
+  if(their.every(x=>x.b==='X') && lastAct===S[S.length-1] && N.length===1 && S.length===2 && S[0].i<N[0].i && /^1[CDHS]$/.test(N[0].b) && /^1[DHS]$/.test(S[1].b) && S[1].i>N[0].i){      // v778: ook als de tegenpartij alleen doubleerde
     const p = h.hcp, s2 = S[1].b[1], i2 = SI[s2];
     if((s2==='H' || s2==='S') && h.len[i2]>=4) return legal({bid:(p<=9 ? '2' : p<=12 ? '3' : '4')+s2, why:'4k steun '+SYM[s2]+(p<=9 ? ' (6–9)' : p<=12 ? ' (10–12, uitnodigend)' : ' (manche)')});
     if(s2!=='S' && N[0].b!=='1S' && h.len[0]>=4 && (p<=12 || N[0].b==='1D')) return legal({bid:'1S', why:'4k ♠︎ op 1-niveau'});      // v754: ook met manchekracht, de openaar past hier niet
     if(p<=10 && BR.bal(h)) return legal({bid:'1N', why:'evenwichtig, geen fit | 6–10p'});
     if(N[0].b==='1D' && S[0].b==='1C' && p>=6 && p<=10 && h.len[2]<6) return legal(h.len[3]>=5 ? {bid:'2C', why:h.len[3]+'k steun ♣︎, geen fit '+SYM[s2]+' | 6–10p'} : {bid:'1N', why:'geen fit '+SYM[s2]+', geen 6k ♦︎ | 6–10p'});      // v754: partner kan tot 19 hebben, dus niet passen
+    // v778 (vraag Bas, echt spel 24 dec: 1♦ – (X) – 1♥ – 1♠ en partner paste met een singleton schoppen): ook onevenwichtig met 6–10 niet passen of 2SA, partner kan tot 17 hebben
+    if(p>=6 && p<=10 && /^1[CD]$/.test(S[0].b) && !(S[0].b==='1C' && onCardK('twalsh'))){
+      const r1 = N[0].b[1], i1 = SI[r1], m1 = S[0].b[1], im = SI[m1];
+      if(r1!==m1 && i1<=1 && h.len[i1]>=6) return legal({bid:'2'+r1, why:h.len[i1]+'k '+SYM[r1]+' herhalen | 6–10p'});
+      if(h.len[i2]<=2 && h.len[im]>=4) return legal({bid:'2'+m1, why:'geen fit '+SYM[s2]+' → terug naar '+SYM[m1]+', '+h.len[im]+'k | 6–10p'});
+      if(h.len[i2]<=2) return legal({bid:'1N', why:'geen fit '+SYM[s2]+' → 1SA | 6–10p'}); }
     if(p>=11 && p<=12 && BR.bal(h)) return legal({bid:'2N', why:'evenwichtig | 11–12p'});
   }
   // vierde kleur: drie kleuren geboden door ons, geen fit, mancheforcing kracht, geen stop in de vierde
