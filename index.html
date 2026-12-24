@@ -3314,6 +3314,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Biedt partner daarna een tweede kleur op 1-niveau (1<span class="D">♦︎</span>–1<span class="H">♥︎</span>–1<span class="S">♠︎</span>) en heb jij 6–10 punten zonder steun: pas niet, want partner kan tot 17 punten hebben. Herhaal een zeskaart hoog, ga met een vierkaart terug naar partners eerste kleur (2<span class="D">♦︎</span>), of bied anders 1SA, ook met een singleton in zijn tweede kleur.</li>
         <li>16 of meer punten zonder goede eigen kleur: bied gewoon een nieuwe kleur zo laag mogelijk. Die is forcing; daarna bied je door tot minstens de manche.</li>
         <li>Partner opent 1<span class="C">♣︎</span> of 1<span class="D">♦︎</span> en jij hebt een evenwichtige hand zonder vierkaart hoog en zonder vijfkaart steun: 1SA met 6–10 punten, 2SA met 11–12 (uitnodigend) en 3SA met 13–15. Met 16 of meer bied je eerst forcing: een nieuwe kleur (desnoods een driekaart, bijvoorbeeld 2<span class="C">♣︎</span> op 1<span class="D">♦︎</span>) of, met Inverted minors en steun, 2 in partners kleur. Heb je vijf kaarten in partners lage kleur, dan vraag je daarna met 4SA naar sleutelkaarten met die kleur als troef; zonder fit bied je 3SA, of 6SA als jullie samen minstens 33 punten hebben. Na 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> bied je met 11 of meer punten eerst een eigen kleur; staat Jacoby 2SA op je kaart, dan is 2SA daar een sterke steun.</li>
+        <li>Zo hoog ga je, punten van jullie samen: 3SA vanaf 25, 4 in een hoge kleur vanaf 25, 5 in een lage kleur vanaf 28, klein slem vanaf 33 en groot slem vanaf 37. In SA tellen alleen honneurpunten; met een fit in een kleur tellen korte kleuren mee.</li>
       </ul>
       <p>De tegenpartij past.</p>
       <h3>Volgbod: je hebt een vijfkaart</h3>
@@ -19599,7 +19600,7 @@ function rlSide(H, sd){ const a = makeHand(H[sd]), c = makeHand(H[sd+2]), len = 
   return {hcp:a.hcp+c.hcp, len, ctl, a, c}; }
 // het contract volgens de vuistregels: punten samen, de troeffit (wet van het aantal troeven) en de controles bij slem
 function rlRules(S){ const p = S.hcp, by = arr => arr.filter(x=>S.len[x]>=8).sort((x, y)=>S.len[y]-S.len[x])[0];
-  const mj = by([0,1]), mn = by([2,3]), tr = mj!=null ? mj : mn==null || (p>=25 && p<29) ? 4 : mn, gm = tr===4 ? 3 : tr<=1 ? 4 : 5;
+  const mj = by([0,1]), mn = by([2,3]), tr = mj!=null ? mj : mn==null || (p>=25 && p<28) ? 4 : mn, gm = tr===4 ? 3 : tr<=1 ? 4 : 5;
   let lv, comp = false;
   if(p>=37 && S.ctl>=11) lv = 7; else if(p>=33 && S.ctl>=9) lv = 6; else if(p>=25) lv = gm;
   else if(p>=20) lv = tr===4 ? (p>=23 ? 2 : 1) : (S.len[tr]>=9 || p>=23 ? 3 : 2);
@@ -19649,7 +19650,7 @@ async function rlCalc(H, b, prog){ const jobs = [], st = [0,1].map(sd=>rlStrains
 const rlParTxt = R => R.pass ? 'par: rondpas' : 'par '+hsCt(R.lv, R.tr, R.dbl)+(R.sd ? ' (zij)' : '');
 // v781 (wensen Bas 24 dec: "er moet meer structuur in", "veel meer nadruk leggen waarom het realistische bod goed is. Ik mis bijv distributiepunten"): eerst waarom het contract
 // het beste is (balk punten met distributie, balk kans, redenen), dan per ander contract waarom niet. Distributie telt voor beide handen (renonce 3, singleton 2, doubleton 1,
-// niet in troef, bij 8+ troeven): gemeten op 3600 kanten hangt dat 0,79 samen met de slagen, met aftrek voor korte honneurs en een punt per troef boven de acht 0,82, alleen honneurpunten 0,69. Grens manche: 26 hoog, 29 laag, 25 SA; slem 33/37.
+// niet in troef, bij 8+ troeven): gemeten op 3600 kanten hangt dat 0,79 samen met de slagen, met aftrek voor korte honneurs en een punt per troef boven de acht 0,82, alleen honneurpunten 0,69. Grens (keuze Bas 24 dec, v783, gelijk aan de biedrobot): manche 25 SA en hoog, 28 laag; slem 33/37.
 // v752 (wens Bas: "als je boven het percentage zit, had ik een groen balkje verwacht" en "ik mis een spannendere weergave van het realistische bod"):
 // bovenaan het realistische contract met het ronde bordje en de kans, of dat boven de drempel ligt, de redenen uit vuistregels, een waarschuwing als
 // open kaarten een manche of slem halen die zonder open kaarten onder de drempel blijft, de balken met een streepje op de drempel, en wat de andere kant kan.
@@ -19689,7 +19690,7 @@ function rlBody(e, b, RI){ const H = glHDec(e.H), ok = RI && RI.R;
   // korte honneur: kale H, V of B, of Vx/Bx (niet in troef) telt een punt minder; elke troef boven de acht een punt meer
   const kort = [], RK = {11:'H',10:'V',9:'B'}; if(suit) [sd, sd+2].forEach(q=>[0,1,2,3].forEach(s=>{ if(s===R.tr) return; const r = H[q].filter(x=>Math.floor(x/13)===s).map(x=>x%13).sort((x, y)=>y-x);
     if((r.length===1 && RK[r[0]]) || (r.length===2 && (r[0]===10 || r[0]===9))) kort.push(rlSym(s)+RK[r[0]]+(r.length===2 ? (r[1]===9 ? 'B' : 'x') : '')); }));
-  const tl = suit ? S.len[R.tr] : 0, tp = Math.max(0, tl-8), tot = S.hcp+dp-kort.length+tp, gmL = glGameLvl(R.tr), need = R.lv>=7 ? 37 : R.lv===6 ? 33 : suit ? (R.tr<2 ? 26 : 29) : 25, nm = R.lv>=7 ? 'groot slem' : R.lv===6 ? 'klein slem' : rlCtt(gmL, R.tr);
+  const tl = suit ? S.len[R.tr] : 0, tp = Math.max(0, tl-8), tot = S.hcp+dp-kort.length+tp, gmL = glGameLvl(R.tr), need = R.lv>=7 ? 37 : R.lv===6 ? 33 : suit && R.tr>1 ? 28 : 25, nm = R.lv>=7 ? 'groot slem' : R.lv===6 ? 'klein slem' : rlCtt(gmL, R.tr);
   // de andere contracten: aan tafel, het par met open kaarten, één hoger, de vuistregelcontracten
   const it = [], add = (s, lv, tr, t) => { if(lv<1) return; const y0 = it.find(z=>z.sd===s && z.lv===lv && z.tr===tr); if(y0){ if(t) y0.tab = 1; return; }
     const x = rlX(b, s, tr); if(x) it.push({sd:s, lv, tr, dc:x.dc, pct:rlPct(x, lv), tab:t ? 1 : 0, dr:rlDrempel(lv, tr, vulOf(s))}); };
@@ -23388,7 +23389,7 @@ const LTH = {
     <li>Partner opent 1 in een kleur. Met 0–5 punten pas je; vanaf 6 punten bied je.</li>
     <li>Partner opent {1H} of {1S} en jij hebt <span class="alleen5">drie</span><span class="alleen4">vier</span> of meer kaarten in die kleur: steun hem. Met 6–9 punten naar 2, met 10–12 punten en vier kaarten mee naar 3, met 13–15 de manche: standaard eerst een nieuwe kleur en daarna 4, want de sprong naar 4 is zwak (keuze op je systeemkaart).</li>
     <li>Bij een fit tel je punten bij voor een korte kleur: een tweekaart 1, een singleton 2, geen kaart 3.</li>
-    <li>Reken je beide handen samen met die extra punten, dan lukt 4 in een hoge kleur meestal vanaf 26 en 5 in een lage kleur vanaf 29. Klein slem in een kleur vanaf 33. Tel daarbij een punt extra voor elke troef boven de acht samen, en een punt minder voor een korte honneur buiten de troefkleur: een kale heer, vrouw of boer, of een vrouw of boer met één kaart ernaast.</li>
+    <li>Reken je beide handen samen met die extra punten, dan bied je 4 in een hoge kleur vanaf 25 en 5 in een lage kleur vanaf 28. In SA tel je alleen honneurpunten: 3SA vanaf 25. Klein slem is vanaf 33, groot slem vanaf 37. Tel daarbij een punt extra voor elke troef boven de acht samen, en een punt minder voor een korte honneur buiten de troefkleur: een kale heer, vrouw of boer, of een vrouw of boer met één kaart ernaast.</li>
     <li>Kun je niet steunen, bied dan een eigen kleur van vier kaarten of langer op 1-niveau. Een vierkaart harten of schoppen sla je niet over.</li>
     <li>Een nieuwe kleur op 2-niveau mag pas vanaf 11 punten.</li>
     <li>Geen steun, geen kleur op 1-niveau en 6–10 punten: 1SA.</li>
