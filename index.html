@@ -3315,6 +3315,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk. </li>
         <li>Heb je openingskracht volgens de regel van 20 (punten plus de lengte van je twee langste kleuren is 20 of meer), dan is één honneur in je kleur genoeg voor een volgbod. Voorbeeld: ♠H63 ♥A1064 ♦A87542 met 11 punten is 21: bied 2♦ op hun 1♠.</li>
         <li>Zou de sprong op 3-niveau uitkomen, dan heb je daar een zevenkaart voor nodig. Met een zwakke zeskaart pas je dan.</li>
+        <li>Zevenkaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk. Je hand is dan te sterk voor de storende sprong.</li>
         <li>Zevenkaart en 5–10 punten: bied direct op 3-niveau, net als een opening op 3-niveau. In de kleur twee van de vijf hoogste honneurs; <span class="sto-deg">kwetsbaar twee van de drie hoogste, of drie van de vijf (Storend bieden: Degelijk).</span><span class="sto-agr">kwetsbaar mag dat bij jullie ook (Storend bieden: Agressief).</span></li>
         <li class="sto-agr">Partner steunt je storende sprong met drie kaarten meteen volgens de wet van de troeven: 7 + 3 = 10 troeven, dus het 4-niveau. Ook na een tussenbod van de tegenpartij.</li>
         <li>1SA-volgbod: 15–18 punten, een evenwichtige hand en een dekking in hun kleur. Met 19 of meer doubleer je eerst.</li>
@@ -3355,6 +3356,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>1SA: 6–10 punten, een stop in hun kleur en geen vierkaart in een ongeboden hoge kleur.</li>
         <li>Met 0–5 punten pas je.</li>
         <li>De openaar na het doublet biedt verder alsof partner de hoge kleur zelf geboden had: met een vierkaart mee die kleur zo laag mogelijk (12–14 punten) of met een sprong (15–17). Zonder fit 1SA met een stop in hun kleur, en anders de eigen kleur herhalen.</li>
+        <li>Doubleerde je met een zeskaart of langer in de ongeboden hoge kleur en minder dan 11 punten, en biedt partner die kleur niet, dan bied je hem daarna zelf, tot en met 3-niveau. Dat is niet forcing.</li>
         <li>Biedt de tegenpartij na het doublet nog door tot op 3-niveau, dan hoeft de openaar niets meer te zeggen. Met minder dan 15 punten, zonder vierkaart mee in de beloofde kleur en zonder zeskaart past hij.</li>
       </ul>
       <h3>Wet van de troeven</h3>
@@ -15376,6 +15378,17 @@ function brSterkLaag(h, all, bids, N, S, last){
   if(bidRank(last)>=bidRank('4N')) return null;
   return {bid:'4N', why:(rkc ? 'RKC' : 'Blackwood')+': fit '+SYM[os]+' | 16+p → '+(rkc ? 'sleutelkaartvraag' : 'azenvraag')};
 }
+// v777 (echt spel 23 dec): na een negatief doublet met minder dan 11 punten en een zeskaart in de andere hoge kleur biedt de antwoorder die kleur alsnog zelf
+function brNegLang(h, all, our, last){
+  if(!onCardK('negatief') || our.length!==3 || our[0].seat!==2 || !/^1[CDHS]$/.test(our[0].b) || our[1].seat!==0 || our[1].b!=='X' || our[2].seat!==2 || !/^[123]/.test(our[2].b)) return null;
+  if(all.some(x=>x.seat===0 && x.i>our[1].i)) return null;
+  const hun = all.filter(x=>(x.seat===1 || x.seat===3) && /^[1-7][CDHS]$/.test(x.b)), v = hun.find(x=>x.i<our[1].i);
+  if(!v) return null;
+  const i = [1,0].find(k=>h.len[k]>=6 && SUITS[k]!==our[0].b[1] && SUITS[k]!==our[2].b[1] && !hun.some(x=>x.b[1]===SUITS[k]));
+  if(i===undefined || h.hcp>10) return null;
+  const b = brCheapest(SUITS[i], last);
+  return b && +b[0]<=3 ? {bid:b, why:'na mijn negatief doublet: eigen '+h.len[i]+'k '+SYM[SUITS[i]]+' | minder dan 11p, niet forcing'} : null;
+}
 // v683 (keuze Bas): Unusual 4SA over hun 4♥/4♠ (zie u4At). Bieden: 5-5+ lage kleuren, hooguit één kaart in hun kleur; kwetsbaar tegen niet 6-5. Antwoord: langste lage kleur, gelijk → 5♣.
 function brU4(h, calls, all, our){
   if(!onCardK('unusual')) return null;
@@ -15580,6 +15593,7 @@ function brOverOpen(h, open, bal2){
   if(p>=16) return {bid:'X', why:'sterk → doublet'};
   const ls = [0,1,2,3].filter(i=>i!==oi && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
   if(ls!==undefined && p>=12){ const bb = brCheapest(SUITS[ls], open); if(+bb[0]<=3) return {bid:bb, why:'volgbod: 5k'}; }
+  if(ls!==undefined && h.len[ls]>=7 && +open[0]===1){ const bb = brCheapest(SUITS[ls], open), hn = h.suits[ls].filter(r=>r>=10).length; if(+bb[0]<=2 && (p>=11 ? hn>=1 : p>=8 && hn>=2 && +bb[0]===1)) return {bid:bb, why:'volgbod: '+h.len[ls]+'k '+SYM[SUITS[ls]]}; }      // v777 (echt spel 23 dec): met een zevenkaart en 11 punten paste de robot (te sterk voor de storende sprong, te lang voor het gewone volgbod)
   return {bid:'pas', why: twoNo || 'geen bod'};
 }
 // ---------- v449: de biedcomputer kent Smolen, het steundoublet en Lebensohl (alleen als ze op de kaart staan) ----------
@@ -17096,6 +17110,7 @@ function brBid(h, calls, dealer){
   // v700 (keuze Bas): 1♣/1♦ – 1SA – 2 in dezelfde kleur is om te spelen (zeskaart, of een singleton en een vierkaart): partner past
   if(our.length===3 && our[0].seat===2 && /^1[CD]$/.test(our[0].b) && our[1].seat===0 && our[1].b==='1N' && our[2].seat===2 && our[2].b==='2'+our[0].b[1] && lastAct===our[2]) return {bid:'pas', why:'1SA – 2'+SYM[our[0].b[1]]+': partner wil het daar spelen → pas'};
   { const u = brU4(h, calls, all, our); if(u) return legal(u); }
+  { const u = brNegLang(h, all, our, last); if(u) return legal(u); }
   { const u = brU2Open(h, all); if(u) return legal(u); }      // v684: opener na hun Unusual 2SA en partners antwoord      // v683 (keuze Bas): Unusual 4SA
   { let fp = null; try{ fp = brFP(h, calls, dealer); }catch(e){} if(fp) return legal(fp); }      // v681 forcing pas
   { let gm = null; try{ gm = brGame(h, calls, dealer); }catch(e){} if(gm) return legal(gm); }      // v738 hun manche na een biedstrijd
