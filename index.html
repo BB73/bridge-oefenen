@@ -1405,7 +1405,7 @@ main.table .prompt :is(span.S,span.H,span.D,span.C), main.table .prompt .bks{fon
 #game.flat.gknon:not(.bidmode):not(.demo):not(.dealon):not(.smendh):not(:has(> #gend:not([hidden]))) > .gkn:not([hidden]){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.45rem;width:100%;max-width:26rem;margin:.05rem auto .4rem;flex:none}
 #game .gkn button{font:inherit;font-size:.82rem;font-weight:650;height:2.5rem;min-width:0;margin:0;padding:0 .2rem;display:flex;align-items:center;justify-content:center;gap:.32rem;border-radius:10px;border:1px solid #C9D4CD;background:#FFFFFF;color:#14211C;box-shadow:0 1px 3px rgba(0,0,0,.25);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #game .gkn svg{width:1.05rem;height:1.05rem;flex:none} #game .gkn img{width:1.5rem;height:1.5rem;border-radius:50%;flex:none}
-#game .gkn [data-gkntip]{background:#FFF3C4;border-color:#E3B93B} #game .gkn [aria-expanded="true"]{background:#D8EBDF;border-color:#1E6A4E} #game .gkn .grey{opacity:.45;cursor:default}
+#game .gkn [data-gkntip]{background:#FFF3C4;border-color:#E3B93B} #game .gkn [data-gkntip][aria-pressed="false"]{background:#DDE3E0;border-color:#B4BFB9;color:#4A5751} #game .gkn [data-gkntip][aria-pressed="false"] img,#game:not(.bidmode) > .glamp.tipoff img{filter:grayscale(1);opacity:.55} #game .gkn [aria-expanded="true"]{background:#D8EBDF;border-color:#1E6A4E} #game .gkn .grey{opacity:.45;cursor:default}
 @media (max-width:385px){ #game .gkn{gap:.35rem!important} #game .gkn button{font-size:.77rem;gap:.2rem;padding:0} #game .gkn svg{width:.9rem;height:.9rem} }
 @media (max-height:700px){ #game.flat.gknon:has(> #gstatus .kvq) > #gsig{display:none!important} }      /* klein scherm: zolang de spelplanvraag er staat, wijkt het signaalvak */
 #game.flat.gknon{overflow-x:clip}      /* met de dummy links stak de doorzichtige rand van je hand buiten het scherm: de pagina werd breder en het claim- en tipvak vielen half weg */
@@ -2871,7 +2871,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
       <p class="gnote" id="gbidnote" hidden>Wie de leider wordt en wat het contract is, volgt uit de bieding: jullie spelen het af of verdedigen.</p>
       <p class="gdef" id="grole">Jij bent: <button data-grole="leider">Leider</button><button data-grole="tegen">Tegenspeler</button></p>
       <p class="gdef" id="gct">Contract: <button data-gct="sa">3SA</button><button data-gct="troef">Troef</button><button data-gct="mix">Afwisselend</button></p>
-      <p class="gdef" id="gtipsc">Tips achteraf: <button data-gtips="aan">Aan</button><button data-gtips="uit">Uit</button></p>
+      <p class="gdef" id="gtipsc">Tips: <button data-gtips="aan">Aan</button><button data-gtips="uit">Uit</button></p>
       <p class="gdef" id="gopp">Tegenstanders spelen: <span id="goppbox"></span></p>
       <p class="gdef" id="gdef" hidden><span id="gdeflab">Tegenspel:</span> <button data-gdef="vuist">Gewoon</button><button data-gdef="sterk">Sterk</button></p>
       <button class="next" id="gsetok">Klaar</button>
@@ -21281,14 +21281,27 @@ function gRender(){
 }
 // v776: de vier knoppen boven de tafel op de telefoon (Tip, Bieding, Claimen, Slagen). Ze staan altijd op dezelfde plek; wat nog niet kan, is grijs.
 const KN_SVG = d => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+// v779 (Bas 24 dec): de knop Tip (laptop: het lampje) is tijdens Heel spel de schakelaar: geel = aan, grijs = uit, zonder melding. Bij samen spelen, het probleem van de dag en het bieden blijft het 'vraag een tip'.
+const gTipSwOn = () => !!G && !G.over && !G.samen && !G.daily && !DEMO && !(BIDS && !BIDS.done);
+function gTipSw(){ const L = $('glamp'), sw = gTipSwOn(), off = sw && state.gtips==='uit', t = !sw ? 'Geef me een tip' : off ? 'Tips staan uit; tik om ze aan te zetten' : 'Tips staan aan; tik om ze uit te zetten';
+  L.classList.toggle('tipoff', off); if(L.title!==t){ L.title = t; L.setAttribute('aria-label', t); } if(sw) L.setAttribute('aria-pressed', String(!off)); else L.removeAttribute('aria-pressed'); }
+function gTipToggle(){
+  if(state.gtips!=='uit'){
+    state.gtips = 'uit'; save(); gDefRender();
+    if(!$('gtip').hidden){ if($('gtipok').hidden) $('gtipback').click(); else $('gtipok').click(); }      // een open waarschuwing: de kaart ligt nog in je hand
+    document.querySelectorAll('#game .card.hint').forEach(x=>x.classList.remove('hint')); gRender(); return; }
+  state.gtips = 'aan'; save(); gDefRender(); gRender();
+  if(!gBusy && gMine(G.turn)) gTipShow();      // aanzetten geeft meteen de tip voor deze kaart
+}
 function gKnop(){
+  gTipSw();
   const on = !!G && !G.over && !DEMO && !gPanelOn(); let k = $('gkn');
   $('game').classList.toggle('gknon', on); $('game').classList.toggle('gknsm', on && !!G.samen); $('game').classList.toggle('gkndm', on && !!G.smDum);
   if(!on){ if(k) k.hidden = true; return false; }
   if(!k){ k = document.createElement('div'); k.id = 'gkn'; k.className = 'gkn'; k.setAttribute('role', 'group'); k.setAttribute('aria-label', 'Hulp bij het spelen'); $('gstatus').insertAdjacentElement('beforebegin', k); }
   k.hidden = false;
   const n = trCount(G), cl = !gClaimOk() || !!(GCL && GCL.open), b = (at, dis, grey, ic, t) => '<button type="button" '+at+(dis ? ' disabled' : '')+(grey ? ' class="grey"' : '')+'>'+ic+'<span>'+t+'</span></button>';
-  const h = b('data-gkntip="1"', false, false, '<img alt="" src="'+$('glamp').querySelector('img').src+'">', 'Tip')
+  const h = b('data-gkntip="1"'+(gTipSwOn() ? ' aria-pressed="'+(state.gtips!=='uit')+'"' : ''), false, false, '<img alt="" src="'+$('glamp').querySelector('img').src+'">', 'Tip')
     + (GAUC ? b('data-gauc="1"', false, false, KN_SVG('<path d="M5 6h14M5 12h14M5 18h9"/>'), 'Bieding') : '')
     + (G.daily ? '' : b('data-gclaim="1"', cl, !G.played.length || !!G.smDum, KN_SVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), 'Claimen')      // tijdens de beurt van een ander kan claimen even niet, maar de knop knippert dan niet
       + b('data-trall="1" aria-expanded="'+(TROPEN && n>0)+'"', !n, !n, KN_SVG('<rect x="4" y="7" width="10" height="13" rx="2"/><path d="M9 4h9a2 2 0 0 1 2 2v11"/>'), 'Slagen'));
@@ -23217,9 +23230,10 @@ function gLampText(){
     } }
   return 'Speel '+from+'<b>'+cardHTML(SUITS[gSuit(c)]+gRank(c))+'</b>. '+(why || (lead && !G.played.length && G.role==='tegen' ? 'Volgens jullie uitkomstafspraken.' : ''));
 }
-$('glamp').addEventListener('click', ()=>{ if(!$('gtip').hidden && $('gtipok').hidden) return;
+$('glamp').addEventListener('click', ()=>{ if(gTipSwOn()){ gTipToggle(); return; } if(!$('gtip').hidden && $('gtipok').hidden) return; gTipShow(); });
+function gTipShow(){
   $('gtiptext').innerHTML = '<b>Tip:</b> '+gLampText(); gTipMode(true); $('gtip').hidden = false;
-  if(G) G.asked = (G.asked||0)+1; });
+  if(G) G.asked = (G.asked||0)+1; }
 $('gtipok').addEventListener('click', ()=>{ $('gtip').hidden = true; gTipMode(false); });
 $('gbidc').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.gbid = b.dataset.gbid; state.gonlybid = false; save(); gDefRender(); });
 $('grole').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.grole = b.dataset.grole; save(); gDefRender(); });
