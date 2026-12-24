@@ -19652,8 +19652,8 @@ function rlPvX(b, R){ if(!R || R.pass) return 0; const x = rlX(b, R.sd, R.tr); i
 function rlOffer(b, R){ if(!b || !b.ct || !R || R.pass) return null; const [lv, tr, dc, xd] = b.ct, s = dc%2, x = rlX(b, s, tr), win = s ? R.pv : -R.pv; if(!x || s===R.sd || win<=0 || rlPct(x, lv)>=50) return null;
   if(win + rlEV(x, lv, xd||0, sideVul(b.vul, s)) < 20) return null;      // gemiddeld over de verdelingen moet het echt voordeel geven; de getoonde punten zijn daarna exacte scores
   const y = rlX(b, R.sd, R.tr), v = sideVul(b.vul, s), vR = sideVul(b.vul, R.sd), t = rlMode(x), dn = lv+6-t, kost = -bridgeScore(lv, tr, xd||0, v, t); if(!y || kost<=0) return null;
-  const hun = bridgeScore(R.lv, R.tr, 0, vR, Math.max(rlMode(y), R.lv+6)), dT = rlMode(y, 0, R.lv+5), mis = y.h.slice(0, R.lv+6).some(c=>c>0) ? bridgeScore(R.lv, R.tr, 0, vR, dT) : null, adv = hun-kost; if(adv<=0) return null;
-  return {s, lv, tr, dc, xd:xd||0, kost, hun, adv, dn, mis, pct:R.pct, dR:R.lv+6-dT, ton:adv>=100 ? 'top offer' : 'mooi offer'}; }
+  const hun = bridgeScore(R.lv, R.tr, 0, vR, Math.max(rlMode(y), R.lv+6)), adv = hun-kost; if(adv<=0) return null;
+  return {s, lv, tr, dc, xd:xd||0, kost, hun, adv, dn, pct:R.pct, ton:adv>=100 ? 'top offer' : 'mooi offer'}; }
 function rlBody(e, b, RI){ const H = glHDec(e.H), ok = RI && RI.R;
   if(!ok){ const pr = RL_BUSY[e.id]; return '<p class="rlwait">De kansen worden berekend: '+RL_N+' verdelingen van de kaarten van de tegenpartij'+(pr ? ' · '+Math.round(100*pr.done/Math.max(1, pr.all))+'%' : '')+'…</p>'; }
   const R = RI.R, NM = ['Noord','Oost','Zuid','West'], vulOf = s => sideVul(b.vul, s);
@@ -19693,7 +19693,7 @@ function rlBody(e, b, RI){ const H = glHDec(e.H), ok = RI && RI.R;
   // punten zijn exacte scores voor jullie (bij het vaakst voorkomende aantal slagen); alleen de IMP's zijn kansgewogen (Bas)
   const ofR = (l, d, v) => '<div><span>'+l+'</span><span class="al">'+d+'</span><b class="av">'+(v>0 ? '+' : '−')+Math.abs(v)+'</b></div>', wie = (sd ? 'Hun ' : 'Jullie ')+rlCtt(R.lv, R.tr), sgO = OF && OF.s ? 1 : -1;
   const top = OF ? '<div class="abest2">'+ctrBadge(bdc(OF.lv, OF.tr), OF.xd)+'<b>'+rlCtt(OF.lv, OF.tr)+' is een '+OF.ton+(OF.s ? ' van hen' : '')+'</b>'+(RI.bied ? '<b class="av '+(RI.bied>0 ? 'g' : 'r')+'">'+(RI.bied>0 ? '+' : '−')+Math.abs(RI.bied)+' IMP</b>' : '<span></span>')+'</div><div class="apt atop">'
-    + ofR((OF.s ? 'Hun ' : 'Jullie ')+rlCtt(OF.lv, OF.tr), 'meestal '+OF.dn+' down', sgO*OF.kost)+ofR(wie, 'lukt, kans '+OF.pct+'%', sgO*OF.hun)+(OF.mis!=null && OF.pct<100 ? ofR(wie, OF.dR+' down, kans '+(100-OF.pct)+'%', sgO*OF.mis) : '')+'<!--dbl--></div>' : '';
+    + ofR((OF.s ? 'Hun ' : 'Jullie ')+rlCtt(OF.lv, OF.tr), 'meestal '+OF.dn+' down', sgO*OF.kost)+ofR(wie, 'lukt, kans '+OF.pct+'%', sgO*OF.hun)+'<!--dbl--></div>' : '';
   let h = top+'<div class="abest2">'+ctrBadge(R.lv+(R.tr===4 ? 'SA' : 'SHDC'[R.tr]), R.dbl)+'<b>'+(off ? cR+(op && op.ev+evR>=20 ? ' is een mooi offer' : ' is een offer') : 'Waarom '+cR+(OF ? (sd ? ' hun beste is' : ' jullie beste is') : ' het beste is'))+'</b><span>'+NM[R.dc]+(sd ? ' (zij)' : '')+(tab ? ' · geboden' : '')+'</span></div>'
     + BAR('Kans', R.pct, 0, dr, R.pct+'%', off ? '' : R.pct>=dr ? 'g' : 'r', off ? 'een offer hoeft niet te lukken' : (vulOf(sd) ? 'kwetsbaar: ' : 'niet kwetsbaar: ')+k+' vanaf '+dr+'%');
   // wens Bas 24 dec: concrete punten in plaats van "genoeg punten": honneurs, korte kleuren, korte honneurs, troeflengte, som, en wie er speelt
