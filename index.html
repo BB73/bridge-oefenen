@@ -2610,7 +2610,7 @@ button.msn{cursor:pointer} .msn.top{border:2px solid var(--felt);background:colo
 .resgoal button[aria-pressed="true"]{background:var(--accent,#2f7d5b);color:#fff;border-color:transparent}
 .wzhead .wzi{margin-left:auto;flex:none}
 @media (min-width:900px) and (min-height:580px) and (max-height:640px){ #convs .convrow{margin:.3rem 0} #convs .pick{padding-top:.55rem;padding-bottom:.55rem} }      /* v482: brede maar lage schermen */
-/* v815 (Bas, mock-up A van 25 dec): biedoefeningen op de laptop in hetzelfde beeld als heel spel: lijst met biedingen, biedkast, vraag in het paneel rechts, je hand eronder; maten uit klasBidFit */
+/* v816 (Bas, mock-up A van 25 dec): biedoefeningen op de laptop in hetzelfde beeld als heel spel: lijst met biedingen, biedkast, vraag in het paneel rechts, je hand eronder; maten uit klasBidFit */
 #exlijst{display:none}
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){
 html.klas body main.table.kbid.hsb{--kh:var(--bKh)!important;padding:0!important}
@@ -13087,7 +13087,7 @@ function klasBidFit(g, oef){      // v533: rustiger biedscherm op de laptop: all
   const PW = pan ? Math.min(Math.max(PMIN, Wg - Wg * .02 - 4.4 * rem - W - G), 40 * rem) : 0, L = pan ? Math.max(Wg * .02, (Wg - W - G - PW) / 2 - 1.2 * rem) : (Wg - W) / 2;
   [['--bKh',kh],['--bT',T],['--bTop0',top0],['--bTop',top],['--bHand',top + T + m],['--bW',W],['--bHW',HW],['--bBW',BW],['--bG',G],['--bGap',Math.max(4, T * .018)],['--bL',L],['--bPW',PW]].forEach(([k,v])=>g.style.setProperty(k, px(v)));
 }
-// v815: een biedoefening op de laptop in het beeld van heel spel; de hand van partner komt na je antwoord naast je eigen hand
+// v816: een biedoefening op de laptop in het beeld van heel spel; de hand van partner komt na je antwoord naast je eigen hand
 function exBeeld(){ try{ const m = document.querySelector('main.table'), aan = m.classList.contains('kbid') && KLAS() && $('box').classList.contains('grid7'), pt = $('partner'), dd = $('ddpar'), fb = document.querySelector('#feedback > .fbtext'), au = $('auction');
   m.classList.toggle('hsb', aan); klasBidFit(m, true);
   if(aan){ if(pt.parentNode!==m) m.appendChild(pt); if(dd.parentNode!==au) au.appendChild(dd); if(!answered) pt.hidden = true;
@@ -17593,7 +17593,7 @@ function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, ca
 function oefBotst(q){
   try{
     if(!q || !q.me || !q.auction || !Array.isArray(q.auction.calls) || typeof q.answer!=='string' || !/^([1-7][CDHSN]|pas|X|XX)$/.test(q.answer) || q.vul && !('we' in q.vul)) return false;
-    if(q.conv==='rubensohl' && q.auction.calls[0]==='1N' && q.auction.calls[1]==='X' && onCardK('ntx')) return true;      // v815 (keuring): na hun doublet geldt de eigen afspraak op de kaart
+    if(q.conv==='rubensohl' && q.auction.calls[0]==='1N' && q.auction.calls[1]==='X' && onCardK('ntx')) return true;      // v816 (keuring): na hun doublet geldt de eigen afspraak op de kaart
     if(['tegenmulti','rubensohl','ntx','wet'].includes(q.conv) || !(state.card.includes(q.conv) || ['openen','bijbod','antw2','geen'].includes(q.conv))) return false;      // daar hangt het bod af van wat de tegenpartij speelt
     const calls = q.auction.calls.slice(), sa = calls.indexOf('1N'); if(sa>=0 && /^(X|2C|2D)$/.test(calls[sa+1]||'')) return false;
     const r = brBidS(q.vul || {we:false, they:false}, q.me, calls, ((-calls.length)%4+4)%4);
