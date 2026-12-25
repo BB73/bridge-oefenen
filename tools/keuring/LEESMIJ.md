@@ -16,6 +16,8 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 | `geheim.js` | de uitleg bij een bod noemt wat het bod belooft (4+k), niet de echte lengte of de exacte punten, en de belofte klopt met de hand |
 | `teksten.js` | de antwoordtekst van elke oefening: punten, lengtes en het genoemde bod kloppen met de hand en het antwoord |
 | `spelen.js` | de reden bij elke gespeelde kaart, de vuistregeltips, de kernvraag, en de uitleg bij een eigen bod dat afwijkt van de systeemkaart |
+| `theorie.js` | de zinnen uit `theorie-zinnen.js` staan nog letterlijk in de theorie en de robot biedt wat er staat; elke voorbeeldhand (dertien kaarten, punten, lengtes, bod); elke theoriepagina op elke standaardkaart; de genoemde kansen. Wijzigt de theorie, pas dan de zin in `theorie-zinnen.js` mee aan |
+| `analyse.js` | robots bieden en spelen hele spellen (met foutjes), daarna worden alle analyseschermen nagerekend: slagen, score, "x gespeeld, y was beter" met open kaarten, punten, troeven, stops, optelsommen, beste contract, Per slag. `TEL=1` toont hoe vaak elke bewering voorkwam |
 | `beeld.js` | tafel, biedkaartjes, kaarten en knoppen in oefeningen en samen spelen naast het hele spel. `PLAATJES=<map>` bewaart schermafbeeldingen |
 | `scherm.js` | tien schermmaten: `menu`, `spel` (heel spel en samen spelen) of `oefeningen` |
 | `vergelijk.js` | nieuw tegen live op dezelfde nieuwe spellen: gezond verstand (gemiste fit, manche, slem; met het totaal dat nu nog niet goed gaat, zet dat ook in de checklist aan Bas), IMP's per reden van een anders gekozen bod, en hoe vaak de robot biedt wat WBridge5 bood. `[spellen per kaart] [zaad] [ref]` |
@@ -32,8 +34,10 @@ Drie cijfers bovenaan elke checklist, met het verloop per versie (ja van Bas, 25
 
 Cijfer 2 en 3 zijn het cijfer van live plus het verschil dat op dezelfde nieuwe spellen gemeten is; zo lijkt een versie niet beter of slechter door makkelijke of moeilijke spellen. Het rauwe cijfer van deze keuring staat bij de punten eronder.
 
-De rijen v786 tot en met v829 zijn achteraf gemeten, alle op dezelfde 144.000 spellen en dezelfde 72 voorbeelden.
+De rijen v786 tot en met v830 zijn achteraf gemeten, alle op dezelfde 144.000 spellen en dezelfde 72 voorbeelden.
 
-Grenzen: bij "uitleg" telt de toets honneurpunten, dus een uitleg met verdelingspunten kan een onterechte melding geven. "Beeld" meet twee bied- en twee speeloefeningen en geen eindschermen. Theorieteksten worden niet met de robot vergeleken.
+Grenzen: bij "uitleg" telt de toets honneurpunten, dus een uitleg met verdelingspunten kan een onterechte melding geven. "Beeld" meet twee bied- en twee speeloefeningen en geen eindschermen.
 
-Uitleg, nog niet getoetst: de analyse na het spelen, de theorie, en of een goede reden bij een speeltip ook de beste reden is (alleen de feiten in de reden worden nagerekend).
+Bekend en nog open: met twee vijfkaarten zonder passend tweekleurenbod en 8–11 punten past de robot, terwijl de theorie een gewoon volgbod in de hoogste kleur noemt. Proef 25 dec 2026: +1,7 IMP per anders spel, maar vaker een contract met hooguit zes troeven; wacht op keuze van Bas.
+
+Uitleg, nog niet getoetst: theoriezinnen die niet in `theorie-zinnen.js` staan (vooral over spelen en tegenspel, en puntengrenzen op een andere kaart dan de standaardkaart), het scherm "Waarom kost deze kaart een slag", de kansberekening zelf en "pech, geen fout" in de analyse, en of een goede reden bij een speeltip ook de beste reden is.
