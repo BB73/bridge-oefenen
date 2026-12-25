@@ -4,7 +4,7 @@
 // De uitslag hoort bij precies deze bestanden: verandert er iets in de app of de toetsen, dan begint de keuring opnieuw.
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), {spawn, execFileSync} = require('child_process'), L = require('./lib');
 const args = process.argv.slice(2), opnieuw = args.includes('--opnieuw'), kies = args.filter(a=>!a.startsWith('--')), zaadArg = (args.find(a=>a.startsWith('--zaad='))||'').slice(7), git = (...a) => execFileSync('git', a, {cwd:L.root, encoding:'utf8'}).trim();
-const bestanden = [...new Set((git('ls-files')+'\n'+git('ls-files', '--others', '--exclude-standard')).split('\n'))].filter(f=>/^(index\.html|sw\.js|dds\.js|tools\/.*\.(js|json))$/.test(f) && fs.existsSync(path.join(L.root, f))).sort();
+const bestanden = [...new Set((git('ls-files')+'\n'+git('ls-files', '--others', '--exclude-standard')).split('\n'))].filter(f=>/^(index\.html|sw\.js|dds\.js|tools\/.*\.(js|json))$/.test(f) && f!=='tools/keuring/maatstaf.json' && fs.existsSync(path.join(L.root, f))).sort();      // maatstaf.json schrijft de keuring zelf
 const basis = git('rev-parse', 'origin/main'), vinger = crypto.createHash('sha1').update(basis+bestanden.map(f=>f+fs.readFileSync(path.join(L.root, f))).join('\0')).digest('hex').slice(0, 12), opslag = path.join(os.tmpdir(), 'keuring-uitslag-'+vinger+'.json');
 const nr = s => +(/bridge-v(\d+)/.exec(s)||[])[1], versie = nr(fs.readFileSync(path.join(L.root, 'sw.js'), 'utf8')), liveNr = nr(git('show', 'origin/main:sw.js'));
 let U = {}; try{ U = JSON.parse(fs.readFileSync(opslag, 'utf8')); }catch(e){} U.zaad = +(zaadArg || U.zaad || 1+Math.floor(Math.random()*90000)); U.r = U.r||{};      // elke versie nieuwe willekeurige spellen en kaarten
@@ -17,7 +17,20 @@ const jaNee = (bestand, extra) => async () => { const r = await draai(L.root, [b
 // een toets die zelf meerdere punten meldt (regel UITSLAG)
 const eigen = (bestand, extra) => async () => { const r = await draai(L.root, [bestand, ...extra()]), m = /UITSLAG (\[.*\])/.exec(r.t); return m ? {delen:JSON.parse(m[1]), goed:!r.code, log:r.t} : {goed:false, tekst:'toets is niet afgemaakt', log:r.t}; };
 const tel = (bestand, extra, re) => async () => { const [a, b] = await Promise.all([draai(L.root, [bestand, String(PORT), ...extra]), draai(L.root, [bestand, String(OUD), ...extra])]), x = re.exec(a.t), y = re.exec(b.t); if(!x || !y) return {goed:false, tekst:'toets is niet afgemaakt', log:a.t+b.t}; return {goed:+x[1]<=+y[1], tekst:x[1]+' verdenkingen, live '+y[1], log:a.t}; };      // v825: de live versie op dezelfde lijst situaties, anders telt elke nieuwe toetsregel als een fout
+// de maatstaf (Bas, 25 dec 2026): drie cijfers bovenaan elke checklist, met het verloop per versie. Geeft geen ✓ of ✗: het zijn cijfers, de punten eronder keuren
+const VERLOOP = path.join(__dirname, 'maatstaf.json'), pc = (x, d) => x==null ? '–' : x.toFixed(d).replace('.', ',')+'%', marge = (g, n) => Math.round(196*Math.sqrt(g/n*(1-g/n)/n));
+function maatstaf(){ let R = []; try{ R = JSON.parse(fs.readFileSync(VERLOOP, 'utf8')); }catch(e){} const i = (U.r.maatstaf||{}).cijfers, d = Object.assign({}, ...((U.r.vergelijk||{}).delen||[]).map(x=>x.cijfers||{})), r2 = x => +x.toFixed(2), wasLive = R.find(x=>x.v==='v'+liveNr);
+  // elke keuring heeft nieuwe spellen, en die zijn soms wat makkelijker of moeilijker. Live speelt dezelfde spellen, dus het verloop is: cijfer van live plus het gemeten verschil
+  for(const q of ['echt', 'wb']) if(d[q] && wasLive && wasLive[q]!=null && liveNr<versie) d[q] = [r2(wasLive[q]+d[q][0]-d[q][1]), wasLive[q]];
+  // de rij van live wordt aangevuld als die nog mist, of als hij nu op meer verse voorbeelden gemeten is
+  const rij = (v, k) => { const o = R.find(x=>x.v==='v'+v), n = {v:'v'+v, internet:i && i.n ? [k ? i.live : i.nieuw, i.n] : null, echt:d.echt ? r2(d.echt[k]) : null, wb:d.wb ? r2(d.wb[k]) : null}; if(!o){ R.push(n); return; } if(!k){ for(const q of ['internet', 'echt', 'wb']) if(n[q]!=null) o[q] = n[q]; return; } if(n.internet && (!o.internet || o.internet[1]<n.internet[1])) o.internet = n.internet; for(const q of ['echt', 'wb']) if(o[q]==null) o[q] = n[q]; };
+  if(i || d.echt || d.wb){ if(liveNr<versie) rij(liveNr, 1); rij(versie, 0); R.sort((a, b)=>a.v.slice(1)-b.v.slice(1)); fs.writeFileSync(VERLOOP, '[\n'+R.map(x=>'  '+JSON.stringify(x)).join(',\n')+'\n]\n'); }
+  const les = x => x ? pc(100*x[0]/x[1], 0)+' ('+x[0]+' van '+x[1]+')' : '–', vorig = R.filter(x=>x.internet && +x.v.slice(1)<versie).pop();
+  console.log('MAATSTAF: hoe goed is de app?\n1. Rapportcijfer, zelfde bod als de lessite op verse voorbeelden van internet: '+(i && i.n ? les([i.nieuw, i.n])+', toeval ± '+marge(i.nieuw, i.n)+' punten; live '+les([i.live, i.n]) : 'niet gemeten, '+(i ? i.reden : 'nog niet gedraaid')+(vorig ? '; laatst gemeten '+les(vorig.internet)+' in '+vorig.v : ''))
+    +'\n2. Echte missers op willekeurige spellen (lager is beter): '+(d.echt ? pc(d.echt[0], 1)+'; live '+pc(d.echt[1], 1) : 'nog niet gemeten')+'\n3. Tweede mening, zelfde bod als WBridge5: '+(d.wb ? pc(d.wb[0], 1)+'; live '+pc(d.wb[1], 1) : 'nog niet gemeten'));
+  console.log('Verloop (lessite / echte missers / WBridge5):\n'+R.slice(-8).map(x=>'  '+x.v+': '+les(x.internet)+' / '+pc(x.echt, 1)+' / '+pc(x.wb, 1)).join('\n')+'\n'); }
 const PUNTEN = [
+  ['maatstaf', 'Maatstaf: verse voorbeelden van internet', async()=>{ const r = await draai(L.root, ['tools/keuring/maatstaf.js']), m = /^CIJFERS (\{.*\})$/m.exec(r.t); return m ? {goed:true, delen:[], cijfers:JSON.parse(m[1]), log:r.t} : {goed:false, tekst:'toets is niet afgemaakt', log:r.t}; }],
   ['historie', 'Historische set: afgesproken voorbeelden', jaNee('tools/historie/toets.js', ()=>[])],
   ['systeemkaart', 'Systeemkaart per regel, alle kaarten', jaNee('tools/systeemkaart/toets.js', ()=>['30', 'alle'])],
   ['los', 'Systeemkaart op 16 nieuwe willekeurige kaarten', jaNee('tools/systeemkaart/toets.js', ()=>['16', 'los:16@'+U.zaad])],
@@ -44,6 +57,6 @@ const PUNTEN = [
   PORT = await L.serveer(L.root); OUD = await L.serveer(L.live()); bewaar();
   await L.parallel(nu, 2, async ([k, naam, f])=>{ const t = Date.now(); let r; try{ r = await f(); }catch(e){ r = {goed:false, tekst:'toets liep vast: '+e.message.slice(0, 120)}; } const log = path.join(os.tmpdir(), 'keuring-'+vinger+'-'+k+'.txt'); fs.writeFileSync(log, r.log||''); delete r.log; r.bestand = log; try{ U.r = Object.assign(JSON.parse(fs.readFileSync(opslag, 'utf8')).r, U.r); }catch(e){} U.r[k] = r; bewaar(); console.log((r.goed ? 'klaar  ' : 'FOUT   ')+k+' ('+Math.round((Date.now()-t)/1000)+' s)'+(r.goed ? '' : ', zie '+log)); });
   let fout = 0, open = 0; const regel = (g, n, t) => console.log((g===null ? '○ ' : g ? '✓ ' : '✗ ')+n+(t ? ': '+t : ''));
-  console.log('\nCHECKLIST v'+versie+' (live staat v'+liveNr+', zaad '+U.zaad+')\n');
+  console.log('\nCHECKLIST v'+versie+' (live staat v'+liveNr+', zaad '+U.zaad+')\n'); maatstaf();
   for(const [k, naam] of PUNTEN){ const r = U.r[k]; if(!r){ open++; regel(null, naam||k, 'nog niet gedraaid'); continue; } for(const d of r.delen||[{punt:naam, goed:r.goed, tekst:r.tekst}]){ if(!d.goed) fout++; regel(d.goed, naam||d.punt, d.tekst); } }
   console.log('\n'+(fout ? fout+' punten niet goed: niet live zetten' : open ? 'Nog niet compleet: '+open+' punten niet gedraaid' : 'Alle toetsen goed; live zetten mag na een ja van Bas op deze versie')); process.exit(fout || open ? 1 : 0); })();

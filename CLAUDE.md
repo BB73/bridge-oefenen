@@ -22,6 +22,7 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 3. Een fout of een tip oplossen mag direct.
 4. Versienummer ophogen in `sw.js` (`'bridge-vNNN'`) bij elke nieuwe versie.
 5. Draai de keuring op de samengevoegde versie (zie Testen) en zet de hele checklist met de uitslag per punt bij je vraag aan Bas (Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voordat iets live gaat"). Een ✗ gaat nooit live.
+   Bovenaan het bericht staat de maatstaf (Bas, 25 dec 2026): rapportcijfer op verse lesvoorbeelden, echte missers en gelijk aan WBridge5, met het verloop per versie. De keuring drukt hem af en schrijft `tools/keuring/maatstaf.json`; leg dat bestand na de keuring vast en push het mee.
    Pushen naar `main` alleen na een expliciet "ja" van Bas, per versie. Is er na zijn ja iets anders live gegaan: opnieuw samenvoegen, nummeren en keuren.
    Commit met `-c user.name="Claude" -c user.email="noreply@anthropic.com"`; push met `git -c push.negotiate=true push origin HEAD:main`.
 6. Na een push: controleer dat de nieuwe versie online staat (`sw.js` op GitHub Pages), en zeg dat hij een minuut moet wachten en de app twee keer moet herladen.
