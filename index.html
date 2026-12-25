@@ -17727,20 +17727,20 @@ function brFit(h, calls, dealer, r){
   // 1. 8–10 punten zonder fit en zonder manchekansen: 2SA belooft 11–12, dus niet doorbieden om te verbeteren
   // niet na partners eerdere SA (dan is 2SA de uitnodiging van de systeemkaart), niet na een doublet van ons en niet als wij alle vier de kleuren noemden
   const ons = calls.map((b, i)=>({b, i, s:(dealer+i)%4})).filter(x=>x.s%2===0 && x.b!=='pas'), eerderSA = ons.some(x=>x.s===2 && x.i<li && /N$/.test(x.b)), vier = new Set(ons.filter(x=>/^[1-7][CDHS]$/.test(x.b)).map(x=>x.b[1])).size===4;
-  if(r.bid==='2N' && p>=8 && p<=10 && /geen 8k fit/.test(w) && /deelcontract/.test(w) && !eerderSA && !vier && !ons.some(x=>/^XX?$/.test(x.b))){
+  if(r.bid==='2N' && p>=8 && p<=10 && /geen 8k fit/.test(w) && /deelcontract/.test(w) && !eerderSA && !vier && !(onCardK('twalsh') && ons[0].b==='1C') && !ons.some(x=>/^XX?$/.test(x.b))){
     const m = brModel(calls, dealer), v = 'te weinig voor de manche, 2SA belooft 11–12p → ';
     if(partner && /^2[CDHS]$/.test(last)){ const z = SI[last[1]], q = m.len[z];
       const M = [0,1].find(i=>i!==z && m.len[i]===5 && L[i]===2 && bidRank('2'+SUITS[i])>bidRank(last));
       if(M!==undefined) return {bid:'2'+SUITS[M], why:v+'voorkeur: partner heeft vijf '+SYM[SUITS[M]]+', twee kaarten mee'};
-      if(L[z]>=3 || q>=5 && L[z]>=2 || q>=6 && !hun) return {bid:'pas', why:v+'pas, partners '+SYM[last[1]]+' is goed genoeg'}; }
+      if(L[z]>=3 || q>=5 && L[z]>=2 || q>=6 && L[z]>=1 && !hun) return {bid:'pas', why:v+'pas, partners '+SYM[last[1]]+' is goed genoeg'}; }
     else if(partner && last==='1N'){      // zoals met een punt minder: een eigen vijfkaart hoog of een fit in partners lage kleur op 2-niveau, anders pas
-      const M = [0,1].find(i=>L[i]>=5 && ons.some(x=>x.s===0 && x.b==='1'+SUITS[i])), z = [2,3].find(i=>L[i]>=4 && L[i]+m.len[i]>=8 && m.len[i]>=3);
+      const M = [0,1].find(i=>L[i]>=5 && ons.some(x=>x.s===0 && x.b==='1'+SUITS[i])), z = onCardK('checkback') || onCardK('nmf') ? undefined : [2,3].find(i=>L[i]>=4 && L[i]+m.len[i]>=8 && m.len[i]>=3);      // met die afspraken is 2 in een lage kleur kunstmatig
       return M!==undefined ? {bid:'2'+SUITS[M], why:v+'eigen 5+k '+SYM[SUITS[M]]+', om te spelen'} : z!==undefined ? {bid:'2'+SUITS[z], why:v+'fit '+SYM[SUITS[z]]+', om te spelen'} : {bid:'pas', why:v+'1SA laten spelen'}; }
     else if((dealer+li)%2===1 && calls.slice(li+1).every(x=>x==='pas')) return {bid:'pas', why:v+'laat ze spelen'}; }
   // 2. na partners 3SA hoort hij een kleur op 4-niveau als eindbod: vraag niet om de troefkleur maar bied de slem of nodig uit
   // het echte minimum van partner: zijn 3SA na mijn sprong in een nieuwe kleur is een gewone opening, zijn antwoord op mijn sterke 2-opening kan licht zijn
   if(!hun && /eerst de troefkleur/.test(w)){ const hoog = SI[r.bid[1]]<=1, m = brModel(calls, dealer), sprong = /^1/.test(ons[0].b) && ons[0].s===2 && ons[1].b[0]!=='1' && bidRank(ons[1].b)-bidRank(ons[0].b)>5,
-      zeker = !hoog || p + (sprong ? Math.min(m.lo, 11) : ons[0].s===0 && /^2[CD]$/.test(ons[0].b) ? m.lo-1 : m.lo) >= 30;
+      zeker = !hoog || p + (sprong ? Math.min(m.lo, 11) : ons[0].s===0 && /^2[CD]$/.test(ons[0].b) ? m.lo-1 : m.lo) >= (r.bid[0]==='2' ? 31 : 30);
     if(!zeker) return r;
     if(partner && last==='3N' && r.bid[0]==='4') return hoog ? {bid:'6'+r.bid[1], why:'samen 33+p en een fit '+SYM[r.bid[1]]+': over 3SA is 4'+SYM[r.bid[1]]+' een eindbod → slem'} : {bid:'4N', why:'4SA kwantitatief: slem als partner meer dan een minimum heeft'};
     if(hoog && r.bid[0]==='2' && h.suits.filter(x=>x.includes(14)).length===3) return {bid:'6'+r.bid[1], why:'samen 33+p en een fit '+SYM[r.bid[1]]+', drie azen: op 2'+SYM[r.bid[1]]+' kan partner passen → slem'}; }
