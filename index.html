@@ -13551,7 +13551,7 @@ function alertSet(calls, conv){
       if(lho==='2'+su(O)) mark(1, 'Cuebid: een tweekleurenspel, minstens 5-5');
       if((/^[23][CDHS]$/.test(lho) || (jovV()==='sterk' && /^4[CDH]$/.test(lho))) && su(lho)!==su(O) && +lho[0]>+brCheapest(su(lho), O)[0]){ const J = jovV(), jmp = +lho[0] - +brCheapest(su(lho), O)[0];      // v726 (Bas): het sprongvolgbod met zijn betekenis, ook al is de zwakke variant volgens de NBB niet alerteerbaar
         if(lho[0]==='2') mark(1, J==='inter' ? 'Intermediate sprongvolgbod: goede zeskaart, 11–15 punten' : J==='sterk' ? 'Sterk sprongvolgbod: goede zeskaart, 16–18 punten' : 'Zwak sprongvolgbod: zeskaart met twee honneurs, 6–10 punten');
-        else mark(1, J==='sterk' && jmp===1 ? 'Sterk sprongvolgbod: goede zeskaart, 16–18 punten' : stoV()==='agr' ? 'Storend sprongvolgbod: zevenkaart, 5–10 punten (kwetsbaar al met 2 van A H V B 10)' : 'Storend sprongvolgbod: goede zevenkaart, 5–10 punten'); }
+        else mark(1, J==='sterk' && jmp===1 ? 'Sterk sprongvolgbod: goede zeskaart, 16–18 punten' : lho[0]==='4' ? 'Storend sprongvolgbod: zevenkaart of langer, hooguit 10 punten' : stoV()==='agr' ? 'Storend sprongvolgbod: zevenkaart, 5–10 punten (kwetsbaar al met 2 van A H V B 10)' : 'Storend sprongvolgbod: goede zevenkaart, 5–10 punten'); }
     }else{
       if(has('dont') && (lho==='X' || ['2C','2D','2H'].includes(lho))) mark(1, lho==='X' ? 'DONT: een eenkleurenspel' : lho==='2C' ? 'DONT: klaveren en een hogere kleur' : lho==='2D' ? 'DONT: ruiten en een hoge kleur' : 'DONT: harten en schoppen');
       else if(has('mlandy') && (lho==='2C' || lho==='2D')) mark(1, lho==='2C' ? 'Landy: beide hoge kleuren' : 'Eén hoge kleur, minstens een zeskaart');
@@ -17755,7 +17755,11 @@ function brReeks2(h, calls, dealer, r){
     if(i<=1 && i!==x.o && L[i]>=4 && +a[0]<4){ const G = [20, 17];
       if(sprong ? sp>=15 : sp>=G[0]) return {bid:'4'+a[1], why:'fit '+SYM[a[1]]+', partner kan zwak zijn | '+(sprong ? '15' : G[0])+'+ steunp → manche'};
       if(+a[0]===2 && sp>=G[1] && !sprong) return {bid:'3'+a[1], why:'fit '+SYM[a[1]]+' | '+G[1]+'–'+(G[0]-1)+' steunp → uitnodigend'};
-      return {bid:'pas', why:'fit '+SYM[a[1]]+', partner kan zwak zijn → pas'}; } }
+      return {bid:'pas', why:'fit '+SYM[a[1]]+', partner kan zwak zijn → pas'}; }
+    // gemeten (1.518 spellen): 3SA verliest met 16–19 punten (−2,8 tot −1,1 IMP), is met 20 neutraal en wint vanaf 21 (+2,9)
+    if(i>=2 && r.bid==='pas' && p>=21 && stops(h, SUITS[x.y])>=1 && +a[0]<=3) return {bid:'3N', why:'stop '+SYM[SUITS[x.y]]+', partner kan zwak zijn | 21+p → 3SA'}; }
+  // na de manche is het klaar, ook als zij doubleren
+  if((dealer+f)%2===0 && k>=10 && /^4[HS]$/.test(c[8]||c[6]) && c.slice(9).every(b=>b==='pas' || b==='X') && c.slice(-2).includes('X')) return {bid:'pas', why:'de manche is geboden, partner kan zwak zijn → pas'};
   return r;
 }
 function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v763
@@ -18128,9 +18132,9 @@ function brUnkTxt(k){ const n = (CONVS[k] || k).replace(/︎/g, ''); return k===
 // v623 (wens Bas): afspraken die iedereen speelt zonder ze op de systeemkaart te zetten. Alleen wat robot, tips en oefeningen echt doen; geen keuzes van de kaart.
 const STD_AFSPR = [
   ['Handwaardering', [
-    ['Steunpunten', 'bij steun tel je renonce 3, singleton 2 en doubleton 1 erbij.', 'v566'],
-    ['Regel van 20', 'punten plus je twee langste kleuren 20 of meer is openingskracht.', 'v575'],
-    ['Zwak en lang', 'na hun opening: achtkaart op 4-niveau, negenkaart laag op 5.', 'v830'] ]],      // v630 (keuze Bas): Wet van de troeven staat op de systeemkaart, dus niet in deze lijst
+    ['Steunpunten', 'bij steun: renonce +3, singleton +2, doubleton +1.', 'v566'],
+    ['Regel van 20', 'punten plus twee langste kleuren 20+: open.', 'v575'],
+    ['Zwak en lang', 'na hun opening: 8k op 4-niveau, 9k laag op 5.', 'v830'] ]],      // v630 (keuze Bas): Wet van de troeven staat op de systeemkaart, dus niet in deze lijst
   ['Openen en antwoorden', [
     ['Regel van 15', 'twijfel je in de vierde hand, open dan als punten plus schoppen 15 of meer is.', 'v627'],
     ['Licht antwoord', 'op {1C}: 5p, max. één klaveren, 4k hoog.', 'v788'],
