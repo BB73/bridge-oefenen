@@ -15,12 +15,18 @@
     r(HB,'nieuwe kleur: 12–17 ('+na+', '+NM[T]+')',{bij:()=>!(on('gazzilli')&&/1N/.test(na)), na, als:h=>vrij(h)&&tus(h.hcp,12,17)&&!(bal(h)&&(h.hcp>=15||/1N/.test(na))), moet:['2'+K[T]], belooft:{['2'+K[T]]:h=>h.hcp<=17&&h.len[T]>=((/1N/.test(na)&&t21())||(!NT5&&bal(h)&&h.hcp>=16)?3:4)}});
     r(HB,'nieuwe kleur met sprong: 18+, mancheforcing ('+na+', '+NM[T]+')',{bij:()=>!(on('gazzilli')&&/1N/.test(na)), na, als:h=>vrij(h)&&tus(h.hcp,18,21)&&!bal(h), moet:['3'+K[T]], belooft:{['3'+K[T]]:h=>h.hcp>=18&&(h.len[T]>=4||h.len[T]===3&&h.len[M]>=6)}});
   }
+  for(const [M,T,na] of [[D,S,'1D pas 1H pas'],[C,S,'1C pas 1H pas'],[C,H,'1C pas 1D pas'],[C,S,'1C pas 1D pas'],[D,S,'pas pas 1D pas 1H X']]){      // v795: tweede kleur op 1-niveau
+    const vrij=h=>h.len[M]>=5&&h.len[T]===4&&h.len.every((n,i)=>i===M||i===T||n<=3)&&!(na.endsWith('X')&&on('steundbl')&&h.len[H]===3), bij=()=>!(M===C&&on('twalsh'));
+    r(HB,'nieuwe kleur op 1-niveau: 12–17 onevenwichtig ('+na+', '+NM[T]+')',{bij, na, als:h=>vrij(h)&&tus(h.hcp,12,17)&&!bal(h), moet:['1'+K[T]]});
+    r(HB,'nieuwe kleur met sprong naar 2: 18+, mancheforcing ('+na+', '+NM[T]+')',{bij, na, als:h=>vrij(h)&&tus(h.hcp,18,21)&&!bal(h), moet:['2'+K[T]], belooft:{['2'+K[T]]:h=>h.hcp>=18&&h.len[T]>=4}});
+  }
   for(const na of ['1S pas 2D pas','1S pas 2C pas','1H pas 2C pas','1S pas 2H pas','1H pas 2D pas'])
     r(HB,'2 over 1: nieuwe kleur op 3-niveau belooft een vierkaart, niemand past ('+na+')',{bij:t21, na, als:h=>true, moet:['*niet pas'], belooft:Object.fromEntries([0,1,2,3].filter(i=>'SHDC'[i]!==na[1]&&'SHDC'[i]!==na[8]).map(i=>['3'+K[i],h=>h.len[i]>=4]))});
   r(HB,'Jacoby 2SA is mancheforcing: niet passen',{bij:()=>on('jac2n'), na:['1H pas 2N pas','1S pas 2N pas'], als:h=>true, moet:['*niet pas']});
   r(HB,'Inverted minors: 2 in de kleur is forcing',{bij:()=>on('inverted')&&!on('twalsh'), na:['1C pas 2C pas','1D pas 2D pas'], als:h=>true, moet:['*niet pas']});
   r(HB,'1 ruiten – 2 klaveren is mancheforcing: niet passen',{bij:()=>t21()&&state.t1d!=='tien', na:'1D pas 2C pas', als:h=>true, moet:['*niet pas']});
-  r(HB,'sprong in een nieuwe kleur (18+) is mancheforcing: antwoorder past niet',{bij:()=>!on('gazzilli'), na:['1S pas 1N pas 3D pas','1H pas 1S pas 3C pas','1D pas 1S pas 3C pas'], als:h=>true, moet:['*niet pas']});
+  r(HB,'sprong in een nieuwe kleur (18+) is mancheforcing: antwoorder past niet',{bij:()=>!on('gazzilli'), na:['1S pas 1N pas 3D pas','1H pas 1S pas 3C pas','1D pas 1S pas 3C pas','1D pas 1H pas 2S pas'], als:h=>true, moet:['*niet pas']});
+  r(HB,'sprong naar 2 in een nieuwe kleur (18+) na 1 klaveren: antwoorder past niet',{bij:()=>!on('twalsh'), na:['1C pas 1D pas 2H pas','1C pas 1H pas 2S pas','1C pas 1D pas 2S pas'], als:h=>true, moet:['*niet pas']});
   // ---------- 1SA ----------
   const A1='Na partners 1SA';
   for(const na of ['1N pas','pas pas 1N pas','1D 1N pas']){ const v=na[0]==='1'&&na[1]==='D' ? ' (na ons 1SA-volgbod)' : '';
@@ -71,7 +77,7 @@
     r(T,'na hun doublet: redoublet 10+ zonder fit ('+o+')',{bij:()=>on('nadbl')&&vijf(), na, als:h=>h.len[M]<=2&&h.hcp>=10&&h.hcp<=14&&mx(h)<=4, moet:['XX'], belooft:{XX:h=>h.hcp>=10&&h.len[M]<=2}});
     r(T,'na hun doublet: 2SA = steun, 10+ ('+o+')',{bij:()=>on('nadbl')&&vijf(), na, als:h=>h.len[M]===4&&tus(h.hcp,10,14)&&mx(h)<=4, moet:['2N'], belooft:{'2N':h=>h.len[M]>=3&&sp(h)>=10}});
     r(T,'na hun doublet: sprong zwak ('+o+')',{bij:()=>on('nadbl')&&vijf(), na, als:h=>h.len[M]===4&&tus(h.hcp,3,5)&&mn(h)>=2&&mx(h)<=5, moet:[k(3)], belooft:{[k(3)]:h=>h.len[M]>=4&&h.hcp<=9}}); }
-  r(T,'na 1SA – doublet: DONT',{opp:'std', bij:()=>on('ntx')&&ntxV()==='dont', na:pp('1N X'), als:h=>h.hcp<=6&&((h.len[C]>=5&&h.len[D]===4)||(h.len[D]>=5&&h.len[H]===4)||(h.len[H]>=5&&h.len[S]===4)||(mx(h)===6&&top2(h)===9))&&top2(h)===9, moet:h=>{const s=h.len.findIndex(n=>n===6);if(s>=0)return s===S?['2S','XX']:['XX'];return [h.len[C]>=5?'2C':h.len[D]>=5?'2D':'2H'];},
+  r(T,'na 1SA – doublet: DONT',{opp:'std', bij:()=>on('ntx')&&ntxV()==='dont', na:pp('1N X'), als:h=>h.hcp<=6&&h.len.filter(n=>n>=4).length<=2&&((h.len[C]>=5&&h.len[D]===4)||(h.len[D]>=5&&h.len[H]===4)||(h.len[H]>=5&&h.len[S]===4)||(mx(h)===6&&top2(h)===9))&&top2(h)===9, moet:h=>{const s=h.len.findIndex(n=>n===6);if(s>=0)return s===S?['2S','XX']:['XX'];return [h.len[C]>=5?'2C':h.len[D]>=5?'2D':'2H'];},
     belooft:{XX:h=>mx(h)>=5,'2C':h=>h.len[C]>=4&&h.len[D]>=4,'2D':h=>h.len[D]>=4&&h.len[H]>=4,'2H':h=>h.len[H]>=4&&h.len[S]>=4,'2S':h=>h.len[S]>=5}});
   for(const [v,st,nu] of [['2D','3C',D],['2H','3D',H],['2S','3H',S]]){ const M=[S,H].filter(i=>i!==nu);
     r(T,'Rubensohl na '+v+': kleur op 2-niveau is spelen, transfers vanaf 2SA, naar hun kleur = Stayman',{opp:'std', bij:()=>on('rubensohl'), na:pp('1N '+v), als:h=>h.hcp>=10&&h.hcp<=14&&M.some(i=>h.len[i]===4)&&M.every(i=>h.len[i]<=4)&&mx(h)<=4&&h.len[nu]<=3, moet:[st],

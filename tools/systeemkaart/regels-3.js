@@ -19,7 +19,7 @@
   r(OP,'Ekren 2 ruiten: zwak met beide hoge kleuren',{bij:()=>D2==='majors', na:eerst, als:h=>Math.min(h.len[S],h.len[H])>=4&&Math.max(h.len[S],h.len[H])===5&&tus(h.hcp,6,9)&&h.hcp+top2(h)<20, moet:['2D'], belooft:{'2D':h=>h.len[S]+h.len[H]>=9&&Math.min(h.len[S],h.len[H])>=4&&tus(h.hcp,5,10)}});
   r(OP,'Flannery 2 ruiten: vier schoppen en vijf harten, 11–15',{bij:()=>D2==='flan', na:eerst, als:h=>h.len[S]===4&&h.len[H]===5&&tus(h.hcp,12,15), moet:['2D'], belooft:{'2D':h=>h.len[S]===4&&h.len[H]===5&&tus(h.hcp,10,15)}});
   r(OP,'2 klaveren: ook 20–21 evenwichtig',{bij:()=>C2==='sa'&&D2!=='benji', na:eerst, als:h=>bal(h)&&tus(h.hcp,20,21), moet:['2C'], belooft:{'2N':nooit}});
-  r(OP,'2 klaveren: ook zwak met ruiten',{bij:()=>C2==='ruiten', na:eerst, als:h=>h.len[D]===6&&hon(h,D,12)>=2&&tus(h.hcp,6,9)&&h.len[S]<4&&h.len[H]<4&&h.hcp+top2(h)<20&&h.suits.every((x,j)=>j===D||x[0]!==14), moet:['2C']});
+  r(OP,'2 klaveren: ook zwak met ruiten',{bij:()=>C2==='ruiten', na:eerst, als:h=>h.len[D]===6&&h.len[C]<=4&&hon(h,D,12)>=2&&tus(h.hcp,6,9)&&h.len[S]<4&&h.len[H]<4&&h.hcp+top2(h)<20&&h.suits.every((x,j)=>j===D||x[0]!==14), moet:['2C']});
   r(OP,'Geen zwakke twee op de kaart: geen 2-opening',{bij:()=>D2==='zwak'&&!on('zwak2a')&&!state.acold, na:eerst, belooft:{'2D':nooit}});
   r(OP,'Geen preëmptieve openingen op de kaart',{bij:()=>!on('o:3x')&&!on('o:4x'), na:eerst, belooft:een([3,4].flatMap(n=>[0,1,2,3].map(i=>[n+K[i],nooit])))});
   r(OP,'Preëmptief op 5-niveau met een achtkaart laag',{bij:()=>!!state.pre5&&on('o:4x'), kw:false, na:eerst, als:h=>[D,C].some(i=>h.len[i]===8&&hon(h,i,12)===2)&&tus(h.hcp,5,8)&&h.len[S]<4&&h.len[H]<4&&h.hcp+top2(h)<20, moet:h=>['5'+K[lang(h)]]});
