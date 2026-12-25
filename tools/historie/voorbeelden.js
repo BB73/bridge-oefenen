@@ -103,6 +103,8 @@ module.exports = [
   {v:'v828', c:'1N pas 2D pas 2H pas 3D pas 3N pas', hand:'86.AK642.QJ542.A', goed:['pas'], t:'tweede kleur getoond, partner kiest 3SA: geen 4 harten met een vijfkaart'},
   {v:'v828', c:'1N pas 2H pas 2S pas 3H pas 4H pas', hand:'KQ953.AJ743.8.Q8', goed:['pas'], t:'5-5 hoog getoond en partner kiest harten: niet terug naar schoppen'},
   {v:'v828', c:'1N pas 2D pas 2H pas 2N pas', hand:'AK84.K97.KT93.A3', goed:['4H'], t:'openaar met een driekaart harten en een maximum kiest wel 4 harten'},
+  {v:'v830', c:'1D X pas', hand:'QJT7642.9.K43.K9', goed:['2S'], t:'9 punten met een lange schoppen na partners doublet: springen, ook met een zevenkaart'},
+  {v:'v830', c:'2S pas', hand:'A93.J986432.6.A9', goed:['pas'], plus:['muiderberg'], min:['zwak2h','zwak2a'], o:{d2:'multi',multi:true}, t:'Muiderberg belooft een vijfkaart: met een driekaart mee passen, ook met een eigen zevenkaart'},
   {v:'v831', c:'1S pas 1N pas 2D pas', hand:'AT.T32.A653.J764', goed:['2S'], t:'9 punten zonder fit: voorkeur naar partners vijfkaart schoppen, geen 2SA (11–12)'},
   {v:'v831', c:'1D pas 1S pas 2D pas', hand:'JT62.83.AJ95.KJ6', goed:['pas'], t:'10 punten met steun voor partners ruiten: passen, geen 2SA'},
   {v:'v831', c:'1C pas 1S pas 1N pas', hand:'AK973.Q6.73.J862', goed:['pas','2S'], t:'10 punten: partners 1SA niet verhogen naar 2SA'},
