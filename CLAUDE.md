@@ -47,6 +47,7 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 
 ## Dagelijkse evaluatie (keuze Bas, 23 dec 2026)
 - Elke avond, in dezelfde taak als de tips: de gespeelde spellen van de afgelopen dag nakijken. Ze staan anoniem in `spelcheck/` (openbaar leesbaar, sinds v756); de scripts staan in `tools/nacontrole` (lees eerst de LEESMIJ daar).
+- Draai elke nacht ook `tools/systeemkaart/toets.js 8765 20 spelers:<spelcheck.json>`: dat toetst de systeemkaart van iedereen die die dag speelde.
 - Zoek waar een regel van de app (robot, advies, tips, kernvragen, uitkomst) de meeste IMP's of slagen kost. Maak de vraag zo algemeen mogelijk, zoek op internet wat gangbaar is (pecona.nl en andere bronnen), en toets een variant op ±1000 spellen (`duel.js`, `cmp.js`, `toets.js`).
 - Inschattingen (Bas, 24 dec 2026): elk robotbod heeft een herkomst (systeemkaart, standaardafspraak of inschatting), opgeslagen in `bk`; elke robotkaart in `pk`. Draai 's nachts `inschat.js` (zie de LEESMIJ), ruim de tijd, in delen naast elkaar. Doel: van veelvoorkomende inschattingen een afspraak maken. Leg per situatie een voorstel aan Bas voor: een vaste afspraak, of "hier schatten we in" met uitleg waarop. Pas na zijn ja overal in de app.
 - Levert het aantoonbaar iets op: pas robot, tips, theorie, systeemkaart en oefeningen aan in dezelfde versie als de tips. Zet in het overzicht aan Bas wat je vond, de bron en de cijfers (oud tegen nieuw). Een nieuwe functie of ontwerpwijziging: eerst een mock-up.
@@ -60,5 +61,10 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 ## Testen
 - Lokale server: `python3 -m http.server 8765` in de repo.
 - Syntax: het grootste `<script>` uit `index.html` apart zetten en `node --check` draaien; controleer ook op dubbele functienamen.
+- **Verplicht vóór elke versie (Bas, 25 dec 2026: "De link met de systeemkaart is heilig", "Het gaat om iedere systeemkaart, niet alleen die van mij"):**
+  - `node tools/systeemkaart/toets.js 8765 30 alle`: speelt elke regel van de systeemkaart na, op alle standaardkaarten en de kaarten van echte spelers. Moet "Alles goed" geven.
+  - `node tools/systeemkaart/toets.js 8765 16 los:16@<nieuw nummer>`: hetzelfde op zestien willekeurig samengestelde kaarten; neem elke keer een ander nummer.
+  - `node tools/systeemkaart/oefeningen.js 8765`: vraagt geen oefening iets anders dan de kaart van de speler? Hooguit een half procent verschil.
+  - Een nieuwe keuze of regel op de systeemkaart: zet er meteen een regel bij in `tools/systeemkaart/regels-*.js`.
 - Playwright staat klaar (Chromium). Test oefeningen op 390×844, 360×640, 1280×694 en 1280×551, en de menu's op alle tien maten.
 - Samen spelen test je met `?samentest` in de adresbalk: meerdere tabbladen in één browser delen dan een lokale tafel.

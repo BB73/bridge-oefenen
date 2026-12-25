@@ -1,5 +1,6 @@
 # Nacontrole van gespeelde spellen (v756)
-- `toets.js [poort]`: vaste toets met spellen waarin de robot een fout maakte; moet goed zijn vóór elke versie.
+- `toets.js [poort]`: vaste toets met spellen waarin de robot een fout maakte; moet goed zijn vóór elke versie. Net als `../systeemkaart/toets.js` en `../systeemkaart/oefeningen.js` (zie CLAUDE.md, Testen).
+- `../systeemkaart/toets.js <poort> 20 spelers:<spelcheck.json>`: elke nacht, de systeemkaart van iedereen die speelde.
 - `scan.js <poort> <uit.json> <sec>`: bieden. Eigen hand vast, andere handen opnieuw verdeeld met dezelfde bieding, elk ander bod vergeleken (IMP).
 - `play.js <poort> <uit.json> <sec> <gewoon|sterk>`: uitkomst, tegenspel en afspelen op dezelfde manier (slagen).
 - `echt.js <spelcheck.json> <uit.json> [vanaf-datum] [deel] [delen]`: echte spellen uit de database nakijken; alleen de robots, niet de mensen.
