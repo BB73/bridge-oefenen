@@ -1,0 +1,30 @@
+// Klopt de uitleg tijdens het spelen (tip, kernvraag) en bij een eigen bod dat afwijkt van de systeemkaart? node tools/keuring/spelen.js [poort] [spellen] [zaad]
+// Robots spelen hele spellen; bij elke kaart wordt de reden die de app zou geven nagerekend met de kaarten op tafel. (Bas, 25 dec 2026: "overal de uitleg gecheckt".)
+const fs = require('fs'), path = require('path'), L = require('./lib');
+(async()=>{ const [port, N, zaad] = [+(process.argv[2]||8765), +(process.argv[3]||400), +(process.argv[4]||1)], b = await L.browser(), p = await L.pagina(await L.context(b), port);
+  await p.addScriptTag({content:fs.readFileSync(path.join(L.root, 'tools/controle/lib.js'), 'utf8')});
+  const r = await p.evaluate(([N, zaad])=>{ zaai(zaad); const F = {}, uit = {spellen:0, kaarten:0, beweringen:0, vragen:0, eigen:0}, kapot = w => /undefined|NaN|\bnull\b|\[object/.test(w), kn = c => 'SHDC'[gSuit(c)]+gRank(c), kaal = w => String(w||'').replace(/<[^>]+>/g, '').replace(/\uFE0E/g, '');
+    const fout = (s, w, ex) => { const o = F[s] = F[s]||{n:0, w:w.slice(0, 220), ex}; o.n++; }, kaarten = Object.keys(PRESETS);
+    for(let t=0;t<N;t++){ CT.apply(kaarten[t%kaarten.length]); const HB = CT.deal(), dealer = t%4, vul = ['', 'NZ', 'OW', 'Allen'][(t>>2)%4], x = CT.sim(HB, dealer, vul), calls = x.calls, ct = brContract(calls, dealer);
+      // eigen bod dat de robot niet zou doen: de uitleg noemt een belofte van de kaart, of zegt dat er geen afspraak is
+      if(t%8===0){ const B = {calls, dealer, vul, hands:HB, why:[]}, i = calls.findIndex((c, i)=>(dealer+i)%4===2); if(i>=0){ const pre = calls.slice(0, i), alle = ['1C','1D','1H','1S','1N','2C','2D','2H','2S','2N','3C','3H','X'].filter(c=>c!==calls[i] && bidLegal({calls:pre, dealer}, c)), c = alle[t%Math.max(1, alle.length)];
+        if(c){ uit.eigen++; try{ const w = kaal(abOwnWhy(B, i, c, null)); if(kapot(w)) fout('eigen bod: kapotte tekst', w, pre.join(' ')+' '+c); if(/(?<![+\d])\dk [♠♥♦♣]/.test(w) && c[1]!=='N' && new RegExp('(?<![+\\d–-])[789]k '+SYM[c[1]].replace(/\uFE0E/g, '')).test(w)) fout('eigen bod: echte lengte van een andere hand', w, pre.join(' ')+' '+c); }catch(e){ fout('eigen bod: loopt vast '+e.message, '', pre.join(' ')+' '+c); } } } }
+      if(!ct) continue; uit.spellen++;
+      try{ const B = {calls, dealer, vul, hands:HB, why:x.rec.filter(q=>!q.illegal).map(q=>q.why)}, Q = kvAsk(B, ct); if(Q){ uit.vragen++; const w = kaal(Q.q+' '+Q.why+' '+Q.opts.join(' ')); if(kapot(w)) fout('kernvraag: kapotte tekst', w, calls.join(' ')); if(!(Q.good>=0 && Q.good<Q.opts.length)) fout('kernvraag: geen goed antwoord', w, calls.join(' ')); if(new Set(Q.opts).size!==Q.opts.length) fout('kernvraag: twee keer hetzelfde antwoord', w, calls.join(' ')); } }catch(e){ fout('kernvraag: loopt vast '+e.message, '', calls.join(' ')); }
+      const k = (2-ct.decl+4)%4, H = []; for(let s=0;s<4;s++) H[(s+k)%4] = HB[s];
+      const st = {hands:H.map(h=>h.slice()), trump:ct.trump, turn:3, trick:[], played:[], voids:[{}, {}, {}, {}], defSuit:null, ns:0, ew:0, over:false, contract:calls.filter(c=>/^\d/.test(c)).pop(), need:6+ct.level, dbl:ct.dbl, auc:{calls, dealer, k, vul, sys:(d, f)=>f()}};
+      while(!st.over){ const s = st.turn, legal = gLegal(st, s); let c = legal[0]; if(legal.length>1){ c = s%2===0 ? gDeclAI(st, s) : gAI(st, s); uit.kaarten++;
+          for(const kies of [c, legal[(t+st.played.length)%legal.length]]){ let alt = '', w = ''; try{ alt = kaal(gAltWhy(st, s, kies)); w = kaal(gWhy(st, s, kies)); }catch(e){ fout('reden loopt vast: '+e.message, '', ''); }
+            const su = gSuit(kies), rk = gRank(kies), tr = st.trump, h = st.hands[s], ex = 'contract '+st.contract+', '+'NOZW'[s]+' speelt '+kn(kies)+', slag '+st.trick.map(q=>kn(q.card)).join(' ')+', hand '+h.map(kn).join(' '), win = st.trick.length ? gWinner(st.trick, tr) : null, na = win ? gWinner(st.trick.concat({seat:s, card:kies}), tr).seat===s : null;
+            const test = (re, ok, naam) => { for(const q of [alt, w]) if(re.test(q)){ uit.beweringen++; if(!ok()) fout(naam, q, ex); } };
+            if(kapot(alt+w)) fout('reden: kapotte tekst', alt+' '+w, ex);
+            test(/hoogste kaart die nog in de kleur zit/, ()=>!st.hands.some((z, i)=>i!==s && z.some(y=>gSuit(y)===su && gRank(y)>rk)), 'niet de hoogste kaart');
+            test(/^Singleton/, ()=>h.filter(y=>gSuit(y)===su).length===1, 'geen singleton');
+            test(/Speel je lange kleur/, ()=>h.filter(y=>gSuit(y)===su).length>=4, 'geen lange kleur');
+            if(win){ test(/introeven en de slag nemen|win je (de slag|zo goedkoop)|Hiermee win je/, ()=>na, 'wint de slag niet'); test(/Partner heeft de slag al|partner heeft de slag/, ()=>win.seat===(s+2)%4, 'partner heeft de slag niet'); test(/Je wint de slag toch niet/, ()=>!na, 'wint de slag wel'); test(/Je kunt niet bekennen/, ()=>!h.some(y=>gSuit(y)===gSuit(st.trick[0].card)), 'kan wel bekennen');
+              test(/zo goedkoop mogelijk/, ()=>{ const zij = z => st.hands.some((q, i)=>i%2!==s%2 && q.includes(su*13+z-2)); return !h.some(y=>{ if(gSuit(y)!==su || gRank(y)>=rk || gWinner(st.trick.concat({seat:s, card:y}), tr).seat!==s) return false; for(let z=gRank(y)+1;z<rk;z++) if(zij(z)) return true; return false; }); }, 'kan goedkoper'); } }
+          if(s%2===0){ let T = null; try{ T = gTipRule(st, s, legal[(t*7+st.played.length)%legal.length]); }catch(e){ fout('vuistregeltip loopt vast: '+e.message, '', ''); } if(T){ uit.beweringen++; const w = kaal(T.text); if(kapot(w)) fout('vuistregeltip: kapotte tekst', w, ''); if(T.best!=null && !legal.includes(T.best)) fout('vuistregeltip: kaart mag niet', w, ''); } } }
+        gPlay(st, s, c); } }
+    return Object.assign(uit, {F:Object.entries(F)}); }, [N, zaad]);
+  await b.close(); for(const [k, o] of r.F) console.log('FOUT '+o.n+'x '+k+': "'+o.w+'" ['+o.ex+']');
+  console.log(r.F.length ? '\nNIET GOED: '+r.F.length+' keer' : '\nAlles goed: '+r.spellen+' spellen, '+r.beweringen+' redenen nagerekend, '+r.vragen+' kernvragen, '+r.eigen+' eigen biedingen'); process.exit(r.F.length ? 1 : 0); })();
