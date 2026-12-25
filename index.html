@@ -15692,10 +15692,10 @@ function kwNa(ls){ const k = ls.join(' '), pu = onCardK('puppet1') && PUP1==='2c
 function brKwNa(h, calls, dealer){
   const A = calls.map((b,i)=>({b, s:(dealer+i)%4})).filter(x=>x.b!=='pas'); if(A.length<3 || A.some(x=>x.s%2)) return null;
   const o = A.map(x=>x.b), p = h.hcp, L = h.len, k4 = o.indexOf('4N'), last = A[A.length-1];
-  if(k4<0){ if(A[0].s!==2 || last.s!==2) return null; const r = kwNa(o); if(!r || Math.max(L[0], L[1])>4) return null;
+  if(k4<0){ if(A[0].s!==2 || last.s!==2) return null; const r = kwNa(o); if(!r || (Math.max(L[0], L[1])>4 && (onCardK('ballumer') || (onCardK('smolen') && Math.min(L[0], L[1])>=4)))) return null;
     if(/ 2D$/.test(o.join(' ')) && onCardK('puppet1') && PUP1==='2c' && (L[0]===4 || L[1]===4)) return null;      // eerst de vierkaart hoog tonen
     const sm = 'geen fit | samen '+(p+r.lo)+(r.lo===r.hi ? '' : '–'+(p+r.hi))+'p';
-    const mi = L[2]>=6 ? 2 : L[3]>=6 ? 3 : -1;      // met een lange lage kleur en slemkracht (gerekend met partners midden) meteen klein slem in die kleur; 4SA zou hij als uitnodiging lezen
+    const mi = [0,1,2,3].filter(i=>L[i]>=6).sort((a,b)=>L[b]-L[a])[0] ?? -1;      // v800: ook met een lange hoge kleur (zonder transfers op de kaart); met een zeskaart en slemkracht (gerekend met partners midden) meteen klein slem in die kleur; 4SA zou hij als uitnodiging lezen
     if(mi>=0 && p+r.lo>=37) return {bid:'7'+SUITS[mi], why:L[mi]+'k '+SYM[SUITS[mi]]+' | samen 37+p → groot slem'};      // v798: hier volgde een azenvraag die partner als uitnodiging las
     if(mi>=0) return p+(r.lo+r.hi)/2>=33 && p+r.lo<37 ? {bid:'6'+SUITS[mi], why:L[mi]+'k '+SYM[SUITS[mi]]+' | samen 33+p → klein slem'} : null;
     if(p+r.lo>=37) return {bid:'7N', why:sm+' → groot slem'};
@@ -16620,9 +16620,9 @@ function brConv2(h, all, bids, calls, dealer){
   if(on('jac2n') && /^2:1([HS]) 3:pas 0:2N 1:pas 2:4\1 3:pas$/.test(key)) return {bid:'pas', why:'partner min → pas'};
   // --- Wet van de troeven (zoals de oefening): zwak steunen tot het niveau van het aantal troeven samen ---
   if(on('wet')){
-    if((m = /^2:1([HS]) 3:([12][CDHS])$/.exec(key)) && m[2][1]!==m[1] && Math.max(...L)<=6){ const M = m[1], s = L[SI[M]] - (vierH() ? 1 : 0);      // v699: bij vierkaart hoog belooft partner een troef minder
-      const b = s===3 && p>=6 && p<=9 ? '2'+M : s===4 && p>=4 && p<=9 ? '3'+M : s===5 && p>=4 && p<=9 ? '4'+M : null;
-      if(b && bidRank(b)>bidRank(m[2])) return {bid:b, why:'wet van de troeven: '+(5+s)+' samen → '+(s-1)+'-niveau'};
+    if((m = /^2:1([HS]) 3:([12][CDHS])$/.exec(key)) && m[2][1]!==m[1] && (Math.max(...L)<=6 || L[SI[m[1]]]>=5)){ const M = m[1], s = L[SI[M]] - (vierH() ? 1 : 0);      // v699: bij vierkaart hoog belooft partner een troef minder
+      const b = s===3 && p>=6 && p<=9 ? '2'+M : s===4 && p>=4 && p<=9 ? '3'+M : s>=5 && p>=4 && p<=9 ? '4'+M : null;      // v803: ook met zes troeven, of met een zevenkaart ernaast
+      if(b && bidRank(b)>bidRank(m[2])) return {bid:b, why:'wet van de troeven: '+(5+s)+' samen → '+b[0]+'-niveau'};
       if(s<=2 && p<=5) return {bid:'pas', why:'geen fit | te zwak'}; }
     if((m = /^0:1([HS]) 1:(\S+) 2:2\1 3:(\S+)$/.exec(key)) && /^[23][CDHS]$/.test(m[3]) && m[3][1]!==m[1] && p>=12 && p<=14){ const M = m[1], s = L[SI[M]] + (vierH() ? 1 : 0);      // v699: steun belooft dan vier, niet drie
       if(s===6 && bidRank('3'+M)>bidRank(m[3])) return {bid:'3'+M, why:'wet van de troeven: 9 samen → 3-niveau'};
