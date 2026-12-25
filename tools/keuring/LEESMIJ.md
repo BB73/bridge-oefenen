@@ -30,6 +30,8 @@ Drie cijfers bovenaan elke checklist, met het verloop per versie (ja van Bas, 25
 2. **Echte missers:** het deel van de willekeurige spellen dat "gezond verstand" meldt, zonder de spellen waar alleen een hoge fit gemist is terwijl zij spelen. Het punt "gezond verstand" zelf telt die wel mee (keuze Bas).
 3. **Tweede mening:** hoe vaak de robot biedt wat WBridge5 bood.
 
+Cijfer 2 en 3 zijn het cijfer van live plus het verschil dat op dezelfde nieuwe spellen gemeten is; zo lijkt een versie niet beter of slechter door makkelijke of moeilijke spellen. Het rauwe cijfer van deze keuring staat bij de punten eronder.
+
 De rijen v786 tot en met v829 zijn achteraf gemeten, alle op dezelfde 144.000 spellen en dezelfde 72 voorbeelden.
 
 Grenzen: bij "uitleg" telt de toets honneurpunten, dus een uitleg met verdelingspunten kan een onterechte melding geven. "Beeld" meet twee bied- en twee speeloefeningen en geen eindschermen. Theorieteksten worden niet met de robot vergeleken.
