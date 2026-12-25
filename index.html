@@ -18077,7 +18077,7 @@ function brBid(h, calls, dealer){
       const sb = S[0].b, p = h.hcp, os = open[1];
       if(lastC.seat%2===1 && /^(4[HS]|5[CD]|3N|4N)$/.test(last) && lastC.i>S[0].i) return {bid:'pas', why:'hun manche na een biedstrijd: niet ons spel, te weinig snelle slagen voor een doublet → pas'};      // v738 (brGame besliste al over doublet en offer)
       if(sb==='X'){
-        { const vb = p>=6 && p<=8 && lastC.seat===3 && last===lastC.b && last==='2'+os && open==='1'+os ? [0,1].filter(i=>SUITS[i]!==os).sort((a,b)=>h.len[b]-h.len[a] || a-b)[0] : undefined, vk = vb!==undefined ? brCheapest(SUITS[vb], last) : null;      // v818: vrij bod over hun steun of herhaling (gangbaar 6–9)
+        { const vb = p>=6 && p<=8 && lastC.seat===3 && last===lastC.b && last==='2'+os && open==='1'+os ? [0,1].filter(i=>!their.some(x=>x.b[1]===SUITS[i] && /^[1-7]/.test(x.b))).sort((a,b)=>h.len[b]-h.len[a] || a-b)[0] : undefined, vk = vb!==undefined ? brCheapest(SUITS[vb], last) : null;      // v818: vrij bod over hun steun of herhaling (gangbaar 6–9)
           if(vk && h.len[vb]>=(vk[0]==='2' ? 4 : 5)) return legal({bid:vk, why:'vrij bod na partners doublet: '+h.len[vb]+'k '+SYM[SUITS[vb]]+' | 6–8p'}); }
         if(lastC.seat===3 && lastC.b!=='pas' && p<9) return {bid:'pas', why:'zwak, tegenpartij bood → pas'};
         // v757 (nacontrole tussenbiedingen): zij boden twee kleuren vóór partners doublet (1♣ – pas – 1♠ – X): kies uit de andere kleuren, niet hun tweede kleur
