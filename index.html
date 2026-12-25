@@ -15549,8 +15549,9 @@ function brModel(calls, dealer){
       else { set(6,10); atLeast(si, 6); }   // sprong: zwak
       return;
     }
-    // v827 (gespeeld spel 25 dec, 3SA weggehaald naar 4♥ met zeven troeven): de afgemaakte transfer na onze 1SA (opening of volgbod) belooft niets, ook niet als er daarna is doorgeboden; na hun doublet pas als partner SA kiest
-    if(k===1 && S[0].b==='1N' && N.length && N[0].i===S[0].i+2 && x.i===N[0].i+2 && BR.hasJac() && (N[0].b==='2D' && b==='2H' || N[0].b==='2H' && b==='2S') && (calls[S[0].i+1]==='pas' && calls[N[0].i+1]==='pas' || S.some(y=>y.i>x.i && y.b[1]==='N') && /^(pas|X)$/.test(calls[S[0].i+1]) && /^(pas|X)$/.test(calls[N[0].i+1]))) return;
+    // v827 (gespeeld spel 25 dec, 3SA weggehaald naar 4♥ met zeven troeven): de afgemaakte transfer na onze 1SA (opening of volgbod) belooft niets, ook niet als er daarna is doorgeboden. Mengen zij zich erin, dan geldt dat na partners latere SA-bod; anders verliest het IMP's in de biedstrijd
+    if(k===1 && S[0].b==='1N' && N.length && N[0].i===S[0].i+2 && x.i===N[0].i+2 && BR.hasJac() && (N[0].b==='2D' && b==='2H' || N[0].b==='2H' && b==='2S') && /^(pas|X)$/.test(calls[S[0].i+1]) && /^(pas|X)$/.test(calls[N[0].i+1])
+      && (!theyOpen && N.length===1 && calls[S[0].i+1]==='pas' && calls[N[0].i+1]==='pas' || calls.slice(S[0].i+1).every((c,j)=>j%2===1 || c==='pas') || S.some(y=>y.i>x.i && y.b[1]==='N'))) return;
     if(theyOpen && k>=1){ if(d && d!=='N'){ const solo = /^[12][CDHS]$/.test(S[0].b) && !N.some(y=>y.i<x.i);      // v616: herbod van de volgbieder terwijl partner zweeg: tweede kleur vijfkaart, eigen kleur zeskaart
       atLeast(si, solo ? (d===S[0].b[1] ? 6 : 5) : 4); } return; }
     if(zOpened && k===0){
