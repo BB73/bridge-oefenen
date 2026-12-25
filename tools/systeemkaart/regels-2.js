@@ -37,6 +37,7 @@
     r(A1,'openaar op Puppet: vijfkaart tonen, anders 2 ruiten ('+n+')',{bij:puppet, na:[pre+' 2C pas'], als:h=>true, moet:h=>[h.len[S]>=5?'2S':h.len[H]>=5?'2H':state.pupnm&&h.len[S]<4&&h.len[H]<4?'2N':'2D']}); }
   r(A1,'Puppet: na 2 ruiten de hoge kleur die je niet hebt',{bij:puppet, na:['1N pas 2C pas 2D pas','pas pas 1N pas 2C pas 2D pas'], als:h=>(h.len[S]===4)!==(h.len[H]===4)&&h.len[S]<5&&h.len[H]<5&&mx(h)<=5, moet:h=>[h.len[S]===4?'2H':'2S'], belooft:{'2H':h=>h.len[S]>=4,'2S':h=>h.len[H]>=4}});
   // v796: 4SA na Stayman of Puppet zonder fit is kwantitatief
+  const sp0=h=>h.len.reduce((a,n)=>a+(n===0?3:n===1?2:n===2?1:0),0);
   const stay1=()=>on('stayman')&&!puppet(), vlak=h=>bal(h)&&mx(h)<=5, slem=['6N'];
   r(A1,'na Stayman – 2 ruiten: 4SA kwantitatief met 16–17',{bij:stay1, na:'1N pas 2C pas 2D pas', als:h=>tus(h.hcp,16,17)&&vlak(h)&&Math.max(h.len[S],h.len[H])===4, moet:['4N'], belooft:{'4N':h=>tus(h.hcp,16,17)}});
   r(A1,'na Stayman – 2 ruiten: met een zeskaart en 18+ klein slem in die kleur, geen 4SA',{bij:()=>stay1()&&!on('ballumer')&&!on('smolen'), na:'1N pas 2C pas 2D pas', als:h=>tus(h.hcp,18,20)&&mx(h)===6&&h.len.filter(n=>n>=6).length===1, moet:h=>['6'+'SHDC'[h.len.indexOf(6)]]});
@@ -44,6 +45,14 @@
   r(A1,'Puppet: partner toont 16–17 zonder fit, 4SA met 16, 6SA met 17+',{bij:puppet, na:['1N pas 2C pas 2D pas 2S pas 3N pas','1N pas 2C pas 2D pas 2H pas 3N pas'], als:h=>tus(h.hcp,14,19)&&vlak(h)&&Math.max(h.len[S],h.len[H])===4, moet:h=>h.hcp<16?['pas']:h.hcp===16?['4N']:slem, belooft:{'4N':h=>h.hcp===16}});
   r(A1,'Puppet: op 4SA past de openaar met 16 en biedt hij 6SA met 17',{bij:puppet, na:['1N pas 2C pas 2D pas 2S pas 3N pas 4N pas','1N pas 2C pas 2D pas 2H pas 3N pas 4N pas'], als:h=>h.len[S]<=4&&h.len[H]<=4, moet:h=>h.hcp<=16?['pas']:slem});
   r(A1,'Niemeijer: 4SA kwantitatief na 2SA van de openaar',{bij:()=>puppet()&&!!state.pupnm, na:'1N pas 2C pas 2N pas', als:h=>tus(h.hcp,16,17)&&vlak(h)&&h.len[S]<=4&&h.len[H]<=4, moet:['4N'], belooft:{'4N':h=>tus(h.hcp,16,17)}});
+  // v805 (keuze Bas, 25 dec): na 2 harten/2 schoppen is 4SA kwantitatief zonder fit; met fit en sleminteresse eerst 3 in de andere hoge kleur
+  for(const [M, om] of [[H,'3S'],[S,'3H']]){ const v='1N pas 2C pas 2'+'SH'[M]+' pas', T='SH'[M], bijS=()=>stay1()&&!on('ballumer'), sl=h=>h.hcp+sp0(h), excl=h=>on('exclusion')&&h.len.includes(0);
+    r(A1,'na Stayman – 2 '+NM[M]+': zonder fit 4SA met 16–17, 6SA met 18+',{bij:bijS, na:v, als:h=>tus(h.hcp,16,20)&&vlak(h)&&h.len[M]<=3&&h.len[1-M]===4, moet:h=>h.hcp<=17?['4N']:slem, belooft:{'4N':h=>tus(h.hcp,16,17)&&h.len[M]<=3}});
+    r(A1,'na Stayman – 2 '+NM[M]+': met fit en 17+ steunpunten 3 in de andere hoge kleur',{bij:bijS, na:v, als:h=>h.hcp>=15&&sl(h)>=17&&h.hcp<=20&&h.len[M]===4&&mx(h)<=5&&!excl(h), moet:[om], belooft:{[om]:h=>h.len[M]>=4&&sl(h)>=17}});
+    r(A1,'Puppet – 2 '+NM[M]+': met driekaart steun en 17+ steunpunten 3 in de andere hoge kleur, zonder steun 4SA',{bij:puppet, na:v, als:h=>tus(h.hcp,16,17)&&vlak(h)&&h.len[1-M]===4&&(h.len[M]===3?sl(h)>=17:h.len[M]===2), moet:h=>[h.len[M]===3?om:'4N']});
+    r(A1,'na 2 '+NM[M]+' – '+(M===H?'3 schoppen':'3 harten')+': met 15 de manche, met 16–17 een controle; nooit passen',{bij:()=>bijS()||(puppet()&&NT5), na:v+' '+om+' pas', als:h=>h.len[M]>=4&&h.len[M]<=5, moet:h=>h.hcp<=15?['4'+T]:['4C','4D','4H','4S'].slice(0,M===H?3:4)});
+    r(A1,'na 2 '+NM[M]+' – '+(M===H?'3 schoppen':'3 harten')+' is 4SA azen vragen, geen uitnodiging',{bij:()=>(bijS()||(puppet()&&NT5))&&(on('rkcb')||on('blackwood')), na:v+' '+om+' pas 4'+T+' pas 4N pas', als:h=>h.len[M]>=4&&h.len[M]<=5, moet:['5C','5D','5H','5S']}); }
+  r(A1,'Puppet: beide vierkaarten hoog, de openaar kiest zijn vierkaart en dat is het eindbod',{bij:puppet, na:['1N pas 2C pas 2D pas 3D pas 4H pas','1N pas 2C pas 2D pas 3D pas 4S pas'], als:h=>tus(h.hcp,10,14)&&h.len[S]===4&&h.len[H]===4, moet:['pas']});
   // ---------- 2SA ----------
   const A2='Na partners 2SA';
   r(A2,'Jacoby: 3 ruiten/harten met een vijfkaart hoog',{bij:()=>C2!=='sa', na:pp('2N pas'), als:h=>(h.len[S]>=5)!==(h.len[H]>=5)&&mx(h)<=6&&Math.min(h.len[S],h.len[H])<=2, moet:h=>[h.len[H]>=5?'3D':'3H'], belooft:{'3D':h=>h.len[H]>=5,'3H':h=>h.len[S]>=5}});
