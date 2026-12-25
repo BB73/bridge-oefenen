@@ -1,0 +1,44 @@
+// De keuring: alle vaste toetsen achter elkaar, met aan het eind de checklist voor Bas. Verplicht vóór elke versie, op de samengevoegde versie met het definitieve nummer.
+// node tools/keuring/keuring.js            draait wat voor deze versie nog niet gedraaid is en drukt de checklist af
+// node tools/keuring/keuring.js <punt> …   alleen deze punten (namen: zie PUNTEN)     --opnieuw: ook wat al gedraaid is     --zaad=<n>: dezelfde willekeurige spellen als een eerdere keuring
+// De uitslag hoort bij precies deze bestanden: verandert er iets in de app of de toetsen, dan begint de keuring opnieuw.
+const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), {spawn, execFileSync} = require('child_process'), L = require('./lib');
+const args = process.argv.slice(2), opnieuw = args.includes('--opnieuw'), kies = args.filter(a=>!a.startsWith('--')), zaadArg = (args.find(a=>a.startsWith('--zaad='))||'').slice(7), git = (...a) => execFileSync('git', a, {cwd:L.root, encoding:'utf8'}).trim();
+const bestanden = [...new Set((git('ls-files')+'\n'+git('ls-files', '--others', '--exclude-standard')).split('\n'))].filter(f=>/^(index\.html|sw\.js|dds\.js|tools\/.*\.(js|json))$/.test(f) && fs.existsSync(path.join(L.root, f))).sort();
+const basis = git('rev-parse', 'origin/main'), vinger = crypto.createHash('sha1').update(basis+bestanden.map(f=>f+fs.readFileSync(path.join(L.root, f))).join('\0')).digest('hex').slice(0, 12), opslag = path.join(os.tmpdir(), 'keuring-uitslag-'+vinger+'.json');
+const nr = s => +(/bridge-v(\d+)/.exec(s)||[])[1], versie = nr(fs.readFileSync(path.join(L.root, 'sw.js'), 'utf8')), liveNr = nr(git('show', 'origin/main:sw.js'));
+let U = {}; try{ U = JSON.parse(fs.readFileSync(opslag, 'utf8')); }catch(e){} U.zaad = +(zaadArg || U.zaad || 1+Math.floor(Math.random()*90000)); U.r = U.r||{};      // elke versie nieuwe willekeurige spellen en kaarten
+const bewaar = () => fs.writeFileSync(opslag, JSON.stringify(U)), draai = (dir, a) => new Promise(ok=>{ let t = ''; const c = spawn('node', a, {cwd:dir, env:process.env}); c.stdout.on('data', d=>{ t += d; }); c.stderr.on('data', d=>{ t += d; }); c.on('close', code=>ok({code, t})); });
+const fouten = t => t.split('\n').filter(l=>/FOUT|WIJKT|afwijk|^ERR/.test(l) && !/NIET GOED|Alles goed/.test(l)).map(l=>l.replace(/\d+/g, '#').trim());
+let PORT = 0, OUD = 0;
+// een toets met uitslag goed of fout; bij fout: gaat het in de versie die live staat net zo mis, dan is het een oud punt
+const jaNee = (bestand, extra) => async () => { const r = await draai(L.root, [bestand, String(PORT), ...extra()]); if(!r.code) return {goed:true, tekst:(r.t.trim().split('\n').pop()||'').replace(/^Alles goed:? ?/, '') || 'alles goed', log:r.t}; if(!fs.existsSync(path.join(L.live(), bestand)) || /historie/.test(bestand)) return {goed:false, tekst:r.t.trim().split('\n').pop(), log:r.t};
+  const o = await draai(L.live(), [bestand, String(OUD), ...extra()]), a = fouten(r.t), b = fouten(o.t), nw = a.filter(x=>!b.includes(x)); return a.length && !nw.length ? {goed:true, tekst:'niets nieuws; '+a.length+' oude meldingen staan nog open', log:r.t} : {goed:false, tekst:(nw.length||'onbekend aantal')+' nieuwe fouten', log:r.t}; };
+// een toets die zelf meerdere punten meldt (regel UITSLAG)
+const eigen = (bestand, extra) => async () => { const r = await draai(L.root, [bestand, ...extra()]), m = /UITSLAG (\[.*\])/.exec(r.t); return m ? {delen:JSON.parse(m[1]), goed:!r.code, log:r.t} : {goed:false, tekst:'toets is niet afgemaakt', log:r.t}; };
+const tel = (bestand, extra, re) => async () => { const [a, b] = await Promise.all([draai(L.root, [bestand, String(PORT), ...extra]), draai(L.live(), [bestand, String(OUD), ...extra])]), x = re.exec(a.t), y = re.exec(b.t); if(!x || !y) return {goed:false, tekst:'toets is niet afgemaakt', log:a.t+b.t}; return {goed:+x[1]<=+y[1], tekst:x[1]+' verdenkingen, live '+y[1], log:a.t}; };
+const PUNTEN = [
+  ['historie', 'Historische set: afgesproken voorbeelden', jaNee('tools/historie/toets.js', ()=>[])],
+  ['systeemkaart', 'Systeemkaart per regel, alle kaarten', jaNee('tools/systeemkaart/toets.js', ()=>['30', 'alle'])],
+  ['los', 'Systeemkaart op 16 nieuwe willekeurige kaarten', jaNee('tools/systeemkaart/toets.js', ()=>['16', 'los:16@'+U.zaad])],
+  ['oefeningen', 'Oefeningen vragen wat de robot biedt', async()=>{ const r = await draai(L.root, ['tools/systeemkaart/oefeningen.js', String(PORT)]), m = /TOTAAL (\d+) van (\d+)/.exec(r.t); return m ? {goed:+m[1]/+m[2]>=.995, tekst:m[1]+' van '+m[2]+' gelijk', log:r.t} : {goed:false, tekst:'toets is niet afgemaakt', log:r.t}; }],
+  ['lezing', 'Partner leest een bod goed', tel('tools/systeemkaart/lezing.js', ['1000'], /situaties, (\d+) keer/)],
+  ['bieden', '', eigen('tools/keuring/bieden.js', ()=>['4000', String(U.zaad)])],
+  ['beeld', '', eigen('tools/keuring/beeld.js', ()=>[])],
+  ['menu', 'Tien schermmaten: menu\'s', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'menu'])],
+  ['spel', 'Tien schermmaten: bieden en spelen', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'spel'])],
+  ['schermoefeningen', 'Tien schermmaten: oefeningen', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'oefeningen'])],
+  ['bron', 'Gangbaar: bron op internet per afspraak', async()=>{ const B = JSON.parse(fs.readFileSync(path.join(__dirname, 'bronnen.json'), 'utf8')).filter(x=>+x.v.slice(1)>liveNr && +x.v.slice(1)<=versie); if(!B.some(x=>+x.v.slice(1)===versie)) return {goed:false, tekst:'v'+versie+' staat nog niet in bronnen.json'};
+      const zonder = B.filter(x=>!/^geen nieuwe biedafspraak/.test(x.afspraak) && !(x.bron && x.bron.length && x.bron.every(u=>/^https?:\/\//.test(u)) && x.staat)); return zonder.length ? {goed:false, tekst:'geen bron bij: '+zonder.map(x=>x.afspraak).join('; ')} : {goed:true, tekst:B.map(x=>x.afspraak+(x.bron ? ' ('+x.bron.join(', ')+')' : '')).join('; ')}; }],
+  ['versie', 'Bouwt voort op live, nieuw nummer, geldige code', async()=>{ const f = []; try{ execFileSync('git', ['merge-base', '--is-ancestor', 'origin/main', 'HEAD'], {cwd:L.root}); }catch(e){ f.push('main is nog niet samengevoegd'); } if(!(versie>liveNr)) f.push('versienummer v'+versie+' is niet hoger dan v'+liveNr);
+      const h = fs.readFileSync(path.join(L.root, 'index.html'), 'utf8'), js = (h.match(/<script>[\s\S]*?<\/script>/g)||[]).map(x=>x.slice(8, -9)).sort((a, b)=>b.length-a.length)[0], t = path.join(os.tmpdir(), 'keuring-'+vinger+'.js'); fs.writeFileSync(t, js); try{ execFileSync('node', ['--check', t], {stdio:'pipe'}); }catch(e){ f.push('fout in de code'); }
+      const n = {}; for(const m of js.matchAll(/^(?:async )?function (\w+)\(/gm)) n[m[1]] = (n[m[1]]||0)+1; const d = Object.keys(n).filter(k=>n[k]>1); if(d.length) f.push('dubbele functienamen: '+d.join(', ')); return {goed:!f.length, tekst:f.join('; ')||'v'+versie+' na v'+liveNr}; }],
+];
+const NOGNIET = ['Gezond verstand: gemiste fit, manche of slem', 'Tweede mening: ander bridgeprogramma', 'Oud tegen nieuw: IMP\'s per situatie'];
+(async()=>{ const nu = PUNTEN.filter(p=>(!kies.length || kies.includes(p[0])) && (opnieuw || !U.r[p[0]] || !U.r[p[0]].goed)); if(kies.some(k=>!PUNTEN.some(p=>p[0]===k))){ console.log('Onbekend punt. Kies uit: '+PUNTEN.map(p=>p[0]).join(', ')); process.exit(2); }
+  PORT = await L.serveer(L.root); OUD = await L.serveer(L.live()); bewaar();
+  await L.parallel(nu, 2, async ([k, naam, f])=>{ const t = Date.now(); let r; try{ r = await f(); }catch(e){ r = {goed:false, tekst:'toets liep vast: '+e.message.slice(0, 120)}; } const log = path.join(os.tmpdir(), 'keuring-'+vinger+'-'+k+'.txt'); fs.writeFileSync(log, r.log||''); delete r.log; r.bestand = log; try{ U.r = Object.assign(JSON.parse(fs.readFileSync(opslag, 'utf8')).r, U.r); }catch(e){} U.r[k] = r; bewaar(); console.log((r.goed ? 'klaar  ' : 'FOUT   ')+k+' ('+Math.round((Date.now()-t)/1000)+' s)'+(r.goed ? '' : ', zie '+log)); });
+  let fout = 0, open = 0; const regel = (g, n, t) => console.log((g===null ? '○ ' : g ? '✓ ' : '✗ ')+n+(t ? ': '+t : ''));
+  console.log('\nCHECKLIST v'+versie+' (live staat v'+liveNr+', zaad '+U.zaad+')\n');
+  for(const [k, naam] of PUNTEN){ const r = U.r[k]; if(!r){ open++; regel(null, naam||k, 'nog niet gedraaid'); continue; } for(const d of r.delen||[{punt:naam, goed:r.goed, tekst:r.tekst}]){ if(!d.goed) fout++; regel(d.goed, naam||d.punt, d.tekst); } }
+  NOGNIET.forEach(n=>regel(null, n, 'nog niet gebouwd')); console.log('\n'+(fout ? fout+' punten niet goed: niet live zetten' : open ? 'Nog niet compleet: '+open+' punten niet gedraaid' : 'Alle gebouwde toetsen goed; live zetten mag na een ja van Bas op deze versie')); process.exit(fout || open ? 1 : 0); })();
