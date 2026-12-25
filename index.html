@@ -3361,6 +3361,7 @@ if(APP_DICHT){
         <li>Wet van 20: met 10–11 punten tel je de kaarten in je twee langste kleuren erbij. Is de som 20 of meer, dan open je op 1-niveau; anders pas je.</li>
         <li>Zwakke twee: 2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span> met een zeskaart en 6–10 punten, zonder vierkaart hoog of twee azen ernaast. In de eerste en tweede hand twee van de vijf hoogste honneurs; kwetsbaar twee van de drie hoogste (of drie van de vijf) en de kracht in de kleur; in de derde hand vrijer. De wet van 20 gaat voor.</li>
         <li>Preëmptief: 3 in een kleur met een zevenkaart, 4 in een kleur met een achtkaart, met 5–10 punten: als je niet mag openen. Met 10 punten en een 7-3-verdeling zegt de wet van 20 wel openen (10 + 7 + 3 = 20); dan open je 1 in je kleur. <span class="sto-deg">Kwetsbaar wil je een goede kleur: twee van de drie hoogste honneurs, of drie van de hoogste vijf.</span><span class="sto-agr">Kwetsbaar wil je een goede kleur: twee van de drie hoogste honneurs, of drie van de hoogste vijf. Jullie spelen Storend bieden: Agressief, dus met een zevenkaart zijn twee van de vijf hoogste (A, H, V, B, 10) al genoeg. Partner steunt met drie kaarten meteen volgens de wet van de troeven: 7 + 3 = 10 troeven, dus het 4-niveau.</span> In de derde hand mag het vrijer, net als bij de zwakke twee: kwetsbaar zijn twee van de vijf hoogste (A, H, V, B, 10) genoeg.</li>
+        <li>Partner opent 4<span class="C">♣︎</span> of 4<span class="D">♦︎</span>: verhoog naar 5 met 15 of meer punten en minstens twee troeven; met minder pas je. Tel vooral slagen: azen, heren en een troefhonneur zijn meer waard dan losse vrouwen en boeren. Voorbeeld: met <span class="S">♠︎</span>AB74 <span class="H">♥︎</span>B82 <span class="D">♦︎</span>AV95 <span class="C">♣︎</span>H3 bied je na 4<span class="C">♣︎</span> de manche 5<span class="C">♣︎</span>.</li>
         <li>2<span class="C">♣︎</span>: sterk en kunstmatig, vanaf 23 punten (of 22 met een onevenwichtige hand). Partner mag niet passen.</li>
         <li>Varianten van 2<span class="D">♦︎</span>, in te stellen bij De 2<span class="D">♦︎</span>-opening: zwakke twee in ruiten; Multi (zwak in een hoge kleur), eventueel met een sterke hand van 20–21 punten en een lange lage kleur; mancheforcing vanaf 23 punten (Benjamin, met 2<span class="C">♣︎</span> als sterk voor één ronde); een sterk driekleurenspel vanaf 17 punten; of zwak met beide hoge kleuren (5–10 punten, minstens 5-4). De puntengrenzen zijn de invulling van de app.</li>
         <li>Varianten van 2<span class="C">♣︎</span>, in te stellen bij Sterke openingen: ook de evenwichtige hand van 20–21 punten (dan vervalt de 2SA-opening voor die hand), of sterk óf een zwakke twee in ruiten (na 2<span class="D">♦︎</span> past de zwakke hand).</li>
@@ -15112,6 +15113,7 @@ function brRespond(h, open){
   if(/^[34][CDHS]$/.test(o)){      // v732: antwoord op partners preëmpt (7k op 3-niveau, 8k op 4-niveau)
     const fit = L[oi], n0 = o[0]==='3' ? 7 : 8;
     if(o[0]==='3' && fit>=2 && p>=16 && (os==='H' || os==='S')) return {bid:'4'+os, why:'fit | '+p+'p → manche'};
+    if(o[0]==='4' && (os==='C' || os==='D') && fit>=2 && p>=15) return {bid:'5'+os, why:'partner heeft een 8k | '+p+'p en '+(fit===2 ? 'twee' : fit===3 ? 'drie' : 'vier of meer')+' troeven → manche'};      // v817 (keuze Bas, 25 dec 2026, standaardafspraak; echt spel): 15+ met twee troeven: +2,7 tot +5,3 IMP tegen pas
     if(stoV()==='agr' && fit>=3 && p<=15){ const lv = Math.min(n0 + fit - 6, 5); if(lv>+o[0]) return {bid:lv+os, why:'wet van de troeven: partner '+n0+'k + '+fit+' = '+(n0+fit)+' troeven → '+lv+'-niveau (storend)'}; }
     return {bid:'pas', why: fit>=3 && stoV()!=='agr' ? 'preëmpt van partner, geen manche → pas (Degelijk: niet verder storen)' : 'preëmpt van partner, geen manche → pas'};
   }
@@ -15518,6 +15520,7 @@ function brModel(calls, dealer){
       else if(b==='2N') set(11,12); else if(b==='3N') set(13,15);
       else if(d===nOpen[1] && (d==='H'||d==='S') && lvl>=3 && /^1[HS]$/.test(nOpen) && ((onCardK('twee1') && t1Struct()==='wet') || (lvl===3 && onCardK('bergen')))){ set(0, lvl===3 && onCardK('bergen') ? 6 : 5); atLeast(si, lvl===4 ? 5 : 4); }      // v575 (tip): storende sprongsteun volgens de systeemkaart
       else if(d===nOpen[1] && (d==='C'||d==='D') && lvl===3 && nOpen[0]==='1' && x.i===N[0].i+2 && calls[N[0].i+1]==='pas' && onCardK('inverted')){ set(4,9); atLeast(si, 5); }      // v792: met Inverted minors is de sprong zwak, hij las 10–12
+      else if(d===nOpen[1] && lvl===5 && /^4[CD]$/.test(nOpen)){ set(stoV()==='agr' ? 0 : 15, 37); atLeast(si, 2); }      // v817: manche op partners 4 laag
       else if(d===nOpen[1]){ if(lvl===2) set(6,9); else if(lvl===3) set(10,12); else set(6,12); atLeast(si, d==='H'||d==='S' ? steunMin() : 3); }
       else if(nOpen==='1N' && b==='2C'){ set(8,37); }
       else if(nOpen==='1N' && /^2[DHS]$/.test(calls[N[0].i+1]) && lvl===2) set(0,8);      // v795: na hun volgbod geen transfer
@@ -17451,7 +17454,7 @@ const brMerk = (f, n) => function(){ const x = f.apply(this, arguments); if(x &&
 brPlace = brMerk(brPlace, 'i');
 brOpen = brMerk(brOpen, 'k'); brConv = brMerk(brConv, 'k'); brConv2 = brMerk(brConv2, 'k'); brResp1 = brMerk(brResp1, 'k'); brRespond = brMerk(brRespond, 'k'); brExcl = brMerk(brExcl, 'k');
 brU4 = brMerk(brU4, 'k'); brU2Open = brMerk(brU2Open, 'k'); brAnswer4N = brMerk(brAnswer4N, 'k'); brAfterAnswer = brMerk(brAfterAnswer, 'k'); brOverOpen = brMerk(brOverOpen, 'k');
-const HK_STD = /sprongsteun van partner|driekaart ♥︎ alsnog|licht antwoord|herhaalde? doublet|vrij bod na|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
+const HK_STD = /sprongsteun van partner|partner heeft een 8k|driekaart ♥︎ alsnog|licht antwoord|herhaalde? doublet|vrij bod na|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
 function brSrcOf(r){ const t = BR_T, w = String(r && r.why || ''); if(!r) return ''; if(t && t.n==='i' && t.bid===r.bid) return 'i'; if(HK_STD.test(w)) return 's'; return HK_KAART.test(w) || (t && t.n==='k' && t.bid===r.bid) ? 'k' : 's'; }
 // v787 (Bas, 25 dec: "alles wat op de systeemkaart staat moet je uitvoeren"): 2 over 1 is mancheforcing, dus zonder tussenbod past niemand onder de manche
 function brGFDoor(h, calls, dealer, r){
@@ -17728,6 +17731,7 @@ const STD_AFSPR = [
   ['Openen en antwoorden', [
     ['Regel van 15', 'twijfel je in de vierde hand, open dan als punten plus schoppen 15 of meer is.', 'v627'],
     ['Licht antwoord', 'op {1C}: 5p, max. één klaveren, 4k hoog.', 'v788'],
+    ['Na partners 4 laag', '{4C} – {5C}, {4D} – {5D}: 15+p, 2 troeven.', 'v817'],
     ['Nieuwe kleur', 'forcing na partners opening, niet als je al paste.', 'v627'] ]],      // v790: 'Na een eigen pas' hierin opgenomen, anders scrolt de lijst
   ['Herbod van de openaar', [
     ['Reverse', 'hogere tweede kleur op 2-niveau: 16+, eerste kleur langer, forcing.', 'v629'],
@@ -17749,7 +17753,7 @@ const STD_AFSPR = [
     ['Tweede doublet', '{1H} – X – {2H} – pas – pas – X: informatief, 15+; partner biedt.', 'v818'],
     ['Strafdoublet laag', 'wij meer punten, zij geen fit.', 'v738'],
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]] ];
-const STD_NIEUW = 'v814';
+const STD_NIEUW = 'v817';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
@@ -19034,7 +19038,7 @@ const INFO = {
   'd2:multis':{n:'Gevorderd', g:'Regelmatig', w:'Multi {2D}: een zwakke twee in harten of schoppen, óf 20–21 punten met een zeskaart of langer in klaveren of ruiten. Na partners {2H} biedt de sterke hand 3 in zijn kleur.', v:'De sterke hand met een lange lage kleur is anders moeilijk te openen. In de app oefen je de opening en de herbieding.'},
   'd2:multi3':{n:'Gevorderd', g:'Weinig', w:'Multi {2D}: een zwakke twee in harten of schoppen, óf een sterk driekleurenspel met 17 of meer punten.', v:'Combineert de Multi met de Romeinse {2D}. De app oefent hiervan alleen de opening; voor de herbieding van de sterke hand bestaan te veel verschillende afspraken.'},
   'o:3x':{n:'Basis', g:'Veel', w:'Een opening van 3 in een kleur toont een zevenkaart met 5–10 punten, als je niet op 1-niveau mag openen (wet van 20). Je bent te zwak voor een opening op 1-niveau en neemt de tegenpartij biedruimte af.', v:'Vrijwel iedereen speelt dit. De enige variatie is hoe streng je bent: sommige paren openen kwetsbaar alleen met een goede kleur, of in de derde hand ook met een zeskaart. Dat onderscheid maakt de app niet. Haal je dit van je kaart, dan krijg je er geen vragen over.'},
-  'o:4x':{n:'Basis', g:'Veel', w:'Een opening van 4 in een kleur toont een achtkaart met 5–10 punten. In harten of schoppen is dat meteen de manche.', v:'Hetzelfde idee als de opening op 3-niveau, een kaart langer. Sommige paren spelen {4C} en {4D} als sterke transfer naar harten en schoppen (Namyats); dat zit niet in de app.'},
+  'o:4x':{n:'Basis', g:'Veel', w:'Een opening van 4 in een kleur toont een achtkaart met 5–10 punten. In harten of schoppen is dat meteen de manche. Na {4C} of {4D} verhoogt partner naar 5 met 15 of meer punten en minstens twee troeven.', v:'Hetzelfde idee als de opening op 3-niveau, een kaart langer. Sommige paren spelen {4C} en {4D} als sterke transfer naar harten en schoppen (Namyats); dat zit niet in de app.'},
   leaping:{n:'Gevorderd', g:'Regelmatig', w:'Na een zwakke opening van de tegenpartij op 2-niveau toont een sprong naar {4C} of {4D} een sterk tweekleurenspel, minstens 5-5: die lage kleur met een hoge kleur. Het bod is mancheforcing.', v:'Zonder deze afspraak heb je met een sterke 5-5 een probleem: na een doublet kan partner de verkeerde kleur kiezen, en na een gewoon volgbod is je tweede kleur weg. De prijs is dat {4C} en {4D} niet meer natuurlijk zijn. Internationaal heet dit Leaping Michaels; in Nederland wordt het de Wereldconventie genoemd.'},
   bergen:{n:'Gevorderd', g:'Regelmatig', w:'Na partners {1H} of {1S} toon je een vierkaart steun meteen op 3-niveau: {3C} met 7–9 punten, {3D} met 10–12, en 3 in de kleur met een zwakke hand. Bedacht door de Amerikaan Marty Bergen.', v:'Bij het gewone bijbod zie je aan de verhoging niet of partner drie of vier kaarten mee heeft. Met Bergen weet de openaar meteen dat er negen troeven zijn, en de tegenpartij kan op 3-niveau lastig nog instappen. De prijs: {3C} en {3D} zijn niet meer natuurlijk, en je moet het alerteren. Je speelt het naast je gewone bijbod of naast 2 over 1.'},
   jac2n:{n:'Gevorderd', g:'Regelmatig', w:'Na partners {1H} of {1S} toont 2SA een vierkaart steun of langer met mancheforcing kracht. De openaar omschrijft dan zijn hand: een korte kleur op 3-niveau, 4 in de troefkleur met een minimum, 3 in de troefkleur met extra kracht.', v:'Zonder deze afspraak moet je met een sterke hand en steun eerst een andere kleur bieden, en weet partner niet dat de troefkleur vaststaat. Met Jacoby 2SA ligt de fit meteen vast en kom je er achter of partner een korte kleur heeft, wat voor slem vaak beslist. De prijs is de natuurlijke 2SA. Past goed naast Bergen-raises. Niet te verwarren met Jacoby-transfers na 1SA.'},
