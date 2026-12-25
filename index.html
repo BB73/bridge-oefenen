@@ -2610,7 +2610,7 @@ button.msn{cursor:pointer} .msn.top{border:2px solid var(--felt);background:colo
 .resgoal button[aria-pressed="true"]{background:var(--accent,#2f7d5b);color:#fff;border-color:transparent}
 .wzhead .wzi{margin-left:auto;flex:none}
 @media (min-width:900px) and (min-height:580px) and (max-height:640px){ #convs .convrow{margin:.3rem 0} #convs .pick{padding-top:.55rem;padding-bottom:.55rem} }      /* v482: brede maar lage schermen */
-/* v811 (Bas, mock-up A van 25 dec): biedoefeningen op de laptop in hetzelfde beeld als heel spel: lijst met biedingen, biedkast, vraag in het paneel rechts, je hand eronder; maten uit klasBidFit */
+/* v815 (Bas, mock-up A van 25 dec): biedoefeningen op de laptop in hetzelfde beeld als heel spel: lijst met biedingen, biedkast, vraag in het paneel rechts, je hand eronder; maten uit klasBidFit */
 #exlijst{display:none}
 @media (min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px){
 html.klas body main.table.kbid.hsb{--kh:var(--bKh)!important;padding:0!important}
@@ -3435,7 +3435,8 @@ if(APP_DICHT){
         <li>Springt rechts na jouw pas zwak naar 3 in de openingskleur en passen partner en de openaar, zoals 1<span class="D">♦︎</span> – pas – 3<span class="D">♦︎</span> – pas – pas, dan heeft partner punten maar geen bod. Met een zeskaart, 5 of meer punten en hooguit twee kaarten in hun kleur bied je op 3-niveau, ook kwetsbaar. Zonder zeskaart pas je.</li>
         <li>Partner weet dan: je hebt een zeskaart met 5–11 punten, en je was te zwak in punten of in kleur voor een direct bod. Zijn punten heb je al meegeteld. Hij verhoogt een hoge kleur alleen naar 4 met drie troeven en 11 of meer punten. Voorbeeld: met <span class="S">♠︎</span>10 <span class="H">♥︎</span>A98732 <span class="D">♦︎</span>8 <span class="C">♣︎</span>B10942 bied je 3<span class="H">♥︎</span>.</li>
         <li>Is hun sprong naar 3 op hun systeemkaart uitnodigend (10–12), dan heeft partner minder en geldt dit niet.</li>
-        <li>Doubleren zij zo jullie 2-niveau, dan bied je alleen door naar 3 als jullie zeker negen troeven hebben (wet van de troeven).</li>
+        <li>Doubleren zij zo jullie 2-niveau, dan bied je door naar 3 als jullie zeker negen troeven hebben (wet van de troeven).</li>
+        <li>Uitzondering voor de openaar: na 1<span class="C">♣︎</span> – pas – 1<span class="S">♠︎</span> – pas – 2<span class="S">♠︎</span> – pas – pas – doublet – pas – 3<span class="H">♥︎</span> – pas – pas bied je ook met acht troeven 3<span class="S">♠︎</span>, als je een singleton of renonce in hun kleur hebt. In hun kleur verlies je dan hooguit één slag en de rest troef je. Voorbeeld: <span class="S">♠︎</span>AH104 <span class="H">♥︎</span>7 <span class="D">♦︎</span>A962 <span class="C">♣︎</span>H543. Partner past daarna: het is geen uitnodiging.</li>
         <li>Voorbeeld: 1<span class="H">♥︎</span> – pas – pas en jij hebt <span class="S">♠︎</span>V1098542 <span class="H">♥︎</span>8 <span class="D">♦︎</span>B8 <span class="C">♣︎</span>A87: bied 1<span class="S">♠︎</span>.</li>
       </ul>
       <h3>Volgbod: partner deed een volgbod</h3>
@@ -13086,7 +13087,7 @@ function klasBidFit(g, oef){      // v533: rustiger biedscherm op de laptop: all
   const PW = pan ? Math.min(Math.max(PMIN, Wg - Wg * .02 - 4.4 * rem - W - G), 40 * rem) : 0, L = pan ? Math.max(Wg * .02, (Wg - W - G - PW) / 2 - 1.2 * rem) : (Wg - W) / 2;
   [['--bKh',kh],['--bT',T],['--bTop0',top0],['--bTop',top],['--bHand',top + T + m],['--bW',W],['--bHW',HW],['--bBW',BW],['--bG',G],['--bGap',Math.max(4, T * .018)],['--bL',L],['--bPW',PW]].forEach(([k,v])=>g.style.setProperty(k, px(v)));
 }
-// v811: een biedoefening op de laptop in het beeld van heel spel; de hand van partner komt na je antwoord naast je eigen hand
+// v815: een biedoefening op de laptop in het beeld van heel spel; de hand van partner komt na je antwoord naast je eigen hand
 function exBeeld(){ try{ const m = document.querySelector('main.table'), aan = m.classList.contains('kbid') && KLAS() && $('box').classList.contains('grid7'), pt = $('partner'), dd = $('ddpar'), fb = document.querySelector('#feedback > .fbtext'), au = $('auction');
   m.classList.toggle('hsb', aan); klasBidFit(m, true);
   if(aan){ if(pt.parentNode!==m) m.appendChild(pt); if(dd.parentNode!==au) au.appendChild(dd); if(!answered) pt.hidden = true;
@@ -15400,6 +15401,10 @@ function brModel(calls, dealer){
     { const sp = !zOpened && !theyOpen && k===1 && N.length>=2 && N[1].i===x.i-2 && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X') ? brSprong2(N, S) : null;      // v798: het antwoord op partners sprong naar 2♥/2♠ (brNaSprong)
       if(sp && b==='3N'){ set(6,14); return; }
       if(sp && (lvl===3 || b==='4'+sp.M) && [sp.M, sp.y, sp.m].includes(d)){ d===sp.M ? (lvl===4 ? set(6,9) : set(10,37)) : set(6,37); atLeast(si, d===sp.M ? 4 : d===sp.y ? (si<=1 ? 5 : 6) : 3); return; } }
+    // v814: na hun uitpasdoublet en 3 in een kleur: de openaar biedt 3 in de fit met een korte kleur, of doubleert voor straf met lengte in hun kleur (zie up3Kort)
+    if(zOpened && k===2){ const u = up2At(calls), bod = u && calls[u.at]==='X' && calls[u.at+2], h3 = bod && /^3[CDHS]$/.test(bod) && x.i===u.at+5 && u.two && (dealer+u.f)%4===2;
+      if(h3 && b==='3'+SUITS[u.y]){ atLeast(u.y, 4); atLeast(SI[S[0].b[1]], S[0].b[1]==='D' && bod[1]!=='C' ? 5 : 4); return; }
+      if(h3 && b==='X'){ atLeast(SI[bod[1]], 4); if(S[0].b==='1C') m.len[3] = bod[1]==='D' ? 4 : 2; return; } }
     if(!zOpened && !theyOpen && k===1 && N.length===2 && N[1].i===x.i-2 && /^XX?$/.test(N[1].b) && steunX(calls, N[1].i)){      // v809: het antwoord op partners steundoublet of steun-redoublet
       const y = S[0].b[1];
       if(d===y){ lvl===2 ? set(6,9) : lvl===3 ? set(8,12) : set(9,17); if(lvl>2) atLeast(si, 5); return; }
@@ -17330,6 +17335,11 @@ function up2At(calls){
   return {at:k+3, f, y:SI[y], two, un:[0,1,2,3].filter(i=>i!==SI[y] && i!==SI[o[1]])};
 }
 const UP2_X = () => BRV && BRV.we===true ? 10 : 8;      // na twee kleuren: vanaf 8 punten, kwetsbaar vanaf 10
+// Keuze Bas, 25 dec 2026: na hun uitpasdoublet en 3 in een kleur biedt de openaar met vier troeven en hooguit één kaart in hun kleur toch 3 in de fit, ook met acht troeven samen.
+function up3Kort(h, calls, dealer, u, last){
+  if(!u || !u.two || (dealer+u.f)%4!==0 || (dealer+calls.length)%4!==0 || !last || last[0]!=='3' || last[1]==='N' || (calls[u.f]==='1C' && onCardK('twalsh'))) return false;      // Transfer Walsh: 1♠ op 1♣ is daar geen schoppenkleur
+  return h.len[u.y]>=4 && h.len[SI[last[1]]]<=1 && bidRank('3'+SUITS[u.y])>bidRank(last);
+}
 function brUp2(h, calls, dealer, r){
   const u = up2At(calls); if(!u) return r;
   const n = calls.length, L = h.len, p = h.hcp, seat = i => (dealer+i)%4, y = SUITS[u.y];
@@ -17353,6 +17363,7 @@ function brUp2(h, calls, dealer, r){
   if(last==='2'+y || rest.some(c=>c[1]===y)) return {bid:'pas', why:'hun uitpasdoublet: niet verder → pas'};
   const opn = seat(u.f)===0, pard = u.two ? 4 : opn ? 3 : (y==='H' || y==='S') ? hoogMin() : 4, tr = L[u.y]+pard, b3 = '3'+y;
   if(tr>=9 && bidRank(b3)>bidRank(last)) return {bid:b3, why:'wet van de troeven: '+L[u.y]+' + '+pard+' = '+tr+' troeven → 3-niveau'};
+  if(up3Kort(h, calls, dealer, u, last)) return {bid:b3, why:(L[SI[last[1]]] ? 'singleton ' : 'renonce ')+SYM[last[1]]+' in hun kleur en '+tr+' troeven samen → 3 over 3'};
   return {bid:'pas', why:'hun uitpasdoublet: maar '+tr+' troeven zeker → laat ze spelen'};
 }
 // v792 (keuze Bas, 25 dec 2026, standaardafspraak; echt spel): 1x – pas – 3x (zwak) – pas – pas. Zij zijn beperkt, dus partner heeft punten en kon niet bieden.
@@ -17582,7 +17593,7 @@ function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, ca
 function oefBotst(q){
   try{
     if(!q || !q.me || !q.auction || !Array.isArray(q.auction.calls) || typeof q.answer!=='string' || !/^([1-7][CDHSN]|pas|X|XX)$/.test(q.answer) || q.vul && !('we' in q.vul)) return false;
-    if(q.conv==='rubensohl' && q.auction.calls[0]==='1N' && q.auction.calls[1]==='X' && onCardK('ntx')) return true;      // v811 (keuring): na hun doublet geldt de eigen afspraak op de kaart
+    if(q.conv==='rubensohl' && q.auction.calls[0]==='1N' && q.auction.calls[1]==='X' && onCardK('ntx')) return true;      // v815 (keuring): na hun doublet geldt de eigen afspraak op de kaart
     if(['tegenmulti','rubensohl','ntx','wet'].includes(q.conv) || !(state.card.includes(q.conv) || ['openen','bijbod','antw2','geen'].includes(q.conv))) return false;      // daar hangt het bod af van wat de tegenpartij speelt
     const calls = q.auction.calls.slice(), sa = calls.indexOf('1N'); if(sa>=0 && /^(X|2C|2D)$/.test(calls[sa+1]||'')) return false;
     const r = brBidS(q.vul || {we:false, they:false}, q.me, calls, ((-calls.length)%4+4)%4);
@@ -17674,7 +17685,8 @@ const STD_AFSPR = [
   ['Herbod van de openaar', [
     ['Reverse', 'hogere tweede kleur op 2-niveau: 16+, eerste kleur langer, forcing.', 'v629'],
     ['Na de reverse', 'eigen kleur, 2SA of voorkeur 6–8; rest mancheforcing.', 'v629'],
-    ['Na 1SA', '{1C} – {1H} – {1S} – 1SA: {2H} = 3k en een korte kleur.', 'v791'] ]],
+    ['Na 1SA', '{1C} – {1H} – {1S} – 1SA: {2H} = 3k en een korte kleur.', 'v791'],
+    ['3 over 3', 'na hun uitpasdoublet: kort in hun kleur.', 'v814'] ]],
   ['Na een opening van de tegenpartij', [
     ['Doublet als gepaste hand', 'na {1D} – pas – {1H}: beide ongeboden kleuren (4+), 9–11 punten; 5-4 vanaf 7, kwetsbaar 5-5.', 'v623'],
     ['Volgbieder na partners pas', 'bieden zij door op 2-niveau, dan bied je met een tweede vijfkaart of zeskaart nog één keer.', 'v616'],
@@ -17689,7 +17701,7 @@ const STD_AFSPR = [
     ['Uitpas op 3-niveau', '{1D} – {3D} zwak: 6k, 5–11p; naar 4 met 3k, 11+.', 'v792'],
     ['Strafdoublet laag', 'wij meer punten, zij geen fit.', 'v738'],
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]] ];
-const STD_NIEUW = 'v804';
+const STD_NIEUW = 'v814';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
