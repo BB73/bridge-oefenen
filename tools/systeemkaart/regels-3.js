@@ -12,6 +12,7 @@
     belooft:een([S,H].map(i=>['2'+K[i],h=>h.len[i]===5&&Math.max(h.len[D],h.len[C])>=(MUIDL==='55'?5:4)&&tus(h.hcp,5,10)]))});
   r(OP,'Muiderberg kwetsbaar: 5-5',{bij:()=>on('muiderberg')&&MUIDL==='kw', kw:true, na:['','pas'], belooft:een([S,H].map(i=>['2'+K[i],h=>h.len[i]===5&&Math.max(h.len[D],h.len[C])>=5&&tus(h.hcp,5,10)]))});
   r(OP,'Multi 2 ruiten: zwakke twee in harten of schoppen',{bij:()=>D2==='multi', na:['','pas'], als:h=>{const m=[S,H].find(i=>h.len[i]===6);return m!==undefined&&hon(h,m,12)>=2&&tus(h.hcp,6,9)&&h.len[1-m]<=3&&h.suits.every((x,j)=>j===m||x[0]!==14)&&h.suits.reduce((a,x,j)=>a+(j===m?0:x.reduce((t,q)=>t+Math.max(0,q-10),0)),0)<=3&&h.hcp+top2(h)<20;}, moet:['2D'], belooft:{'2D':h=>[S,H].some(i=>h.len[i]===6)&&tus(h.hcp,5,10)}});
+  r(OP,'Multi 2 ruiten: antwoorden op de 2SA-vraag',{bij:()=>['multi','multis','multib','multi3'].includes(D2), na:'2D pas 2N pas', als:h=>h.hcp<=10, moet:h=>[h.len[S]>=6?(h.hcp>=9?'3D':'3S'):(h.hcp>=9?'3C':'3H')]});
   r(OP,'Multi: ook de sterke variant',{bij:()=>['multib','multis','multi3'].includes(D2), na:'', als:h=>D2==='multib'?bal(h)&&tus(h.hcp,22,23):D2==='multis'?tus(h.hcp,20,21)&&[D,C].some(i=>h.len[i]===6&&goed(h,i))&&h.len[S]<4&&h.len[H]<4:mx(h)===4&&mn(h)===1&&h.hcp>=17, moet:['2D']});
   r(OP,'Acol-twee: goede zeskaart, ongeveer acht slagen',{bij:()=>on('acol2'), na:eerst, belooft:een([S,H].map(i=>['2'+K[i],h=>h.len[i]>=6&&h.hcp>=15]))});
   r(OP,'Benjamin: de mancheforcing opening',{bij:()=>D2==='benji', na:eerst, als:h=>h.hcp>=24, moet:()=>[state.benr?'2C':'2D'], belooft:{'2C':h=>h.hcp>=15,'2D':h=>h.hcp>=15}});
@@ -102,7 +103,7 @@
   for(const o of [C,D,H]){ const na='1'+K[o]+' pas 3'+K[o]+' pas pas', zes=h=>[S,H,D].filter(i=>i<o&&h.len[i]>=6);
     r(V,'uitpas na hun zwakke steun op 3-niveau: zeskaart, 5–11 ('+na+')',{bij:()=>oppZwak3(K[o]), na, als:h=>h.hcp>=5&&h.len[o]<=2&&zes(h).length===1, moet:h=>['3'+K[zes(h)[0]]], belooft:een([S,H,D].filter(i=>i<o).map(i=>['3'+K[i],h=>h.len[i]>=6&&tus(h.hcp,5,11)&&h.len[o]<=2]))});
     r(V,'hun steun op 3-niveau is uitnodigend: geen licht bod in de uitpas ('+na+')',{bij:()=>!oppZwak3(K[o]), na, belooft:een([S,H,D].filter(i=>i<o).map(i=>['3'+K[i],h=>h.hcp>=10]))}); }
-  // v812: standaardafspraak, 3 over 3 door de openaar met hooguit een kaart in hun kleur
+  // v814: standaardafspraak, 3 over 3 door de openaar met hooguit een kaart in hun kleur
   for(const [o,M,x] of [['1C',S,H],['1D',S,H],['1C',H,D],['1D',H,C]]) r(V,'3 over 3 na hun uitpasdoublet: openaar met vier troeven en hooguit een kaart in hun kleur ('+o+' 1'+K[M]+' 3'+K[x]+')',{bij:()=>!(o==='1C'&&on('twalsh')), na:o+' pas 1'+K[M]+' pas 2'+K[M]+' pas pas X pas 3'+K[x]+' pas pas', als:h=>h.len[M]===4&&h.len[x]<=1&&tus(h.hcp,12,14)&&h.len[K.indexOf(o[1])]>=4, moet:['3'+K[M]], belooft:{['3'+K[M]]:h=>h.len[M]>=5||h.len[M]===4&&h.len[x]<=1}});
   for(const i of [S,H]) r(V,'partner van de uitpasbieder: naar 4 met driekaart en 11+, anders pas (3'+K[i]+')',{bij:()=>oppZwak3('D'), na:'1D pas 3D pas pas 3'+K[i]+' pas', als:h=>true, moet:h=>[h.len[i]>=3&&h.hcp>=11?'4'+K[i]:'pas']});
   // ---------- Slem ----------

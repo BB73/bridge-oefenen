@@ -13,8 +13,9 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 | `bieden.js` + `pagina.js` | forcing, uitleg, alerts, gaten, vastlopers op alle standaardkaarten, kaarten van spelers en willekeurige kaarten; en of heel spel, samen spelen en de robots met dezelfde kaart hetzelfde bieden, alerteren en uitkomen. `ALLES=1` toont ook de oude meldingen |
 | `beeld.js` | tafel, biedkaartjes, kaarten en knoppen in oefeningen en samen spelen naast het hele spel. `PLAATJES=<map>` bewaart schermafbeeldingen |
 | `scherm.js` | tien schermmaten: `menu`, `spel` (heel spel en samen spelen) of `oefeningen` |
+| `vergelijk.js` | nieuw tegen live op dezelfde nieuwe spellen: gezond verstand (gemiste fit, manche, slem), IMP's per reden van een anders gekozen bod, en hoe vaak de robot biedt wat WBridge5 bood. `[spellen per kaart] [zaad] [ref]` |
 | `bronnen.json` | gangbaar: per versie `{"v", "afspraak", "bron": ["https://…"], "staat": "wat de bron zegt"}`, of `"afspraak": "geen nieuwe biedafspraak: …"` |
 
 Grenzen: bij "uitleg" telt de toets honneurpunten, dus een uitleg met verdelingspunten kan een onterechte melding geven. "Beeld" meet twee bied- en twee speeloefeningen en geen eindschermen. Theorieteksten worden niet met de robot vergeleken.
 
-Nog niet gebouwd: gezond verstand per situatie, tweede mening van een ander bridgeprogramma, oud tegen nieuw in IMP's per situatie.
+`vergelijk.js` haalt een stukje van de WBridge5-spellen van internet (Standard American, niet kwetsbaar). Dat percentage is alleen bruikbaar als vergelijking met live, niet als cijfer voor de app: onze systeemkaarten spelen andere afspraken. De IMP's zijn berekend met open kaarten.
