@@ -3853,7 +3853,8 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Direct 4SA na een opening van 1SA of 2SA is geen azenvraag maar een uitnodiging voor 6SA: kwantitatief.</li>
         <li>Dat geldt ook na een natuurlijk SA-bod later in de bieding, als er nog geen troefkleur is afgesproken. Bijvoorbeeld 1<span class="D">♦︎</span> – 1<span class="S">♠︎</span> – 1SA – 4SA: partner heeft 12–14 punten, dus je hebt 19–20 punten nodig.</li>
         <li>Ook zonder fit na drie kleuren op 1-niveau, bijvoorbeeld 1<span class="C">♣︎</span> – 1<span class="D">♦︎</span> – 1<span class="S">♠︎</span> – 4SA: de openaar heeft 12–17 punten (met de regel van 20 soms 10–11) en toont maar een vierkaart. Met 18 of meer vraag je 4SA; partner biedt 6SA met 15 of meer.</li>
-        <li>Je biedt het met een evenwichtige hand zonder vierkaart hoog, als jullie samen 31–33 punten hebben: slem als partner maximaal heeft.</li>
+        <li>Ook als je eerst met 2<span class="C">♣︎</span> (Stayman of Puppet) naar een hoge kleur vroeg en er geen fit is, bijvoorbeeld 1SA – 2<span class="C">♣︎</span> – 2<span class="D">♦︎</span> – 4SA. Heeft partner zijn kracht al verteld, reken dan daarmee: toonde hij 16–17, dan vraag je met precies 16; met 17 bied je meteen 6SA.</li>
+        <li>Je biedt het direct met een evenwichtige hand zonder vierkaart hoog, als jullie samen 31–33 punten hebben: slem als partner maximaal heeft.</li>
         <li>De openaar past met een minimum en biedt 6SA met meer.</li>
         <li>Weet je zeker dat jullie samen minstens 33 punten hebben, bied dan meteen 6SA. Voor groot slem heb je er 37 nodig.</li>
         <li>Wil je na 1SA wel azen vragen, dan doe je dat met Gerber (4<span class="C">♣︎</span>) als jullie dat spelen, of eerst een kleur afspreken.</li>
@@ -11599,7 +11600,7 @@ function newHHQ(sk){
 }
 // v472: de openaar springt in een nieuwe kleur: 18+, mancheforcing. Met 12–17 bied je de tweede kleur zo laag mogelijk.
 function newJSQ(){
-  const B = bidHTML, SEQ = [['S','N','C'],['S','N','D'],['S','N','H'],['H','N','C'],['H','N','D'],['H','S','C'],['H','S','D'],['D','S','C'],['D','H','C'],['D','H','S'],['C','H','S'],['C','D','H'],['C','D','S']].filter(x=>!(x[0]==='C' && onCardK('twalsh')));      // v797: ook een tweede kleur op 1-niveau
+  const B = bidHTML, SEQ = [['S','N','C'],['S','N','D'],['S','N','H'],['H','N','C'],['H','N','D'],['H','S','C'],['H','S','D'],['D','S','C'],['D','H','C'],['D','H','S'],['C','H','S'],['C','D','H'],['C','D','S']].filter(x=>!(x[0]==='C' && onCardK('twalsh')));      // v798: ook een tweede kleur op 1-niveau
   for(let t=0;t<400;t++){
     const [X,Y,T] = SEQ[rnd(SEQ.length)], xi = SI[X], ti = SI[T], yi = Y==='N' ? -1 : SI[Y];
     const open = '1'+X, resp = Y==='N' ? '1N' : '1'+Y, want = rnd(2) ? 'sprong' : 'gewoon';
@@ -15140,7 +15141,7 @@ function brRebid(h, open, resp, last, zk, vijf){
     if(resp[0]==='1'){
       // v754 (vraag Bas, 1♣ – 1♦ – 1SA met ♥AH63): een vierkaart hoog sla je niet over, ook harten niet; van twee vierkaarten de laagste. Alleen bij Walsh ontkent 1♦ een hoge vierkaart
       const wal = os==='C' && rs==='D' && bal && onCardK('walsh');
-      // v797 (vraag Bas, echt spel 25 dec: 1♦ – 1♥ – 1♠ met 18 punten en een singleton, partner paste): de systeemkaart zegt sprong in een nieuwe kleur = 18+, ook als die kleur op 1-niveau kan
+      // v798 (vraag Bas, echt spel 25 dec: 1♦ – 1♥ – 1♠ met 18 punten en een singleton, partner paste): de systeemkaart zegt sprong in een nieuwe kleur = 18+, ook als die kleur op 1-niveau kan
       if((os==='C' || os==='D') && !bal && p>=18 && (!last || last===resp) && !(os==='C' && onCardK('twalsh'))){
         const t = os==='C' && rs==='D' && L[1]>=4 && L[1]>=L[0] ? 1 : rs!=='S' && L[0]>=4 ? 0 : -1;
         if(t>=0) return {bid:'2'+SUITS[t], why:SPR_TXT+L[t]+'k '+SYM[SUITS[t]]+' | 18+p, mancheforcing'}; }
@@ -15393,7 +15394,7 @@ function brVolgHerbod(h, all, N, S, their, lastC, last, calls){
   return null;
 }
 // v791: 1♣/1♦ – 1♥ – 1♠ – 1SA (O = openaar, A = antwoorder); vrij = de ongeboden lage kleur. Bij Transfer Walsh is 1♥ op 1♣ geen harten.
-// v797: 1♣/1♦ – 1y – sprong naar 2♥/2♠ (18+, mancheforcing); O = openaar, A = antwoorder
+// v798: 1♣/1♦ – 1y – sprong naar 2♥/2♠ (18+, mancheforcing); O = openaar, A = antwoorder
 const SPR_TXT = '2e kleur, sprong: ';
 function brSprong2(O, A){
   if(O.length<2 || !A.length || !/^1[CD]$/.test(O[0].b) || O[0].i>A[0].i || !/^1[DHS]$/.test(A[0].b) || !/^2[HS]$/.test(O[1].b) || O[1].i!==A[0].i+2 || A[0].i!==O[0].i+2 || (O[0].b==='1C' && onCardK('twalsh'))) return null;
@@ -15553,10 +15554,35 @@ function q4Kl(ls){ const x = ls.map(y=>({b:y.b, s:y.s!==undefined ? y.s : y.seat
   if(x.length!==4 || x[3].b!=='4N') return false; const [a,b,c,d] = x;
   if(onCardK('twalsh') && a.b==='1C' && /^1[DH]$/.test(b.b)) return false;      // Transfer Walsh: 1♣ – 1♥ – 1♠ is steun
   return [a,b,c].every(y=>/^1[CDHS]$/.test(y.b)) && a.s===c.s && b.s===d.s && a.s!==b.s && new Set([a.b,b.b,c.b].map(y=>y[1])).size===3; }
+// v796 (vraag Bas, 1SA – 2♣ – 2♦ – 2♠ – 3SA met 16 tegenover 16–17): ook na Stayman of Puppet zonder fit is 4SA kwantitatief.
+// Geeft het bereik van de SA-openaar terug als onze biedingen (zonder passen) zo'n plek zijn waar geen fit is; anders null
+function kwNa(ls){ const k = ls.join(' '), pu = onCardK('puppet1') && PUP1==='2c', p2 = onCardK('puppet2') && !onCardK('na2sa'), nt = {lo:15, hi:17}, nt2 = state.n4q===false ? null : {lo:N2LO, hi:N2HI};
+  if(k==='1N 2C 2D') return pu || BR.hasStay() ? nt : null;
+  if(pu){ if(k==='1N 2C 2N') return state.pupnm ? nt : null;
+    if(/^1N 2C 2D 2[HS] 3N$/.test(k)) return {lo:16, hi:17}; if(/^1N 2C 2D 2[HS] 2N$/.test(k)) return {lo:15, hi:15};
+    if(k==='1N 2C 2D 3D 3N') return state.pupnm ? null : nt; }
+  if(k==='2N 3C 3N' || /^2N 3C 3D 3[HS] 3N$/.test(k)) return p2 ? nt2 : null;
+  if(k==='2N 3C 3D') return p2 ? null : BR.hasStay() || onCardK('na2sa') ? nt2 : null;
+  return null; }
+function brKwNa(h, calls, dealer){
+  const A = calls.map((b,i)=>({b, s:(dealer+i)%4})).filter(x=>x.b!=='pas'); if(A.length<3 || A.some(x=>x.s%2)) return null;
+  const o = A.map(x=>x.b), p = h.hcp, L = h.len, k4 = o.indexOf('4N'), last = A[A.length-1];
+  if(k4<0){ if(A[0].s!==2 || last.s!==2) return null; const r = kwNa(o); if(!r || Math.max(L[0], L[1])>4) return null;
+    if(/ 2D$/.test(o.join(' ')) && onCardK('puppet1') && PUP1==='2c' && (L[0]===4 || L[1]===4)) return null;      // eerst de vierkaart hoog tonen
+    const sm = 'geen fit | samen '+(p+r.lo)+(r.lo===r.hi ? '' : '–'+(p+r.hi))+'p';
+    const mi = L[2]>=6 ? 2 : L[3]>=6 ? 3 : -1;      // met een lange lage kleur en slemkracht (gerekend met partners midden) meteen klein slem in die kleur; 4SA zou hij als uitnodiging lezen
+    if(mi>=0) return p+(r.lo+r.hi)/2>=33 && p+r.lo<37 ? {bid:'6'+SUITS[mi], why:L[mi]+'k '+SYM[SUITS[mi]]+' | samen 33+p → klein slem'} : null;
+    if(p+r.lo>=37) return {bid:'7N', why:sm+' → groot slem'};
+    if(p+r.lo>=33) return {bid:'6N', why:sm+' → klein slem'};
+    return p+r.hi>=33 ? {bid:'4N', why:'4SA kwantitatief: '+sm+' → slem als partner maximaal heeft'} : null; }
+  const r = kwNa(o.slice(0, k4)); if(!r) return null;
+  if(o.length===k4+1 && A[0].s===0 && last.s===2) return p>r.lo ? {bid:'6N', why:'4SA kwantitatief + max → 6SA'} : {bid:'pas', why:'4SA kwantitatief + min → pas'};
+  return o.length===k4+2 && last.b==='6N' && last.s===2 ? {bid:'pas', why:'partner biedt het slem → pas'} : null; }
 function brTrump(calls, dealer){
   // de kleur die beide partners noemden; anders de laatst genoemde kleur van onze kant
   const allT = calls.map((b,i)=>({b, i, seat:(dealer+i)%4}));
   const oursAll = allT.filter(x=>(x.seat===0 || x.seat===2) && x.b!=='pas' && x.b!=='X' && x.b!=='XX').map(x=>({b: /^1[DH]$/.test(x.b) ? '1'+brTwS(x, allT) : x.b, s:x.seat}));      // v697: Transfer Walsh telt de hoge kleur
+  { const k4 = oursAll.findIndex(x=>x.b==='4N'); if(k4>0 && kwNa(oursAll.slice(0, k4).map(x=>x.b))) return null; }      // v796: 4SA na Stayman of Puppet zonder fit is kwantitatief
   // door de biedtest gevonden: het antwoord op 4SA en de sterke 2♣ met 2♦ zijn geen echte kleuren en telden toch mee als troef
   const ours = oursAll.filter((x,i)=>/^[1-7][CDHS]$/.test(x.b) && !(i>0 && oursAll[i-1].b==='4N' && x.b[0]==='5') && !(i===0 && x.b==='2C' && oursAll[1] && oursAll[1].b==='2D') && !(i===1 && x.b==='2D' && oursAll[0].b==='2C'));
   const by = s => new Set(ours.filter(x=>x.s===s).map(x=>x.b[1]));
@@ -17301,7 +17327,7 @@ function brFix4(h, calls, dealer, r){
   const L = h.len, pref = L[SI[x[1]]]>=2 ? brCheapest(x[1], z) : null, own = L[SI[ys]]>=6 && ys===y[1] ? brCheapest(ys, z) : null;
   if(own && +own[0]===2) return {bid:own, why:'geen vierde kleur (die is forcing): eigen 6k herhalen | zwak'};
   if(pref && +pref[0]===2 && pref!==z) return {bid:pref, why:'vierde kleur is forcing → voorkeur voor partners eerste kleur | zwak'};
-  if(z[0]==='2' && bidRank(z)>bidRank('2'+x[1])){      // v797: partners reverse is forcing, dus ook met een lange vierde kleur niet passen
+  if(z[0]==='2' && bidRank(z)>bidRank('2'+x[1])){      // v798: partners reverse is forcing, dus ook met een lange vierde kleur niet passen
     const v = SUITS.find(d=>!seen.includes(d));
     return stops(h, v)>=1 || !pref ? {bid:'2N', why:'reverse is forcing → 2SA'+(stops(h, v)>=1 ? ', stop '+SYM[v] : '')+' | zwak (6–8p)'} : {bid:pref, why:'reverse is forcing → terug naar '+SYM[x[1]]+' | zwak (6–8p)'}; }
   return {bid:'pas', why:'vierde kleur is forcing → zwak, pas'};
@@ -17581,7 +17607,8 @@ function brBid(h, calls, dealer){
   { let fp = null; try{ fp = brFP(h, calls, dealer); }catch(e){} if(fp) return legal(fp); }      // v681 forcing pas
   { let gm = null; try{ gm = brGame(h, calls, dealer); }catch(e){} if(gm) return legal(gm); }      // v738 hun manche na een biedstrijd
   { let ex = null; try{ ex = brExcl(h, calls, dealer); }catch(e){} if(ex) return legal(ex); }      // v639
-  { const sp = brNaSprong(h, all, N, S, last); if(sp) return legal(sp); }      // v797
+  { const sp = brNaSprong(h, all, N, S, last); if(sp) return legal(sp); }      // v798
+  { let kw = null; try{ kw = brKwNa(h, calls, dealer); }catch(e){} if(kw) return legal(kw); }      // v796: kwantitatief 4SA na Stayman of Puppet zonder fit
   { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer) || brResp1(h, all, bids); }catch(e){} if(cv) return legal(cv); }
   // v795: 1x – 1M – 1SA – 2M is zwak en om te spelen (theorie Checkback); de openaar heeft 12–14 en past
   if(!their.length && N.length===2 && S.length===2 && N[0].i<S[0].i && /^1[CDH]$/.test(N[0].b) && /^1[HS]$/.test(S[0].b) && N[1].b==='1N' && S[1].b==='2'+S[0].b[1] && last===S[1].b && !(N[0].b==='1C' && onCardK('twalsh')))
@@ -17864,7 +17891,7 @@ function brBid(h, calls, dealer){
       if(r1!==m1 && i1<=1 && h.len[i1]>=6) return legal({bid:'2'+r1, why:h.len[i1]+'k '+SYM[r1]+' herhalen | 6–10p'});
       if(h.len[im]>=4) return legal({bid:'2'+m1, why:'geen fit '+SYM[s2]+' → terug naar '+SYM[m1]+', '+h.len[im]+'k | 6–10p'});
       if(p<=7 && h.len[i2]===3) return {bid:'pas', why:'3k '+SYM[s2]+', korte kleur en minimum (6–7p): partner heeft hooguit 17 → pas', ok:['1N']};
-      return legal({bid:'1N', why:'geen fit '+SYM[s2]+(h.len[i2]===3 ? ' (3k)' : '')+' → 1SA | 6–10p'}); }      // v797 (echt spel 25 dec): met een driekaart 8–10 nooit passen of 2SA; met 6–7 en een korte kleur is passen beter (gemeten: 1SA kost dan 1,8 IMP)
+      return legal({bid:'1N', why:'geen fit '+SYM[s2]+(h.len[i2]===3 ? ' (3k)' : '')+' → 1SA | 6–10p'}); }      // v798 (echt spel 25 dec): met een driekaart 8–10 nooit passen of 2SA; met 6–7 en een korte kleur is passen beter (gemeten: 1SA kost dan 1,8 IMP)
     if(p>=11 && p<=12 && BR.bal(h)) return legal({bid:'2N', why:'evenwichtig | 11–12p'});
   }
   // vierde kleur: drie kleuren geboden door ons, geen fit, mancheforcing kracht, geen stop in de vierde
@@ -18126,6 +18153,7 @@ function q4N(calls, dealer, i){
   const ours = calls.slice(0, i).map((b,k)=>({b, s:(dealer+k)%4, k})).filter(x=>x.s%2===0 && x.b!=='pas' && x.b!=='X' && x.b!=='XX');
   if(!ours.length || ours.some(x=>x.b==='4N')) return false;
   const pl = ours[ours.length-1]; if(pl.s===s) return false;
+  if(kwNa(ours.map(x=>x.b))) return true;      // v796
   return ours.every(x=>/N$/.test(x.b)) || /^[123]N$/.test(pl.b) && ours.some(x=>x.s===s) || q4Kl(ours.concat({b:'4N', s}));      // v719
 }
 // v670 (tip Bas): 4SA met een afgesproken troefkleur kreeg geen uitleg als het je eigen bod was en de robot iets anders adviseerde. De robot leest het altijd als azenvraag (brAnswer4N), dus zo staat het er ook.
