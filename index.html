@@ -3935,6 +3935,8 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Met vier kaarten bij partners hoge kleur steun je liever. Met een evenwichtige hand zonder zeskaart herbied je 1SA.</li>
         <li>Een tweede kleur bied je zo laag mogelijk met 12–17 punten. Met 18 of meer spring je in die kleur (bijvoorbeeld 1<span class="S">♠︎</span> – 1SA – 3<span class="C">♣︎</span>): dat is mancheforcing.</li>        <li>Opende je 1 in een lage kleur en antwoordt partner 1SA, dan heeft hij geen vierkaart hoog en dus minstens zeven kaarten in de lage kleuren. Heb je een singleton en vier of meer kaarten in je openingskleur (bijvoorbeeld 4-4-1-4 na 1<span class="C">♣︎</span>), dan bied je 2 in die kleur: dat speelt beter dan 1SA. Partner past.</li>
         <li>Na 1<span class="C">♣︎</span> of 1<span class="D">♦︎</span> – 1<span class="H">♥︎</span> – 1<span class="S">♠︎</span> – 1SA pas je niet met een singleton of renonce in de ongeboden kleur en drie harten (bijvoorbeeld 4-3-1-5). Je biedt dan 2<span class="H">♥︎</span> met 11–15 punten en 3<span class="H">♥︎</span> met 16 of meer. Partner weet dat je er precies drie hebt, want met vier had je meteen gesteund. Na 2<span class="H">♥︎</span> past hij met een vierkaart of een minimum; met een vijfkaart en 9–10 punten biedt hij 3<span class="H">♥︎</span>, en met 14 of meer maak jij er 4<span class="H">♥︎</span> van. Na 3<span class="H">♥︎</span> biedt hij de manche: 4<span class="H">♥︎</span> met een vijfkaart, 3SA met een vierkaart en 8–10 punten. Dit is een standaardafspraak in de app; sommige paren beloven met 2<span class="H">♥︎</span> extra kracht.</li>
+        <li>Biedt partner zijn hoge kleur nog een keer, dan is die kleur langer. Na 1SA (1<span class="C">♣︎</span> – 1<span class="S">♠︎</span> – 1SA – 2<span class="S">♠︎</span>) heeft hij er vijf en is hij zwak, tot 9 punten: pas. Na een tweede kleur van jou (1<span class="C">♣︎</span> – 1<span class="H">♥︎</span> – 1<span class="S">♠︎</span> – 2<span class="H">♥︎</span>) heeft hij er zes, dus twee kaarten mee is al een fit.</li>
+        <li>Springt partner naar 3 in zijn kleur, dan heeft hij een zeskaart en nodigt hij uit, tot 12 punten: met 14 of meer en twee kaarten mee bied je de manche. Springt hij naar 4, dan heeft hij een zeskaart en minstens 13 punten. Heb je hooguit één kaart mee, dan pas je tot en met 17 punten.</li>
       </ul>
       <h3>Texas, lage transfers en 4SA kwantitatief</h3>
       <ul>
@@ -15159,6 +15161,29 @@ function brRebid(h, open, resp, last, zk, vijf){
   if(resp==='2N') return p>=14 ? {bid:'3N', why:'manche'} : {bid:'pas', why:'min'};
   return {bid:'pas', why:'pas'};
 }
+// v795 (Bas, "pak de rest ook aan"): lengte die een bod altijd belooft maar die partner niet meetelde (gevonden met tools/systeemkaart/lezing.js).
+// x = partners bod {b, i}, k = zijn hoeveelste bod, S/N = de biedingen van partner en van mij. Geeft {len:[[kleur, lengte], ...], pt:[van, tot], kunst} of null; kunst = het bod zegt niets over de geboden kleur.
+function brExtraLen(calls, S, N, x, k){
+  const o = calls.findIndex(c=>c!=='pas'), op = calls[o], b = x.b, d = b[1], lvl = +b[0], si = SI[d], stil = calls.slice(o+1, x.i).every((c, j)=>j%2===1 || c==='pas'), on = onCardK;
+  if(o>=0 && op==='2N' && S[0].i===o && k===1 && N.length===1 && N[0].b==='3C' && x.i===o+4 && stil && on('puppet2') && /^3[HS]$/.test(b)) return {len:[[si, 5]]};      // antwoord op Niemeijer
+  if(o<0 || si===undefined || !N.length || N[0].i!==o) return null;      // alleen: ik opende, partner antwoordt
+  if(k===0 && x.i===o+2){
+    const ov = calls[o+1], m1 = /^1[CDHS]$/.test(op), rub = on('rubensohl') && /^2[CDHS]$/.test(ov) && (op==='1N' ? ov!=='2C' || state.nt2c==='vervalt' : op==='1C' && ov!=='2C');
+    if(rub && lvl===3 && d!=='S' && !(op==='1C' && d==='C')){ const t = {C:'D', D:'H', H:'S'}[d]; return t===ov[1] ? {len:[], kunst:1} : {len:[[SI[t], 5]], kunst:1}; }      // transfer; naar hun kleur = Stayman-vraag
+    if(op==='1N' && /^2[DHS]$/.test(ov) && lvl===2) return {len:[[si, 5]]};      // na hun volgbod is 2 in een kleur echt
+    if(op==='1N' && ov==='2C' && state.nt2c==='vervalt' && lvl===2 && on('rubensohl')) return {len:[[si, 5]]};
+    if(op==='2N' && ov==='pas' && on('jacoby') && C2!=='sa' && (b==='3D' || b==='3H')) return {len:[[b==='3D' ? 1 : 0, 5]], kunst:1};
+    if(m1 && /^[12][CDHS]$/.test(ov) && lvl===2 && si<=1 && d!==op[1] && d!==ov[1] && b===brCheapest(d, ov)) return {len:[[si, 5]]};
+    if(op==='1S' && ov==='pas' && b==='2H') return {len:[[1, 5]]};
+    return null; }
+  if(k!==1 || !stil || x.i!==o+6 || S[0].i!==o+2 || N.length!==2 || !/^1[CDH]$/.test(op) || !/^1[HS]$/.test(S[0].b) || (op==='1C' && on('twalsh'))) return null;
+  const M = S[0].b[1], mi = SI[M], r = N[1].b;      // 1x – 1M – r en nu partner nog eens
+  if(r[1]===M) return null;
+  if(d===M){ const rev = /^2[DH]$/.test(r) && SI[r[1]]<SI[op[1]], laag = r==='1N' || r[0]==='1' || (r[0]==='2' && !rev);
+    return {len:[[mi, lvl===2 && (r==='1N' || rev) ? 5 : 6]], pt: r==='2N' ? (lvl===4 ? [6, 12] : null) : !laag ? null : lvl===2 ? [6, r==='1N' ? 9 : 10] : lvl===3 ? [r==='1N' ? 10 : 9, 12] : lvl===4 ? [13, 17] : null}; }      // zijn kleur herhalen: na 1SA en na een reverse al met vijf, anders zes
+  if(r==='1N' && on('checkback') && (b==='2C' || (b==='2D' && state.cbv==='twee'))) return {len:[[mi, 5]], kunst:1};
+  return null;
+}
 // Wat weten we over Zuid (de gebruiker) uit zijn biedingen? Grof: punten van–tot en minimale lengtes.
 function brModel(calls, dealer){
   { const c = dontXwe(calls, dealer); if(c) return brModel(c, dealer); }      // v763
@@ -15176,6 +15201,7 @@ function brModel(calls, dealer){
   const fi = calls.findIndex(c=>c!=='pas'), theyOpen = fi>=0 && ((dealer+fi)%4===1 || (dealer+fi)%4===3), theirOpen = theyOpen ? calls[fi] : null;
   S.forEach((x, k)=>{
     const b = x.b, d = b[1], lvl = +b[0], si = SI[d];
+    { const e = brExtraLen(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst) return; } }      // v795
     if(theyOpen && k===0 && x.i===fi+3 && /^1[CDHS]$/.test(theirOpen) && calls[fi+1]==='pas' && calls[fi+2]==='pas'){      // v710: uitpaspositie, 3 punten lichter
       const c = d && d!=='N' ? brCheapest(d, theirOpen) : null;
       if(b==='X') set(10,37);
@@ -15268,6 +15294,7 @@ function brModel(calls, dealer){
       else if(d===nOpen[1] && (d==='C'||d==='D') && lvl===3 && x.i===N[0].i+2 && calls[N[0].i+1]==='pas' && onCardK('inverted')){ set(4,9); atLeast(si, 5); }      // v792: met Inverted minors is de sprong zwak, hij las 10–12
       else if(d===nOpen[1]){ if(lvl===2) set(6,9); else if(lvl===3) set(10,12); else set(6,12); atLeast(si, d==='H'||d==='S' ? steunMin() : 3); }
       else if(nOpen==='1N' && b==='2C'){ set(8,37); }
+      else if(nOpen==='1N' && /^2[DHS]$/.test(calls[N[0].i+1]) && lvl===2) set(0,8);      // v795: na hun volgbod geen transfer
       else if(nOpen==='1N' && (b==='2D' || b==='2H')){ atLeast(b==='2D' ? 1 : 0, 5); set(0,37); }
       else if(nOpen==='1C' && lvl===1 && onCardK('montreal')){ set(6,37); if(d!=='D') atLeast(si, 5); }      // v790: 1♦ is de relay
       else if(lvl===1){ set(6,37); atLeast(si, 4); }
@@ -17518,6 +17545,12 @@ function brBid(h, calls, dealer){
   { let gm = null; try{ gm = brGame(h, calls, dealer); }catch(e){} if(gm) return legal(gm); }      // v738 hun manche na een biedstrijd
   { let ex = null; try{ ex = brExcl(h, calls, dealer); }catch(e){} if(ex) return legal(ex); }      // v639
   { let cv = null; try{ cv = brConv2(h, all, bids, calls, dealer) || brConv(h, all, bids, calls, dealer) || brResp1(h, all, bids); }catch(e){} if(cv) return legal(cv); }
+  // v795: 1x – 1M – 1SA – 2M is zwak en om te spelen (theorie Checkback); de openaar heeft 12–14 en past
+  if(!their.length && N.length===2 && S.length===2 && N[0].i<S[0].i && /^1[CDH]$/.test(N[0].b) && /^1[HS]$/.test(S[0].b) && N[1].b==='1N' && S[1].b==='2'+S[0].b[1] && last===S[1].b && !(N[0].b==='1C' && onCardK('twalsh')))
+    return {bid:'pas', why:'na 1SA is 2'+SYM[S[0].b[1]]+' zwak en om te spelen → pas'};
+  // v795: springt de antwoorder daarna zelf naar 4 in zijn kleur, dan heeft hij een zeskaart: met een korte kleur mee niet weghalen
+  if(!their.length && N.length===2 && S.length===2 && N[0].i<S[0].i && /^1[CDH]$/.test(N[0].b) && /^1[HS]$/.test(S[0].b) && S[1].b==='4'+S[0].b[1] && last===S[1].b && h.len[SI[S[0].b[1]]]<=1 && h.hcp<=17 && !(N[0].b==='1C' && onCardK('twalsh')))
+    return {bid:'pas', why:'partner heeft een zeskaart '+SYM[S[0].b[1]]+' en kiest de manche → pas'};
   // v791 (vraag Bas, echt spel 25 dec): 1♣/1♦ – 1♥ – 1♠ – 1SA met een korte vierde kleur: de openaar past niet, maar toont zijn driekaart harten
   if(!their.length){ const d3 = brDrie3(N, S), d3p = brDrie3(S, N), p = h.hcp, L = h.len;
     if(d3 && N.length===2 && S.length===2 && last==='1N' && L[1]===3 && L[d3.vrij]<=1)
