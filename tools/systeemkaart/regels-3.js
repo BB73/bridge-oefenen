@@ -137,7 +137,7 @@
   for(const y of [C,H,S]) r(V,'3SA over hun 3'+K[y]+' met een dichte ruiten en een stop',{bij:()=>true, na:'3'+K[y], als:h=>h.len[D]>=7&&pl(h,D,12)===3&&stops(h,K[y])>=1&&tus(h.hcp,13,20), moet:['3N']});
   for(const o of [C,D,H,S]) r(V,'partners informatiedoublet op 1-niveau laten staan (1'+K[o]+')',{bij:()=>on('doublet'), na:'1'+K[o]+' X pas', als:h=>h.len[o]>=5&&pl(h,o,10)>=(h.len[o]>=6?2:3), moet:['pas']});
   for(const o of [C,D]) for(const M of [S,H]) r(V,'partners informatiedoublet: 9-11 met een vierkaart hoog springt (1'+K[o]+')',{bij:()=>on('doublet'), na:'1'+K[o]+' X pas', als:h=>h.len[M]===4&&h.len[1-M]<=3&&mx(h)===4&&tus(h.hcp,9,11), moet:['2'+K[M]], belooft:{['2'+K[M]]:h=>h.len[M]>=4&&tus(h.hcp,9,11)}});
-  r(V,'vrij bod over hun nieuwe kleur na partners doublet',{bij:()=>on('doublet'), na:'1D X 1S', als:h=>h.len[H]===5&&tus(h.hcp,5,8)&&mx(h)===5&&h.len.filter(n=>n>=5).length===1, moet:['2H'], belooft:{'2H':h=>h.len[H]>=5}});
+  r(V,'vrij bod over hun nieuwe kleur na partners doublet',{bij:()=>on('doublet'), na:'1D X 1S', als:h=>h.len[H]===5&&tus(h.hcp,5,8)&&mx(h)===5&&h.len.filter(n=>n>=5).length===1, moet:['2H'], belooft:{'2H':h=>h.len[H]>=(h.hcp>=9?4:5)}});
   r(V,'hun volgbod: met kracht niet passen',{bij:()=>on('negatief'), na:'1S 2H', als:h=>h.hcp>=12&&h.len[S]<=2, moet:['*niet pas']});
   // ---------- Slem ----------
   const SL='Slem', SM=[[S,'1S pas 2S pas 4N pas'],[H,'1D pas 1H pas 2H pas 4N pas']];
