@@ -62,6 +62,7 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 - Lokale server: `python3 -m http.server 8765` in de repo.
 - Syntax: het grootste `<script>` uit `index.html` apart zetten en `node --check` draaien; controleer ook op dubbele functienamen.
 - **Verplicht vóór elke versie (Bas, 25 dec 2026: "De link met de systeemkaart is heilig", "Het gaat om iedere systeemkaart, niet alleen die van mij"):**
+  - `node tools/historie/toets.js 8765` (Bas, 25 dec 2026): de historische set. Elke bieding waarover met Bas is afgesproken hoe het moet en die in een versie is hersteld, moet goed blijven. Draai hem op de samengevoegde versie, vlak voor de push naar main. De toets meldt ook elk voorbeeld dat verdwenen of veranderd is. Is een nieuwe manier volgens de metingen beter dan een afgesproken voorbeeld: eerst met Bas bespreken (hand, bieding, oud en nieuw bod, IMP's), nooit zelf aanpassen. Zie `tools/historie/LEESMIJ.md`.
   - `node tools/systeemkaart/toets.js 8765 30 alle`: speelt elke regel van de systeemkaart na, op alle standaardkaarten en de kaarten van echte spelers. Moet "Alles goed" geven.
   - `node tools/systeemkaart/toets.js 8765 16 los:16@<nieuw nummer>`: hetzelfde op zestien willekeurig samengestelde kaarten; neem elke keer een ander nummer.
   - `node tools/systeemkaart/oefeningen.js 8765`: vraagt geen oefening iets anders dan de kaart van de speler? Hooguit een half procent verschil.
