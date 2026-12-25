@@ -46,6 +46,14 @@ const T = [
   {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas 1N pas 2H pas 3H pas'.split(' '), hand:'KQ.A87542.AK7.84', goed:['4H'], k:{t1:1}, t:'openaar neemt de uitnodiging aan vanaf 14'},
   {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas'.split(' '), hand:'84.KJ963.6532.93', goed:['4H'], k:{t1:1}, t:'4 in partners kleur: vijfkaart, 0–5, ook na een eigen pas'},
   {v:'v787', dl:3, vul:'', c:'1H pas'.split(' '), hand:'AQ4.KJ9.A863.754', goed:['2D'], k:{t1:1}, t:'Jacoby 2SA belooft vier troeven: met drie eerst een nieuwe kleur'},
+  {v:'v791', dl:2, vul:'OW', c:'pas 1C pas 1H pas 1S pas 1N pas'.split(' '), hand:'K854.AK3.2.A6543', goed:['2H'], t:'kort in de vierde kleur en drie harten: 1SA niet laten staan (echt spel 25 dec)'},
+  {v:'v791', dl:2, vul:'OW', c:'pas 1C pas 1H pas 1S pas 1N pas 2H pas'.split(' '), hand:'QT.QT987.A653.Q2', goed:['3H'], t:'vijfkaart harten en 10 punten: uitnodigen'},
+  {v:'v791', dl:2, vul:'OW', c:'pas 1C pas 1H pas 1S pas 1N pas 2H pas 3H pas'.split(' '), hand:'K854.AK3.2.A6543', goed:['4H'], t:'met 14 de uitnodiging aannemen'},
+  {v:'v791', dl:2, vul:'OW', c:'pas 1C pas 1H pas 1S pas 1N pas 2H pas'.split(' '), hand:'QT.QT98.A653.Q32', goed:['pas'], t:'vierkaart harten: 2 harten laten spelen'},
+  {v:'v791', dl:2, vul:'OW', c:'pas 1C pas 1H pas 1S pas 1N pas'.split(' '), hand:'K854.AK3.62.A654', goed:['pas'], t:'evenwichtige hand: 1SA laten spelen'},
+  {v:'v791', dl:2, vul:'OW', c:'pas 1C pas 1H pas 1S pas 1N pas'.split(' '), hand:'KQ54.AK3.2.AQ654', goed:['3H'], t:'16 of meer: 3 harten'},
+  {v:'v791', dl:2, vul:'OW', c:'pas 1C pas 1H pas 1S pas 1N pas 3H pas'.split(' '), hand:'QT.QT98.A653.Q32', goed:['3N'], t:'vierkaart harten met 8 na 3 harten: 3SA'},
+  {v:'v791', dl:2, vul:'OW', c:'pas 1D pas 1H pas 1S pas 1N pas'.split(' '), hand:'K854.AK3.A6543.2', goed:['2H'], t:'ook na 1 ruiten'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
   const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.t1){ state.card = state.card.filter(y=>!['bijbod','bergen','drury'].includes(y)).concat(['twee1','jac2n']); state.t1r = 'wet'; state.t1n = 'forcing'; delete state.jacv; } if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
