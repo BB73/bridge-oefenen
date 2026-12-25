@@ -15363,7 +15363,7 @@ function brBetekenis(calls, S, N, x, k){
     if(een && echt(ov) && ov[1]!==op[1]){
       if(M && b==='4'+op[1] && on('twee1') && t1Struct()==='wet') return vol([[oi, 5]], [2, 9]);
       if(b==='2N') return {len:[], pt:[8, 12], kunst:1};
-      if(ov[0]==='3' && lvl>=3 && si!==undefined && d!==op[1] && d!==ov[1] && b===brCheapest(d, ov)) return vol([[si, 5]], [11, 20]);      // v831: over hun 3-niveau
+      if(ov[0]==='3' && lvl>=3 && si!==undefined && d!==op[1] && d!==ov[1] && b===brCheapest(d, ov)) return vol([[si, 5]], [11, 20]);      // v834: over hun 3-niveau
       if(b==='3N') return vol([], [ov[0]==='3' ? 11 : 13, 18]);
       if(!M && b==='2'+op[1]) return {len:[[oi, 4]]};
       if(!M && b==='3'+op[1] && ov[0]==='2') return vol([[oi, 5]], [6, 12]);
@@ -15397,8 +15397,8 @@ function brBetekenis(calls, S, N, x, k){
   // --- ik opende, partner antwoordde en biedt nu nog eens ---
   if(ikOpen && k===1 && stil && S[0].i===o+2 && x.i===o+6 && N.length===2 && een){
     const a = S[0].b, r = N[1].b;
-    if(brVoorkeur(calls.slice(o, x.i+1)) && !(on('gazzilli') && r==='2C')) return vol([[oi, 2]], [6, 10]);      // v831: voorkeur, geen steun
-    if(M && on('gazzilli') && a==='1N' && r==='2C' && b==='2D') return vol([], [8, 11]);      // v831: kunstmatig
+    if(brVoorkeur(calls.slice(o, x.i+1)) && !(on('gazzilli') && r==='2C')) return vol([[oi, 2]], [6, 10]);      // v834: voorkeur, geen steun
+    if(M && on('gazzilli') && a==='1N' && r==='2C' && b==='2D') return vol([], [8, 11]);      // v834: kunstmatig
     if(!M && /^1[HS]$/.test(a) && !(on('twalsh') && op==='1C') && si!==undefined && r[1]!==a[1]){
       if(on('checkback') && r==='1N' && lvl===2 && d==='C') return null;
       if(d===op[1] && (lvl>=3 || r==='1N') && r!=='2N') return {len:[[oi, r==='1N' ? 4 : 3]]};
@@ -15406,7 +15406,7 @@ function brBetekenis(calls, S, N, x, k){
       if(on('vierde') && echt(r) && r[1]!==op[1] && ![op[1], a[1], r[1]].includes(d) && lvl<=3) return b===brCheapest(d, r) ? vol([], [10, 17]) : vol([]); }      // vierde kleur
     if(M && a==='1S' && /^2[CD]$/.test(r) && d===r[1] && lvl>=3) return {len:[[si, 4]]};
     return null; }
-  if(zijOpen && k===2 && stil && een && M && on('gazzilli') && x.i===o+8 && N.length===2 && N[0].b==='1N' && S[1].b==='2C' && N[1].b==='2D')      // v831: het antwoord op Gazzilli
+  if(zijOpen && k===2 && stil && een && M && on('gazzilli') && x.i===o+8 && N.length===2 && N[0].b==='1N' && S[1].b==='2C' && N[1].b==='2D')      // v834: het antwoord op Gazzilli
     return b==='2'+op[1] ? vol([[oi, 5], [3, 4]], [11, 15]) : vol(si===undefined ? [[oi, 5]] : si===oi ? [[oi, 6]] : [[oi, 5], [si, 4]], [16, 21]);
   if(zijOpen && k===2 && stil && een && !M && S[1].b==='1N' && on('checkback') && N[1] && N[1].b==='2C' && x.i===o+8 && b==='2D') return vol([[oi, 4]]);      // antwoord op Checkback
   // Puppet 1SA – 2♣ – 2♦: de hoge kleur die hij niet heeft
@@ -16091,7 +16091,7 @@ function brCueF(h, calls, dealer, r){
   if(!r || r.bid!=='pas') return r;
   const n = calls.length, at = calls.map((b,i)=>({b, i, s:(dealer+i)%4})), cu = at[n-2]; if(!cu || cu.s!==2 || !/^[23][CDHS]$/.test(cu.b) || !['pas','X'].includes(calls[n-1])) return r;
   const real = at.filter(x=>x.i<n-2 && /^[1-7]/.test(x.b)), c = cu.b[1], th = real.filter(x=>x.s%2===1), us = real.filter(x=>x.s%2===0);
-  // v831: ook als de bieding met een natuurlijke zwakke twee begon (van ons of van hen) en hun kleur dus pas op 2- of 3-niveau genoemd is
+  // v834: ook als de bieding met een natuurlijke zwakke twee begon (van ons of van hen) en hun kleur dus pas op 2- of 3-niveau genoemd is
   const zw = real[0] && /^2[DHS]$/.test(real[0].b) && (real[0].s%2===1 ? !hunMulti(real[0].b) : real[0].b!=='2D' || D2==='zwak');
   if(!th.some(x=>x.b[1]===c && (x.b[0]==='1' || zw && x.b===real.filter(z=>z.b[1]===c)[0].b)) || us.some(x=>x.b[1]===c)) return r;
   const mine = at.filter(x=>x.s===0 && x.i<n-2 && x.b!=='pas'), his = at.filter(x=>x.s===2 && x.i<n-2 && x.b!=='pas'); if(!mine.length) return r;      // rechtstreeks over hun opening is het Michaels of Upper cuebid
@@ -16825,7 +16825,7 @@ function brConv2(h, all, bids, calls, dealer){
       if(p>=8) return {bid:'2D', why:'Gazzilli: 2♦ kunstmatig | 8+p'};
       if(L[mi]>=2 || L[3]<4) return {bid:'2'+m[1], why:'Gazzilli: voorkeur | 0–7p'};
       return {bid:'pas', why:'Gazzilli: ♣︎ | zwak'}; }
-    // v831: 2♦ is kunstmatig, dus de openaar past niet. 2 in zijn kleur is de gewone opening met klaveren, al het andere is sterk en mancheforcing
+    // v834: 2♦ is kunstmatig, dus de openaar past niet. 2 in zijn kleur is de gewone opening met klaveren, al het andere is sterk en mancheforcing
     if((m = /^0:1([HS]) 1:pas 2:1N 3:pas 0:2C 1:pas 2:2D 3:pas$/.exec(key))){ const mi = SI[m[1]], a = 1-mi;
       if(p<=15) return {bid:'2'+m[1], why:'Gazzilli: gewone opening met klaveren | hooguit 15p'};
       if(L[mi]>=6) return {bid:'3'+m[1], why:'Gazzilli: 6+k '+SYM[m[1]]+' | 16+p, mancheforcing'};
@@ -17716,14 +17716,14 @@ function brLes(h, calls, dealer, r){
     const m = SI[o[1]], z = SI[c[4][1]], ei = [1,2].find(i=>i>m && i<z && L[i]>=6 && !(i===2 && c[4]==='2C' && (onCardK('gazzilli') || onCardK('bart'))));      // 2♦ is dan kunstmatig
      if(ei!==undefined) return {bid:'2'+SUITS[ei], why:'eigen 6+k '+SYM[SUITS[ei]]+' na 1SA | zwak, om te spelen'};
     if(z>m && L[m]===2 && L[z]<=3) return {bid:'2'+o[1], why:'voorkeur: partner heeft vijf '+SYM[o[1]]+', twee kaarten mee | zwak'}; }
-  // de openaar na die voorkeur: partner heeft er meestal twee en is zwak. v831: ook na 1♥ – 1♠ en als zij ertussen boden
+  // de openaar na die voorkeur: partner heeft er meestal twee en is zwak. v834: ook na 1♥ – 1♠ en als zij ertussen boden
   if(!zij && (dealer+f)%4===0 && k===12 && brVoorkeur(c) && c[10]==='3N' && c[11]==='pas' && L[SI[o[1]]]===5 && r.bid==='4'+o[1]) return {bid:'pas', why:'partners voorkeur: vaak maar twee kaarten '+SYM[o[1]]+', hij kiest 3SA → pas'};
   if(!zij && (dealer+f)%4===0 && k===8 && brVoorkeur(c) && c[7]==='pas'){ const m = SI[o[1]], w = 'partners voorkeur: vaak maar twee kaarten '+SYM[o[1]]+' en zwak';
     if(p<=16) return {bid:'pas', why:w+' → pas'};
     return L[m]>=6 ? {bid:p>=19 ? '4'+o[1] : '3'+o[1], why:w+' | '+'6+k en '+(p>=19 ? '19+' : '17–18')+'p → '+(p>=19 ? 'manche' : 'uitnodigend')} : p>=19 ? {bid:'3N', why:w+' | 19+p → manche'} : {bid:'2N', why:w+' | 17–18p → uitnodigend'}; }
   return r;
 }
-// v831 (keuze Bas, 25 dec 2026, "Alleen de vijf fouten"; analyse gemiste fit, manche en slem, bronnen in tools/keuring/bronnen.json)
+// v834 (keuze Bas, 25 dec 2026, "Alleen de vijf fouten"; analyse gemiste fit, manche en slem, bronnen in tools/keuring/bronnen.json)
 function brFit(h, calls, dealer, r){
   const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if((dealer+n)%4!==0 || f<0 || !r) return r;
   const L = h.len, p = h.hcp, w = String(r.why||''), bod = x=>/^[1-7]/.test(x||''), li = calls.map(bod).lastIndexOf(true), last = calls[li], hun = calls.some((x, i)=>(dealer+i)%2===1 && x!=='pas'), partner = li===n-2 && calls[n-1]==='pas';
@@ -17737,7 +17737,7 @@ function brFit(h, calls, dealer, r){
       if(M!==undefined) return {bid:'2'+SUITS[M], why:v+'voorkeur: partner heeft vijf '+SYM[SUITS[M]]+', twee kaarten mee'};
       if(L[z]>=3 || q>=5 && L[z]>=2 || q>=6 && L[z]>=1 && !hun) return {bid:'pas', why:v+'pas, partners '+SYM[last[1]]+' is goed genoeg'}; }
     else if(partner && last==='1N'){      // zoals met een punt minder: een eigen vijfkaart hoog of een fit in partners lage kleur op 2-niveau, anders pas
-      const M = [0,1].find(i=>L[i]>=5 && ons.some(x=>x.s===0 && x.b==='1'+SUITS[i])), z = onCardK('checkback') || onCardK('nmf') ? undefined : [2,3].find(i=>L[i]>=4 && L[i]+m.len[i]>=8 && m.len[i]>=3);      // met die afspraken is 2 in een lage kleur kunstmatig
+      const M = [0,1].find(i=>L[i]>=5 && ons.some(x=>x.s===0 && x.b==='1'+SUITS[i])), z = [2,3].find(i=>L[i]>=4 && L[i]+m.len[i]>=8 && m.len[i]>=3 && !(onCardK('checkback') && (i===3 || cbV()==='twee')));      // Checkback maakt 2♣ (en soms 2♦) kunstmatig
       return M!==undefined ? {bid:'2'+SUITS[M], why:v+'eigen 5+k '+SYM[SUITS[M]]+', om te spelen'} : z!==undefined ? {bid:'2'+SUITS[z], why:v+'fit '+SYM[SUITS[z]]+', om te spelen'} : {bid:'pas', why:v+'1SA laten spelen'}; }
     else if((dealer+li)%2===1 && calls.slice(li+1).every(x=>x==='pas')) return {bid:'pas', why:v+'laat ze spelen'}; }
   // 2. na partners 3SA hoort hij een kleur op 4-niveau als eindbod: vraag niet om de troefkleur maar bied de slem of nodig uit
