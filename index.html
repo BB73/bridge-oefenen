@@ -17633,6 +17633,10 @@ function brLes(h, calls, dealer, r){
   if(zij && k>=3 && /^1[CDHS]$/.test(o) && c[k-2]==='X' && c.slice(1, -2).every(x=>x==='pas') && /^[12][CDHS]$/.test(c[k-1]) && c[k-1][1]!==o[1] && r.bid==='pas' && p>=5 && p<=8){
     const v = [0,1,2,3].filter(i=>i!==SI[o[1]] && i!==SI[c[k-1][1]]).map(i=>({i, b:brCheapest(SUITS[i], c[k-1])})).filter(z=>+z.b[0]===1 ? L[z.i]>=4 : +z.b[0]===2 && L[z.i]>=5).sort((a,b)=>L[b.i]-L[a.i] || a.i-b.i)[0];
     if(v) return {bid:v.b, why:'vrij bod na partners doublet: '+L[v.i]+'k '+SYM[SUITS[v.i]]+' | 5–8p'}; }
+  // de doubleerder na partners vrije bod (5–8p, niet forcing): SA belooft hier net als anders 17 of meer
+  { const x = c.indexOf('X'), a = c[x+1], v = c[x+2];
+    if(zij && x>0 && k>=x+4 && (k-x)%4===0 && /^1[CDHS]$/.test(o) && c.slice(1, x).every(b=>b==='pas') && /^[12][CDHS]$/.test(a) && a[1]!==o[1] && /^[12][CDHS]$/.test(v) && v[1]!==o[1] && v[1]!==a[1] && v===brCheapest(v[1], a) && c.every((b, i)=>i<=x+2 || (i-x)%2 || b==='pas') && /^[123]N$/.test(r.bid) && p<=16)
+    return {bid:'pas', why:'partners vrije bod is niet forcing (5–8p), nog een keer bieden belooft 17+ → pas'}; }
   // een vrij bod op 2-niveau op een driekaart bestaat niet
   if(zij && k>=3 && /^1[CDHS]$/.test(o) && c[k-2]==='X' && c.slice(1, -2).every(x=>x==='pas') && /^1[DHS]$/.test(c[k-1]) && c[k-1][1]!==o[1] && /^2[CDHS]$/.test(r.bid) && r.bid[1]!==o[1] && r.bid[1]!==c[k-1][1] && L[SI[r.bid[1]]]<4) return {bid:'pas', why:'vrij bod: geen vierkaart om te bieden → pas'};
   // na mijn vrije bod (5–8p) en partners sprongloze 2SA: de grens is bekend, dus geen slem zoeken
