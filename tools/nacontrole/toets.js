@@ -69,6 +69,7 @@ const T = [
   {v:'v795', dl:2, vul:'', c:'2N pas 3H pas 3S pas 3N pas'.split(' '), hand:'A43.AKQ83.Q4.AQ3', goed:['4S'], t:'na de transfer op 2SA: partner heeft vijf schoppen, dus 4 schoppen'},
   {v:'v795', dl:2, vul:'', c:'1C pas 1H pas 1S pas 3H pas'.split(' '), hand:'QJ92.K9.AQJ.KQ63', goed:['4H'], t:'partner toont een zeskaart: twee kaarten is een fit'},
   {v:'v794', dl:0, vul:'', c:'pas pas 1C 1H 1S 2D'.split(' '), hand:'83.KQT7.K2.KQ984', goed:['pas','2N'], t:'met twee schoppen niet steunen'},
+  {v:'v796', hand:'AQ2.AJ42.K9.QT64', dl:2, vul:'Allen', c:'1N pas 2C pas 2D pas'.split(' '), goed:['4N'], t:'na Stayman zonder fit met 16 punten 4SA kwantitatief'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
   const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.t1){ state.card = state.card.filter(y=>!['bijbod','bergen','drury'].includes(y)).concat(['twee1','jac2n']); state.t1r = 'wet'; state.t1n = 'forcing'; delete state.jacv; } if(k.inv!==undefined) state.card = state.card.filter(y=>y!=='inverted').concat(k.inv ? ['inverted'] : []); if(k.sd===0) state.card = state.card.filter(y=>y!=='steundbl'); if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);

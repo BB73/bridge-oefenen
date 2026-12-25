@@ -30,12 +30,20 @@
     r(A1,'openaar maakt de transfer af ('+n+')',{bij:()=>on('jacoby'), na:[pre+' 2D pas'], als:h=>h.len[H]<=3, moet:['2H']}); r(A1,'openaar maakt de transfer naar schoppen af ('+n+')',{bij:()=>on('jacoby'), na:[pre+' 2H pas'], als:h=>h.len[S]<=3, moet:['2S']});
     r(A1,'openaar op Puppet: vijfkaart tonen, anders 2 ruiten ('+n+')',{bij:puppet, na:[pre+' 2C pas'], als:h=>true, moet:h=>[h.len[S]>=5?'2S':h.len[H]>=5?'2H':state.pupnm&&h.len[S]<4&&h.len[H]<4?'2N':'2D']}); }
   r(A1,'Puppet: na 2 ruiten de hoge kleur die je niet hebt',{bij:puppet, na:['1N pas 2C pas 2D pas','pas pas 1N pas 2C pas 2D pas'], als:h=>(h.len[S]===4)!==(h.len[H]===4)&&h.len[S]<5&&h.len[H]<5&&mx(h)<=5, moet:h=>[h.len[S]===4?'2H':'2S'], belooft:{'2H':h=>h.len[S]>=4,'2S':h=>h.len[H]>=4}});
+  // v796: 4SA na Stayman of Puppet zonder fit is kwantitatief
+  const stay1=()=>on('stayman')&&!puppet(), vlak=h=>bal(h)&&mx(h)<=5, slem=['6N'];
+  r(A1,'na Stayman – 2 ruiten: 4SA kwantitatief met 16–17',{bij:stay1, na:'1N pas 2C pas 2D pas', als:h=>tus(h.hcp,16,17)&&vlak(h)&&Math.max(h.len[S],h.len[H])===4, moet:['4N'], belooft:{'4N':h=>tus(h.hcp,16,17)}});
+  r(A1,'na Stayman – 2 ruiten – 4SA: minimum past, meer biedt 6SA',{bij:stay1, na:'1N pas 2C pas 2D pas 4N pas', als:h=>h.len[S]<=3&&h.len[H]<=3, moet:h=>h.hcp<=15?['pas']:slem});
+  r(A1,'Puppet: partner toont 16–17 zonder fit, 4SA met 16, 6SA met 17+',{bij:puppet, na:['1N pas 2C pas 2D pas 2S pas 3N pas','1N pas 2C pas 2D pas 2H pas 3N pas'], als:h=>tus(h.hcp,14,19)&&vlak(h)&&Math.max(h.len[S],h.len[H])===4, moet:h=>h.hcp<16?['pas']:h.hcp===16?['4N']:slem, belooft:{'4N':h=>h.hcp===16}});
+  r(A1,'Puppet: op 4SA past de openaar met 16 en biedt hij 6SA met 17',{bij:puppet, na:['1N pas 2C pas 2D pas 2S pas 3N pas 4N pas','1N pas 2C pas 2D pas 2H pas 3N pas 4N pas'], als:h=>h.len[S]<=4&&h.len[H]<=4, moet:h=>h.hcp<=16?['pas']:slem});
+  r(A1,'Niemeijer: 4SA kwantitatief na 2SA van de openaar',{bij:()=>puppet()&&!!state.pupnm, na:'1N pas 2C pas 2N pas', als:h=>tus(h.hcp,16,17)&&vlak(h)&&h.len[S]<=4&&h.len[H]<=4, moet:['4N'], belooft:{'4N':h=>tus(h.hcp,16,17)}});
   // ---------- 2SA ----------
   const A2='Na partners 2SA';
   r(A2,'Jacoby: 3 ruiten/harten met een vijfkaart hoog',{bij:()=>C2!=='sa', na:pp('2N pas'), als:h=>(h.len[S]>=5)!==(h.len[H]>=5)&&mx(h)<=6&&Math.min(h.len[S],h.len[H])<=2, moet:h=>[h.len[H]>=5?'3D':'3H'], belooft:{'3D':h=>h.len[H]>=5,'3H':h=>h.len[S]>=5}});
   r(A2,'Niemeijer: 3 klaveren met een vierkaart hoog',{bij:()=>on('puppet2')&&C2!=='sa', na:pp('2N pas'), als:h=>Math.max(h.len[S],h.len[H])===4&&tus(h.hcp,5,10)&&mx(h)<=5, moet:['3C'], belooft:{'3C':h=>h.hcp>=3&&Math.max(h.len[S],h.len[H])>=3}});
   r(A2,'Niemeijer: antwoorden van de openaar',{bij:()=>on('puppet2')&&C2!=='sa', na:'2N pas 3C pas', als:h=>true, moet:h=>[h.len[S]>=5?'3S':h.len[H]>=5?'3H':(h.len[S]===4||h.len[H]===4)?'3D':'3N']});
   r(A2,'openaar maakt de transfer af',{bij:()=>C2!=='sa', na:'2N pas 3D pas', als:h=>h.len[H]<=3, moet:['3H']}); r(A2,'openaar maakt de transfer naar schoppen af',{bij:()=>C2!=='sa', na:'2N pas 3H pas', als:h=>h.len[S]<=3, moet:['3S']});
+  r(A2,'Niemeijer: 4SA kwantitatief na 3SA van de openaar',{bij:()=>on('puppet2')&&!on('na2sa')&&C2!=='sa'&&state.n4q!==false, na:'2N pas 3C pas 3N pas', als:h=>tus(h.hcp,33-N2HI,32-N2LO)&&vlak(h)&&h.len[S]<=4&&h.len[H]<=4, moet:['4N'], belooft:{'4N':h=>tus(h.hcp,33-N2HI,32-N2LO)}});
   r(A2,'4SA kwantitatief',{bij:()=>state.n4q!==false, na:'2N pas', als:h=>h.hcp===33-N2HI&&bal(h)&&h.len[S]<=3&&h.len[H]<=3&&h.len[S]+h.len[H]<=5, moet:['4N'], belooft:{'4N':h=>tus(h.hcp,33-N2HI,32-N2LO)&&mn(h)>=2}});
   r(A2,'4SA kwantitatief: minimum past, maximum 6SA',{bij:()=>SK.echt2()&&state.n4q!==false&&N2LO===20&&N2HI===22, na:'2N pas 4N pas', als:h=>true, moet:h=>h.hcp<=20?['pas']:h.hcp>=22?['6N','6C','6D','6H','6S']:['pas','6N']});
   // ---------- 2 klaveren ----------
