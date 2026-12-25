@@ -19,6 +19,8 @@ const [port, N, wie] = [+(process.argv[2]||8765), +(process.argv[3]||3000), proc
         if(!eigen.every(j=>bied(h, calls.slice(0, j))===calls[j])) continue; n++; const y = bied(h, calls); if(y==='pas') continue; (G[y] = G[y]||[]).push(h); }
       const r = [];
       for(const [y, H] of Object.entries(G)){ if(H.length<25) continue; const m = brModel(calls.concat(y), (dl+2)%4);
+        { const P = H.map(h=>h.hcp).sort((a, b)=>a-b), q = f=>P[Math.floor((P.length-1)*f)], buiten = P.filter(n=>n<m.lo-2 || n>m.hi+2).length/P.length;      // punten: twee speling, want steun- en lengtepunten tellen soms mee
+          if(buiten>.15) r.push('punten: '+y+' gelezen als '+m.lo+'-'+m.hi+', is meestal '+q(.05)+'-'+q(.95)+' ('+Math.round(100*buiten)+'% erbuiten, '+P.length+' handen)'); }
         for(let i=0;i<4;i++){ const L = H.map(h=>h.len[i]).sort((a, b)=>a-b), min = L[Math.floor(L.length*.01)], mist = L.filter(n=>n<m.len[i]).length/L.length;
           if(min>=4 && m.len[i]<min) r.push('te weinig: '+y+' heeft altijd '+min+'+ '+'SHDC'[i]+', gelezen als '+m.len[i]+' ('+L.length+' handen)');
           if(mist>.1) r.push('te veel: '+y+' gelezen als '+m.len[i]+'+ '+'SHDC'[i]+', klopt niet bij '+Math.round(100*mist)+'% ('+L.length+' handen)'); } }
