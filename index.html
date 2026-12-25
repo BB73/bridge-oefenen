@@ -3254,8 +3254,9 @@ if(APP_DICHT){
         <li>3 in je kleur: zeskaart, inviterend (8–9).</li>
         <li>4 in je kleur: zeskaart, om te spelen (10–14).</li>
         <li>3<span class="H">♥︎</span> na een transfer naar schoppen: 5-5 in de hoge kleuren, mancheforcing (10–14).</li>
-        <li>3<span class="C">♣︎</span> of 3<span class="D">♦︎</span>: tweede kleur, natuurlijk en forcing, sleminteresse (15–17).</li>
-        <li>4SA: kwantitatief, partner mag passen (15–17, evenwichtig).</li>
+        <li>3<span class="C">♣︎</span> of 3<span class="D">♦︎</span>: tweede kleur, natuurlijk en forcing, sleminteresse (15 of meer).</li>
+        <li>4SA: kwantitatief met een vijfkaart, partner mag passen (15–17, evenwichtig).</li>
+        <li>Met een zeskaart en 17 of meer punten vraag je met Texas azen: 4<span class="D">♦︎</span> of 4<span class="H">♥︎</span> en daarna 4SA. Speel je geen Texas, dan bied je na de transfer 6 in je kleur.</li>
         <li>Na 2SA of 3SA kiest de openaar: met drie of meer kaarten mee speelt hij de hoge kleur, met een tweekaart SA.</li>
         <li>Na 3<span class="H">♥︎</span> (5-5 hoog) kiest de openaar de manche in zijn langste hoge kleur; bij gelijke lengte schoppen.</li>
         <li>Na 3<span class="C">♣︎</span> of 3<span class="D">♦︎</span> legt de openaar met drie of meer kaarten mee de hoge kleur vast op 3-niveau, en biedt hij anders 3SA.</li>
@@ -3982,7 +3983,8 @@ if(APP_DICHT){
       </ul>
       <h3>Texas, lage transfers en 4SA kwantitatief</h3>
       <ul>
-        <li>Texas: na 1SA is 4<span class="D">♦︎</span> een transfer naar harten en 4<span class="H">♥︎</span> naar schoppen. Je doet dat met een zeskaart en genoeg voor de manche, zonder sleminteresse. In de app 9–13 punten.</li>
+        <li>Texas: na 1SA is 4<span class="D">♦︎</span> een transfer naar harten en 4<span class="H">♥︎</span> naar schoppen. Je doet dat met een zeskaart en genoeg voor de manche, zonder sleminteresse. In de app 9–13 punten. Met 17 of meer punten bied je na de transfer 4SA: azen vragen met jouw kleur als troef.</li>
+        <li>4SA na een gewone transfer (1SA – 2<span class="H">♥︎</span> – 2<span class="S">♠︎</span> – 4SA) is kwantitatief: een vijfkaart en een uitnodiging voor slem. Speel je geen Texas, dan bied je met een zeskaart en slemkracht zelf 6 in je kleur.</li>
         <li>Transfers naar de lage kleuren: 2<span class="S">♠︎</span> is een transfer naar klaveren, 3<span class="C">♣︎</span> naar ruiten. Met een zwakke hand en een zeskaart pas je daarna.</li>
         <li>4SA direct na 1SA is kwantitatief: met 16–17 punten nodig je uit voor 6SA. Partner past met een minimum en biedt 6SA met een maximum.</li>
       </ul>
@@ -15444,6 +15446,7 @@ function brModel(calls, dealer){
     if(k>=1 && !theyOpen){ const lb = calls.slice(0, x.i+1).filter((c,j)=>c!=='pas' && (dealer+j)%2===0), sf = stayFit(lb);      // v805: 3 in de andere hoge kleur na Stayman = fit
       if(sf && lb.length===4){ set(14,37); atLeast(SI[sf], onCardK('puppet1') && PUP1==='2c' ? 3 : 4); return; }
       if(b==='4N' && onCardK('puppet1') && PUP1==='2c' && /^1N 2C 2D 3D 4[HS] 4N$/.test(lb.join(' '))){ set(14,37); return; }
+      if(BR.hasJac() && /^1N (2D 2H [3467]H|2H 2S [3467]S)$/.test(lb.join(' '))) atLeast(si, 6);      // v815: na een transfer is 3, 4 of 6 in de eigen kleur een zeskaart
       if(sf && lb.length===5){ d===sf ? set(15,17) : set(16,17); return; } }
     if(k>=1 && ctlBod(calls, dealer, x.i)) return;      // v790: een controlebod is geen echte kleur
     if(!zOpened && k===0 && x.i===N[0].i+2 && calls[N[0].i+1]==='X' && b==='2N' && onCardK('nadbl') && /^1[CDHS]$/.test(nOpen)){ set(10,37); atLeast(SI[nOpen[1]], nOpen[1]==='H' || nOpen[1]==='S' ? 3 : 5); return; }      // v790: 2SA na hun doublet = steun
@@ -15762,6 +15765,7 @@ function brTrump(calls, dealer){
   const allT = calls.map((b,i)=>({b, i, seat:(dealer+i)%4}));
   const oursAll = allT.filter(x=>(x.seat===0 || x.seat===2) && x.b!=='pas' && x.b!=='X' && x.b!=='XX').map(x=>({b: /^1[DH]$/.test(x.b) ? '1'+brTwS(x, allT) : x.b, s:x.seat}));      // v697: Transfer Walsh telt de hoge kleur
   { const k4 = oursAll.findIndex(x=>x.b==='4N'); if(k4>0 && kwNa(oursAll.slice(0, k4).map(x=>x.b))) return null; }      // v796: 4SA na Stayman of Puppet zonder fit is kwantitatief
+  { const x4 = oursAll.findIndex(x=>x.b==='4N'), i4 = x4<0 ? -1 : allT.findIndex(x=>x.b==='4N' && (x.seat===0 || x.seat===2)); if(i4>=0 && x4<oursAll.length-1){ const t = brTrump(calls.slice(0, i4+1), dealer); if(t!=null) return t; } }      // v815: de troefkleur ligt vast bij de azenvraag; de antwoorden op 4SA en 5SA zijn geen kleuren (robot paste op het herenantwoord 6♣ of bood 7♦)
   { const f = stayFit(oursAll.map(x=>x.b)); if(f) return SI[f]; }      // v805
   { const m = /^(1N 2C 2D 3D|2N 3C 3D 4D)(?: 4([HS]))?/.exec(oursAll.map(x=>x.b).join(' ')); if(m && (m[1][0]==='1' ? onCardK('puppet1') && PUP1==='2c' : onCardK('puppet2') && !onCardK('na2sa'))) return m[2] ? SI[m[2]] : null; }      // v805: Puppet met beide vierkaarten hoog; de ruitens zijn niet echt (4♥ werd als Exclusion gelezen, tot 7♦ toe)
   // door de biedtest gevonden: het antwoord op 4SA en de sterke 2♣ met 2♦ zijn geen echte kleuren en telden toch mee als troef
@@ -16084,13 +16088,14 @@ function brConv2(h, all, bids, calls, dealer){
   if(on('texas')){
     if(key==='2:1N 3:pas'){
       const mj = L[0]>=6 && L[1]<=3 ? 0 : L[1]>=6 && L[0]<=3 ? 1 : -1;
+      if(mj>=0 && p>=17 && (!on('exclusion') || brAskConv()!=='rkc' || Math.min(...L)>0)) return {bid:mj===0 ? '4H' : '4D', why:'Texas: 6k '+SYM[SUITS[mj]]+' | 17+p: daarna azen vragen met 4SA'};      // v815: na Jacoby is 4SA kwantitatief
       if(mj>=0 && p>=9 && p<=13 && Math.max(...L)<=7 && !(on('gerber') && p>=13 && Math.min(...L)>=1 && h.suits[mj].filter(r=>r>=12).length>=2)) return {bid:mj===0 ? '4H' : '4D', why:'Texas: 6k '+SYM[SUITS[mj]]+' | manche'};
       if(L[3]>=6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && p<=7) return {bid:'2S', why:'transfer: 6k ♣︎ | zwak (2♠ → 3♣)'};
       if(L[2]>=6 && L[0]<=3 && L[1]<=3 && L[3]<=3 && p<=7 && !(on('puppet1') && state.pup1!=='2c')) return {bid:'3C', why:'transfer: 6k ♦︎ | zwak (3♣ → 3♦)'};
       if(BR.bal(h) && L[0]<=3 && L[1]<=3 && p>=16 && p<=17) return {bid:'4N', why:'4SA kwantitatief: evenwichtig | 16–17p'};
     }
     if((m = /^0:1N 1:pas 2:(4D|4H|2S|3C) 3:pas$/.exec(key)) && !(m[1]==='3C' && on('puppet1') && state.pup1!=='2c')) return {bid:{'4D':'4H','4H':'4S','2S':'3C','3C':'3D'}[m[1]], why:'transfer uitvoeren'};
-    if(/^2:1N 3:pas 0:(4D|4H|2S|3C) 1:pas 2:(4H|4S|3C|3D) 3:pas$/.test(key) && !(/ 0:3C /.test(key) && on('puppet1') && state.pup1!=='2c')) return {bid:'pas', why:'eindcontract'};
+    if(/^2:1N 3:pas 0:(4D|4H|2S|3C) 1:pas 2:(4H|4S|3C|3D) 3:pas$/.test(key) && !(/ 0:3C /.test(key) && on('puppet1') && state.pup1!=='2c')) return p>=17 && / 0:4[DH] /.test(key) ? {bid:'4N', why:brAskConv()==='rkc' ? 'RKC: sleutelkaartvraag' : 'Blackwood: azenvraag'} : {bid:'pas', why:'eindcontract'};
   }
   // --- Gerber: 4♣ direct na 1SA vraagt naar azen ---
   if(on('gerber')){
@@ -16280,8 +16285,13 @@ function brConv2(h, all, bids, calls, dealer){
   }
   // --- Jacoby: het vervolg na de transfer (dezelfde functies als de oefening: jResp2, jOpen3, jOpen3b) ---
   if(BR.hasJac()){
-    if((m = /^2:1N 3:pas 0:(2D|2H) 1:pas 2:2([HS]) 3:pas$/.exec(key)) && (m[1]==='2D') === (m[2]==='H')){ const M = m[2], k = respKind(h);
+    if((m = /^2:1N 3:pas 0:(2D|2H) 1:pas 2:2([HS]) 3:pas$/.exec(key)) && (m[1]==='2D') === (m[2]==='H')){ const M = m[2], k = respKind(h), mi = SI[M], excl = onCardK('exclusion') && brAskConv()==='rkc' && L.some((n, i)=>n===0 && i!==mi);
+      // v815: 4SA na een transfer is kwantitatief met een vijfkaart. Met een zeskaart en slemkracht dus zelf het slem kiezen (azen vragen gaat via Texas)
+      if(L[mi]>=6 && p>=17 && L[1-mi]<=3 && !excl) return p+15>=37 ? {bid:'7'+M, why:'na transfer: '+L[mi]+'k '+SYM[M]+' | samen 37+p → groot slem'} : {bid:'6'+M, why:'na transfer: '+L[mi]+'k '+SYM[M]+' | samen 33+p → klein slem'};
+      // v815: met 18+ en een vier- of vijfkaart laag eerst die kleur (forcing); de robot stopte hier in 3SA
+      if(L[mi]===5 && p>=18 && L[1-mi]<=3 && Math.max(L[2], L[3])>=4 && !excl) return {bid:L[2]>=4 && L[2]>=L[3] ? '3D' : '3C', why:'na transfer: tweede kleur | mancheforcing, 18+p: slemkracht'};
       if(k===M || (k==='55' && M==='S')) return {bid:jResp2(h, M, k), why:'na transfer: '+(k==='55' ? '5-5 hoog → 2e kleur' : h.hcp<8 ? 'zwak → pas' : 'kracht + lengte')}; }
+    if((m = /^2:1N 3:pas 0:(2D|2H) 1:pas 2:2([HS]) 3:pas 0:3[CD] 1:pas 2:3N 3:pas$/.exec(key)) && (m[1]==='2D') === (m[2]==='H') && p>=18 && L[SI[m[2]]]===5) return p+15>=37 ? {bid:'7N', why:'geen fit | samen 37+p → groot slem'} : {bid:'6N', why:'geen fit | samen 33+p → klein slem'};      // v815
     if((m = /^0:1N 1:pas 2:(2D|2H) 3:pas 0:2([HS]) 1:pas 2:(\S+) 3:pas$/.exec(key)) && (m[1]==='2D') === (m[2]==='H')){ const M = m[2], r2 = m[3];
       const b = ['2N','3N','3'+M,'4'+M].includes(r2) ? jOpen3(h, M, r2) : jOpen3b(h, M, r2, r2==='3H' && M==='S' ? '55' : null);
       if(b) return {bid:b, why:'na transfer: '+(b==='pas' ? 'min of geen fit' : b[1]===M ? 'fit' : 'geen fit')}; }
