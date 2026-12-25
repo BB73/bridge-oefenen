@@ -2685,7 +2685,7 @@ html.klas body #game.bidmode #gbid > .box.grid7.grid7.grid7 > .bid.d-N{backgroun
 html.klas body #game.bidmode #gbid > #bidsum{grid-area:1 / 2 / 2 / 3!important;max-height:var(--bT)!important}
 html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!important;bottom:auto!important;top:var(--bHand)!important;width:var(--bW)!important;max-width:var(--bW)!important}
 }
-.sdl ul{margin:.2em 0 .3em 1.1em;padding:0}.sdl .tdet{margin:.1rem 0 0}.sdl li{margin:.25em 0;font-size:.92em;line-height:1.35}.sdl summary small{color:var(--muted)}.sdl li.nw{background:#FFF6D6;border-radius:6px;padding:.12em .4em;margin-left:-.4em;list-style-position:inside}.nwb{background:#1D6A4B;color:#fff;border-radius:8px;font-size:.75em;padding:0 .45em;margin-left:.3em;white-space:nowrap}
+.sdl ul{margin:.2em 0 .3em 1.1em;padding:0}.sdl .tdet{margin:.1rem 0 0}.sdl li{margin:.25em 0;font-size:.92em;line-height:1.35}.sdl summary small{color:var(--muted)}.sdl li.nw{background:#FFF6D6;border-radius:6px;padding:.12em .4em;margin-left:-.4em;list-style-position:inside}.nwb{background:#1D6A4B;color:#fff;border-radius:8px;font-size:.75em;padding:0 .45em;margin-left:.3em;white-space:nowrap;line-height:1;vertical-align:middle;margin-top:-3px;margin-bottom:-3px;display:inline-block}
 @media (prefers-color-scheme: dark){ .sdl li.nw{background:#3A3420} .sdl summary small{color:var(--muted)} }
 @media (min-width:900px){ .sdl .tdet summary{padding:.2rem 0} .sdl li{margin:.12em 0} }      /* v792: een regel erbij in Biedstrijd zonder scrollen */
 @media (max-height:700px){ .sdl .tdet{margin:0} .sdl .tdet summary{padding:.15rem 0} .sdl li{margin:.1em 0;line-height:1.24} .sdl li.nw{padding:.12em .4em} .sdl .tdet summary{line-height:1.25} }      /* v627: vier groepen passen ook op 360×640 en 1280×551 */
@@ -3486,10 +3486,10 @@ if(APP_DICHT){
       <h3>Hun opening op 3-niveau</h3>
       <ul>
         <li>Een eigen hoge kleur: 3 met een gewone hand, meteen 4 met een zeskaart en 18 of meer punten of een zevenkaart en 16 of meer.</li>
-        <li>Passen partner en rechts (3<span class="C">♣︎</span> – pas – pas), dan doubleer je al met 10 punten en hooguit één kaart in hun kleur, of 11 met een tweekaart. Je hebt minstens drie kaarten in elke ongeboden hoge kleur en vier in een ervan.</li>
+        <li>Passen partner en rechts (3<span class="C">♣︎</span> – pas – pas), dan doubleer je al met 10 punten en hooguit één kaart in hun kleur, of 11 met een tweekaart. Je hebt minstens drie kaarten in elke ongeboden hoge kleur en vier in een ervan. Partners punten heb je dan al meegeteld: na zijn laagste antwoord pas je tot en met 16 punten.</li>
         <li>Partner doubleert hun 3<span class="C">♣︎</span> of 3<span class="D">♦︎</span>. Heb je allebei de hoge kleuren (4-4 of 5-4) en genoeg voor de manche, bied dan hun kleur op 4-niveau. Partner kiest zijn langste hoge kleur.</li>
         <li>Partner doubleert en je hebt vier kaarten met een honneur in hun kleur, 6 of meer punten en geen ongeboden vierkaart hoog: pas, voor straf.</li>
-        <li>Partner opende 1 in een kleur en zij springen naar 3: een nieuwe kleur is forcing, met een zeskaart en 12 of meer punten of een zevenkaart en 10 of meer. Voorbeeld: 1<span class="S">♠︎</span> – (3<span class="D">♦︎</span>) – 4<span class="C">♣︎</span>.</li>
+        <li>Partner opende 1 in een kleur en zij springen naar 3: een nieuwe kleur is forcing, met een zeskaart en 11 of meer punten of een zevenkaart en 10 of meer. Voorbeeld: 1<span class="S">♠︎</span> – (3<span class="D">♦︎</span>) – 4<span class="C">♣︎</span>.</li>
         <li>Opende partner zelf 3<span class="H">♥︎</span> of 3<span class="S">♠︎</span>, dan bied je de manche met 16 of meer punten en twee troeven, of met 17 of meer en één troef.</li>
       </ul>
       <h3>Wet van de troeven</h3>
@@ -17740,10 +17740,12 @@ function brStoor(h, calls, dealer, r){
       if(y>=2) return {bid:'4'+SUITS[L[0]>L[1] ? 0 : 1], why:'partner heeft beide hoge kleuren: de langste → manche'}; }
     if(k===7 && c[1]==='X' && c[3]==='4'+o[1] && y>=2 && c.filter(x=>x==='pas').length===3 && /^4[HS]$/.test(c[5]) && p<17) return {bid:'pas', why:'partner koos de hoge kleur → pas'};
   }
+  // mijn uitpasdoublet telde partners punten al mee: na zijn laagste antwoord niet doorbieden (met 10 of meer springt hij zelf)
+  if(zij && k===7 && c[3]==='X' && c[1]==='pas' && c[2]==='pas' && c[4]==='pas' && c[6]==='pas' && /^3[CDHS]$/.test(o) && /^[34][CDHS]$/.test(c[5]) && c[5][1]!==o[1] && c[5]===brCheapest(c[5][1], o) && r.bid!=='pas' && p<=16) return {bid:'pas', why:'na het uitpasdoublet: partners punten zijn al meegeteld | 10–16p → pas'};
   // nieuwe kleur na hun sprong naar 3: zoals na een gewoon volgbod, forcing
   if(!zij && /^1[CDHS]$/.test(o) && k>=2 && /^3[CDHS]$/.test(c[1]) && c[1][1]!==o[1]){ const x = SI[c[1][1]];
-    if(!ik && k===2 && r.bid==='pas' && p>=10){ const l = [0,1,2,3].filter(i=>i!==y && i!==x && L[i]>=(p>=12 ? 6 : 7) && hoog(h, i, 10)>=2).sort((a,b)=>L[b]-L[a])[0];
-      if(l!==undefined){ const b = brCheapest(SUITS[l], c[1]); if(+b[0]<=4) return {bid:b, why:'nieuwe kleur na hun sprong: 6+k '+SYM[SUITS[l]]+' | 12+p (7k 10+)'+(b[0]==='4' && l<=1 ? ', manche' : ', forcing')}; } }
+    if(!ik && k===2 && r.bid==='pas' && p>=10){ const l = [0,1,2,3].filter(i=>i!==y && i!==x && L[i]>=(p>=11 ? 6 : 7) && hoog(h, i, 10)>=2).sort((a,b)=>L[b]-L[a])[0];
+      if(l!==undefined){ const b = brCheapest(SUITS[l], c[1]); if(+b[0]<=4) return {bid:b, why:'nieuwe kleur na hun sprong: 6+k '+SYM[SUITS[l]]+' | 11+p (7k 10+)'+(b[0]==='4' && l<=1 ? ', manche' : ', forcing')}; } }
     if(ik && k===4 && c[3]==='pas' && r.bid==='pas' && /^[34][CDHS]$/.test(c[2]) && c[2][1]!==o[1] && c[2][1]!==c[1][1] && !(c[2][0]==='4' && SI[c[2][1]]<=1)){ const l = SI[c[2][1]];      // partner is nog niet klaar
       if(c[2][0]==='3') return {bid: l<=1 && L[l]>=2 ? '4'+c[2][1] : y<=1 && L[y]>=6 ? '4'+o[1] : stops(h, c[1][1])>=1 ? '3N' : '4'+c[2][1], why:'partners nieuwe kleur is forcing'};
       return y<=1 && (L[y]>=6 || L[l]<=1) ? {bid:'4'+o[1], why:'partners nieuwe kleur is forcing: eigen kleur '+hk(o)+' → manche'} : {bid:'5'+c[2][1], why:'partners nieuwe kleur is forcing: 2+k '+SYM[c[2][1]]+' → manche'}; } }
@@ -18132,8 +18134,7 @@ const STD_AFSPR = [
   ['Openen en antwoorden', [
     ['Regel van 15', 'twijfel je in de vierde hand, open dan als punten plus schoppen 15 of meer is.', 'v627'],
     ['Licht antwoord', 'op {1C}: 5p, max. één klaveren, 4k hoog.', 'v788'],
-    ['Partners 3 hoog', '{3H} – {4H}: 16+p met 2 troeven, 17+ met één.', 'v832'],
-    ['Na partners 4 laag', '{4C} – {5C}, {4D} – {5D}: 15+p, 2 troeven.', 'v817'],
+    ['Partners preëmpt', '{3H} – {4H}: 16+, met één troef 17+. {4C} – {5C}: 15+, 2 troeven.', 'v832'],
     ['Nieuwe kleur', 'forcing na partners opening, niet als je al paste.', 'v627'] ]],      // v790: 'Na een eigen pas' hierin opgenomen, anders scrolt de lijst
   ['Herbod van de openaar', [
     ['Reverse', 'hogere tweede kleur op 2-niveau: 16+, eerste kleur langer, forcing.', 'v629'],
@@ -18148,7 +18149,7 @@ const STD_AFSPR = [
   ['Na volgbod en in competitie', [
     ['Steun eerst', 'belooft partner een vijfkaart, dan verhoog je al met drie.', 'v794'],
     ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'],
-    ['Na hun sprong', '{1S} – {3D} – {4C}: 6k 12+ of 7k 10+, forcing.', 'v832'],
+    ['Na hun sprong', '{1S} – {3D} – {4C}: 6k, 11+, forcing.', 'v832'],
     ['Steun na hun doublet', 'sprong in partners kleur zwak (Wet).', 'v738'],
     ['Sprongsteun na je volgbod', '{1D} – {1S} – pas – {3S}: zwak; {4S} vanaf 16 steunpunten.', 'v804'] ]],
   ['Biedstrijd en doubletten', [      // v738 (keuze Bas): meebieden en doubleren; Forcing pas (v681) zit in Hun manche
@@ -18160,15 +18161,14 @@ const STD_AFSPR = [
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]],
   ['Doublet: het vervolg', [
     ['Na negatief X', '{1D} – {1H} – X – {2H} – pas – pas – X: 10+ (kort 9).', 'v822'],
-    ['Partners X laten staan', 'goede 5k; na hun 3-opening ook 4k met honneur.', 'v832'],
-    ['X op hun 3 laag', '{3D} – X – {4D}: beide hoge kleuren.', 'v832'],
+    ['Partners X laten staan', 'goede 5k; na hun 3-opening 4k.', 'v832'],
     ['Vrij bod', '{1D} – X – {1S} – {2H}: 5k, 5–8p.', 'v825'],
     ['Zij op 4', '17+: goede 6k of X. Partners X: weg met renonce of 6-5.', 'v822'] ]] ];
 const STD_NIEUW = 'v832';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
-    + STD_AFSPR.map(([g, L], gi)=>'<details class="tdet" name="sdl"'+(gi===STD_AFSPR.findIndex(([, M])=>M.some(x=>x[2]===STD_NIEUW)) ? ' open' : '')+'><summary>'+g+' <small>('+L.length+')</small>'+(L.some(x=>x[2]===STD_NIEUW) ? ' <span class="nwb">nieuw</span>' : '')+'</summary><ul>'
+    + STD_AFSPR.map(([g, L], gi)=>'<details class="tdet" name="sdl"'+(gi===STD_AFSPR.map(([, M])=>M.some(x=>x[2]===STD_NIEUW)).lastIndexOf(true) ? ' open' : '')+'><summary>'+g+' <small>('+L.length+')</small>'+(L.some(x=>x[2]===STD_NIEUW) ? ' <span class="nwb">nieuw</span>' : '')+'</summary><ul>'
       + L.map(([n, t, v])=>'<li'+(v===STD_NIEUW ? ' class="nw"' : '')+'><b>'+n+'</b>: '+fx(t)+'</li>').join('')+'</ul></details>').join('')
     + '</div>';
 }
@@ -19822,7 +19822,7 @@ function cardSheetHTML0(flat, kort){
     const m = r[0].match(/^(.+?: [^:<]+): (.+)$/);                                                     // en links één regel: een lange omschrijving gaat naar rechts
     return m && r[0].replace(/<[^>]+>/g, '').length>26 ? [m[1], m[2]+(r[1] && r[1]!=='&nbsp;' ? '<br>'+r[1] : '')] : r; }));
   if(on('gambling')) o3.push(['3SA: Gambling', 'Dichte 7k+ '+B('1C').slice(1)+'/'+B('1D').slice(1)+(kort ? '' : ' | '+B('4C')+': pas of corrigeer')]);
-  if(on('o:3x') || on('o:4x')) o3.push([(on('o:3x') && on('o:4x')) ? '3 en 4 in een kleur' : on('o:3x') ? '3 in een kleur' : '4 in een kleur', 'Preëmptief: '+((on('o:3x') && on('o:4x')) ? '7- of 8k' : on('o:3x') ? '7k' : '8k')+', 5–10'+(state.pre5 ? '<br>5'+B('1C').slice(1)+'/'+B('1D').slice(1)+' met 8k' : '')+(stoV()==='agr' ? '<br>Kwetsbaar al met 2 van A-H-V-B-10' : '')]);
+  if(on('o:3x') || on('o:4x')) o3.push([(on('o:3x') && on('o:4x')) ? '3 en 4 in een kleur' : on('o:3x') ? '3 in een kleur' : '4 in een kleur', 'Preëmptief: '+((on('o:3x') && on('o:4x')) ? '7k of 8+k' : on('o:3x') ? '7k' : '8+k')+', 5–10'+(state.pre5 ? '<br>5'+B('1C').slice(1)+'/'+B('1D').slice(1)+' met 8k' : '')+(stoV()==='agr' ? '<br>Kwetsbaar al met 2 van A-H-V-B-10' : '')]);
   const tus = [];
   if(on('negatief')) tus.push(['Negatief doublet', 'Ongeboden hoge kleur(en), 6+ | t/m '+B(ndlV())+(ndlV()!=='2S' && !kort ? '<br>3-niveau: 10+ | 4-niveau: 12+' : '')]);
   { const ntOn = on('stayman') || on('jacoby') || on('puppet1'), t = v => v==='vervalt' ? 'Stayman en Jacoby vervallen' : 'Alles blijft gelden; doublet = jullie 2♣\uFE0E';
