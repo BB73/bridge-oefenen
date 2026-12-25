@@ -73,10 +73,11 @@
   for(const v of ['3H','3S']) r(T,'negatief doublet ook op 3-niveau: 10+ ('+v+')',{bij:()=>on('negatief')&&ndlV()!=='2S'&&vijf(), na:['1C '+v,'1D '+v], als:h=>{const nu=v==='3H'?H:S,m=1-nu;return h.len[m]===4&&tus(h.hcp,10,12)&&mx(h)<=4&&h.len[nu]<=2;}, moet:['X'], belooft:{X:h=>h.hcp>=9}});
   for(const [o,y,v] of [['1C','1H','1S'],['1D','1H','1S'],['1C','1S','2D'],['1D','1S','2H']]){ const m=K.indexOf(y[1]);
     r(T,'steundoublet: precies driekaart steun ('+o+' '+y+' '+v+')',{bij:()=>on('steundbl')&&!(on('twalsh')&&o==='1C'), na:o+' pas '+y+' '+v, als:h=>h.len[m]===3&&tus(h.hcp,12,14)&&mx(h)<=5, moet:['X'], belooft:{X:h=>h.len[m]===3||h.hcp>=17,['2'+K[m]]:h=>h.len[m]>=4}}); }
-  { const st=()=>on('steundbl')&&!on('twalsh'), rd=()=>st()&&state.sdr!==false;      // v803: het vervolg
+  { const st=()=>on('steundbl')&&!on('twalsh'), rd=()=>st()&&state.sdr!==false;      // v804: het vervolg
     for(const [na,b] of [['1D pas 1H X XX pas',rd],['1D pas 1H 1S X pas',st],['1C pas 1H 2D X pas',()=>st()&&!on('walsh')]]){
-      r(T,'na partners steundoublet: vijfkaart, naar kracht ('+na+')',{bij:b, na, als:h=>h.len[H]===5&&h.len[S]<=4&&h.hcp>=6&&h.hcp<=16, moet:h=>[(sp(h)>=13?'4':sp(h)>=11?'3':'2')+'H'], belooft:{'3H':h=>h.len[H]>=5,'4H':h=>h.len[H]>=5}});
+      r(T,'na partners steundoublet: vijfkaart, naar kracht ('+na+')',{bij:b, na, als:h=>h.len[H]===5&&h.len[S]<=4&&h.hcp>=6&&h.hcp<=16, moet:h=>[(sp(h)>=21?'6':sp(h)>=13?'4':sp(h)>=11?'3':'2')+'H'], belooft:{'3H':h=>h.len[H]>=5,'4H':h=>h.len[H]>=5}});
       r(T,'na partners steundoublet: niet passen ('+na+')',{bij:b, na, als:h=>h.len[H]>=4&&h.hcp>=6, moet:['*niet pas']}); }
+    r(T,'na partners steun-redoublet: vierkaart en 20+, klein slem in SA',{bij:rd, na:'1D pas 1H X XX pas', als:h=>h.len[H]===4&&h.len[S]<=3&&bal(h)&&h.hcp>=20, moet:['6N'], belooft:{'6H':h=>h.len[H]>=5}});
     r(T,'openaar na zijn steun-redoublet en 2 harten: 12–15 pas, 16–18 uitnodigen, 19+ manche',{bij:rd, na:'1D pas 1H X XX pas 2H pas', als:h=>h.len[H]===3&&h.len[D]>=4&&mx(h)<=6&&tus(h.hcp,12,20), moet:h=>[h.hcp>=19?'4H':h.hcp>=16?'3H':'pas']}); }
   r(T,'steun-redoublet na hun doublet',{bij:()=>on('steundbl')&&state.sdr!==false&&!on('twalsh'), na:['1C pas 1H X','1D pas 1S X'], als:(h,na)=>h.len[/1H/.test(na)?H:S]===3&&tus(h.hcp,12,14), moet:['XX'], belooft:{XX:(h,na)=>h.len[/1H/.test(na)?H:S]===3}});
   r(T,'Good-Bad 2SA: zwak met een eigen kleur',{bij:()=>on('goodbad'), na:['1D pas 1S 2H','1C pas 1H 2S'], belooft:{'2N':h=>h.hcp<=14||bal(h)&&h.hcp>=17,'3C':h=>h.hcp>=14||h.len[C]>=5,'3D':h=>h.hcp>=14}});
