@@ -24,6 +24,7 @@ const PUNTEN = [
   ['oefeningen', 'Oefeningen vragen wat de robot biedt', async()=>{ const r = await draai(L.root, ['tools/systeemkaart/oefeningen.js', String(PORT)]), m = /TOTAAL (\d+) van (\d+)/.exec(r.t); return m ? {goed:+m[1]/+m[2]>=.995, tekst:m[1]+' van '+m[2]+' gelijk', log:r.t} : {goed:false, tekst:'toets is niet afgemaakt', log:r.t}; }],
   ['lezing', 'Partner leest een bod goed', tel('tools/systeemkaart/lezing.js', ['1000'], /situaties, (\d+) keer/)],
   ['bieden', '', eigen('tools/keuring/bieden.js', ()=>['4000', String(U.zaad)])],
+  ['geheim', 'Uitleg verraadt de hand niet', jaNee('tools/keuring/geheim.js', ()=>['60000', String(U.zaad)])],
   ['beeld', '', eigen('tools/keuring/beeld.js', ()=>[])],
   ['menu', 'Tien schermmaten: menu\'s', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'menu'])],
   ['spel', 'Tien schermmaten: bieden en spelen', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'spel'])],
