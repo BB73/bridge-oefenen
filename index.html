@@ -3346,7 +3346,7 @@ if(APP_DICHT){
         <li>Bieden zij 2 in hun kleur over het doublet heen, dan hoeft partner niet te bieden. Doet hij het toch, dan is dat een vrij bod: een vierkaart hoog op 2-niveau (op 3-niveau een vijfkaart) en 6–8 punten. Bieden zij een nieuwe kleur (1<span class="D">♦︎</span> – doublet – 1<span class="S">♠︎</span>), dan bied je met 5–8 punten een vierkaart op 1-niveau of een vijfkaart op 2-niveau; met 9–11 punten mag dat op 2-niveau ook met een vierkaart hoog.</li>
         <li>Komt het bij jou terug, zoals 1<span class="H">♥︎</span> – doublet – 2<span class="H">♥︎</span> – pas – pas, dan is een tweede doublet weer informatief, met extra kracht: 15 of meer punten, hooguit twee kaarten in hun kleur en steun voor de rest. Op 3-niveau 16 of meer en hooguit één kaart in hun kleur. Boven de grens die je op de systeemkaart koos, is het voor straf.</li>
         <li>Partner moet op dat tweede doublet bieden: zijn langste kleur zo laag mogelijk, ook met 0 punten. Passen maakt er een strafdoublet van; dat doet hij alleen met een vijfkaart in hun kleur, of een vierkaart met twee plaatjes.</li>
-        <li>Je opent, zij volgen, partner past en jij doubleert: ook dat is informatief, en partner moet bieden. Met 0–8 punten noemt hij zijn langste kleur zo laag mogelijk, een ongeboden hoge kleur eerst. Een sprong toont 7–10 punten met een vijfkaart hoog (9 of meer met een vierkaart), een zeskaart hoog is goed voor de manche op 4-niveau. Zonder andere kleur gaat hij terug naar jouw kleur. Passen doet hij met lengte in hun kleur en een stop. Jij verhoogt een vierkaart fit pas met 17 steunpunten naar 3 en met 20 naar de manche, want partner kan niets hebben.</li>
+        <li>Je opent, zij volgen, partner past en jij doubleert: ook dat is informatief, en partner moet bieden. Met 0–8 punten noemt hij zijn langste kleur zo laag mogelijk, een ongeboden hoge kleur eerst. Een sprong toont 7–10 punten met een vijfkaart hoog (9 of meer met een vierkaart), een zeskaart hoog is goed voor de manche op 4-niveau. Zonder andere kleur gaat hij terug naar jouw kleur. Passen doet hij met lengte in hun kleur en een stop. Jij verhoogt een vierkaart fit pas met 17 steunpunten naar 3 en met 20 naar de manche, want partner kan niets hebben. Heb je hooguit twee kaarten in partners kleur en zelf een zeskaart, dan ga je terug naar je eigen kleur: op hetzelfde niveau zonder extra kracht, een niveau hoger vanaf 17 punten. Biedt partner een lage kleur, dan bied je 3SA pas met 21 punten en een stop.</li>
         <li>Redoubleert de tegenpartij en past partner, dan zegt partner alleen dat hij geen voorkeur heeft. Op laag niveau biedt de doubleerder dan zijn beste kleur zo laag mogelijk (bij gelijke lengte een hoge kleur); anders spelen zij het geredoubleerd.</li>
         <li>Heb je lengte in hun kleur, dan laat je partners informatiedoublet staan voor straf. Op 1-niveau met een vijfkaart met drie hoge kaarten (de tien telt mee) of een zeskaart met twee. Op 2-niveau met een vijfkaart met twee hoge kaarten (de tien telt mee) of een zeskaart; vanaf 3-niveau is een vijfkaart met één hoge kaart genoeg, of een vierkaart met drie hoge kaarten als je geen eigen vijfkaart hoog hebt.</li>
         <li>Openen zij op 4-niveau, dan pas je niet met 17 of meer punten: met een goede zeskaart (twee van de drie hoogste) bied je die kleur, ook op 5-niveau, en anders doubleer je. Boven de grens die je op de systeemkaart koos is dat doublet voor straf. Partner past dan, behalve met een zeskaart en hooguit één kaart in hun kleur.</li>
@@ -17737,7 +17737,10 @@ function brReeks2(h, calls, dealer, r){
   // 5. de openaar met een zevenkaart hoog na partners negatieve doublet
   if((dealer+f)%4===0 && k===4 && /^1[HS]$/.test(o) && /^[12][CDHS]$/.test(c[1]) && c[2]==='X' && c[3]!=='pas' && r.bid==='3'+o[1] && L[SI[o[1]]]>=7 && p>=13) return {bid:'4'+o[1], why:'7+k '+SYM[o[1]]+' tegenover partners doublet | 13+p → manche'};
   // 6. partner heropent met een doublet, of doubleert opnieuw nadat zij steunden
-  const x = heropX(c); if(!x || c.slice(5).some((b, i)=>i%2===0 && b!=='pas')) return r;
+  const x = heropX(c);
+  // na de manche is het klaar, ook als zij doubleren
+  if(x && (dealer+f)%2===0 && k>=10 && /^4[HS]$/.test(c[8]||c[6]) && c.slice(7).every((b, i)=>b==='pas' || b==='X' || i===1 && b===c[8]) && c.slice(7).includes('X') && c.slice(-3).some(b=>b==='X')) return {bid:'pas', why:'de manche is geboden, partner kan zwak zijn → pas'};
+  if(!x || c.slice(5).some((b, i)=>i%2===0 && b!=='pas')) return r;
   if((dealer+f)%4===2 && k===6){
     const y = x.y, lvl = +x.b[0], nm = SYM[SUITS[y]], st = stops(h, SUITS[y])>=1, w = 'partners doublet is informatief: ';
     if(strafPas(h, y, lvl) || L[y]>=(lvl>=2 ? 4 : 5) && st && !(x.y>1 && [0,1].some(i=>i!==x.o && L[i]>=5))) return {bid:'pas', why:w+'lengte en plaatjes '+nm+' → laten staan voor straf'};
@@ -17756,10 +17759,10 @@ function brReeks2(h, calls, dealer, r){
       if(sprong ? sp>=15 : sp>=G[0]) return {bid:'4'+a[1], why:'fit '+SYM[a[1]]+', partner kan zwak zijn | '+(sprong ? '15' : G[0])+'+ steunp → manche'};
       if(+a[0]===2 && sp>=G[1] && !sprong) return {bid:'3'+a[1], why:'fit '+SYM[a[1]]+' | '+G[1]+'–'+(G[0]-1)+' steunp → uitnodigend'};
       return {bid:'pas', why:'fit '+SYM[a[1]]+', partner kan zwak zijn → pas'}; }
+    // op hetzelfde niveau zonder extra kracht (equal level conversion), een niveau hoger vanaf 17. Gemeten: +3,5 IMP per anders spel (697 spellen)
+    { const e = brCheapest(SUITS[x.o], a); if(i!==x.o && +a[0]<=3 && L[i]<=2 && L[x.o]>=6 && +e[0]<=3 && (e[0]===a[0] || p>=17) && r.bid==='pas') return {bid:e, why:'eigen 6+k '+SYM[SUITS[x.o]]+', kort in partners '+SYM[a[1]]}; }
     // gemeten (1.518 spellen): 3SA verliest met 16–19 punten (−2,8 tot −1,1 IMP), is met 20 neutraal en wint vanaf 21 (+2,9)
     if(i>=2 && r.bid==='pas' && p>=21 && stops(h, SUITS[x.y])>=1 && +a[0]<=3) return {bid:'3N', why:'stop '+SYM[SUITS[x.y]]+', partner kan zwak zijn | 21+p → 3SA'}; }
-  // na de manche is het klaar, ook als zij doubleren
-  if((dealer+f)%2===0 && k>=10 && /^4[HS]$/.test(c[8]||c[6]) && c.slice(9).every(b=>b==='pas' || b==='X') && c.slice(-2).includes('X')) return {bid:'pas', why:'de manche is geboden, partner kan zwak zijn → pas'};
   return r;
 }
 function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v763
