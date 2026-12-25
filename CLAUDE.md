@@ -21,9 +21,12 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 2. Een nieuwe functie of oefening: eerst een mock-up (plaatje) laten zien, dan pas bouwen.
 3. Een fout of een tip oplossen mag direct.
 4. Versienummer ophogen in `sw.js` (`'bridge-vNNN'`) bij elke nieuwe versie.
-5. Pushen naar `main` alleen na een expliciet "ja" van Bas, per versie.
+5. Draai de keuring op de samengevoegde versie (zie Testen) en zet de hele checklist met de uitslag per punt bij je vraag aan Bas (Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voordat iets live gaat"). Een ✗ gaat nooit live.
+   Pushen naar `main` alleen na een expliciet "ja" van Bas, per versie. Is er na zijn ja iets anders live gegaan: opnieuw samenvoegen, nummeren en keuren.
    Commit met `-c user.name="Claude" -c user.email="noreply@anthropic.com"`; push met `git -c push.negotiate=true push origin HEAD:main`.
-6. Na een push: zeg dat hij een minuut moet wachten en de app twee keer moet herladen.
+6. Na een push: controleer dat de nieuwe versie online staat (`sw.js` op GitHub Pages), en zeg dat hij een minuut moet wachten en de app twee keer moet herladen.
+7. `APP_DICHT` blijft `true` tot Bas zegt dat de app weer open mag.
+Het hele draaiboek in gewone taal: https://claude.ai/artifact/VbF9DsEpEUBUjwibxfiPZb
 
 ## Vaste regels voor de app
 - **Niet scrollen** op deze schermmaten: 360×640, 390×844, 428×879, 1229×632, 1280×694, 1320×610, 1536×805, 2560×1341, 1912×1010 en 1280×551.
@@ -61,7 +64,10 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
 ## Testen
 - Lokale server: `python3 -m http.server 8765` in de repo.
 - Syntax: het grootste `<script>` uit `index.html` apart zetten en `node --check` draaien; controleer ook op dubbele functienamen.
-- **Verplicht vóór elke versie (Bas, 25 dec 2026: "De link met de systeemkaart is heilig", "Het gaat om iedere systeemkaart, niet alleen die van mij"):**
+- **De keuring, verplicht vóór elke versie:** `git fetch`, samenvoegen met `origin/main`, nummeren, vastleggen, en dan `node tools/keuring/keuring.js`. Dat draait alle toetsen hieronder plus: forcing blijft forcing, uitleg en alerts kloppen met de hand, geen gaten tussen de punten, geen vastlopers, overal hetzelfde bod en hetzelfde beeld (oefenen, spelen, competitie, samen spelen, robots), tien schermmaten. Elke keer met nieuwe willekeurige spellen en kaarten, vergeleken met de versie die live staat. Aan het eind staat de checklist voor Bas. Zie `tools/keuring/LEESMIJ.md`.
+  - Gangbaar (Bas, 25 dec 2026: "Alles moet gangbaar zijn"): elke nieuwe of gewijzigde biedafspraak krijgt een regel in `tools/keuring/bronnen.json` met de bron op internet en wat daar staat. Geen bron gevonden: niet bouwen, maar aan Bas voorleggen.
+  - De toetsen groeien mee: elke herstelde fout komt in de historische set, en een soort fout waar nog geen toets voor was, krijgt een eigen toets.
+- **De losse toetsen in de keuring (Bas, 25 dec 2026: "De link met de systeemkaart is heilig", "Het gaat om iedere systeemkaart, niet alleen die van mij"):**
   - `node tools/historie/toets.js 8765` (Bas, 25 dec 2026): de historische set. Elke bieding waarover met Bas is afgesproken hoe het moet en die in een versie is hersteld, moet goed blijven. Draai hem op de samengevoegde versie, vlak voor de push naar main. De toets meldt ook elk voorbeeld dat verdwenen of veranderd is. Is een nieuwe manier volgens de metingen beter dan een afgesproken voorbeeld: eerst met Bas bespreken (hand, bieding, oud en nieuw bod, IMP's), nooit zelf aanpassen. Zie `tools/historie/LEESMIJ.md`.
   - `node tools/systeemkaart/toets.js 8765 30 alle`: speelt elke regel van de systeemkaart na, op alle standaardkaarten en de kaarten van echte spelers. Moet "Alles goed" geven.
   - `node tools/systeemkaart/toets.js 8765 16 los:16@<nieuw nummer>`: hetzelfde op zestien willekeurig samengestelde kaarten; neem elke keer een ander nummer.

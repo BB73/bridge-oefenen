@@ -73,7 +73,7 @@
   for(const v of ['3H','3S']) r(T,'negatief doublet ook op 3-niveau: 10+ ('+v+')',{bij:()=>on('negatief')&&ndlV()!=='2S'&&vijf(), na:['1C '+v,'1D '+v], als:h=>{const nu=v==='3H'?H:S,m=1-nu;return h.len[m]===4&&tus(h.hcp,10,12)&&mx(h)<=4&&h.len[nu]<=2;}, moet:['X'], belooft:{X:h=>h.hcp>=9}});
   for(const [o,y,v] of [['1C','1H','1S'],['1D','1H','1S'],['1C','1S','2D'],['1D','1S','2H']]){ const m=K.indexOf(y[1]);
     r(T,'steundoublet: precies driekaart steun ('+o+' '+y+' '+v+')',{bij:()=>on('steundbl')&&!(on('twalsh')&&o==='1C'), na:o+' pas '+y+' '+v, als:h=>h.len[m]===3&&tus(h.hcp,12,14)&&mx(h)<=5, moet:['X'], belooft:{X:h=>h.len[m]===3||h.hcp>=17,['2'+K[m]]:h=>h.len[m]>=4}}); }
-  { const st=()=>on('steundbl')&&!on('twalsh'), rd=()=>st()&&state.sdr!==false;      // v807: het vervolg
+  { const st=()=>on('steundbl')&&!on('twalsh'), rd=()=>st()&&state.sdr!==false;      // v809: het vervolg
     for(const [na,b] of [['1D pas 1H X XX pas',rd],['1D pas 1H 1S X pas',st],['1C pas 1H 2D X pas',()=>st()&&!on('walsh')]]){
       r(T,'na partners steundoublet: vijfkaart, naar kracht ('+na+')',{bij:b, na, als:h=>h.len[H]===5&&h.len[S]<=4&&h.hcp>=6&&h.hcp<=16, moet:h=>[sp(h)>=21?'4N':(sp(h)>=13?'4':sp(h)>=11?'3':'2')+'H'], belooft:{'3H':h=>h.len[H]>=5,'4H':h=>h.len[H]>=5}});
       r(T,'na partners steundoublet: niet passen ('+na+')',{bij:b, na, als:h=>h.len[H]>=4&&h.hcp>=6, moet:['*niet pas']}); }
