@@ -65,6 +65,7 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
   - `node tools/systeemkaart/toets.js 8765 30 alle`: speelt elke regel van de systeemkaart na, op alle standaardkaarten en de kaarten van echte spelers. Moet "Alles goed" geven.
   - `node tools/systeemkaart/toets.js 8765 16 los:16@<nieuw nummer>`: hetzelfde op zestien willekeurig samengestelde kaarten; neem elke keer een ander nummer.
   - `node tools/systeemkaart/oefeningen.js 8765`: vraagt geen oefening iets anders dan de kaart van de speler? Hooguit een half procent verschil.
+  - `node tools/systeemkaart/lezing.js 8765 1000`: leest partner een bod zoals de robot het biedt (sinds v794)? Geeft nog verdenkingen; een nieuwe regel mag er geen bij maken.
   - Een nieuwe keuze of regel op de systeemkaart: zet er meteen een regel bij in `tools/systeemkaart/regels-*.js`.
 - Playwright staat klaar (Chromium). Test oefeningen op 390×844, 360×640, 1280×694 en 1280×551, en de menu's op alle tien maten.
 - Samen spelen test je met `?samentest` in de adresbalk: meerdere tabbladen in één browser delen dan een lokale tafel.
