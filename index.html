@@ -15417,6 +15417,7 @@ function brModel(calls, dealer){
   S.forEach((x, k)=>{
     const b = x.b, d = b[1], lvl = +b[0], si = SI[d];
     if(k===1 && S[0].b==='X' && si!==undefined){ const u = dbl2At(calls.slice(0, x.i)); if(u && u.at===x.i && si!==u.x){ set(12, 37); atLeast(si, 6); return; } }      // eigen zeskaart in plaats van het tweede doublet
+    if(k===1 && lvl===3 && d!=='N' && /^[1-7]/.test(b)){ const u = neg2At(calls.slice(0, x.i)); if(u && u.at===x.i && si===u.o){ set(6, 11); atLeast(si, 5); return; } }      // v822: geen overwaarde, wel lengte in partners kleur
     if(b==='X' && k===1){ const u = neg2At(calls.slice(0, x.i)); if(u && u.at===x.i && (dealer+u.f)%4===0){ set(9, 37); return; } }      // v822: tweede doublet na een negatief doublet
     if(b==='X' && k===0 && theyOpen && !N.length && /^4[CDHS]$/.test(theirOpen) && bidRank(theirOpen)>bidRank(tdlV())){ set(17, 37); return; }      // v822
     if(b==='X' && k===1){ const u = dbl2At(calls.slice(0, x.i)); if(u && u.at===x.i){ set(DBL2_MIN(u.bod), 37); [0,1,2,3].forEach(i=>{ if(i!==u.x) atLeast(i, 3); }); return; } }      // v820: herhaald informatiedoublet
@@ -15467,6 +15468,8 @@ function brModel(calls, dealer){
         const nb = N[0].b;
         if(nb==='X'){   // antwoord op Noords informatiedoublet
           { const u = dbl2At(calls.slice(0, x.i-2)); if(u && u.at===x.i-2 && calls[u.at]==='X' && d!=='N' && si!==u.x && cheap){ set(0,8); atLeast(si, si===(u.x===0 ? 1 : 0) ? 3 : 4); return; } }      // antwoord op het tweede doublet: de langste kleur; bij 3-3-3-4 de hoogste, dan maar drie
+          if(/^3[CDHS]$/.test(theirOpen) && +theirOpen[0]===3 && x.i>=2 && calls[x.i-1]==='pas' && calls[x.i-2]==='X' && calls[x.i-3]===theirOpen && si!==SI[theirOpen[1]] && b!=='4N' && (d!=='N' || lvl===3) && (cheap || lvl===4 || d==='N')){      // v822: antwoord op het doublet na hun opening op 3-niveau
+            const mj = d==='H' || d==='S'; if(d==='N') set(10,18); else if(lvl===4 && mj) b==='4H' && theirOpen==='3S' ? set(3,17) : set(10,18); else set(2,13); if(d!=='N') atLeast(si, b==='3S' ? 3 : 4); return; }
           if(d==='N') lvl===1 ? set(6,10) : lvl===2 ? set(11,12) : set(13,16);
           else if(d===theirOpen[1]) set(12,37);
           else { cheap ? set(calls[x.i-1]==='2'+theirOpen[1] ? 6 : 0, 8) : set(9,11); atLeast(si, 4); }      // v820: over hun bod heen is het een vrij bod
@@ -17840,11 +17843,11 @@ const STD_AFSPR = [
     ['Uitpas op 3-niveau', '{1D} – {3D} zwak: 6k, 5–11p; naar 4 met 3k, 11+.', 'v792'],
     ['Tweede doublet', '{1H} – X – {2H} – pas – pas – X: informatief, 15+; partner biedt.', 'v820'],
     ['Strafdoublet laag', 'wij meer punten, zij geen fit.', 'v738'],
-    ['Overwaarde na negatief doublet', '{1D} – {1H} – X – {2H} – pas – pas – X: 10+, of 9 met korte {H}; weer informatief.', 'v822'],
-    ['Doublet laten staan', 'op hun 2 of 3: vijfkaart met plaatjes in hun kleur.', 'v822'],
-    ['Hun opening op 4-niveau', '17+: goede 6k bieden, anders X.', 'v822'],
-    ['Partners doublet op 4-niveau', 'openaar met renonce of 6-5: bieden.', 'v822'],
-    ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]] ];
+    ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]],
+  ['Doublet: het vervolg', [
+    ['Na negatief X', '{1D} – {1H} – X – {2H} – pas – pas – X: 10+ (kort 9).', 'v822'],
+    ['Partners X op 2 of 3', 'laten staan met goede 5k.', 'v822'],
+    ['Zij op 4', '17+: goede 6k of X. Partners X: weg met renonce of 6-5.', 'v822'] ]] ];
 const STD_NIEUW = 'v822';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
