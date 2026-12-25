@@ -15333,6 +15333,10 @@ function brModel(calls, dealer){
     { const sp = !zOpened && !theyOpen && k===1 && N.length>=2 && N[1].i===x.i-2 && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X') ? brSprong2(N, S) : null;      // v798: het antwoord op partners sprong naar 2♥/2♠ (brNaSprong)
       if(sp && b==='3N'){ set(6,14); return; }
       if(sp && (lvl===3 || b==='4'+sp.M) && [sp.M, sp.y, sp.m].includes(d)){ d===sp.M ? (lvl===4 ? set(6,9) : set(10,37)) : set(6,37); atLeast(si, d===sp.M ? 4 : d===sp.y ? (si<=1 ? 5 : 6) : 3); return; } }
+    // v807: na hun uitpasdoublet en 3 in een kleur: de openaar biedt 3 in de fit met een korte kleur, of doubleert voor straf met lengte in hun kleur (zie up3Kort)
+    if(zOpened && k===2){ const u = up2At(calls), bod = u && calls[u.at]==='X' && calls[u.at+2], h3 = bod && /^3[CDHS]$/.test(bod) && x.i===u.at+5 && u.two && (dealer+u.f)%4===2;
+      if(h3 && b==='3'+SUITS[u.y]){ atLeast(u.y, 4); atLeast(SI[S[0].b[1]], S[0].b[1]==='D' && bod[1]!=='C' ? 5 : 4); return; }
+      if(h3 && b==='X'){ atLeast(SI[bod[1]], 4); if(S[0].b==='1C') m.len[3] = bod[1]==='D' ? 4 : 2; return; } }
     { const e = brExtraLen(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst) return; } }      // v795
     { const e = brBetekenis(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst){ if(b==='3N' || b==='6N' || (b==='2N' && N[0].b==='1N')) m.bal = true; return; } } }      // v800
     if(theyOpen && k===0 && x.i===fi+3 && /^1[CDHS]$/.test(theirOpen) && calls[fi+1]==='pas' && calls[fi+2]==='pas'){      // v710: uitpaspositie, 3 punten lichter
@@ -17547,7 +17551,8 @@ const STD_AFSPR = [
   ['Herbod van de openaar', [
     ['Reverse', 'hogere tweede kleur op 2-niveau: 16+, eerste kleur langer, forcing.', 'v629'],
     ['Na de reverse', 'eigen kleur, 2SA of voorkeur 6–8; rest mancheforcing.', 'v629'],
-    ['Na 1SA', '{1C} – {1H} – {1S} – 1SA: {2H} = 3k en een korte kleur.', 'v791'] ]],
+    ['Na 1SA', '{1C} – {1H} – {1S} – 1SA: {2H} = 3k en een korte kleur.', 'v791'],
+    ['3 over 3', 'na hun uitpasdoublet: kort in hun kleur.', 'v807'] ]],
   ['Na een opening van de tegenpartij', [
     ['Doublet als gepaste hand', 'na {1D} – pas – {1H}: beide ongeboden kleuren (4+), 9–11 punten; 5-4 vanaf 7, kwetsbaar 5-5.', 'v623'],
     ['Volgbieder na partners pas', 'bieden zij door op 2-niveau, dan bied je met een tweede vijfkaart of zeskaart nog één keer.', 'v616'],
@@ -17560,8 +17565,7 @@ const STD_AFSPR = [
   ['Biedstrijd en doubletten', [      // v738 (keuze Bas): meebieden en doubleren; Forcing pas (v681) zit in Hun manche
     ['Uitpas op 2-niveau', '{1H} – {2H}: X of 5k. {1D} – {1S} – {2S}: X met 4-4, 8+ (kwetsbaar 10+).', 'v760'],
     ['Uitpas op 3-niveau', '{1D} – {3D} zwak: 6k, 5–11p; naar 4 met 3k, 11+.', 'v792'],
-    ['3 over 3', 'openaar, kort in hun kleur.', 'v807'],
-    ['Strafdoublet laag', 'meer punten, zij geen fit.', 'v738'],
+    ['Strafdoublet laag', 'wij meer punten, zij geen fit.', 'v738'],
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]] ];
 const STD_NIEUW = 'v807';
 function stdAfsprHTML(){
