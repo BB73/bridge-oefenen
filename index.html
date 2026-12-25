@@ -18614,7 +18614,7 @@ function brBid(h, calls, dealer){
     const suits = [S[0].b[1], twS(N[0]), S[1].b[1]];
     if(suits.every(d=>d!=='N') && new Set(suits).size===3 && h.hcp>=12){
       const four = SUITS.find(d=>!suits.includes(d)), fi = SI[four];
-      const fitAny = [suits[0], suits[2]].some(d=>h.len[SI[d]]+ (d===S[0].b[1] ? 5 : 4) >= 8 && (d==='H'||d==='S'));
+      const fitAny = [suits[0], suits[2]].some(d=>h.len[SI[d]]+ (d===S[0].b[1] ? 5 : 4) >= 8 && (d==='H'||d==='S')) || (SI[suits[1]]<=1 && h.len[SI[suits[1]]]>=(+S[1].b[0]===2 && SI[suits[2]]<SI[suits[0]] ? 5 : 6));      // v825: een eigen vijfkaart is geen fit (na partners reverse wel genoeg om hem te herhalen), een zeskaart herhaal je
       if(!fitAny && stops(h, four)===0){ const b = brCheapest(four, last); if(b && +b[0]<=3) return {bid:b, why:'4e kleur: forcing'}; }
     }
   }
