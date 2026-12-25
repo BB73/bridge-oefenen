@@ -94,7 +94,7 @@ module.exports = [
   {v:'v825', c:'1S 2H', hand:'K4.975.AQ97.K865', goed:['X'], t:'met 12 punten zonder steun of stop niet passen op hun volgbod'},
   {v:'v825', c:'1D pas 1H pas 1S pas', hand:'A32.KQ432.A32.32', goed:['2C'], kaart:'nbb', t:'geen stop in klaveren: vierde kleur in plaats van 3SA'},
   {v:'v825', c:'1S pas 1N pas 2D pas', hand:'K3.Q432.32.Q5432', goed:['2S'], t:'voorkeur terug naar partners vijfkaart schoppen met twee tegen twee'},
-  {v:'v826', c:'1D 2S', hand:'632.A98.A963.KQ9', goed:['3S'], t:'13 punten met vier ruiten en geen stop: niet passen op hun volgbod maar hun kleur bieden'},
-  {v:'v826', c:'1D 2S', hand:'T2.AK4.A98.KT954', goed:['3C'], t:'14 punten met een eigen vijfkaart klaveren: niet passen, 3 klaveren is forcing'},
-  {v:'v826', c:'1D 1S', hand:'965.T75.AK8.AKQ2', goed:['2S'], t:'16 punten zonder stop en zonder vierkaart harten: hun kleur bieden, niet passen'},
+  {v:'v827', c:'1D 2S', hand:'632.A98.A963.KQ9', goed:['3S'], t:'13 punten met vier ruiten en geen stop: niet passen op hun volgbod maar hun kleur bieden'},
+  {v:'v827', c:'1D 2S', hand:'T2.AK4.A98.KT954', goed:['3C'], t:'14 punten met een eigen vijfkaart klaveren: niet passen, 3 klaveren is forcing'},
+  {v:'v827', c:'1D 1S', hand:'965.T75.AK8.AKQ2', goed:['2S'], t:'16 punten zonder stop en zonder vierkaart harten: hun kleur bieden, niet passen'},
 ];
