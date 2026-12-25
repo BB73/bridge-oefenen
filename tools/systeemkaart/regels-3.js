@@ -22,6 +22,7 @@
   r(OP,'2 klaveren: ook zwak met ruiten',{bij:()=>C2==='ruiten', na:eerst, als:h=>h.len[D]===6&&hon(h,D,12)>=2&&tus(h.hcp,6,9)&&h.len[S]<4&&h.len[H]<4&&h.len[C]<5&&h.hcp+top2(h)<20&&h.suits.every((x,j)=>j===D||x[0]!==14), moet:['2C']});
   r(OP,'Geen zwakke twee op de kaart: geen 2-opening',{bij:()=>D2==='zwak'&&!on('zwak2a')&&!state.acold, na:eerst, belooft:{'2D':nooit}});
   r(OP,'Geen preëmptieve openingen op de kaart',{bij:()=>!on('o:3x')&&!on('o:4x'), na:eerst, belooft:een([3,4].flatMap(n=>[0,1,2,3].map(i=>[n+K[i],nooit])))});
+  for(const m of [D,C]) r('Antwoord op 4 laag','15+ met twee troeven: 5 '+NM[m]+', anders pas of de wet',{bij:()=>on('o:4x')&&!state.pre5, na:'4'+K[m]+' pas', als:h=>h.hcp>=15&&h.len[m]>=2, moet:['5'+K[m]], belooft:{['5'+K[m]]:h=>h.len[m]>=2&&(h.hcp>=15||stoV()==='agr'&&h.len[m]>=3)}});
   r(OP,'Preëmptief op 5-niveau met een achtkaart laag',{bij:()=>!!state.pre5&&on('o:4x'), kw:false, na:eerst, als:h=>[D,C].some(i=>h.len[i]===8&&hon(h,i,12)===2)&&tus(h.hcp,5,8)&&h.len[S]<4&&h.len[H]<4&&h.hcp+top2(h)<20, moet:h=>['5'+K[lang(h)]]});
   // ---------- Bijbod ----------
   for(const M of [H,S]){ const o='1'+K[M], A='Antwoord op 1 '+NM[M], n=x=>x+K[M];
