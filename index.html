@@ -3486,7 +3486,7 @@ if(APP_DICHT){
       <h3>Hun opening op 3-niveau</h3>
       <ul>
         <li>Een eigen hoge kleur: 3 met een gewone hand, meteen 4 met een zeskaart en 18 of meer punten of een zevenkaart en 16 of meer.</li>
-        <li>Passen partner en rechts (3<span class="C">♣︎</span> – pas – pas), dan doubleer je al met 10 punten en hooguit één kaart in hun kleur, of 11 met een tweekaart. Je hebt minstens drie kaarten in elke ongeboden hoge kleur en vier in een ervan. Partners punten heb je dan al meegeteld: na zijn laagste antwoord pas je tot en met 16 punten.</li>
+        <li>Passen partner en rechts (3<span class="C">♣︎</span> – pas – pas), dan doubleer je al met 10 punten en hooguit één kaart in hun kleur, of 11 met een tweekaart. Je hebt minstens drie kaarten in elke ongeboden hoge kleur en vier in een ervan.</li>
         <li>Partner doubleert hun 3<span class="C">♣︎</span> of 3<span class="D">♦︎</span>. Heb je allebei de hoge kleuren (4-4 of 5-4) en genoeg voor de manche, bied dan hun kleur op 4-niveau. Partner kiest zijn langste hoge kleur.</li>
         <li>Partner doubleert en je hebt vier kaarten met een honneur in hun kleur, 6 of meer punten en geen ongeboden vierkaart hoog: pas, voor straf.</li>
         <li>Partner opende 1 in een kleur en zij springen naar 3: een nieuwe kleur is forcing, met een zeskaart en 11 of meer punten of een zevenkaart en 10 of meer. Voorbeeld: 1<span class="S">♠︎</span> – (3<span class="D">♦︎</span>) – 4<span class="C">♣︎</span>.</li>
@@ -17740,8 +17740,8 @@ function brStoor(h, calls, dealer, r){
       if(y>=2) return {bid:'4'+SUITS[L[0]>L[1] ? 0 : 1], why:'partner heeft beide hoge kleuren: de langste → manche'}; }
     if(k===7 && c[1]==='X' && c[3]==='4'+o[1] && y>=2 && c.filter(x=>x==='pas').length===3 && /^4[HS]$/.test(c[5]) && p<17) return {bid:'pas', why:'partner koos de hoge kleur → pas'};
   }
-  // mijn uitpasdoublet telde partners punten al mee: na zijn laagste antwoord niet doorbieden (met 10 of meer springt hij zelf)
-  if(zij && k===7 && c[3]==='X' && c[1]==='pas' && c[2]==='pas' && c[4]==='pas' && c[6]==='pas' && /^3[CDHS]$/.test(o) && /^[34][CDHS]$/.test(c[5]) && c[5][1]!==o[1] && c[5]===brCheapest(c[5][1], o) && r.bid!=='pas' && p<=16) return {bid:'pas', why:'na het uitpasdoublet: partners punten zijn al meegeteld | 10–16p → pas'};
+  // op partners preëmpt gepast: dan ook na hun uitpasdoublet geen 3SA meer
+  if(!zij && !ik && k===6 && /^3[CDHS]$/.test(o) && c[1]==='pas' && c[2]==='pas' && c[3]==='X' && c[4]==='pas' && r.bid==='3N') return {bid:'pas', why:'partner heeft een 7k '+hk(o)+' en is zwak: geen manche → pas'};
   // nieuwe kleur na hun sprong naar 3: zoals na een gewoon volgbod, forcing
   if(!zij && /^1[CDHS]$/.test(o) && k>=2 && /^3[CDHS]$/.test(c[1]) && c[1][1]!==o[1]){ const x = SI[c[1][1]];
     if(!ik && k===2 && r.bid==='pas' && p>=10){ const l = [0,1,2,3].filter(i=>i!==y && i!==x && L[i]>=(p>=11 ? 6 : 7) && hoog(h, i, 10)>=2).sort((a,b)=>L[b]-L[a])[0];
@@ -18141,7 +18141,7 @@ const STD_AFSPR = [
     ['Na de reverse', 'eigen kleur, 2SA of voorkeur 6–8; rest mancheforcing.', 'v629'],
     ['Na 1SA', '{1C} – {1H} – {1S} – 1SA: {2H} = 3k en een korte kleur.', 'v791'],
     ['3 over 3', 'na hun uitpasdoublet: kort in hun kleur.', 'v814'] ]],
-  ['Na een opening van de tegenpartij', [
+  ['Na hun opening', [
     ['Doublet als gepaste hand', 'na {1D} – pas – {1H}: beide ongeboden kleuren (4+), 9–11 punten; 5-4 vanaf 7, kwetsbaar 5-5.', 'v623'],
     ['Volgbieder na partners pas', 'bieden zij door op 2-niveau, dan bied je met een tweede vijfkaart of zeskaart nog één keer.', 'v616'],
     ['Uitpaspositie', 'na {1H} – pas – pas 3p lichter; sprong 12–14.', 'v710'],
