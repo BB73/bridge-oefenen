@@ -3304,6 +3304,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
       <h3>Bijbod: partner opent 1 in een kleur</h3>
       <ul>
         <li>0–5 punten: pas. Vanaf 6 punten antwoord je.</li>
+        <li>Eén uitzondering (standaardafspraak): opent partner 1<span class="C">♣︎</span>, past de tegenpartij en heb je precies 5 punten, hooguit één klaveren en een vierkaart of langer in harten of schoppen, dan antwoord je wel. Passen laat partner anders in 1<span class="C">♣︎</span> zitten met heel weinig troeven. Je kiest de kleur zoals altijd. Bij Montreal relay heb je er een vijfkaart hoog voor nodig.</li>
         <li>Partner opent 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> en jij hebt <span class="alleen5">drie</span><span class="alleen4">vier</span> of meer kaarten mee: steun. Met 6–9 punten naar 2, met 10–12 punten en vier troeven naar 3 (uitnodigend), met 13–15 punten de manche. Hoe, dat kies je op de systeemkaart (Bijbod › Sprong naar 4): standaard is de sprong naar 4 zwak (vijf troeven of meer, tot 8 punten, een korte kleur) en bied je met 13–15 eerst een nieuwe kleur en steun je daarna; bij Manche bied je meteen 4. Omdat er een fit is, tel je hier je distributiepunten mee: doubleton 1, singleton 2, renonce 3.</li>
         <li>Na de enkele verhoging (1<span class="H">♥︎</span> – 2<span class="H">♥︎</span>) nodigt de openaar met 16–18 punten uit. Met een bijkleur van drie of meer kaarten met twee of drie verliezers biedt hij die kleur: een hulpkleur (bijvoorbeeld 3<span class="C">♣︎</span>). Dat is een manchepoging en forcing. Partner biedt de manche met hulp in die kleur (hooguit één verliezer, zoals de aas, de heer of een doubleton) of met 8–9 punten; anders 3 in de afgesproken kleur. Zonder zo'n bijkleur nodigt de openaar uit met 3 in zijn kleur.</li>
         <li>Steunt de openaar jouw kleur op 2-niveau (bijvoorbeeld 1<span class="C">♣︎</span> – 1<span class="S">♠︎</span> – 2<span class="S">♠︎</span>: vier troeven en 12–14 punten), dan tel je je doubletons en singletons mee, net als bij steunen. Met 10–12 punten nodig je uit met 3 in de kleur; partner biedt de manche met een maximum. Met 13 of meer bied je de manche, met minder pas je.</li>
@@ -5773,6 +5774,7 @@ function distPts(h){ return h.len.reduce((a,n)=>a+(n===0 ? 3 : n===1 ? 2 : n===2
 function respWhy(r, open){
   const b = r.bid, su = /^[1-7][CDHS]$/.test(b) ? b[1] : null, sy = su ? SYM[su] : '', sm = steunMin();
   switch(r.kind){
+    case 'licht': return LICHT_TXT+r.n+'k '+sy;
     case 'steun2': return sm+'+k steun '+sy;
     case 'steun3': return '4k steun '+sy+' | uitnodigend';
     case 'steun4': return su===open[1] ? sm+'+k steun '+sy+' | manche' : '4+k '+sy;
@@ -5789,6 +5791,13 @@ function respWhy(r, open){
   if(su) return (b[0]==='2' && su==='H' && open==='1S' ? '5+k ' : '4+k ')+sy;
   return b==='1N' ? 'geen 4k op 1-niveau' : b==='2N' || b==='3N' ? 'evenwichtig, geen 4k hoog'+(b==='2N' ? ' | uitnodigend' : '') : '';
 }
+// v787 (keuze Bas, standaardafspraak): op partners 1♣ antwoord je ook met 5 punten als je hooguit één klaveren hebt en een vierkaart of langer hoog. De volgorde van de kleuren blijft gewoon.
+// De systeemkaart gaat voor: bij Montreal belooft 1♥/1♠ een vijfkaart, en bij de zwakke sprong met een zevenkaart past een zeskaart.
+function licht1C(h, open){
+  const M = Math.max(h.len[0], h.len[1]);
+  return open==='1C' && h.hcp===5 && h.len[3]<=1 && M>=(onCardK('montreal') ? 5 : 4) && !(state.jsr==='zwak7' && M>5);
+}
+const LICHT_TXT = 'licht antwoord: 5p, kort ♣︎ | ';
 function respAction(h, open){
   const os = open[1], oi = SI[os], p = h.hcp, [S,H,D,C] = h.len;
   if(state.jsr==='zwak7' && p>=3 && p<=6 && h.len[oi]<=2){      // v504: zwak met een zevenkaart: sprong naar 3-niveau (een zeskaart met 0–5 punten past)
@@ -5803,6 +5812,7 @@ function respAction(h, open){
     const six = [0,1,2,3].filter(i=>i!==oi && h.len[i]===6 && h.suits[i].filter(r=>r>=12).length>=2);
     if(six.length===1){ const su = SUITS[six[0]], lvl = bidRank('1'+su)>bidRank(open) ? 2 : 3; return out(lvl+su, 'sprong', su); }
   }
+  if(licht1C(h, open)){ if(D>=4) return null; const m = S>H ? 'S' : H>S ? 'H' : S>=5 ? 'S' : 'H'; return out('1'+m, 'licht', m); }
   if(tp<6) return {bid:'pas', kind:'pas'};
   // gewoon een nieuwe kleur bieden, zo laag mogelijk (voor handen vanaf 11 punten)
   const natural = () => {
@@ -5878,7 +5888,7 @@ function respAction(h, open){
 }
 const B_TARGETS = {
   hoog:['pas','steun2','steun2','steun3','steun4','steun4','een','sa','sa2','sa2','twee','twee','sprong','steunlater','steunlater','sterk'],
-  laag:['pas','een','een','een','sa','sa','sa2','twee','steunlaag2','steunlaag2','steunlaag3','sprong','sterk','sa2n','sa2n','sa3n']
+  laag:['pas','licht','een','een','een','sa','sa','sa2','twee','steunlaag2','steunlaag2','steunlaag3','sprong','sterk','sa2n','sa2n','sa3n']
 };
 // v573: Jacoby 2SA of splinter van de systeemkaart geeft op deze hand een ander antwoord (zelfde eisen als de biedrobot); die hand hoort niet in de oefening Bijbod
 function bqOther(h, open){
@@ -5895,6 +5905,7 @@ function newBQ(stepKey){
     const hoog = stepKey===1 || stepKey==='1' ? true : stepKey===2 || stepKey==='2' ? false : rnd(2)===1;
     const open = '1'+(hoog ? SUITS[rnd(2)] : SUITS[2+rnd(2)]);
     const list = B_TARGETS[hoog ? 'hoog' : 'laag'], want = list[rnd(list.length)];
+    if(want==='licht' && open!=='1C') continue;
     if(SYS.inverted && want.startsWith('steunlaag')) continue;      // met Inverted minors is de steun in een lage kleur anders
     const full = Array.from({length:52},(_,i)=>i);
     const me = drawHand(full, h=>{ if(bqOther(h, open)) return null; const r = respAction(h,open); return r && r.kind===want ? r : null; }, 4000);      // v573: geen hand waar Jacoby 2SA of een splinter van jullie kaart iets anders zegt
@@ -5912,7 +5923,8 @@ function explainB(q){
   const NK = ['','','','driekaart','vierkaart','vijfkaart','zeskaart'];
   const N = ['geen','één','twee','drie','vier','vijf','zes'];
   switch(a.kind){
-    case 'pas': return 'Met '+punten+' pas je. Voor een antwoord op partners opening heb je minstens 6 punten nodig.';
+    case 'pas': return 'Met '+punten+' pas je. Voor een antwoord op partners opening heb je minstens 6 punten nodig.'+(q.d.open==='1C' ? ' Alleen met precies 5 punten, hooguit één klaveren en '+(onCardK('montreal') ? 'een vijfkaart' : 'een vierkaart')+' hoog antwoord je ook.' : '');
+    case 'licht': return 'Je hebt maar '+punten+', maar ook '+(q.me.len[3] ? 'één klaveren' : 'geen klaveren')+' en een '+NK[a.n]+' '+SNAME[a.suit]+'. Als je past, speelt partner '+B('1C')+' met heel weinig troeven. Daarom antwoord je hier al met 5 punten: '+B(a.bid)+'. Zonder die korte klaveren pas je met 5 punten.';
     case 'steun2': return 'Partner belooft '+N[hoogMin()]+' '+SNAME[os]+' en jij hebt er '+N[a.n]+': fit. Met '+tot+' (6–9) steun je naar 2-niveau: '+B(a.bid)+'.';
     case 'steun3': return 'Partner belooft '+N[hoogMin()]+' '+SNAME[os]+' en jij hebt er '+N[a.n]+': fit. Met '+tot+' (10–12) spring je naar 3-niveau: '+B(a.bid)+'. Dat is uitnodigend.';
     case 'steunlater': return 'Je hebt drie '+SNAME[os]+' mee en '+tot+': te sterk voor '+B('2'+os)+', maar voor '+B('3'+os)+' heb je vier troeven nodig. Bied eerst je eigen kleur: '+B(a.bid)+'. In de volgende ronde steun je '+SNAME[os]+'; zo weet partner dat je 10–12 punten met drie troeven hebt.';
@@ -14970,6 +14982,8 @@ function brRespond(h, open){
     if(p>=10) return {bid: rev ? '3C' : '3D', why:'Bergen: 4k steun | 10–12p'};
   }
   if(j4Zwak() && (os==='H' || os==='S') && L[oi]>=5 && p<=8 && Math.min(...L)<=1) return {bid:'4'+os, why:'storend: 5+k steun + korte kleur | weinig p', ok: p>=6 ? ['2'+os] : undefined};      // v634
+  if(licht1C(h, o)){ const M = L[0]>L[1] || (L[0]===L[1] && L[0]>=5) ? 0 : 1, wal = onCardK('walsh');      // v787: 1♦ alleen als je dat met 6 punten ook had geboden
+    const i = L[2]>=4 && !wal && (L[2]>L[M] || (L[2]===4 && L[M]===4)) ? 2 : M; return {bid:'1'+SUITS[i], why:LICHT_TXT+L[i]+'k '+SYM[SUITS[i]]}; }
   if(p<6) return {bid:'pas', why:'0–5p'};
   if(os==='H' || os==='S'){
     if(L[oi]>=steunMin()){      // v699: bij vierkaart hoog steun je met vier troeven
@@ -15799,9 +15813,9 @@ function brConv2(h, all, bids, calls, dealer){
   }
   // --- Transfer Walsh: na 1♣ is 1♦ = vier+ harten, 1♥ = vier+ schoppen, 1♠ = zwak evenwichtig zonder hoge kleur ---
   if(on('twalsh')){
-    if(key==='2:1C 3:pas' && p>=6){
-      if(L[1]>=4 && L[1]>=L[0]) return {bid:'1D', why:'Transfer Walsh: 4+k ♥︎'};
-      if(L[0]>=4) return {bid:'1H', why:'Transfer Walsh: 4+k ♠︎'};
+    if(key==='2:1C 3:pas' && (p>=6 || licht1C(h, '1C'))){
+      if(L[1]>=4 && L[1]>=L[0]) return {bid:'1D', why:(p<6 ? LICHT_TXT : '')+'Transfer Walsh: 4+k ♥︎'};
+      if(L[0]>=4) return {bid:'1H', why:(p<6 ? LICHT_TXT : '')+'Transfer Walsh: 4+k ♠︎'};
       if(p<=10 && L[2]<=4 && L[3]<=4 && Math.min(...L)>=2) return {bid:'1S', why:'Transfer Walsh: evenwichtig, geen 4k hoog | 6–10p'};
       if(L[0]<4 && L[1]<4){      // v697 (controle 19 dec): zonder hoge vierkaart nooit een natuurlijk 1♦ (dat toont harten)
         const flat = Math.min(...L)>=2 && Math.max(...L)<=5;
@@ -16886,7 +16900,7 @@ const brMerk = (f, n) => function(){ const x = f.apply(this, arguments); if(x &&
 brPlace = brMerk(brPlace, 'i');
 brOpen = brMerk(brOpen, 'k'); brConv = brMerk(brConv, 'k'); brConv2 = brMerk(brConv2, 'k'); brResp1 = brMerk(brResp1, 'k'); brRespond = brMerk(brRespond, 'k'); brExcl = brMerk(brExcl, 'k');
 brU4 = brMerk(brU4, 'k'); brU2Open = brMerk(brU2Open, 'k'); brAnswer4N = brMerk(brAnswer4N, 'k'); brAfterAnswer = brMerk(brAfterAnswer, 'k'); brOverOpen = brMerk(brOverOpen, 'k');
-const HK_STD = /gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
+const HK_STD = /licht antwoord|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
 function brSrcOf(r){ const t = BR_T, w = String(r && r.why || ''); if(!r) return ''; if(t && t.n==='i' && t.bid===r.bid) return 'i'; if(HK_STD.test(w)) return 's'; return HK_KAART.test(w) || (t && t.n==='k' && t.bid===r.bid) ? 'k' : 's'; }
 // het bod van de robot met zijn herkomst (src)
 function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, calls, dealer); if(!r) return r; return Object.assign({}, r, {src:brSrcOf(r)}); }
@@ -16965,8 +16979,8 @@ const STD_AFSPR = [
     ['Regel van 20', 'punten plus je twee langste kleuren 20 of meer is openingskracht.', 'v575'] ]],      // v630 (keuze Bas): Wet van de troeven staat op de systeemkaart, dus niet in deze lijst
   ['Openen en antwoorden', [
     ['Regel van 15', 'twijfel je in de vierde hand, open dan als punten plus schoppen 15 of meer is.', 'v627'],
-    ['Nieuwe kleur', 'op partners opening is die forcing: partner mag niet passen.', 'v627'],
-    ['Na een eigen pas', 'is je nieuwe kleur niet forcing.', 'v627'] ]],
+    ['Licht antwoord', 'op {1C}: 5p, max. één klaveren, 4k hoog.', 'v787'],
+    ['Nieuwe kleur', 'forcing na partners opening, niet als je al paste.', 'v627'] ]],      // v787: 'Na een eigen pas' hierin opgenomen, anders scrolt de lijst
   ['Herbod van de openaar', [
     ['Reverse', 'een tweede kleur hoger dan de eerste op 2-niveau: 16+, de eerste kleur langer, forcing.', 'v629'],
     ['Na de reverse', 'eigen kleur, 2SA of voorkeur is zwak (6–8); de rest is mancheforcing.', 'v629'] ]],
@@ -16982,7 +16996,7 @@ const STD_AFSPR = [
     ['Uitpas op 2-niveau', '{1H} – {2H}: X of 5k. {1D} – {1S} – {2S}: X met 4-4, 8+ (kwetsbaar 10+).', 'v760'],
     ['Strafdoublet laag', 'wij meer punten, zij geen fit.', 'v738'],
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]] ];
-const STD_NIEUW = 'v760';
+const STD_NIEUW = 'v787';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
@@ -17344,6 +17358,7 @@ function brBid(h, calls, dealer){
       return legal(r); }
     if(w.b==='X'){
       if(p>=10) return legal({bid:'XX', why:'XX: 10+p'});
+      if(licht1C(h, open)) return {bid:'pas', why:'0–5p'};      // v787: licht antwoorden alleen als de tegenpartij past
       if(onCardK('wet') && /^1[HS]$/.test(open) && p>=3){ const M = open[1], n0 = vierH() ? 4 : 5, fit = h.len[SI[M]];      // v738 (standaard): na hun doublet is de sprong in partners kleur zwak, volgens de wet
         if(fit>=(9-n0)){ const tr = n0 + fit, lv = Math.min(tr - 6, 4); if(lv>=3) return legal({bid:lv+M, why:'na hun doublet: wet van de troeven, '+tr+' troeven → '+lv+'-niveau (zwak, storend)'}); } }
       const r = brRespond(h, open); return legal(r);
@@ -17443,9 +17458,9 @@ function brBid(h, calls, dealer){
     if((s2==='H' || s2==='S') && h.len[i2]>=4) return legal({bid:(p<=9 ? '2' : p<=12 ? '3' : '4')+s2, why:'4k steun '+SYM[s2]+(p<=9 ? ' (6–9)' : p<=12 ? ' (10–12, uitnodigend)' : ' (manche)')});
     if(s2!=='S' && N[0].b!=='1S' && h.len[0]>=4 && (p<=12 || N[0].b==='1D')) return legal({bid:'1S', why:'4k ♠︎ op 1-niveau'});      // v754: ook met manchekracht, de openaar past hier niet
     if(p<=10 && BR.bal(h)) return legal({bid:'1N', why:'evenwichtig, geen fit | 6–10p'});
-    if(N[0].b==='1D' && S[0].b==='1C' && p>=6 && p<=10 && h.len[2]<6) return legal(h.len[3]>=5 ? {bid:'2C', why:h.len[3]+'k steun ♣︎, geen fit '+SYM[s2]+' | 6–10p'} : {bid:'1N', why:'geen fit '+SYM[s2]+', geen 6k ♦︎ | 6–10p'});      // v754: partner kan tot 19 hebben, dus niet passen
+    if(N[0].b==='1D' && S[0].b==='1C' && p>=5 && p<=10 && h.len[2]<6) return legal(h.len[3]>=5 ? {bid:'2C', why:h.len[3]+'k steun ♣︎, geen fit '+SYM[s2]+' | 6–10p'} : {bid:'1N', why:'geen fit '+SYM[s2]+', geen 6k ♦︎ | 6–10p'});      // v754: partner kan tot 19 hebben, dus niet passen
     // v778 (vraag Bas, echt spel 24 dec: 1♦ – (X) – 1♥ – 1♠ en partner paste met een singleton schoppen): ook onevenwichtig met 6–10 niet passen of 2SA, partner kan tot 17 hebben
-    if(p>=6 && p<=10 && /^1[CD]$/.test(S[0].b) && !(S[0].b==='1C' && onCardK('twalsh'))){
+    if(p>=5 && p<=10 && /^1[CD]$/.test(S[0].b) && !(S[0].b==='1C' && onCardK('twalsh'))){
       const r1 = N[0].b[1], i1 = SI[r1], m1 = S[0].b[1], im = SI[m1];
       if(r1!==m1 && i1<=1 && h.len[i1]>=6) return legal({bid:'2'+r1, why:h.len[i1]+'k '+SYM[r1]+' herhalen | 6–10p'});
       if(h.len[i2]<=2 && h.len[im]>=4) return legal({bid:'2'+m1, why:'geen fit '+SYM[s2]+' → terug naar '+SYM[m1]+', '+h.len[im]+'k | 6–10p'});
@@ -23445,7 +23460,7 @@ const LTH = {
   </ul>
   <p class="ex"><b>Voorbeeld.</b> ♠ A H 7 5 2 · ♥ V 4 · ♦ H 8 3 · ♣ 9 6 2. Dat is 4 + 3 + 2 + 3 = 12 punten, met een vijfkaart schoppen: open {1S}.</p>`),
   l2: () => lt(`<ul>
-    <li>Partner opent 1 in een kleur. Met 0–5 punten pas je; vanaf 6 punten bied je.</li>
+    <li>Partner opent 1 in een kleur. Met 0–5 punten pas je; vanaf 6 punten bied je. Uitzondering: na {1C} bied je met 5 punten en hooguit één klaveren toch een vierkaart harten of schoppen.</li>
     <li>Partner opent {1H} of {1S} en jij hebt <span class="alleen5">drie</span><span class="alleen4">vier</span> of meer kaarten in die kleur: steun hem. Met 6–9 punten naar 2, met 10–12 punten en vier kaarten mee naar 3, met 13–15 de manche: standaard eerst een nieuwe kleur en daarna 4, want de sprong naar 4 is zwak (keuze op je systeemkaart).</li>
     <li>Bij een fit tel je punten bij voor een korte kleur: een tweekaart 1, een singleton 2, geen kaart 3.</li>
     <li>Reken je beide handen samen met die extra punten, dan bied je 4 in een hoge kleur vanaf 25 en 5 in een lage kleur vanaf 28. In SA tel je alleen honneurpunten: 3SA vanaf 25. Klein slem is vanaf 33, groot slem vanaf 37. Tel daarbij een punt extra voor elke troef boven de acht samen, en een punt minder voor een korte honneur buiten de troefkleur: een kale heer, vrouw of boer, of een vrouw of boer met één kaart ernaast.</li>
