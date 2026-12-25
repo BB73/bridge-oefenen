@@ -85,4 +85,13 @@ module.exports = [
   {v:'v823', c:'1D 1H X 1S 2D', hand:'4.AQJ9763.QJ.J64', goed:['2H'], t:'na het volgbod een lange kleur op 2-niveau herhalen'},
   {v:'v824', c:'1C pas 1H pas 2D pas 3D pas', hand:'A.J76.AKQJ.A7643', goed:['4H'], t:'steun voor de reverse belooft een vijfkaart hoog: de fit in harten kiezen, geen 3SA'},
   {v:'v824', c:'1C pas 1H X XX pas 2H 2S pas pas 2N pas', hand:'T2.QJ2.K5.AJ9854', goed:['3H'], t:'partner herhaalde zijn harten: vijfkaart, dus terug naar de fit'},
+  {v:'v825', c:'3C', hand:'9.A63.AKQ9765.K4', goed:['3N'], t:'hun 3 klaveren: dichte zevenkaart ruiten en een stop is 3SA, geen 3 ruiten'},
+  {v:'v825', c:'2H', hand:'KJ975.43.KQ6.A87', goed:['2S'], t:'hun zwakke twee: een eigen vijfkaart schoppen gaat voor een doublet'},
+  {v:'v825', c:'2H', hand:'K2.A86.J93.AKJT4', goed:['2N'], t:'hun zwakke twee: 16 punten evenwichtig met een stop is 2SA (15–18), geen 3SA'},
+  {v:'v825', c:'1D X pas', hand:'QJ75.K5.632.K853', goed:['2S'], t:'partners doublet: 9–11 punten met een vierkaart hoog springt, ook na een lage kleur'},
+  {v:'v825', c:'1H X pas', hand:'3.QJT987.T32.QJ5', goed:['pas'], t:'partners doublet op 1 harten met zes goede harten laten staan voor straf'},
+  {v:'v825', c:'1D X 1S', hand:'32.KJ762.765.K43', goed:['2H'], t:'vrij bod over hun nieuwe kleur: vijfkaart harten met 7 punten'},
+  {v:'v825', c:'1S 2H', hand:'K4.975.AQ97.K865', goed:['X'], t:'met 12 punten zonder steun of stop niet passen op hun volgbod'},
+  {v:'v825', c:'1D pas 1H pas 1S pas', hand:'A32.KQ432.A32.32', goed:['2C'], kaart:'nbb', t:'geen stop in klaveren: vierde kleur in plaats van 3SA'},
+  {v:'v825', c:'1S pas 1N pas 2D pas', hand:'K3.Q432.32.Q5432', goed:['2S'], t:'voorkeur terug naar partners vijfkaart schoppen met twee tegen twee'},
 ];

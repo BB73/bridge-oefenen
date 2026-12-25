@@ -128,6 +128,17 @@
     r(V,'tweede doublet na een negatief doublet: overwaarde ('+na+')',{bij:()=>on('negatief')&&!on('twalsh'), na, als:h=>tus(h.hcp,10,12)&&h.len[y]<=3&&h.len[x]===4&&stops(h,K[y])===0, moet:['X'], belooft:{X:h=>h.hcp>=9}}); }
   for(const o of [C,D,H,S]) r(V,'partners informatiedoublet op 3-niveau laten staan met een vijfkaart (3'+K[o]+')',{bij:()=>on('doublet'), na:'3'+K[o]+' X pas', als:h=>h.len[o]>=5&&h.suits[o].some(c=>c>=10), moet:['pas']});
   for(const o of [H,S]) r(V,'hun opening van 4'+K[o]+': met 19 of meer niet passen',{bij:()=>on('doublet'), na:'4'+K[o], als:h=>h.hcp>=19, moet:['*niet pas']});
+  // v825: standaardafspraken na de vijftig lesvoorbeelden
+  const pl=(h,i,v)=>h.suits[i].filter(c=>c>=v).length;
+  for(const y of [H,S]){ const x=1-y;
+    r(V,'2SA over hun zwakke twee: 15-18 evenwichtig met een stop (2'+K[y]+')',{bij:()=>true, na:'2'+K[y], als:h=>BR.bal(h)&&tus(h.hcp,15,18)&&stops(h,K[y])>=1&&h.len[x]<=3, moet:['2N'], belooft:{'2N':h=>BR.bal(h)&&tus(h.hcp,15,18)}});
+    r(V,'Stayman na ons 2SA over hun zwakke twee (2'+K[y]+')',{bij:()=>on('stayman'), na:'2'+K[y]+' 2N pas', als:h=>h.len[x]===4&&tus(h.hcp,8,13), moet:['3C']});
+    r(V,'antwoord op die Stayman (2'+K[y]+')',{bij:()=>on('stayman'), na:'2'+K[y]+' 2N pas 3C pas', als:h=>true, moet:h=>[h.len[x]>=4?'3'+K[x]:'3D']}); }
+  for(const y of [C,H,S]) r(V,'3SA over hun 3'+K[y]+' met een dichte ruiten en een stop',{bij:()=>true, na:'3'+K[y], als:h=>h.len[D]>=7&&pl(h,D,12)===3&&stops(h,K[y])>=1&&tus(h.hcp,13,20), moet:['3N']});
+  for(const o of [C,D,H,S]) r(V,'partners informatiedoublet op 1-niveau laten staan (1'+K[o]+')',{bij:()=>on('doublet'), na:'1'+K[o]+' X pas', als:h=>h.len[o]>=5&&pl(h,o,10)>=(h.len[o]>=6?2:3), moet:['pas']});
+  for(const o of [C,D]) for(const M of [S,H]) r(V,'partners informatiedoublet: 9-11 met een vierkaart hoog springt (1'+K[o]+')',{bij:()=>on('doublet'), na:'1'+K[o]+' X pas', als:h=>h.len[M]===4&&h.len[1-M]<=3&&mx(h)===4&&tus(h.hcp,9,11), moet:['2'+K[M]], belooft:{['2'+K[M]]:h=>h.len[M]>=4&&tus(h.hcp,9,11)}});
+  r(V,'vrij bod over hun nieuwe kleur na partners doublet',{bij:()=>on('doublet'), na:'1D X 1S', als:h=>h.len[H]===5&&tus(h.hcp,5,8)&&mx(h)===5&&h.len.filter(n=>n>=5).length===1, moet:['2H'], belooft:{'2H':h=>h.len[H]>=5}});
+  r(V,'hun volgbod: met kracht niet passen',{bij:()=>on('negatief'), na:'1S 2H', als:h=>h.hcp>=12&&h.len[S]<=2, moet:['*niet pas']});
   // ---------- Slem ----------
   const SL='Slem', SM=[[S,'1S pas 2S pas 4N pas'],[H,'1D pas 1H pas 2H pas 4N pas']];
   for(const [t,na] of SM){ if(true) r(SL,'Blackwood: gewone azen ('+na+')',{bij:()=>!(on('bergen')&&BASE==='4h')&&on('blackwood')&&!(on('twalsh')), na, als:h=>true, moet:h=>[['5C','5D','5H','5S','5C'][az(h,-1)]]}); }
