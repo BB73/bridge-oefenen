@@ -13475,7 +13475,7 @@ function alertSet(calls, conv){
   if(O==='1N' && lho && /^2[DHS]$/.test(lho) && resp==='2N' && has('lebensohl') && !has('rubensohl')) mark(2, 'Lebensohl: vraagt 3♣︎ (zwak met een lange kleur, of een sterke hand)');
   if((O==='2H' || O==='2S') && muider && quiet && resp==='3D') mark(2, 'Uitnodiging voor de manche in jouw hoge kleur: drie of meer kaarten mee, 13–15 punten');
   if((at(4)==='X' || (at(4)==='XX' && at(3)==='X')) && steunX(calls, o+4, has('steundbl'))) mark(4, at(4)==='X' ? 'Steundoublet: precies drie kaarten in partners kleur' : 'Steunredoublet: precies drie kaarten in partners kleur');
-  if(at(4)==='X' && at(5)==='pas' && lv(at(6)) && lv(at(3)) && su(at(6))===su(at(3)) && steunX(calls, o+4, has('steundbl'))) mark(6, 'Cuebid: 13 of meer punten, vraagt een stop in hun kleur');      // v806
+  if(at(4)==='X' && at(5)==='pas' && lv(at(6)) && lv(at(3)) && su(at(6))===su(at(3)) && steunX(calls, o+4, has('steundbl'))) mark(6, 'Cuebid: 13 of meer punten, vraagt een stop in hun kleur');      // v807
   // vanaf het vierde niveau: alleen nog kunstmatige biedingen in de eerste biedronde
   const f = calls.findIndex(b=>lv(b)>=4);
   [...out.keys()].forEach(i=>{ if(f>=0 && i>=f && i>o+3 && !exk.has(i)) out.delete(i); if(calls[i]==='XX') out.delete(i); });
@@ -15333,7 +15333,7 @@ function brModel(calls, dealer){
     { const sp = !zOpened && !theyOpen && k===1 && N.length>=2 && N[1].i===x.i-2 && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X') ? brSprong2(N, S) : null;      // v798: het antwoord op partners sprong naar 2♥/2♠ (brNaSprong)
       if(sp && b==='3N'){ set(6,14); return; }
       if(sp && (lvl===3 || b==='4'+sp.M) && [sp.M, sp.y, sp.m].includes(d)){ d===sp.M ? (lvl===4 ? set(6,9) : set(10,37)) : set(6,37); atLeast(si, d===sp.M ? 4 : d===sp.y ? (si<=1 ? 5 : 6) : 3); return; } }
-    if(!zOpened && !theyOpen && k===1 && N.length===2 && N[1].i===x.i-2 && /^XX?$/.test(N[1].b) && steunX(calls, N[1].i)){      // v806: het antwoord op partners steundoublet of steun-redoublet
+    if(!zOpened && !theyOpen && k===1 && N.length===2 && N[1].i===x.i-2 && /^XX?$/.test(N[1].b) && steunX(calls, N[1].i)){      // v807: het antwoord op partners steundoublet of steun-redoublet
       const y = S[0].b[1];
       if(d===y){ lvl===2 ? set(6,9) : lvl===3 ? set(8,12) : set(9,17); if(lvl>2) atLeast(si, 5); return; }
       if(b==='4N'){ set(16,37); atLeast(SI[N[0].b[1]], 5); return; }
@@ -15719,7 +15719,7 @@ function brKwNa(h, calls, dealer){
   return o.length===k4+2 && last.b==='6N' && last.s===2 ? {bid:'pas', why:'partner biedt het slem → pas'} : null; }
 function brTrump(calls, dealer){
   // de kleur die beide partners noemden; anders de laatst genoemde kleur van onze kant
-  { const o = calls.findIndex(c=>c!=='pas'); if(o>=0 && (dealer+o)%2===0 && /^XX?$/.test(calls[o+4]||'') && calls[o+6]==='4N' && steunX(calls, o+4)) return SI[calls[o+2][1]]; }      // v806: 4SA na het steundoublet vraagt sleutelkaarten in partners kleur
+  { const o = calls.findIndex(c=>c!=='pas'); if(o>=0 && (dealer+o)%2===0 && /^XX?$/.test(calls[o+4]||'') && calls[o+6]==='4N' && steunX(calls, o+4)) return SI[calls[o+2][1]]; }      // v807: 4SA na het steundoublet vraagt sleutelkaarten in partners kleur
   const allT = calls.map((b,i)=>({b, i, seat:(dealer+i)%4}));
   const oursAll = allT.filter(x=>(x.seat===0 || x.seat===2) && x.b!=='pas' && x.b!=='X' && x.b!=='XX').map(x=>({b: /^1[DH]$/.test(x.b) ? '1'+brTwS(x, allT) : x.b, s:x.seat}));      // v697: Transfer Walsh telt de hoge kleur
   { const k4 = oursAll.findIndex(x=>x.b==='4N'); if(k4>0 && kwNa(oursAll.slice(0, k4).map(x=>x.b))) return null; }      // v796: 4SA na Stayman of Puppet zonder fit is kwantitatief
@@ -16858,7 +16858,7 @@ function brConv(h, all, bids, calls, dealer){
   if(onCardK('steundbl')){
     if((m = /^0:1([CDH]) 1:(?:pas|X|1[DH]) 2:1([HS]) 3:(X|[12][CDHS])$/.exec(key)) && m[1]!==m[2]){ const R2 = m[2], ov = m[3];
       if(h.len[SI[R2]]===3 && ((ov==='X' && state.sdr!==false) || (ov!=='X' && ov[1]!==R2 && bidRank(ov)<bidRank('2'+R2)))) return {bid:ov==='X' ? 'XX' : 'X', why:(ov==='X' ? 'steun-redoublet' : 'steundoublet')+': 3k steun '+SYM[R2]}; }
-    // v806 (Bas, echt spel 25 dec): het vervolg. Partner heeft precies drie kaarten met elke kracht (gangbaar), dus de antwoorder zegt hoe lang zijn kleur is en hoe sterk hij is, en de openaar toont daarna zijn extra's
+    // v807 (Bas, echt spel 25 dec): het vervolg. Partner heeft precies drie kaarten met elke kracht (gangbaar), dus de antwoorder zegt hoe lang zijn kleur is en hoe sterk hij is, en de openaar toont daarna zijn extra's
     if((m = /^2:1([CDH]) 3:(?:pas|X|1[DH]) 0:1([HS]) 1:(X|[12][CDHS]) 2:(X|XX) 3:pas$/.exec(key)) && m[1]!==m[2] && (m[3]==='X') === (m[4]==='XX') && (m[3]==='X' ? state.sdr!==false : m[3][1]!==m[2] && bidRank(m[3])<bidRank('2'+m[2]))){
       const R2 = m[2], n = h.len[SI[R2]], w = (m[4]==='XX' ? 'steun-redoublet' : 'steundoublet')+': 3k '+SYM[R2]+' → ', hun = m[3]==='X' ? null : m[3][1], stp = !hun || stops(h, hun)>=1, last1 = m[3]==='X' ? '1'+R2 : m[3], im = SI[m[1]];
       const sp = p+distPts(h);
