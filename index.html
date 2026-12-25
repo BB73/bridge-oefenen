@@ -3343,6 +3343,9 @@ if(APP_DICHT){
         <li>Na een minimumantwoord past de doubleerder met een gewoon doublet. Nog een keer bieden belooft 17 of meer punten.</li>
         <li>Na een sprong van partner (9–11) past de doubleerder met 12–13 punten en biedt hij met 15–16 de manche.</li>
         <li>Na 1SA van partner (8–10) past de doubleerder met 12–14 punten; met 16 nodigt hij uit met 2SA.</li>
+        <li>Bieden zij 2 in hun kleur over het doublet heen, dan hoeft partner niet te bieden. Doet hij het toch, dan is dat een vrij bod: een vierkaart hoog op 2-niveau (op 3-niveau een vijfkaart) en 6–8 punten.</li>
+        <li>Komt het bij jou terug, zoals 1<span class="H">♥︎</span> – doublet – 2<span class="H">♥︎</span> – pas – pas, dan is een tweede doublet weer informatief, met extra kracht: 15 of meer punten, hooguit twee kaarten in hun kleur en steun voor de rest. Op 3-niveau 16 of meer en hooguit één kaart in hun kleur. Boven de grens die je op de systeemkaart koos, is het voor straf.</li>
+        <li>Partner moet op dat tweede doublet bieden: zijn langste kleur zo laag mogelijk, ook met 0 punten. Passen maakt er een strafdoublet van; dat doet hij alleen met een vijfkaart in hun kleur, of een vierkaart met twee plaatjes.</li>
         <li>Redoubleert de tegenpartij en past partner, dan zegt partner alleen dat hij geen voorkeur heeft. Op laag niveau biedt de doubleerder dan zijn beste kleur zo laag mogelijk (bij gelijke lengte een hoge kleur); anders spelen zij het geredoubleerd.</li>
         <li>Antwoorden na een opening op 2- of 3-niveau: met 0–8 punten je langste kleur zo laag mogelijk. Met 10 of meer en een vierkaart in een ongeboden hoge kleur spring je (na een zwakke twee, 10–12 punten) of bied je de manche. Zonder vierkaart hoog en met een stop in hun kleur: 3SA.</li>
       </ul>
@@ -15407,6 +15410,8 @@ function brModel(calls, dealer){
   const fi = calls.findIndex(c=>c!=='pas'), theyOpen = fi>=0 && ((dealer+fi)%4===1 || (dealer+fi)%4===3), theirOpen = theyOpen ? calls[fi] : null;
   S.forEach((x, k)=>{
     const b = x.b, d = b[1], lvl = +b[0], si = SI[d];
+    if(k===1 && S[0].b==='X' && si!==undefined){ const u = dbl2At(calls.slice(0, x.i)); if(u && u.at===x.i && si!==u.x){ set(12, 37); atLeast(si, 6); return; } }      // eigen zeskaart in plaats van het tweede doublet
+    if(b==='X' && k===1){ const u = dbl2At(calls.slice(0, x.i)); if(u && u.at===x.i){ set(DBL2_MIN(u.bod), 37); [0,1,2,3].forEach(i=>{ if(i!==u.x) atLeast(i, 3); }); return; } }      // v820: herhaald informatiedoublet
     { const sp = !zOpened && !theyOpen && k===1 && N.length>=2 && N[1].i===x.i-2 && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X') ? brSprong2(N, S) : null;      // v798: het antwoord op partners sprong naar 2♥/2♠ (brNaSprong)
       if(sp && b==='3N'){ set(6,14); return; }
       if(sp && (lvl===3 || b==='4'+sp.M) && [sp.M, sp.y, sp.m].includes(d)){ d===sp.M ? (lvl===4 ? set(6,9) : set(10,37)) : set(6,37); atLeast(si, d===sp.M ? 4 : d===sp.y ? (si<=1 ? 5 : 6) : 3); return; } }
@@ -15453,9 +15458,10 @@ function brModel(calls, dealer){
       if(N.length && N[0].i < x.i){
         const nb = N[0].b;
         if(nb==='X'){   // antwoord op Noords informatiedoublet
+          { const u = dbl2At(calls.slice(0, x.i-2)); if(u && u.at===x.i-2 && calls[u.at]==='X' && d!=='N' && si!==u.x && cheap){ set(0,8); atLeast(si, si===(u.x===0 ? 1 : 0) ? 3 : 4); return; } }      // antwoord op het tweede doublet: de langste kleur; bij 3-3-3-4 de hoogste, dan maar drie
           if(d==='N') lvl===1 ? set(6,10) : lvl===2 ? set(11,12) : set(13,16);
           else if(d===theirOpen[1]) set(12,37);
-          else { cheap ? set(0,8) : set(9,11); atLeast(si, 4); }
+          else { cheap ? set(calls[x.i-1]==='2'+theirOpen[1] ? 6 : 0, 8) : set(9,11); atLeast(si, 4); }      // v820: over hun bod heen is het een vrij bod
           return;
         }
         if(d===nb[1]){ const ch = brCheapest(d, before), jp = ch && lvl>+ch[0]; jp ? (set(3,9), atLeast(si, 4)) : (set(lvl===2 ? 4 : 6, 9), atLeast(si, 3)); return; }               // steun voor Noords volgbod (v757: sprong = zwak, storend)
@@ -17420,9 +17426,40 @@ function brSprongSteun(h, calls, dealer, r){
   return sp>=16 ? {bid:'4'+mij[1], why:'sprongsteun van partner is zwak (4k, tot 9p): '+h.hcp+'p + '+distPts(h)+' voor je korte kleuren = '+sp+' → manche vanaf 16'}
     : {bid:'pas', why:'sprongsteun van partner is zwak (4k, tot 9p): '+sp+' steunpunten, manche pas vanaf 16 → pas'};
 }
+// v820 (vraag Bas, echt spel 25 dec 2026): het herhaalde doublet. Zij openen 1x, onze kant doubleert informatief, partner komt er niet meer tussen en zij kopen het in hun kleur: 1♥ – X – 2♥ – pas – pas – X, of 1♥ – pas – pas – X – 2♥ – pas – pas – X.
+// Het tweede doublet is weer informatief en toont extra kracht; partner moet dus bieden. Geeft de plaats (at) en hun kleur (x).
+function dbl2At(calls){
+  const f = calls.findIndex(c=>c!=='pas'), o = calls[f]; if(f<0 || !/^1[CDHS]$/.test(o)) return null;
+  const a = calls[f+1]==='X' ? f+1 : calls[f+1]==='pas' && calls[f+2]==='pas' && calls[f+3]==='X' ? f+3 : -1; if(a<0) return null;
+  for(let i=a+2; i<calls.length; i+=2) if(calls[i]!=='pas') { if((i-a)%4===0) break; return null; }      // partner bood zelf iets
+  const at = a+4, tb = [calls[a+1], calls[a+3]].filter(c=>c && c!=='pas'); if(calls.length<at || calls[a+2]!=='pas' || calls[a+3]!=='pas' && calls[a+1]!=='pas') return null;
+  if(tb.length!==1 || !/^[23][CDHS]$/.test(tb[0]) || tb[0][1]!==o[1] || bidRank(tb[0])>bidRank(tdlV())) return null;      // boven de grens op de systeemkaart is een doublet voor straf
+  return {at, x:SI[o[1]], a, bod:tb[0]};
+}
+const DBL2_MIN = b => b[0]==='2' ? 15 : 16;      // gemeten: 2-niveau 15p +1,9 (direct) en +3,7 IMP (uitpas) tegen pas; 3-niveau alleen met hooguit één kaart in hun kleur
+function brDbl2(h, calls, dealer, r){
+  { const c = calls.slice(Math.max(0, calls.findIndex(b=>b!=='pas'))), q = /^1([CD]) X 2\1 3\1 pas$/.exec(c.join(' '));      // mijn doublet, hun steun, partners cuebid (12+): eerst een vierkaart hoog tonen
+    if(q && (dealer+calls.length)%4===0){ const i = [1,0].filter(i=>h.len[i]>=4).sort((a,b)=>h.len[b]-h.len[a] || b-a)[0]; if(i!==undefined) return {bid:'3'+SUITS[i], why:'na partners cuebid (forcing): '+h.len[i]+'k '+SYM[SUITS[i]]+' tonen'}; } }
+  const n = calls.length; if((dealer+n)%4!==0) return r; const u = dbl2At(calls); if(!u) return r;
+  const L = h.len, p = h.hcp, x = u.x, un = [0,1,2,3].filter(i=>i!==x), nm = SYM[SUITS[x]];
+  if(n===u.at){
+    if(r && r.bid!=='pas' && r.bid!=='X') return r;
+    return p>=DBL2_MIN(u.bod) && L[x]<=(u.bod[0]==='2' ? 2 : 1) && un.every(i=>L[i]>=3) ? {bid:'X', why:'herhaald doublet: weer informatief, kort '+nm+' en extra kracht | '+DBL2_MIN(u.bod)+'+p'} : {bid:'pas', why:'herhaald doublet vraagt '+DBL2_MIN(u.bod)+'+p en steun voor de rest → pas'}; }
+  if(calls[u.at]!=='X') return r;
+  if(n===u.at+1 && calls[u.a+1]===u.bod && r && r.bid[1]===SUITS[x] && /^[1-7]/.test(r.bid)){      // zij doubleren ons nog een keer: mijn steun is al verteld, alleen naar 3 met zeker negen troeven (als v760), geen manche
+    const pard = x<=1 ? hoogMin() : 3, tr = L[x]+pard, b3 = '3'+SUITS[x];
+    return tr>=9 && u.bod[0]==='2' ? {bid:b3, why:'wet van de troeven: '+L[x]+' + '+pard+' = '+tr+' troeven → 3-niveau'} : {bid:'pas', why:'hun tweede doublet: mijn steun is al verteld, niet hoger → pas'}; }
+  if(n!==u.at+2 || !['pas','XX'].includes(calls[n-1])) return r;
+  const tp = h.suits[x].filter(c=>c>=11).length;
+  if(L[x]>=5 || (L[x]===4 && tp>=2)) return {bid:'pas', why:'partners herhaalde doublet: '+L[x]+'k '+nm+' → laten staan voor straf'};
+  const b = un.slice().sort((a,c)=>L[c]-L[a] || (a<=1 ? 0 : 1)-(c<=1 ? 0 : 1) || a-c)[0];
+  const lo = brCheapest(SUITS[b], u.bod), jp = (+lo[0]+1)+SUITS[b];
+  if(p>=9 && b<=1 && L[b]>=4 && +jp[0]<=4) return p>=12 ? {bid:'4'+SUITS[b], why:'partners herhaalde doublet: '+L[b]+'k '+SYM[SUITS[b]]+' | 12+p → manche'} : {bid:jp, why:'partners herhaalde doublet: '+L[b]+'k '+SYM[SUITS[b]]+', sprong | 9–11p'};
+  return {bid:lo, why:'partners herhaalde doublet is informatief: '+L[b]+'k '+SYM[SUITS[b]]+' zo laag mogelijk (pas alleen met lengte in '+nm+')'};
+}
 function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v763
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
-  const o = BRV; BRV = vul; try{ return brSprongSteun(h, calls, dealer, brUp3(h, calls, dealer, brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))))))); } finally{ BRV = o; } }
+  const o = BRV; BRV = vul; try{ return brDbl2(h, calls, dealer, brSprongSteun(h, calls, dealer, brUp3(h, calls, dealer, brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer)))))))); } finally{ BRV = o; } }
 // v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
 // die om hulp in die kleur vraagt. De openaar doet hem met een uitnodigende hand (die anders 3M bood) en een bijkleur van drie of meer kaarten met twee of drie verliezers.
 // Partner biedt 4M met hulp in die kleur (hooguit één verliezer) of met een maximum en twee verliezers, anders 3M. Zo staat het ook in de theorie en de Exclusion-oefening.
@@ -17433,7 +17470,7 @@ const brMerk = (f, n) => function(){ const x = f.apply(this, arguments); if(x &&
 brPlace = brMerk(brPlace, 'i');
 brOpen = brMerk(brOpen, 'k'); brConv = brMerk(brConv, 'k'); brConv2 = brMerk(brConv2, 'k'); brResp1 = brMerk(brResp1, 'k'); brRespond = brMerk(brRespond, 'k'); brExcl = brMerk(brExcl, 'k');
 brU4 = brMerk(brU4, 'k'); brU2Open = brMerk(brU2Open, 'k'); brAnswer4N = brMerk(brAnswer4N, 'k'); brAfterAnswer = brMerk(brAfterAnswer, 'k'); brOverOpen = brMerk(brOverOpen, 'k');
-const HK_STD = /sprongsteun van partner|partner heeft een 8k|driekaart ♥︎ alsnog|licht antwoord|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
+const HK_STD = /sprongsteun van partner|partner heeft een 8k|driekaart ♥︎ alsnog|licht antwoord|herhaalde? doublet|vrij bod na|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
 function brSrcOf(r){ const t = BR_T, w = String(r && r.why || ''); if(!r) return ''; if(t && t.n==='i' && t.bid===r.bid) return 'i'; if(HK_STD.test(w)) return 's'; return HK_KAART.test(w) || (t && t.n==='k' && t.bid===r.bid) ? 'k' : 's'; }
 // v787 (Bas, 25 dec: "alles wat op de systeemkaart staat moet je uitvoeren"): 2 over 1 is mancheforcing, dus zonder tussenbod past niemand onder de manche
 function brGFDoor(h, calls, dealer, r){
@@ -17729,6 +17766,7 @@ const STD_AFSPR = [
   ['Biedstrijd en doubletten', [      // v738 (keuze Bas): meebieden en doubleren; Forcing pas (v681) zit in Hun manche
     ['Uitpas op 2-niveau', '{1H} – {2H}: X of 5k. {1D} – {1S} – {2S}: X met 4-4, 8+ (kwetsbaar 10+).', 'v760'],
     ['Uitpas op 3-niveau', '{1D} – {3D} zwak: 6k, 5–11p; naar 4 met 3k, 11+.', 'v792'],
+    ['Tweede doublet', '{1H} – X – {2H} – pas – pas – X: informatief, 15+; partner biedt.', 'v820'],
     ['Strafdoublet laag', 'wij meer punten, zij geen fit.', 'v738'],
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]] ];
 const STD_NIEUW = 'v817';
@@ -18055,11 +18093,14 @@ function brBid(h, calls, dealer){
       const sb = S[0].b, p = h.hcp, os = open[1];
       if(lastC.seat%2===1 && /^(4[HS]|5[CD]|3N|4N)$/.test(last) && lastC.i>S[0].i) return {bid:'pas', why:'hun manche na een biedstrijd: niet ons spel, te weinig snelle slagen voor een doublet → pas'};      // v738 (brGame besliste al over doublet en offer)
       if(sb==='X'){
+        { const vb = p>=6 && p<=8 && lastC.seat===3 && last===lastC.b && last==='2'+os && open==='1'+os && os!=='N' ? [0,1].filter(i=>!their.some(x=>x.b[1]===SUITS[i] && /^[1-7]/.test(x.b))).sort((a,b)=>h.len[b]-h.len[a] || a-b)[0] : undefined, vk = vb!==undefined ? brCheapest(SUITS[vb], last) : null;      // v820: vrij bod over hun steun of herhaling (gangbaar 6–9)
+          if(vk && h.len[vb]>=(vk[0]==='2' ? 4 : 5)) return legal({bid:vk, why:'vrij bod na partners doublet: '+h.len[vb]+'k '+SYM[SUITS[vb]]+' | 6–8p'}); }
         if(lastC.seat===3 && lastC.b!=='pas' && p<9) return {bid:'pas', why:'zwak, tegenpartij bood → pas'};
         // v757 (nacontrole tussenbiedingen): zij boden twee kleuren vóór partners doublet (1♣ – pas – 1♠ – X): kies uit de andere kleuren, niet hun tweede kleur
         const thS = [...new Set(their.filter(x=>x.i<S[0].i && /^[1-3][CDHS]$/.test(x.b)).map(x=>x.b[1]))], a0 = open[0]==='1' && open[1]!=='N' && p<=16 ? dblAnswer(h, open) : null;
         if(thS.length>=2 && open[1]!=='N'){ if(lastC.b!=='X' && p<9) return {bid:'pas', why:'zwak, tegenpartij bood over het doublet → pas'}; const r2 = brAns2(h, thS, last, os); if(r2) return legal(r2); }
         const a = a0;
+        if(a && a.kind==='cue' && last!==open){ const cue = brCheapest(os, last); if(cue && +cue[0]<=3) return legal({bid:cue, why:'cuebid op partners doublet: beide hoge kleuren | 12+p, forcing'}); }      // v820: 2 in hun kleur kon niet meer na hun steun, de robot paste dan met 12+
         if(a && a.bid) return legal({bid:a.bid, why:dblWhy(a, open, S[0].i===bids[0].i+3)});      // v642 (Bas): uitleg was te summier
         return legal(brAnsTO(h, open, last));
       }
