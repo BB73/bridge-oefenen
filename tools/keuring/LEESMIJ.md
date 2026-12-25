@@ -19,4 +19,6 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 
 Grenzen: bij "uitleg" telt de toets honneurpunten, dus een uitleg met verdelingspunten kan een onterechte melding geven. "Beeld" meet twee bied- en twee speeloefeningen en geen eindschermen. Theorieteksten worden niet met de robot vergeleken.
 
+Uitleg, nog niet getoetst (v826): exacte punten die een hand verraden ("16p → manche"), de uitleg bij een eigen bod dat afwijkt van de systeemkaart, de antwoordteksten in de oefeningen, en de uitleg tijdens en na het spelen (tips, uitkomst, analyse).
+
 `vergelijk.js` haalt een stukje van de WBridge5-spellen van internet (Standard American, niet kwetsbaar). Dat percentage is alleen bruikbaar als vergelijking met live, niet als cijfer voor de app: onze systeemkaarten spelen andere afspraken. De IMP's zijn berekend met open kaarten.
