@@ -67,4 +67,10 @@ module.exports = [
   {v:'v819', c:'1D 3C pas', hand:'A864.A863.72.K42', goed:['3D'], kaart:'nbb', o:{jov:'sterk'}, t:'na partners sterke sprong: hun kleur vraagt een stop voor 3SA'},
   {v:'v819', c:'2D', hand:'A53.J94.AQ82.AK9', goed:['X'], kaart:'nbb', t:'tegen Multi: 16-18 evenwichtig zonder dekking in beide hoge kleuren doubleert'},
   {v:'v819', c:'2D', hand:'K53.AQ4.AQ82.K93', goed:['2N'], kaart:'nbb', t:'tegen Multi: 16-18 evenwichtig met dekking in beide hoge kleuren biedt 2SA'},
+  // v822: vijf biedproblemen van internet (Bas, 25 dec 2026: "Die 5 moeten toegevoegd worden bij de historische lijst"); bronnen in ../keuring/bronnen.json
+  {v:'v822', dl:2, vul:'Allen', c:'1C 4D X pas', hand:'KJT54..AQ.KQT943', goed:['4S'], o:{ndl:'4S'}, t:'6-5 na partners negatieve doublet op 4-niveau: bieden, niet passen (kwbridge, juni 2024, probleem 6)'},
+  {v:'v822', dl:2, vul:'Allen', c:'2C pas 2D pas 3D pas 3S pas', hand:'AKT.KJ.AKQT5.AKT', goed:['4N'], t:'27 punten en steun voor partners vijfkaart: azen vragen, niet stoppen in 4 schoppen (rpbridge 8W88, probleem 4)'},
+  {v:'v822', dl:3, c:'pas 1D 1H X 2H pas pas', hand:'AJ76.Q2.K83.JT32', goed:['X'], t:'overwaarde na het negatief doublet: tweede doublet, geen 3SA (NBB, Vraag het Berry, juni 2023)'},
+  {v:'v822', dl:3, c:'3S X pas', hand:'QJT43.83.Q86.AT9', goed:['pas'], t:'vijf troeven tegen: partners informatiedoublet laten staan (Sports Illustrated, 24 dec 1973, vraag 8)'},
+  {v:'v822', dl:1, vul:'Allen', c:'4S', hand:'AQ.KJ5.A4.AKQJ85', goed:['5C'], t:'24 punten na hun opening van 4 schoppen: 5 klaveren, niet passen (Sports Illustrated, 24 dec 1973, vraag 7)'},
 ];
