@@ -2824,8 +2824,37 @@ body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v6
 [data-theme="dark"] .sgall{background:#14202E;color:#E6EEF8;border-color:#34507A}
 html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!important}
 </style>
+<style>
+/* v797: app tijdelijk dicht (zie APP_DICHT) */
+#dicht{display:none}
+html.dicht body>*:not(#dicht){display:none!important}
+html.dicht #dicht{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-sizing:border-box;height:100vh;height:100dvh;margin:0;padding:20px;text-align:center;
+  position:fixed;inset:0;background:#1E6A4E;color:#fff;font-family:var(--body)}
+#dicht .di{font-size:56px;line-height:1}
+#dicht h1{font-family:var(--display);font-size:34px;line-height:1.1;margin:0;color:#fff}
+#dicht p{font-size:18px;line-height:1.45;margin:0;max-width:26em;color:#fff}
+#dicht button{margin-top:22px;padding:10px 16px;font:inherit;font-size:15px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:10px;cursor:pointer}
+#dicht #dichtmsg{font-size:15px;min-height:1.45em}
+</style>
+<script>
+// App tijdelijk dicht: iedereen ziet "Under construction", alleen de webmaster kan erin (herkend aan state.wm, of door in te loggen).
+// Weer open: zet APP_DICHT op false. Op localhost blijft de app open voor de testscripts; ?dicht toont het scherm daar toch.
+const APP_DICHT = true;
+if(APP_DICHT){
+  let wm = false; try{ wm = !!(JSON.parse(localStorage.getItem('bridge-na-1sa-v2') || '{}') || {}).wm; }catch(e){}
+  const lokaal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]dicht\b/.test(location.search);
+  if(!wm && !lokaal) document.documentElement.classList.add('dicht');
+}
+</script>
 </head>
 <body>
+<section id="dicht" aria-label="Under construction">
+  <div class="di" aria-hidden="true">🚧</div>
+  <h1>Under construction</h1>
+  <p>We werken aan de app. Hij is tijdelijk niet beschikbaar. Je resultaten blijven bewaard.</p>
+  <button type="button" id="dichtin">Webmaster: inloggen</button>
+  <p id="dichtmsg" role="status"></p>
+</section>
 <div class="wrap">
   <header class="top">
     <h1>Bridge</h1>
@@ -15207,6 +15236,9 @@ function brModel(calls, dealer){
   const fi = calls.findIndex(c=>c!=='pas'), theyOpen = fi>=0 && ((dealer+fi)%4===1 || (dealer+fi)%4===3), theirOpen = theyOpen ? calls[fi] : null;
   S.forEach((x, k)=>{
     const b = x.b, d = b[1], lvl = +b[0], si = SI[d];
+    { const sp = !zOpened && !theyOpen && k===1 && N.length>=2 && N[1].i===x.i-2 && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X') ? brSprong2(N, S) : null;      // v798: het antwoord op partners sprong naar 2♥/2♠ (brNaSprong)
+      if(sp && b==='3N'){ set(6,14); return; }
+      if(sp && (lvl===3 || b==='4'+sp.M) && [sp.M, sp.y, sp.m].includes(d)){ d===sp.M ? (lvl===4 ? set(6,9) : set(10,37)) : set(6,37); atLeast(si, d===sp.M ? 4 : d===sp.y ? (si<=1 ? 5 : 6) : 3); return; } }
     { const e = brExtraLen(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst) return; } }      // v795
     if(theyOpen && k===0 && x.i===fi+3 && /^1[CDHS]$/.test(theirOpen) && calls[fi+1]==='pas' && calls[fi+2]==='pas'){      // v710: uitpaspositie, 3 punten lichter
       const c = d && d!=='N' ? brCheapest(d, theirOpen) : null;
@@ -15571,6 +15603,7 @@ function brKwNa(h, calls, dealer){
     if(/ 2D$/.test(o.join(' ')) && onCardK('puppet1') && PUP1==='2c' && (L[0]===4 || L[1]===4)) return null;      // eerst de vierkaart hoog tonen
     const sm = 'geen fit | samen '+(p+r.lo)+(r.lo===r.hi ? '' : '–'+(p+r.hi))+'p';
     const mi = L[2]>=6 ? 2 : L[3]>=6 ? 3 : -1;      // met een lange lage kleur en slemkracht (gerekend met partners midden) meteen klein slem in die kleur; 4SA zou hij als uitnodiging lezen
+    if(mi>=0 && p+r.lo>=37) return {bid:'7'+SUITS[mi], why:L[mi]+'k '+SYM[SUITS[mi]]+' | samen 37+p → groot slem'};      // v798: hier volgde een azenvraag die partner als uitnodiging las
     if(mi>=0) return p+(r.lo+r.hi)/2>=33 && p+r.lo<37 ? {bid:'6'+SUITS[mi], why:L[mi]+'k '+SYM[SUITS[mi]]+' | samen 33+p → klein slem'} : null;
     if(p+r.lo>=37) return {bid:'7N', why:sm+' → groot slem'};
     if(p+r.lo>=33) return {bid:'6N', why:sm+' → klein slem'};
@@ -21582,7 +21615,11 @@ document.addEventListener('click', e=>{ const a = e.target.closest && e.target.c
 // beheer: overzicht van het gebruik
 const WM_MAIL = 'basbolk@gmail.com';
 const wmIs = () => { try{ const u = window.firebase && firebase.apps.length && firebase.auth().currentUser; return !!(u && u.email===WM_MAIL && u.emailVerified); }catch(e){ return false; } };
-function wmCheck(){ const ok = wmIs(), f = $('wmT'), hide = !ok || $('tipT').hidden; if(f.hidden!==hide) f.hidden = hide; if(ok && !state.wm){ state.wm = 1; save(); } }
+function wmCheck(){ const ok = wmIs(), f = $('wmT'), hide = !ok || $('tipT').hidden; if(f.hidden!==hide) f.hidden = hide; if(ok && !state.wm){ state.wm = 1; save(); }
+  if(ok && document.documentElement.classList.contains('dicht')) location.reload(); }      // v797: app dicht, maar dit is de webmaster: opnieuw laden, nu open
+$('dichtin').addEventListener('click', async ()=>{ const m = $('dichtmsg'); m.textContent = '';
+  try{ await fbLoad(); await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()); if(wmIs()) wmCheck(); else m.textContent = 'Dit account is niet van de webmaster.'; }
+  catch(e){ m.textContent = 'Inloggen lukte niet. Probeer het nog eens.'; } });
 $('wmT').addEventListener('click', ()=>{ TA.tab = 'use'; TAU.who = null; taOpen(); });
 setInterval(wmCheck, 4000);
 setTimeout(()=>{ if(FB_CONFIG && !SAMEN_TEST && navigator.onLine) fbLoad().then(wmCheck).catch(()=>{}); }, 1200);      // meteen kijken of de webmaster is ingelogd
