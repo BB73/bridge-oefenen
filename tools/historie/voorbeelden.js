@@ -60,4 +60,11 @@ module.exports = [
   {v:'v810', c:'2D pas 2N pas', hand:'AJT643.64.J3.862', goed:['3S'], kaart:'nbb', t:'Multi, 2SA-vraag: minimum met schoppen'},
   {v:'v810', c:'1H pas 2N pas 3H pas 4C', hand:'642.3.J62.T98763', goed:['pas'], kaart:B, t:'de tegenpartij doet niet mee aan onze controlebiedingen'},
   {v:'v810', c:'1H pas 2N pas 3H pas 4S pas', hand:'K8.AKQ42.KQ93.J4', goed:['4N'], kaart:B, t:'boven de manche is geen controlebod: sleutelkaarten vragen, geen ongeldig bod'},
+  {v:'v819', c:'1D', hand:'A5.K62.84.AKQT73', goed:['3C'], kaart:'nbb', o:{jov:'sterk'}, t:'sterk sprongvolgbod: elke enkele sprong is sterk, ook op 3-niveau'},
+  {v:'v819', c:'1D', hand:'75.K62.4.QJT9873', goed:['4C'], kaart:'nbb', o:{jov:'sterk'}, t:'sterk sprongvolgbod: storend is de dubbele sprong'},
+  {v:'v819', c:'1D 3C pas', hand:'K864.QJ3.K972.J4', goed:['3N'], kaart:'nbb', o:{jov:'sterk'}, t:'na partners sterke sprong: met 10 punten en een stop de manche'},
+  {v:'v819', c:'1D 3C pas', hand:'AK864.Q863.72.K4', goed:['3S'], kaart:'nbb', o:{jov:'sterk'}, t:'na partners sterke sprong: geen stop, eerst de vijfkaart hoog'},
+  {v:'v819', c:'1D 3C pas', hand:'A864.A863.72.K42', goed:['3D'], kaart:'nbb', o:{jov:'sterk'}, t:'na partners sterke sprong: hun kleur vraagt een stop voor 3SA'},
+  {v:'v819', c:'2D', hand:'A53.J94.AQ82.AK9', goed:['X'], kaart:'nbb', t:'tegen Multi: 16-18 evenwichtig zonder dekking in beide hoge kleuren doubleert'},
+  {v:'v819', c:'2D', hand:'K53.AQ4.AQ82.K93', goed:['2N'], kaart:'nbb', t:'tegen Multi: 16-18 evenwichtig met dekking in beide hoge kleuren biedt 2SA'},
 ];
