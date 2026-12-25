@@ -91,14 +91,18 @@ const T = [
   {v:'v809', dl:2, vul:'', c:'1C pas 1S X XX pas'.split(' '), hand:'AKQT74.A2.A9.KQT', goed:['4N'], t:'na partners steun-redoublet met een zeskaart en 22 punten: azen vragen'},
   {v:'v803', hand:'J98732.QJT76.3.7', dl:0, vul:'', c:'1S 2C'.split(' '), goed:['4S'], t:'zwakke steun volgens de Wet ook met zes troeven'},
   {v:'v803', hand:'J9873.QJT7632..7', dl:0, vul:'', c:'1S 2C'.split(' '), goed:['4S'], t:'zwakke steun volgens de Wet ook met een zevenkaart ernaast'},
+  {v:'v814', dl:0, vul:'Allen', c:'1C pas 1S pas 2S pas pas X pas 3H pas pas'.split(' '), hand:'AKT4.7.A962.K543', goed:['3S'], t:'3 over 3 met singleton in hun kleur en acht troeven (gespeeld spel 25 dec)'},
+  {v:'v814', dl:0, vul:'Allen', c:'1C pas 1S pas 2S pas pas X pas 3H pas pas'.split(' '), hand:'AKT4.72.A96.K543', goed:['pas'], t:'zonder korte kleur en met acht troeven: niet 3 over 3'},
+  {v:'v814', dl:2, vul:'Allen', c:'1C pas 1S pas 2S pas pas X pas 3H'.split(' '), hand:'Q832.T62.KJ3.QT8', goed:['pas'], t:'antwoorder met drie kaarten in hun kleur past op 3 harten'},
   {v:'v809', dl:2, vul:'', c:'1C pas 1S X XX pas 4N pas 5D pas'.split(' '), hand:'AKQT74.A2.A9.KQT', goed:['6S'], t:'4SA na het steun-redoublet: slem in partners kleur, niet in SA'},
-  // v815: het herhaalde informatiedoublet (echt spel 25 dec)
-  {v:'v815', dl:3, vul:'NZ', c:'1H pas pas X 2H pas pas X pas'.split(' '), hand:'QJT5.84.J94.QJ84', goed:['2S'], t:'partners tweede doublet is informatief: bieden, niet passen met twee kleine harten (echt spel 25 dec)'},
-  {v:'v815', dl:3, vul:'NZ', c:'1H pas pas X 2H pas pas'.split(' '), hand:'A432.6.AK32.A752', goed:['X'], t:'15 punten en singleton in hun kleur: nog een keer doubleren (echt spel 25 dec)'},
-  {v:'v815', dl:3, vul:'NZ', c:'1H pas pas X 2H'.split(' '), hand:'QJT5.84.J94.QJ84', goed:['2S'], t:'vrij bod over hun 2 harten met een vierkaart schoppen en 7 punten (echt spel 25 dec)'},
-  {v:'v815', dl:1, vul:'', c:'1H X 2H pas pas X pas'.split(' '), hand:'852.84.J9432.854', goed:['3D'], t:'ook met bijna niets bieden op partners tweede doublet'},
-  {v:'v815', dl:1, vul:'', c:'1H X 2H pas pas X pas'.split(' '), hand:'852.KQ97.94.8542', goed:['pas'], t:'vierkaart met twee plaatjes in hun kleur: tweede doublet laten staan'},
-  {v:'v815', dl:1, vul:'', c:'1H X 2H pas pas'.split(' '), hand:'KQ52.84.AJ43.K85', goed:['pas'], t:'gewoon doublet zonder extra kracht: niet nog een keer doubleren'},
+  // v818: het herhaalde informatiedoublet (echt spel 25 dec)
+  {v:'v818', dl:3, vul:'NZ', c:'1H pas pas X 2H pas pas X pas'.split(' '), hand:'QJT5.84.J94.QJ84', goed:['2S'], t:'partners tweede doublet is informatief: bieden, niet passen met twee kleine harten (echt spel 25 dec)'},
+  {v:'v818', dl:3, vul:'NZ', c:'1H pas pas X 2H pas pas'.split(' '), hand:'A432.6.AK32.A752', goed:['X'], t:'15 punten en singleton in hun kleur: nog een keer doubleren (echt spel 25 dec)'},
+  {v:'v818', dl:3, vul:'NZ', c:'1H pas pas X 2H'.split(' '), hand:'QJT5.84.J94.QJ84', goed:['2S'], t:'vrij bod over hun 2 harten met een vierkaart schoppen en 7 punten (echt spel 25 dec)'},
+  {v:'v818', dl:1, vul:'', c:'1H X 2H pas pas X pas'.split(' '), hand:'852.84.J9432.854', goed:['3D'], t:'ook met bijna niets bieden op partners tweede doublet'},
+  {v:'v818', dl:1, vul:'', c:'1H X 2H pas pas X pas'.split(' '), hand:'852.KQ97.94.8542', goed:['pas'], t:'vierkaart met twee plaatjes in hun kleur: tweede doublet laten staan'},
+  {v:'v818', dl:1, vul:'', c:'1H X 2H pas pas'.split(' '), hand:'KQ52.84.AJ43.K85', goed:['pas'], t:'gewoon doublet zonder extra kracht: niet nog een keer doubleren'},
+  {v:'v818', dl:1, vul:'', c:'1H X 2H pas pas X'.split(' '), hand:'JT84.A85.A8543.2', goed:['pas'], t:'na hun tweede doublet niet alsnog naar de manche: de steun was al verteld'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
   const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.t1){ state.card = state.card.filter(y=>!['bijbod','bergen','drury'].includes(y)).concat(['twee1','jac2n']); state.t1r = 'wet'; state.t1n = 'forcing'; delete state.jacv; } if(k.inv!==undefined) state.card = state.card.filter(y=>y!=='inverted').concat(k.inv ? ['inverted'] : []); if(k.sd===0) state.card = state.card.filter(y=>y!=='steundbl'); if(k.vierde) state.card = state.card.filter(y=>y!=='vierde').concat(['vierde']); if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);

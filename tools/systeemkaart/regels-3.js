@@ -103,8 +103,10 @@
   for(const o of [C,D,H]){ const na='1'+K[o]+' pas 3'+K[o]+' pas pas', zes=h=>[S,H,D].filter(i=>i<o&&h.len[i]>=6);
     r(V,'uitpas na hun zwakke steun op 3-niveau: zeskaart, 5–11 ('+na+')',{bij:()=>oppZwak3(K[o]), na, als:h=>h.hcp>=5&&h.len[o]<=2&&zes(h).length===1, moet:h=>['3'+K[zes(h)[0]]], belooft:een([S,H,D].filter(i=>i<o).map(i=>['3'+K[i],h=>h.len[i]>=6&&tus(h.hcp,5,11)&&h.len[o]<=2]))});
     r(V,'hun steun op 3-niveau is uitnodigend: geen licht bod in de uitpas ('+na+')',{bij:()=>!oppZwak3(K[o]), na, belooft:een([S,H,D].filter(i=>i<o).map(i=>['3'+K[i],h=>h.hcp>=10]))}); }
+  // v814: standaardafspraak, 3 over 3 door de openaar met hooguit een kaart in hun kleur
+  for(const [o,M,x] of [['1C',S,H],['1D',S,H],['1C',H,D],['1D',H,C]]) r(V,'3 over 3 na hun uitpasdoublet: openaar met vier troeven en hooguit een kaart in hun kleur ('+o+' 1'+K[M]+' 3'+K[x]+')',{bij:()=>!(o==='1C'&&on('twalsh')), na:o+' pas 1'+K[M]+' pas 2'+K[M]+' pas pas X pas 3'+K[x]+' pas pas', als:h=>h.len[M]===4&&h.len[x]<=1&&tus(h.hcp,12,14)&&h.len[K.indexOf(o[1])]>=4, moet:['3'+K[M]], belooft:{['3'+K[M]]:h=>h.len[M]>=5||h.len[M]===4&&h.len[x]<=1}});
   for(const i of [S,H]) r(V,'partner van de uitpasbieder: naar 4 met driekaart en 11+, anders pas (3'+K[i]+')',{bij:()=>oppZwak3('D'), na:'1D pas 3D pas pas 3'+K[i]+' pas', als:h=>true, moet:h=>[h.len[i]>=3&&h.hcp>=11?'4'+K[i]:'pas']});
-  // v815: standaardafspraak, het herhaalde informatiedoublet na hun 2 in de openingskleur
+  // v818: standaardafspraak, het herhaalde informatiedoublet na hun 2 in de openingskleur
   for(const o of [C,D,H,S]) for(const na of ['1'+K[o]+' X 2'+K[o]+' pas pas', '1'+K[o]+' pas pas X 2'+K[o]+' pas pas']){ const un=[S,H,D,C].filter(i=>i!==o);
     r(V,'tweede doublet: informatief, 15+ en kort in hun kleur ('+na+')',{bij:()=>on('doublet'), na, als:h=>tus(h.hcp,15,16)&&h.len[o]<=2&&un.every(i=>tus(h.len[i],3,4)), moet:['X'], belooft:{X:h=>h.hcp>=15&&h.len[o]<=2&&un.every(i=>h.len[i]>=3)}});
     r(V,'partners tweede doublet: bieden, niet passen ('+na+' X pas)',{bij:()=>on('doublet'), na:na+' X pas', als:h=>h.len[o]<=3, moet:['*niet pas']}); }
