@@ -25,6 +25,8 @@ const PUNTEN = [
   ['lezing', 'Partner leest een bod goed', tel('tools/systeemkaart/lezing.js', ['1000'], /situaties, (\d+) keer/)],
   ['bieden', '', eigen('tools/keuring/bieden.js', ()=>['4000', String(U.zaad)])],
   ['geheim', 'Uitleg verraadt de hand niet', jaNee('tools/keuring/geheim.js', ()=>['60000', String(U.zaad)])],
+  ['teksten', 'Antwoordteksten van de oefeningen kloppen', jaNee('tools/keuring/teksten.js', ()=>['60', String(U.zaad)])],
+  ['spelen', 'Uitleg tijdens het spelen en bij je eigen bod klopt', jaNee('tools/keuring/spelen.js', ()=>['600', String(U.zaad)])],
   ['beeld', '', eigen('tools/keuring/beeld.js', ()=>[])],
   ['menu', 'Tien schermmaten: menu\'s', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'menu'])],
   ['spel', 'Tien schermmaten: bieden en spelen', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'spel'])],
