@@ -39,6 +39,7 @@
   // v796: 4SA na Stayman of Puppet zonder fit is kwantitatief
   const stay1=()=>on('stayman')&&!puppet(), vlak=h=>bal(h)&&mx(h)<=5, slem=['6N'];
   r(A1,'na Stayman – 2 ruiten: 4SA kwantitatief met 16–17',{bij:stay1, na:'1N pas 2C pas 2D pas', als:h=>tus(h.hcp,16,17)&&vlak(h)&&Math.max(h.len[S],h.len[H])===4, moet:['4N'], belooft:{'4N':h=>tus(h.hcp,16,17)}});
+  r(A1,'na Stayman – 2 ruiten: met een zeskaart en 18+ klein slem in die kleur, geen 4SA',{bij:()=>stay1()&&!on('ballumer')&&!on('smolen'), na:'1N pas 2C pas 2D pas', als:h=>tus(h.hcp,18,20)&&mx(h)===6&&h.len.filter(n=>n>=6).length===1, moet:h=>['6'+'SHDC'[h.len.indexOf(6)]]});
   r(A1,'na Stayman – 2 ruiten – 4SA: minimum past, meer biedt 6SA',{bij:stay1, na:'1N pas 2C pas 2D pas 4N pas', als:h=>h.len[S]<=3&&h.len[H]<=3, moet:h=>h.hcp<=15?['pas']:slem});
   r(A1,'Puppet: partner toont 16–17 zonder fit, 4SA met 16, 6SA met 17+',{bij:puppet, na:['1N pas 2C pas 2D pas 2S pas 3N pas','1N pas 2C pas 2D pas 2H pas 3N pas'], als:h=>tus(h.hcp,14,19)&&vlak(h)&&Math.max(h.len[S],h.len[H])===4, moet:h=>h.hcp<16?['pas']:h.hcp===16?['4N']:slem, belooft:{'4N':h=>h.hcp===16}});
   r(A1,'Puppet: op 4SA past de openaar met 16 en biedt hij 6SA met 17',{bij:puppet, na:['1N pas 2C pas 2D pas 2S pas 3N pas 4N pas','1N pas 2C pas 2D pas 2H pas 3N pas 4N pas'], als:h=>h.len[S]<=4&&h.len[H]<=4, moet:h=>h.hcp<=16?['pas']:slem});

@@ -58,5 +58,5 @@ window.SK = (() => {
     r(A,'1SA: 6–11, forcing',{bij:t21, na, als:h=>tus(h.hcp,6,11)&&h.len[M]<3&&(M===S||h.len[S]<4)&&mx(h)<=5, moet:h=>['1N'], belooft:{'1N':h=>tus(h.hcp,5,12)&&(h.len[M]<(BASE==="4h"?4:3)||sp(h)>=10)}});
   }
   r('Herbod openaar','1SA is forcing: openaar past niet',{bij:()=>t21()&&state.t1n!=='semi', na:['1H pas 1N pas','1S pas 1N pas','pas pas 1H pas 1N pas'], als:h=>true, moet:['*niet pas']});
-  return {R, r, echt2, afw, acl, on, t21, wetSteun, n2, sa1, sa2, vijf, c2gewoon, w2, bal, sp, hon, tus, stop, mx, mn, top2, dicht, K, metPas};
+  return {R, r, echt2, afw, acl, drie, on, t21, wetSteun, n2, sa1, sa2, vijf, c2gewoon, w2, bal, sp, hon, tus, stop, mx, mn, top2, dicht, K, metPas};
 })();
