@@ -146,7 +146,7 @@
   for(const [na,o] of [['1D 3S',D],['1C 3H',C],['1D 3C',D]]){ const y=SI[na[4]], M=y===S?H:S;
     r(V,'hun volgbod op 3-niveau: 11+ met een vijfkaart hoog niet passen ('+na+')',{bij:()=>true, na, als:h=>h.len[M]===5&&h.hcp>=11&&mx(h)===5&&h.len.filter(n=>n>=5).length===1, moet:['*niet pas']});
     r(V,'hun volgbod op 3-niveau: 11+ met een stop niet passen ('+na+')',{bij:()=>true, na, als:h=>h.hcp>=11&&Math.max(h.len[S],h.len[H])<=4&&stops(h,K[y])>=1&&h.len[y]<=4, moet:['*niet pas']}); }
-  r(V,'na onze zwakke twee is hun kleur van partner een cuebid: niet passen',{bij:()=>on('zwak2h')||on('zwak2a'), na:'2H 2S 3S pas', als:h=>h.hcp<=10&&h.len[H]===6, moet:['3N','4H'], belooft:{'4H':h=>h.len[H]>=6}});
+  r(V,'na onze zwakke twee is hun kleur van partner een cuebid: niet passen',{bij:()=>(on('zwak2h')||on('zwak2a'))&&w2(H)&&!on('muiderberg'), na:'2H 2S 3S pas', als:h=>h.hcp<=10&&h.len[H]===6, moet:['3N','4H'], belooft:{'4H':h=>h.len[H]>=6}});
   for(const M of [S,H]){ const na='1'+K[M]+' pas 1N pas 2C pas 2D pas';
     r('Herbod openaar','Gazzilli: na 2 ruiten 2 in de kleur met een gewone opening, anders sterk ('+NM[M]+')',{bij:()=>on('gazzilli')&&vijf(), na, als:h=>true, moet:h=>h.hcp<=15?['2'+K[M]]:['*niet pas'], belooft:{['2'+K[M]]:h=>h.hcp<=15,'2N':h=>h.hcp>=16,['3'+K[M]]:h=>h.hcp>=16&&h.len[M]>=6,['2'+K[1-M]]:h=>h.hcp>=16&&h.len[1-M]>=4,'3D':h=>h.hcp>=16&&h.len[D]>=4,'3C':h=>h.hcp>=16&&h.len[C]>=4}}); }
   // ---------- Slem ----------
