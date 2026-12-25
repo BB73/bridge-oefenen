@@ -2,9 +2,11 @@
 window.K = {
   // tekst zonder ontkenningen: noemt de uitleg dit bod forcing (1 = voor een ronde, 2 = tot de manche)?
   // alleen wat over dit bod zelf gaat: "na 1SA forcing: ..." en "partners cuebid is forcing; ..." gaan over een eerder bod
-  fTekst(t){ t = String(t||'').toLowerCase().replace(/(niet|geen|nooit|semi)[- ]*(manche)?-?forcing/g, '').replace(/(na |2\/1: |partners )[^:|→]*forcing/g, '').replace(/is forcing;/g, '').replace(/forcing[^|]*→/g, ''); return /mancheforcing|\bgf\b/.test(t) ? 2 : /forcing/.test(t) ? 1 : 0; },
+  fTekst(t){ t = String(t||'').toLowerCase(); if(/^(1sa forcing: laagste|antwoord op)/.test(t)) return 0;      // 2♣ na 1SA forcing is zelf niet forcing
+    t = t.replace(/(niet|geen|nooit|semi)[- ]*(manche)?-?forcing/g, '').replace(/(na |2\/1: |partners )[^:|→]*forcing/g, '').replace(/is forcing;/g, '').replace(/forcing[^|]*→/g, ''); return /mancheforcing|\bgf\b/.test(t) ? 2 : /forcing/.test(t) ? 1 : 0; },
+  // tweekleurenspelen: de grenzen gelden daar voor de punten in de twee lange kleuren, niet voor alle honneurpunten
   // punten in een uitleg die over partner, een ander bod of de reden gaan tellen niet mee
-  eigen(t){ t = String(t||'').replace(/<[^>]*>/g, '').replace(/te (sterk|zwak) voor[^→|]*(→|$)/g, '').replace(/\([^)]*\)/g, m=>/^\(\d+([–-]\d+|\+)\s*p?\)$/.test(m) ? m : ''); if(/→/.test(t)) t = t.split('→').pop(); return /\d\s*p? of \d/.test(t) ? '' : t; },
+  eigen(t){ if(/^(Unusual 2SA|Upper cuebid):/.test(t)) return ''; t = String(t||'').replace(/^(Transfer Walsh 1♠) \([^)]*\)/, '$1').replace(/<[^>]*>/g, '').replace(/te (sterk|zwak) voor[^→|]*(→|$)/g, '').replace(/\([^)]*\)/g, m=>/^\(\d+([–-]\d+|\+)\s*p?\)$/.test(m) ? m : ''); if(/→/.test(t)) t = t.split('→').pop(); return /\d\s*p? of \d/.test(t) ? '' : t; },
   aT(t){ t = String(t||''); return K.fTekst(t) || (/transfer|splinter|cuebid.*steun|azen|sleutelkaart|stayman|niemeijer|checkback|vierde kleur/i.test(t) && !/antwoord|ontkent|geen |belofte|toont|uitgevoerd|maakt/i.test(t) ? 1 : 0); },
   // gewone biedtheorie: nieuwe kleur van een antwoorder die nog niet paste, zonder tussenbod
   natuur(calls, i){ const o = calls.findIndex(c=>c!=='pas'); if(i!==o+2 || !/^1[CDHS]$/.test(calls[o]) || calls[o+1]!=='pas' || o>=2) return 0; const b = calls[i]; return /^[12][CDHS]$/.test(b) && b[1]!==calls[o][1] && (+b[0]===1 || 'CDHS'.indexOf(b[1])<'CDHS'.indexOf(calls[o][1])) ? 1 : 0; },
