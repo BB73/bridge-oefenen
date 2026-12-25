@@ -3364,7 +3364,7 @@ if(APP_DICHT){
         <li>Zwakke twee: 2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span> met een zeskaart en 6–10 punten, zonder vierkaart hoog of twee azen ernaast. In de eerste en tweede hand twee van de vijf hoogste honneurs; kwetsbaar twee van de drie hoogste (of drie van de vijf) en de kracht in de kleur; in de derde hand vrijer. De wet van 20 gaat voor.</li>
         <li>Preëmptief: 3 in een kleur met een zevenkaart, 4 in een kleur met een achtkaart, met 5–10 punten: als je niet mag openen. Met 10 punten en een 7-3-verdeling zegt de wet van 20 wel openen (10 + 7 + 3 = 20); dan open je 1 in je kleur. <span class="sto-deg">Kwetsbaar wil je een goede kleur: twee van de drie hoogste honneurs, of drie van de hoogste vijf.</span><span class="sto-agr">Kwetsbaar wil je een goede kleur: twee van de drie hoogste honneurs, of drie van de hoogste vijf. Jullie spelen Storend bieden: Agressief, dus met een zevenkaart zijn twee van de vijf hoogste (A, H, V, B, 10) al genoeg. Partner steunt met drie kaarten meteen volgens de wet van de troeven: 7 + 3 = 10 troeven, dus het 4-niveau.</span> In de derde hand mag het vrijer, net als bij de zwakke twee: kwetsbaar zijn twee van de vijf hoogste (A, H, V, B, 10) genoeg.</li>
         <li>Openen zij 1 in een kleur en heb jij een zwakke hand met een achtkaart, dan bied je die op 4-niveau, ook met minder dan 5 punten als er twee honneurs in de kleur zitten. Met een negenkaart in een lage kleur ga je naar 5.</li>
-        <li>Partner opent 3<span class="C">♣︎</span> of 3<span class="D">♦︎</span>: bied 3SA met 15 of meer punten, minstens twee kaarten mee en een stop in alle andere kleuren. Partners lange kleur levert dan de slagen.</li>
+        <li>Partner opent 3<span class="C">♣︎</span> of 3<span class="D">♦︎</span>: bied 3SA met 17 of meer punten, minstens twee kaarten mee en een stop in alle andere kleuren. Met het aas of de heer in zijn kleur mag het vanaf 15, met drie kaarten mee vanaf 16. Partners lange kleur levert dan de slagen.</li>
         <li>Partner opent 4<span class="C">♣︎</span> of 4<span class="D">♦︎</span>: verhoog naar 5 met 15 of meer punten en minstens twee troeven; met minder pas je. Tel vooral slagen: azen, heren en een troefhonneur zijn meer waard dan losse vrouwen en boeren. Voorbeeld: met <span class="S">♠︎</span>AB74 <span class="H">♥︎</span>B82 <span class="D">♦︎</span>AV95 <span class="C">♣︎</span>H3 bied je na 4<span class="C">♣︎</span> de manche 5<span class="C">♣︎</span>.</li>
         <li>2<span class="C">♣︎</span>: sterk en kunstmatig, vanaf 23 punten (of 22 met een onevenwichtige hand). Partner mag niet passen.</li>
         <li>Varianten van 2<span class="D">♦︎</span>, in te stellen bij De 2<span class="D">♦︎</span>-opening: zwakke twee in ruiten; Multi (zwak in een hoge kleur), eventueel met een sterke hand van 20–21 punten en een lange lage kleur; mancheforcing vanaf 23 punten (Benjamin, met 2<span class="C">♣︎</span> als sterk voor één ronde); een sterk driekleurenspel vanaf 17 punten; of zwak met beide hoge kleuren (5–10 punten, minstens 5-4). De puntengrenzen zijn de invulling van de app.</li>
@@ -17722,8 +17722,9 @@ function brReeks2(h, calls, dealer, r){
     if((landy || mich) && k===3 && c[2]==='pas' && p<=10 && kort && sp>=11){ const M = (landy || SI[o[1]]>=2 ? [0,1] : [1-SI[o[1]]]).sort((a,b)=>L[b]-L[a])[0];
       if(L[M]>=5) return {bid:'4'+SUITS[M], why:(landy ? 'Landy' : onCardK('michaels') ? 'Michaels' : 'Upper cuebid')+': 5+k '+SYM[SUITS[M]]+' en een korte kleur → manche'}; } }
   // 4. partners preëmpt in een lage kleur: 3SA met hulp in zijn kleur en de andere kleuren gedekt
-  if(!zij && (dealer+f)%4===2 && k===2 && /^3[CD]$/.test(o) && c[1]==='pas' && (r.bid==='pas' || r.bid==='4'+o[1]) && p>=15){ const m = SI[o[1]], st = [0,1,2,3].every(i=>i===m || stops(h, SUITS[i])>=1);
-    if(st && L[m]>=2) return {bid:'3N', why:'partner heeft een 7k '+SYM[o[1]]+': hulp mee en de andere kleuren gestopt | 15+p → 3SA'}; }
+  if(!zij && (dealer+f)%4===2 && k===2 && /^3[CD]$/.test(o) && c[1]==='pas' && (r.bid==='pas' || r.bid==='4'+o[1] || r.bid==='5'+o[1]) && p>=15){ const m = SI[o[1]], st = [0,1,2,3].every(i=>i===m || stops(h, SUITS[i])>=1);
+    // gemeten (4.104 spellen): met 15 en 16 punten alleen winst met aas of heer in zijn kleur (+1,2 en +2,6) of met 16 en drie kaarten mee; vanaf 17 altijd (+3,4)
+    if(st && L[m]>=2 && (p>=17 || top(m, 13)>=1 || p===16 && L[m]>=3)) return {bid:'3N', why:'partner heeft een 7k '+SYM[o[1]]+': hulp mee en de andere kleuren gestopt | 15+p (zonder plaatje mee 17+) → 3SA'}; }
   if(zij) return r;
   // 5. de openaar met een zevenkaart hoog na partners negatieve doublet
   if((dealer+f)%4===0 && k===4 && /^1[HS]$/.test(o) && /^[12][CDHS]$/.test(c[1]) && c[2]==='X' && c[3]!=='pas' && r.bid==='3'+o[1] && L[SI[o[1]]]>=7 && p>=13) return {bid:'4'+o[1], why:'7+k '+SYM[o[1]]+' tegenover partners doublet | 13+p → manche'};
@@ -18105,7 +18106,7 @@ const STD_AFSPR = [
   ['Openen en antwoorden', [
     ['Regel van 15', 'twijfel je in de vierde hand, open dan als punten plus schoppen 15 of meer is.', 'v627'],
     ['Licht antwoord', 'op {1C}: 5p, max. één klaveren, 4k hoog.', 'v788'],
-    ['Na partners 3 of 4 laag', '3SA of {5C}/{5D}: 15+p, 2 mee.', 'v830'],
+    ['Na partners 3 of 4 laag', '3SA of {5C}/{5D}: 15+p, hulp mee.', 'v830'],
     ['Nieuwe kleur', 'forcing na partners opening, niet als je al paste.', 'v627'] ]],      // v790: 'Na een eigen pas' hierin opgenomen, anders scrolt de lijst
   ['Herbod van de openaar', [
     ['Reverse', 'hogere tweede kleur op 2-niveau: 16+, eerste kleur langer, forcing.', 'v629'],
