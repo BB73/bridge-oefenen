@@ -15330,7 +15330,7 @@ function brModel(calls, dealer){
     { const sp = !zOpened && !theyOpen && k===1 && N.length>=2 && N[1].i===x.i-2 && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X') ? brSprong2(N, S) : null;      // v798: het antwoord op partners sprong naar 2♥/2♠ (brNaSprong)
       if(sp && b==='3N'){ set(6,14); return; }
       if(sp && (lvl===3 || b==='4'+sp.M) && [sp.M, sp.y, sp.m].includes(d)){ d===sp.M ? (lvl===4 ? set(6,9) : set(10,37)) : set(6,37); atLeast(si, d===sp.M ? 4 : d===sp.y ? (si<=1 ? 5 : 6) : 3); return; } }
-    if(!zOpened && !theyOpen && k===1 && N.length===2 && N[1].i===x.i-2 && /^XX?$/.test(N[1].b) && steunX(calls, N[1].i)){      // v801: het antwoord op partners steundoublet of steun-redoublet
+    if(!zOpened && !theyOpen && k===1 && N.length===2 && N[1].i===x.i-2 && /^XX?$/.test(N[1].b) && steunX(calls, N[1].i)){      // v803: het antwoord op partners steundoublet of steun-redoublet
       const y = S[0].b[1];
       if(d===y){ lvl===2 ? set(6,9) : lvl===3 ? set(8,12) : set(9,17); if(lvl>2) atLeast(si, 5); return; }
       if(d==='N'){ lvl===1 ? set(6,11) : lvl===2 ? set(12,12) : set(13,17); return; }
@@ -16655,7 +16655,7 @@ function brConv2(h, all, bids, calls, dealer){
   if((m = /^1:1([CDH]) 2:1([HS]) 3:pas$/.exec(key)) && m[2]!==m[1] && on('volgbod')){ const M = m[2], mi = SI[M], sup = L[mi], oi = SI[m[1]];
     const stopIn = i => { const s = h.suits[i]; return s.includes(14) || (s.includes(13) && s.length>=2) || (s.includes(12) && s.length>=3); };
     if(Math.max(...L)<=6 && p<=15){
-      if(on('wet') && sup>=4 && p>=3 && p<=9){ const tr = 5 + sup, lv = Math.min(tr - 6, 4); return {bid:lv+M, why:'wet van de troeven: partner 5k + '+sup+' = '+tr+' troeven → '+lv+'-niveau (zwak, storend)'}; }      // v738
+      if(on('wet') && sup>=4 && p>=3 && p<=9){ const tr = 5 + sup, kw = !!(BRV && BRV.we) && sup===4, lv = kw ? 2 : Math.min(tr - 6, 4); return {bid:lv+M, why:kw ? 'wet van de troeven, kwetsbaar: partner 5k + 4 = 9 troeven, maar kwetsbaar niet storend springen → 2-niveau' : 'wet van de troeven: partner 5k + '+sup+' = '+tr+' troeven → '+lv+'-niveau (zwak, storend)'}; }      // v738, v802 (historische set: v773 gold alleen als de tegenpartij nog iets bood)
       if(sup>=3 && p>=6 && p<=9) return {bid:'2'+M, why:'op volgbod: steun | 6–9p'};      // v630: gelijk met de robot (brBid) en de theorie
       if(sup>=3 && p>=10 && p<=12) return {bid:'2'+m[1], why:'op volgbod: cuebid = steun | 10–12p'};
       if(sup>=3 && p>=13) return {bid:'4'+M, why:'op volgbod: steun | 13+p → manche'};
@@ -16852,7 +16852,7 @@ function brConv(h, all, bids, calls, dealer){
   if(onCardK('steundbl')){
     if((m = /^0:1([CDH]) 1:(?:pas|X|1[DH]) 2:1([HS]) 3:(X|[12][CDHS])$/.exec(key)) && m[1]!==m[2]){ const R2 = m[2], ov = m[3];
       if(h.len[SI[R2]]===3 && ((ov==='X' && state.sdr!==false) || (ov!=='X' && ov[1]!==R2 && bidRank(ov)<bidRank('2'+R2)))) return {bid:ov==='X' ? 'XX' : 'X', why:(ov==='X' ? 'steun-redoublet' : 'steundoublet')+': 3k steun '+SYM[R2]}; }
-    // v801 (Bas, echt spel 25 dec): het vervolg. Partner heeft precies drie kaarten met elke kracht (gangbaar), dus de antwoorder zegt hoe lang zijn kleur is en hoe sterk hij is, en de openaar toont daarna zijn extra's
+    // v803 (Bas, echt spel 25 dec): het vervolg. Partner heeft precies drie kaarten met elke kracht (gangbaar), dus de antwoorder zegt hoe lang zijn kleur is en hoe sterk hij is, en de openaar toont daarna zijn extra's
     if((m = /^2:1([CDH]) 3:(?:pas|X|1[DH]) 0:1([HS]) 1:(X|[12][CDHS]) 2:(X|XX) 3:pas$/.exec(key)) && m[1]!==m[2] && (m[3]==='X') === (m[4]==='XX') && (m[3]==='X' ? state.sdr!==false : m[3][1]!==m[2] && bidRank(m[3])<bidRank('2'+m[2]))){
       const R2 = m[2], n = h.len[SI[R2]], w = (m[4]==='XX' ? 'steun-redoublet' : 'steundoublet')+': 3k '+SYM[R2]+' → ', hun = m[3]==='X' ? null : m[3][1], stp = !hun || stops(h, hun)>=1, last1 = m[3]==='X' ? '1'+R2 : m[3], im = SI[m[1]];
       const sp = p+distPts(h);

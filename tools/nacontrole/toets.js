@@ -78,9 +78,9 @@ const T = [
   {v:'v798', dl:2, vul:'', c:'1D pas 1H pas 1S pas'.split(' '), hand:'QT8.KJ854.9.QJT7', goed:['1N'], t:'9 punten met drie schoppen: 1SA'},
   {v:'v798', dl:2, vul:'', c:'1D pas 1S pas 2H pas'.split(' '), hand:'AJ42.3.Q4.T97532', goed:['2N','3D'], k:{vierde:1}, t:'partners reverse is forcing: niet passen met een lange vierde kleur'},
   {v:'v796', hand:'AQ2.AJ42.K9.QT64', dl:2, vul:'Allen', c:'1N pas 2C pas 2D pas'.split(' '), goed:['4N'], t:'na Stayman zonder fit met 16 punten 4SA kwantitatief'},
-  {v:'v801', dl:2, vul:'', c:'1D pas 1H X XX pas'.split(' '), hand:'QT8.J854.9.QJT73', goed:['1N'], t:'partner redoubleert met drie harten: met een vierkaart 1SA, niet passen (echt spel 25 dec)'},
-  {v:'v801', dl:2, vul:'', c:'1D pas 1H X XX pas 1N pas'.split(' '), hand:'AJ53.K63.AKQJ7.8', goed:['3N'], t:'openaar toont na zijn steun-redoublet zijn 18 punten'},
-  {v:'v801', dl:2, vul:'', c:'1D pas 1H X XX pas 2H pas'.split(' '), hand:'AJ5.K63.AKQJ7.K8', goed:['4H'], t:'na het steun-redoublet met 21: manche'},
+  {v:'v803', dl:2, vul:'', c:'1D pas 1H X XX pas'.split(' '), hand:'QT8.J854.9.QJT73', goed:['1N'], t:'partner redoubleert met drie harten: met een vierkaart 1SA, niet passen (echt spel 25 dec)'},
+  {v:'v803', dl:2, vul:'', c:'1D pas 1H X XX pas 1N pas'.split(' '), hand:'AJ53.K63.AKQJ7.8', goed:['3N'], t:'openaar toont na zijn steun-redoublet zijn 18 punten'},
+  {v:'v803', dl:2, vul:'', c:'1D pas 1H X XX pas 2H pas'.split(' '), hand:'AJ5.K63.AKQJ7.K8', goed:['4H'], t:'na het steun-redoublet met 21: manche'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
   const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.t1){ state.card = state.card.filter(y=>!['bijbod','bergen','drury'].includes(y)).concat(['twee1','jac2n']); state.t1r = 'wet'; state.t1n = 'forcing'; delete state.jacv; } if(k.inv!==undefined) state.card = state.card.filter(y=>y!=='inverted').concat(k.inv ? ['inverted'] : []); if(k.sd===0) state.card = state.card.filter(y=>y!=='steundbl'); if(k.vierde) state.card = state.card.filter(y=>y!=='vierde').concat(['vierde']); if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
