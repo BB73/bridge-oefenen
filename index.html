@@ -15695,7 +15695,8 @@ function brPlace(h, calls, dealer, last){
     if(!asked && bidRank('4N')>bidRank(last||'pas') && (major!==undefined || minor!==undefined)){
       const want = major!==undefined ? major : minor, tt = brTrump(calls.concat('4N'), dealer);      // v697 (controle 19 dec): partner moet dezelfde troefkleur horen; anders eerst die kleur bieden
       if(brAskConv()==='rkc' && tt!==want){ const nb = brCheapest(SUITS[want], last); if(nb && +nb[0]<=4 && !(want>=2 && brPasbaar(calls, nb))) return {bid:nb, why:'slem mogelijk: eerst de troefkleur '+SYM[SUITS[want]]+' afspreken'}; }
-      else if(!(tt==null && major!==undefined && ourLast==='3N' && last==='3N' && brAskConv()!=='rkc')) return {bid:'4N', why: brAskConv()==='rkc' ? 'RKC: sleutelkaartvraag' : 'Blackwood: azenvraag'}; }      // v823: na partners 3SA zonder afgesproken troef leest hij 4SA als kwantitatief
+      else if(tt==null && major!==undefined && ourLast==='3N' && last==='3N' && brAskConv()!=='rkc'){ if(h.hcp+m.lo<31) return {bid:'4N', why:'4SA kwantitatief: na 3SA zonder afgesproken troef | slem als partner meer dan een minimum heeft'}; }
+      else return {bid:'4N', why: brAskConv()==='rkc' ? 'RKC: sleutelkaartvraag' : 'Blackwood: azenvraag'}; }      // v823: na partners 3SA zonder afgesproken troef leest hij 4SA als kwantitatief
     target = major!==undefined ? '6'+SUITS[major] : tot<35 && !asked && minor!==undefined && major===undefined && brPasbaar(calls, brCheapest(SUITS[minor], last)) ? '3N' : '6N';      // v800: 2 in een lage kleur is niet forcing en dus geen slempoging
   }
   else if(tot>=25 && p + m.lo < 25 && m.hi - m.lo <= 6 && !brInvited(calls, dealer)){
