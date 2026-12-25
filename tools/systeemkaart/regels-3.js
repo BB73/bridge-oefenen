@@ -142,6 +142,13 @@
   // v827: met 13+ niet passen op hun volgbod
   for(const [o,y] of [[D,S],[D,H],[C,S],[C,H]]) for(const n of (y===S||y===H)?[1,2]:[1]) r(V,'hun volgbod: met 13+ en vier kaarten steun niet passen (1'+K[o]+' '+n+K[y]+')',{bij:()=>on('negatief'), na:'1'+K[o]+' '+n+K[y], als:h=>h.hcp>=13&&h.len[o]>=4&&h.len[y]<=4, moet:['*niet pas']});
   r(V,'hun volgbod: 13+ met een eigen vijfkaart klaveren',{bij:()=>on('negatief')&&!on('rubensohl'), na:'1D 2S', als:h=>h.len[C]===5&&h.len[D]<=4&&mx(h)===5&&h.len[H]<=3&&h.len[S]<=3&&tus(h.hcp,13,15)&&stops(h,'S')===0, moet:['3C'], belooft:{'3C':h=>h.len[C]>=5&&h.hcp>=10}});
+  // v831: gemiste fit, manche en slem
+  for(const [na,o] of [['1D 3S',D],['1C 3H',C],['1D 3C',D]]){ const y=SI[na[4]], M=y===S?H:S;
+    r(V,'hun volgbod op 3-niveau: 11+ met een vijfkaart hoog niet passen ('+na+')',{bij:()=>true, na, als:h=>h.len[M]===5&&h.hcp>=11&&mx(h)===5&&h.len.filter(n=>n>=5).length===1, moet:['*niet pas']});
+    r(V,'hun volgbod op 3-niveau: 11+ met een stop niet passen ('+na+')',{bij:()=>true, na, als:h=>h.hcp>=11&&Math.max(h.len[S],h.len[H])<=4&&stops(h,K[y])>=1&&h.len[y]<=4, moet:['*niet pas']}); }
+  r(V,'na onze zwakke twee is hun kleur van partner een cuebid: niet passen',{bij:()=>on('zwak2h')||on('zwak2a'), na:'2H 2S 3S pas', als:h=>h.hcp<=10&&h.len[H]===6, moet:['3N','4H'], belooft:{'4H':h=>h.len[H]>=6}});
+  for(const M of [S,H]){ const na='1'+K[M]+' pas 1N pas 2C pas 2D pas';
+    r('Herbod openaar','Gazzilli: na 2 ruiten 2 in de kleur met een gewone opening, anders sterk ('+NM[M]+')',{bij:()=>on('gazzilli')&&vijf(), na, als:h=>true, moet:h=>h.hcp<=15?['2'+K[M]]:['*niet pas'], belooft:{['2'+K[M]]:h=>h.hcp<=15,'2N':h=>h.hcp>=16,['3'+K[M]]:h=>h.hcp>=16&&h.len[M]>=6,['2'+K[1-M]]:h=>h.hcp>=16&&h.len[1-M]>=4,'3D':h=>h.hcp>=16&&h.len[D]>=4,'3C':h=>h.hcp>=16&&h.len[C]>=4}}); }
   // ---------- Slem ----------
   const SL='Slem', SM=[[S,'1S pas 2S pas 4N pas'],[H,'1D pas 1H pas 2H pas 4N pas']];
   for(const [t,na] of SM){ if(true) r(SL,'Blackwood: gewone azen ('+na+')',{bij:()=>!(on('bergen')&&BASE==='4h')&&on('blackwood')&&!(on('twalsh')), na, als:h=>true, moet:h=>[['5C','5D','5H','5S','5C'][az(h,-1)]]}); }
