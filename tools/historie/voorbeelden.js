@@ -83,4 +83,6 @@ module.exports = [
   {v:'v823', c:'1C 2N 3D pas', hand:'J965.KQ92.AQ8.43', goed:['4C'], kaart:'sef', t:'partners cuebid na hun Unusual 2SA is forcing: niet passen'},
   {v:'v823', c:'2D pas 2H pas 2S X pas', hand:'K8.KJ75.AQ32.K97', goed:['4H'], kaart:'nbb', t:'hun Multi met schoppen: partners doublet, kies de andere hoge kleur en geen kunstmatig ruiten'},
   {v:'v823', c:'1D 1H X 1S 2D', hand:'4.AQJ9763.QJ.J64', goed:['2H'], t:'na het volgbod een lange kleur op 2-niveau herhalen'},
+  {v:'v824', c:'1C pas 1H pas 2D pas 3D pas', hand:'A.J76.AKQJ.A7643', goed:['4H'], t:'steun voor de reverse belooft een vijfkaart hoog: de fit in harten kiezen, geen 3SA'},
+  {v:'v824', c:'1C pas 1H X XX pas 2H 2S pas pas 2N pas', hand:'T2.QJ2.K5.AJ9854', goed:['3H'], t:'partner herhaalde zijn harten: vijfkaart, dus terug naar de fit'},
 ];

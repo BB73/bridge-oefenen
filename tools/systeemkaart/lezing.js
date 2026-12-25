@@ -1,5 +1,7 @@
 // Leest partner een bod zoals de robot het zelf biedt? Aanvulling op toets.js, die alleen kijkt naar wie het bod doet (zo werd 1♣ – (1♥) – 1♠ gemist: altijd een vijfkaart, gelezen als vierkaart).
 // Een melding is een verdenking: soms vangt een aparte regel van de robot het al op. "0" bij 2SA of 4SA betekent meestal dat de betekenis elders in de code staat.
+// v824: alle verdenkingen zijn nagespeeld met het model zoals het bod echt geboden wordt (drie kaarten). Wat overblijft, verandert meestal niets aan de bieding of scoort slechter als partner het 'goed' leest:
+// nieuwe kleur na partners volgbod (8–12), 2♠ na 2♣ – 2♦ (5+), 2♣/2♦ herhalen (6+), 2♥ na 1♥ – 1♠ – 2♣ (3+).
 // node tools/systeemkaart/lezing.js [poort] [handen per situatie] [kaart.json of preset:<id>]
 // Per situatie uit regels-*.js: willekeurige handen bieden, per bod de kortste lengte die echt voorkwam naast wat brModel partner laat denken.
 // "te weinig" = partner mist een kaart die er altijd is (vanaf een vijfkaart, of vier tegen minder); "te veel" = partner rekent op kaarten die er vaak niet zijn.

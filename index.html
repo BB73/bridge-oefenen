@@ -15404,6 +15404,31 @@ function brBetekenis(calls, S, N, x, k){
   return null;
 }
 // Wat weten we over Zuid (de gebruiker) uit zijn biedingen? Grof: punten van–tot en minimale lengtes.
+// v824: lengtes die uit de hele bieding van partner volgen en die de regels per bod hieronder niet zien (nagemeten met tools/systeemkaart/lezing.js). Alleen een ondergrens.
+function brLengte(calls, S, N, x, k){
+  const o = calls.findIndex(c=>c!=='pas'), op = calls[o], b = x.b, d = b[1], lvl = +b[0], si = SI[d], stil = calls.slice(o+1, x.i).every((c, j)=>j%2===1 || c==='pas'), uit = [];
+  const gepast = calls.slice(0, Math.max(o, 0)).some((c, i)=>(o-i)%2===0);
+  if(N[0] && N[0].i===o && S[0].i===o+2){
+    // 1SA – Stayman – 2 hoog: SA daarna belooft de andere hoge kleur, steun een vierkaart
+    if(op==='1N' && k===1 && stil && S[0].b==='2C' && N.length===2 && /^2[HS]$/.test(N[1].b) && BR.hasStay() && !(onCardK('puppet1') && PUP1==='2c')){ const mi = SI[N[1].b[1]]; if(/^[23]N$/.test(b)) return [[1-mi, 4]]; if(si===mi && lvl<=4) return [[mi, 4]]; }
+    // sprongsteun in een hoge kleur: 3 = vierkaart als partner paste, 4 na hun volgbod = vijfkaart
+    if(k===0 && /^1[HS]$/.test(op) && d===op[1] && !vierH() && !stil && lvl===4 && gepast && /^2[CD]$/.test(calls[o+1])) return [[si, 5]];
+    if(k===0 && /^1[HS]$/.test(op) && d===op[1] && !vierH() && calls[o+1]==='pas' && lvl===3) return [[si, 4]]; }
+  if(op==='1H' && S[0].i===o && k===2 && stil && b==='4H' && N.length===2 && N[0].b==='1S' && N[1].b==='3S' && /^2[CD]$/.test(S[1].b)) return [[1, 6]];      // 1♥ – 1♠ – 2♣ – 3♠: 4♥ is een eigen zeskaart
+  if(o<0 || !/^1[CD]$/.test(op) || (op==='1C' && onCardK('twalsh'))) return op==='3N' && k===1 && S[0].i===o && N.length===1 && N[0].b==='4C' && b==='4D' && stil && onCardK('gambling') ? [[2, 7]] : uit;      // Gambling: 4 ruiten na 4 klaveren = de lange ruiten
+  const oi = SI[op[1]], p1 = N[0] && N[0].b;
+  if(S[0].i===o){      // partner opende 1 in een lage kleur
+    if(k===0 && op==='1D' && BASE==='5h2') uit.push([2, 4]);
+    if(k===1 && op==='1C' && d==='N' && stil && p1==='1H' && lvl===1) uit.push([3, 4]);      // geen 4k ruiten, harten of schoppen: dan vier klaveren
+    if(k===1 && op==='1C' && /^[12]N$/.test(b) && p1==='1S' && N[0].i===o+2 && vijfNaVolg(calls, N[0].i)) uit.push([3, 4]);      // na hun volgbod: hooguit twee schoppen, dus vier klaveren
+    return uit; }
+  if(N[0] && N[0].i===o && S[0].i===o+2){      // ik opende, partner antwoordde
+    if(k===0 && /^1[DHS]$/.test(calls[o+1]) && lvl===2 && (d===op[1] || d===calls[o+1][1]) && b===brCheapest(d, calls[o+1])) uit.push([oi, 5]);      // steun of cuebid na hun volgbod: vijfkaart, want openen kan met een drie- of tweekaart
+    if(k===1 && stil && /^1[HS]$/.test(S[0].b) && N.length===2 && N[1].i===o+4){ const mi = SI[S[0].b[1]], r = N[1].b;
+      if(r==='1N' && b==='3'+op[1] && !gepast) uit.push([oi, 5]);
+      if(/^2[DH]$/.test(r) && r[1]!==S[0].b[1] && SI[r[1]]<oi && d===r[1]) uit.push([mi, 5]); } }      // steun voor de reverse met een hoge kleur: vijfkaart (met een vierkaart is er SA of voorkeur)
+  return uit;
+}
 function brModel(calls, dealer){
   { const c = dontXwe(calls, dealer); if(c) return brModel(c, dealer); }      // v763
   { const u = saUitpas(calls, dealer); if(u) return brModel(u.calls, u.dealer); }      // v788
@@ -15434,12 +15459,13 @@ function brModel(calls, dealer){
       if(h3 && b==='X'){ atLeast(SI[bod[1]], 4); if(S[0].b==='1C') m.len[3] = bod[1]==='D' ? 4 : 2; return; } }
     if(!zOpened && !theyOpen && k===1 && N.length===2 && N[1].i===x.i-2 && /^XX?$/.test(N[1].b) && steunX(calls, N[1].i)){      // v809: het antwoord op partners steundoublet of steun-redoublet
       const y = S[0].b[1];
-      if(d===y){ lvl===2 ? set(6,9) : lvl===3 ? set(8,12) : set(9,17); if(lvl>2) atLeast(si, 5); return; }
+      if(d===y){ lvl===2 ? set(6,9) : lvl===3 ? set(8,12) : set(9,17); atLeast(si, 5); return; }
       if(b==='4N'){ set(16,37); atLeast(SI[N[0].b[1]], 5); return; }
       if(lvl===6){ set(21,37); return; }
       if(d==='N'){ lvl===1 ? set(6,10) : lvl===2 ? set(11,12) : set(13,20); return; }
       if(d===(calls[N[1].i-1]||'')[1] && calls[N[1].i-1]!=='X'){ set(13,37); return; }      // cuebid
       if(lvl<=2){ set(6,10); atLeast(si, 4); return; } }
+    brLengte(calls, S, N, x, k).forEach(([i, n])=>atLeast(i, n));      // v824
     { const e = brExtraLen(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst) return; } }      // v795
     { const e = brBetekenis(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst){ if(b==='3N' || b==='6N' || (b==='2N' && N[0].b==='1N')) m.bal = true; return; } } }      // v800
     if(theyOpen && k===0 && x.i===fi+3 && /^1[CDHS]$/.test(theirOpen) && calls[fi+1]==='pas' && calls[fi+2]==='pas'){      // v710: uitpaspositie, 3 punten lichter
@@ -17751,6 +17777,9 @@ const walshSA = (a, b, c) => a==='1C' && b==='1D' && c==='1N' && !onCardK('twals
 function brForcing(h, calls, dealer, r){
   if(!r || (dealer+calls.length)%4!==0) return r;
   if(calls.length>=4 && /^2e kleur, sprong \|/.test(r.why||'')){ const v = [...calls].reverse().find(x=>/^[1-7]/.test(x)); if(v && r.bid===brCheapest(r.bid[1], v)) return {bid:r.bid, why:'2e kleur op 3-niveau | 18+p, sterk'}; }      // hun bod nam de sprong weg
+  // v824: 1x – pas – 1y – (volgbod) en de openaar met hooguit 14: 2SA toont 18–19, dus 1SA met een stop of pas
+  { const n = calls.length, o = calls.findIndex(c=>c!=='pas'), v = calls[n-1]; if(r.bid==='2N' && o>=0 && (dealer+o)%4===0 && n===o+4 && h.hcp<=14 && /^1[CDHS]$/.test(calls[o]) && calls[o+1]==='pas' && /^1[DHS]$/.test(calls[o+2]) && /^1[DHS]$/.test(v))
+      return stops(h, v[1])>=1 ? {bid:'1N', why:'stop in hun kleur | 12–14p'} : {bid:'pas', why:'geen stop in hun kleur, minimum → pas'}; }
   // mijn volgbod met een zeskaart, partner toonde een andere kleur (niet forcing) en zij boden door: op 2-niveau herhaal ik mijn kleur, ik laat ze niet zomaar spelen
   { const n = calls.length, o = calls.findIndex(c=>c!=='pas'), mv = calls.findIndex((c, i)=>(dealer+i)%4===0 && c!=='pas'); if(r.bid==='pas' && mv>=0 && mv===n-4 && (dealer+o)%2===1 && /^1[CDHS]$/.test(calls[o]) && /^1[DHS]$/.test(calls[mv]) && calls.slice(mv+1).every(c=>c!=='pas') && /^[12][CDHS]$/.test(calls[mv+2]) && calls[mv+2][1]!==calls[mv][1] && /^[12]/.test(calls[n-1])){
       const k = calls[mv][1], i = SI[k], b = brCheapest(k, calls[n-1]), hun = calls.filter((c, j)=>(dealer+j)%2===1).map(c=>c[1]);
