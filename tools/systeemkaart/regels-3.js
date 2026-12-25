@@ -4,7 +4,7 @@
   const lang=h=>h.len.indexOf(mx(h)), een=o=>Object.fromEntries(o);
   // ---------- Openingen ----------
   const OP='Opening', eerst=['','pas'];
-  r(OP,'Vierkaart hoog: 1 harten/schoppen vanaf vier kaarten',{bij:()=>BASE==='4h'&&c2gewoon(), na:['','pas pas'], als:h=>tus(h.hcp,12,19)&&Math.max(h.len[S],h.len[H])>=5&&Math.max(h.len[D],h.len[C])<=4&&!bal(h)&&!SK.afw(h)&&!SK.acl(h), moet:h=>[h.len[S]>=h.len[H]?'1S':'1H'], belooft:{'1H':h=>h.len[H]>=4,'1S':h=>h.len[S]>=4}});
+  r(OP,'Vierkaart hoog: 1 harten/schoppen vanaf vier kaarten',{bij:()=>BASE==='4h'&&c2gewoon(), na:['','pas pas'], als:h=>tus(h.hcp,12,19)&&Math.max(h.len[S],h.len[H])>=5&&Math.max(h.len[D],h.len[C])<=4&&!bal(h)&&!SK.afw(h)&&!SK.acl(h)&&!SK.drie(h), moet:h=>[h.len[S]>=h.len[H]?'1S':'1H'], belooft:{'1H':h=>h.len[H]>=4,'1S':h=>h.len[S]>=4}});
   r(OP,'4-4 in de lage kleuren: de afgesproken kleur',{bij:()=>c2gewoon(), na:['','pas pas pas'], als:h=>h.len[D]===4&&h.len[C]===4&&h.len[S]<4&&h.len[H]<4&&tus(h.hcp,12,19)&&!tus(h.hcp,15,17), moet:()=>[state.m44==='ruiten'?'1D':'1C']});
   r(OP,'1SA ook met 5-4-2-2',{bij:()=>['5422','beide'].includes(nt1sV()), na:'', als:h=>{const s=[...h.len].sort((a,b)=>b-a).join('');return s==='5422'&&tus(h.hcp,15,17)&&h.len[S]<4&&h.len[H]<4;}, moet:['1N']});
   r(OP,'1 in een kleur met 15–17 en een vijfkaart hoog (1SA niet met vijfkaart hoog)',{bij:()=>!NT5&&vijf()&&c2gewoon(), na:'', als:h=>bal(h)&&tus(h.hcp,15,17)&&Math.max(h.len[S],h.len[H])===5, moet:h=>[h.len[S]===5?'1S':'1H']});
