@@ -2824,8 +2824,37 @@ body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v6
 [data-theme="dark"] .sgall{background:#14202E;color:#E6EEF8;border-color:#34507A}
 html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!important}
 </style>
+<style>
+/* v797: app tijdelijk dicht (zie APP_DICHT) */
+#dicht{display:none}
+html.dicht body>*:not(#dicht){display:none!important}
+html.dicht #dicht{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-sizing:border-box;height:100vh;height:100dvh;margin:0;padding:20px;text-align:center;
+  position:fixed;inset:0;background:#1E6A4E;color:#fff;font-family:var(--body)}
+#dicht .di{font-size:56px;line-height:1}
+#dicht h1{font-family:var(--display);font-size:34px;line-height:1.1;margin:0;color:#fff}
+#dicht p{font-size:18px;line-height:1.45;margin:0;max-width:26em;color:#fff}
+#dicht button{margin-top:22px;padding:10px 16px;font:inherit;font-size:15px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.6);border-radius:10px;cursor:pointer}
+#dicht #dichtmsg{font-size:15px;min-height:1.45em}
+</style>
+<script>
+// App tijdelijk dicht: iedereen ziet "Under construction", alleen de webmaster kan erin (herkend aan state.wm, of door in te loggen).
+// Weer open: zet APP_DICHT op false. Op localhost blijft de app open voor de testscripts; ?dicht toont het scherm daar toch.
+const APP_DICHT = true;
+if(APP_DICHT){
+  let wm = false; try{ wm = !!(JSON.parse(localStorage.getItem('bridge-na-1sa-v2') || '{}') || {}).wm; }catch(e){}
+  const lokaal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]dicht\b/.test(location.search);
+  if(!wm && !lokaal) document.documentElement.classList.add('dicht');
+}
+</script>
 </head>
 <body>
+<section id="dicht" aria-label="Under construction">
+  <div class="di" aria-hidden="true">🚧</div>
+  <h1>Under construction</h1>
+  <p>We werken aan de app. Hij is tijdelijk niet beschikbaar. Je resultaten blijven bewaard.</p>
+  <button type="button" id="dichtin">Webmaster: inloggen</button>
+  <p id="dichtmsg" role="status"></p>
+</section>
 <div class="wrap">
   <header class="top">
     <h1>Bridge</h1>
@@ -21555,7 +21584,11 @@ document.addEventListener('click', e=>{ const a = e.target.closest && e.target.c
 // beheer: overzicht van het gebruik
 const WM_MAIL = 'basbolk@gmail.com';
 const wmIs = () => { try{ const u = window.firebase && firebase.apps.length && firebase.auth().currentUser; return !!(u && u.email===WM_MAIL && u.emailVerified); }catch(e){ return false; } };
-function wmCheck(){ const ok = wmIs(), f = $('wmT'), hide = !ok || $('tipT').hidden; if(f.hidden!==hide) f.hidden = hide; if(ok && !state.wm){ state.wm = 1; save(); } }
+function wmCheck(){ const ok = wmIs(), f = $('wmT'), hide = !ok || $('tipT').hidden; if(f.hidden!==hide) f.hidden = hide; if(ok && !state.wm){ state.wm = 1; save(); }
+  if(ok && document.documentElement.classList.contains('dicht')) location.reload(); }      // v797: app dicht, maar dit is de webmaster: opnieuw laden, nu open
+$('dichtin').addEventListener('click', async ()=>{ const m = $('dichtmsg'); m.textContent = '';
+  try{ await fbLoad(); await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()); if(wmIs()) wmCheck(); else m.textContent = 'Dit account is niet van de webmaster.'; }
+  catch(e){ m.textContent = 'Inloggen lukte niet. Probeer het nog eens.'; } });
 $('wmT').addEventListener('click', ()=>{ TA.tab = 'use'; TAU.who = null; taOpen(); });
 setInterval(wmCheck, 4000);
 setTimeout(()=>{ if(FB_CONFIG && !SAMEN_TEST && navigator.onLine) fbLoad().then(wmCheck).catch(()=>{}); }, 1200);      // meteen kijken of de webmaster is ingelogd
