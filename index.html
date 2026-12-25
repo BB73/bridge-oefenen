@@ -3611,9 +3611,11 @@ if(APP_DICHT){
         <li>Het doublet zegt niets over je punten en is geen strafdoublet.</li>
         <li>Het geldt zolang hun bod onder 2 in partners kleur blijft. Doubleert rechts, dan toont het redoublet precies drie kaarten steun.</li>
         <li>Het geldt ook als links van je al een volgbod deed, bijvoorbeeld 1<span class="C">♣︎</span> – (1<span class="H">♥︎</span>) – 1<span class="S">♠︎</span> – (2<span class="D">♦︎</span>) – doublet.</li>
-        <li>Partner weet zo of er een fit is: met een vijfkaart tegenover drie biedt hij zijn kleur, laag met een minimum en de manche met 13 punten of meer.</li>
+        <li>Partner weet zo of er een fit is. Met een vijfkaart telt hij steunpunten: 2 in zijn kleur met een minimum, 3 met 11–12 (uitnodigend) en de manche met 13 of meer.</li>
+        <li>Met een vierkaart is er geen fit. Dan biedt hij een vierkaart schoppen, 1SA of 2 in jouw lage kleur met 6–11 punten, 2SA met 12 en 3SA met 13 of meer. Heeft hij geen stop in hun kleur, dan biedt hij met 13 of meer hun kleur (een cuebid) en met minder 2 in zijn eigen kleur.</li>
+        <li>Na 2 in partners kleur laat de openaar pas zien hoe sterk hij is: pas met 12–15 punten, naar 3 met 16–18 en de manche met 19 of meer. Na 1SA past hij of herhaalt hij zijn lange kleur met 12–15, biedt 2SA met 16–17 en 3SA met 18 of meer.</li>
       </ul>
-      <p>In de app heeft de openaar 12–14 punten.</p>
+      <p>In de oefening heeft de openaar 12–14 punten.</p>
       <h3>Michaels cuebid</h3>
       <ul>
         <li>De tegenpartij opent 1 in een kleur en jij biedt 2 in hún kleur. Dat toont een 5-5.</li>
@@ -9394,7 +9396,7 @@ function newSDQ(stepKey){
       return mkQ('steundbl', 1, {why, kind:kind+'-'+M+(over[0]==='1' ? '1' : '2'), prompt:'Jullie spelen het steundoublet. Je opende '+B(open)+', partner biedt '+B(resp)+' en Oost biedt '+B(over)+'. Wat doe je?'}, h, pa.h, answer, 'dbl', over, {start:3, calls:[open,'pas',resp,over]});
     }
     const kind = rnd(2) ? 'zwak' : 'manche';
-    const me = drawHand(fullDeck(), h=>h.len[mi]>=5 && h.len[mi]<=6 && rightM(h) && h.len[SI[os2]]<=3 && (kind==='zwak' ? (h.hcp>=6 && h.hcp<=9) : (h.hcp>=13 && h.hcp<=15)), 200000); if(!me) continue;
+    const me = drawHand(fullDeck(), h=>h.len[mi]>=5 && h.len[mi]<=6 && rightM(h) && h.len[SI[os2]]<=3 && (kind==='zwak' ? (h.hcp>=6 && h.hcp+distPts(h)<=10) : (h.hcp>=13 && h.hcp<=15)), 200000); if(!me) continue;
     const pa = drawHand(me.rest, h=>openingBid(h)===open && h.hcp>=12 && h.hcp<=14 && h.len[mi]===3, 200000); if(!pa) continue;
     const k = me.h.len[mi], answer = kind==='zwak' ? '2'+M : '4'+M;
     const why = 'Partners doublet is een steundoublet: hij heeft precies drie '+SNAME[M]+' mee. Jij hebt er '+NTAL[k]+': samen '+(NTAL[k+3] || 'negen')+' troeven, een fit. Met '+pts(me.h.hcp)+' '+(kind==='zwak' ? 'heb je een minimum: bied zo laag mogelijk, '+B(answer)+'.' : 'tegenover een opening is er genoeg voor de manche: bied '+B(answer)+'.');
@@ -15239,6 +15241,12 @@ function brModel(calls, dealer){
     { const sp = !zOpened && !theyOpen && k===1 && N.length>=2 && N[1].i===x.i-2 && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X') ? brSprong2(N, S) : null;      // v798: het antwoord op partners sprong naar 2♥/2♠ (brNaSprong)
       if(sp && b==='3N'){ set(6,14); return; }
       if(sp && (lvl===3 || b==='4'+sp.M) && [sp.M, sp.y, sp.m].includes(d)){ d===sp.M ? (lvl===4 ? set(6,9) : set(10,37)) : set(6,37); atLeast(si, d===sp.M ? 4 : d===sp.y ? (si<=1 ? 5 : 6) : 3); return; } }
+    if(!zOpened && !theyOpen && k===1 && N.length===2 && N[1].i===x.i-2 && /^XX?$/.test(N[1].b) && steunX(calls, N[1].i)){      // v801: het antwoord op partners steundoublet of steun-redoublet
+      const y = S[0].b[1];
+      if(d===y){ lvl===2 ? set(6,9) : lvl===3 ? set(8,12) : set(9,17); if(lvl>2) atLeast(si, 5); return; }
+      if(d==='N'){ lvl===1 ? set(6,11) : lvl===2 ? set(12,12) : set(13,17); return; }
+      if(d===(calls[N[1].i-1]||'')[1] && calls[N[1].i-1]!=='X'){ set(13,37); return; }      // cuebid
+      if(lvl<=2){ set(6,11); atLeast(si, 4); return; } }
     { const e = brExtraLen(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst) return; } }      // v795
     if(theyOpen && k===0 && x.i===fi+3 && /^1[CDHS]$/.test(theirOpen) && calls[fi+1]==='pas' && calls[fi+2]==='pas'){      // v710: uitpaspositie, 3 punten lichter
       const c = d && d!=='N' ? brCheapest(d, theirOpen) : null;
@@ -16751,9 +16759,37 @@ function brConv(h, all, bids, calls, dealer){
   if(onCardK('steundbl')){
     if((m = /^0:1([CDH]) 1:(?:pas|X|1[DH]) 2:1([HS]) 3:(X|[12][CDHS])$/.exec(key)) && m[1]!==m[2]){ const R2 = m[2], ov = m[3];
       if(h.len[SI[R2]]===3 && ((ov==='X' && state.sdr!==false) || (ov!=='X' && ov[1]!==R2 && bidRank(ov)<bidRank('2'+R2)))) return {bid:ov==='X' ? 'XX' : 'X', why:(ov==='X' ? 'steun-redoublet' : 'steundoublet')+': 3k steun '+SYM[R2]}; }
-    if((m = /^2:1([CDH]) 3:(?:pas|X|1[DH]) 0:1([HS]) 1:([12][CDHS]) 2:X 3:pas$/.exec(key)) && m[1]!==m[2] && m[3][1]!==m[2] && bidRank(m[3])<bidRank('2'+m[2])){ const R2 = m[2], n = h.len[SI[R2]];
-      if(n>=5 && p>=13) return {bid:'4'+R2, why:'steundoublet: 3k '+SYM[R2]+' → fit, manche'};
-      return {bid:'2'+R2, why:'steundoublet: 3k '+SYM[R2]+' → laag'}; }
+    // v801 (Bas, echt spel 25 dec): het vervolg. Partner heeft precies drie kaarten met elke kracht (gangbaar), dus de antwoorder zegt hoe lang zijn kleur is en hoe sterk hij is, en de openaar toont daarna zijn extra's
+    if((m = /^2:1([CDH]) 3:(?:pas|X|1[DH]) 0:1([HS]) 1:(X|[12][CDHS]) 2:(X|XX) 3:pas$/.exec(key)) && m[1]!==m[2] && (m[3]==='X') === (m[4]==='XX') && (m[3]==='X' ? state.sdr!==false : m[3][1]!==m[2] && bidRank(m[3])<bidRank('2'+m[2]))){
+      const R2 = m[2], n = h.len[SI[R2]], w = (m[4]==='XX' ? 'steun-redoublet' : 'steundoublet')+': 3k '+SYM[R2]+' → ', hun = m[3]==='X' ? null : m[3][1], stp = !hun || stops(h, hun)>=1, last1 = m[3]==='X' ? '1'+R2 : m[3], im = SI[m[1]];
+      const sp = p+distPts(h);
+      if(n>=5) return sp>=13 ? {bid:'4'+R2, why:w+'fit | 13+ steunp → manche'} : sp>=11 ? {bid:'3'+R2, why:w+'fit | 11–12 steunp, uitnodigend'} : {bid:'2'+R2, why:w+'fit, laag | minimum'};
+      if(p>=13) return stp ? {bid:'3N', why:w+'maar 4k: geen fit | 13+p → manche'} : {bid:brCheapest(hun, last1), why:w+'maar 4k: geen fit, geen stop '+SYM[hun]+' | 13+p, cuebid vraagt een stop'};
+      if(p===12 && stp) return {bid:'2N', why:w+'maar 4k: geen fit | 12p, uitnodigend'};
+      if(R2==='H' && h.len[0]>=4 && hun!=='S' && bidRank('1S')>bidRank(last1)) return {bid:'1S', why:w+'maar 4k ♥︎ → 4k ♠︎ tonen'};
+      if(stp && brCheapest('N', last1)==='1N') return {bid:'1N', why:w+'maar 4k: geen fit | 6–11p'};
+      if(h.len[im]>=4 && bidRank('2'+m[1])>bidRank(last1)) return {bid:'2'+m[1], why:w+'maar 4k → '+h.len[im]+'k steun '+SYM[m[1]]+' | 6–11p'};
+      return {bid:'2'+R2, why:w+'laag'}; }
+    // de openaar na partners cuebid: 3SA met een stop, anders de manche in partners kleur (4-3)
+    if((m = /^0:1([CDH]) 1:(?:pas|X|1[DH]) 2:1([HS]) 3:([12])([CDHS]) 0:X 1:pas 2:[23]\4 3:pas$/.exec(key)) && m[1]!==m[2] && m[4]!==m[2] && h.len[SI[m[2]]]===3 && bidRank(m[3]+m[4])<bidRank('2'+m[2]))
+      return stops(h, m[4])>=1 ? {bid:'3N', why:'partners cuebid vraagt een stop: '+SYM[m[4]]+' gestopt → 3SA'} : {bid:'4'+m[2], why:'partners cuebid vraagt een stop, die heb ik niet → manche in '+SYM[m[2]]+' (4-3)'};
+    // de openaar na partners 1SA (vierkaart, 6–11) of 2SA (12)
+    if((m = /^0:1([CDH]) 1:(?:pas|X|1[DH]) 2:1([HS]) 3:(X|1[CDHS]) 0:(X|XX) 1:pas 2:([12])N 3:pas$/.exec(key)) && m[1]!==m[2] && (m[3]==='X') === (m[4]==='XX') && h.len[SI[m[2]]]===3){
+      const L = h.len, oi = SI[m[1]], kort = Math.min(...L)<=1;
+      if(m[5]==='2') return p>=13 || L[oi]>=6 ? {bid:'3N', why:'partner heeft 12p en geen fit | '+p+'p → manche'} : {bid:'pas', why:'partner nodigt uit (12p), minimum → pas'};
+      if(p>=18) return {bid:'3N', why:'partner 6–11p, geen fit | 18+p → manche'};
+      if(p>=16) return {bid:'2N', why:'partner 6–11p, geen fit | 16–17p, uitnodigend'};
+      return L[oi]>=6 || (L[oi]>=5 && kort) ? {bid:'2'+m[1], why:L[oi]+'k '+SYM[m[1]]+', geen fit | 12–15p → laag'} : {bid:'pas', why:'partner 6–11p, geen fit, geen extra kracht → pas'}; }
+    // de antwoorder na 1SA – 2SA
+    if((m = /^2:1([CDH]) 3:(?:pas|X|1[DH]) 0:1([HS]) 1:(X|1[CDHS]) 2:(X|XX) 3:pas 0:1N 1:pas 2:2N 3:pas$/.exec(key)) && m[1]!==m[2] && (m[3]==='X') === (m[4]==='XX'))
+      return p>=8 ? {bid:'3N', why:'partner nodigt uit met 16–17p | 8+p → manche'} : {bid:'pas', why:'partner nodigt uit met 16–17p | minimum → pas'};
+    // de openaar na 2 in partners kleur: minimum past
+    if((m = /^0:1([CDH]) 1:(?:pas|X|1[DH]) 2:1([HS]) 3:(X|[12][CDHS]) 0:(X|XX) 1:pas 2:([23])([HS]) 3:pas$/.exec(key)) && m[1]!==m[2] && m[6]===m[2] && (m[3]==='X') === (m[4]==='XX') && h.len[SI[m[2]]]===3 && (m[3]==='X' || m[3][1]!==m[2] && bidRank(m[3])<bidRank('2'+m[2]))){
+      const R2 = m[2], w = 'na mijn '+(m[4]==='XX' ? 'steun-redoublet' : 'steundoublet')+': ';
+      if(m[5]==='3') return p+distPts(h)>=14 ? {bid:'4'+R2, why:w+'partner 5k, 11–12 steunp | 14+ steunp → manche'} : {bid:'pas', why:w+'uitnodiging, maar minimum → pas'};
+      return p>=19 ? {bid:'4'+R2, why:w+'3k '+SYM[R2]+' | 19+p → manche'} : p>=16 ? {bid:'3'+R2, why:w+'3k '+SYM[R2]+' | 16–18p, uitnodigend'} : {bid:'pas', why:w+'geen extra kracht → pas'}; }
+    if((m = /^2:1([CDH]) 3:(?:pas|X|1[DH]) 0:1([HS]) 1:(X|[12][CDHS]) 2:(X|XX) 3:pas 0:2([HS]) 1:pas 2:3([HS]) 3:pas$/.exec(key)) && m[1]!==m[2] && m[5]===m[2] && m[6]===m[2] && (m[3]==='X') === (m[4]==='XX'))
+      return p>=8 || (p>=7 && h.len[SI[m[2]]]>=6) ? {bid:h.len[SI[m[2]]]>=5 ? '4'+m[2] : '3N', why:'partner nodigt uit met 16–18p | 8–9p → manche'} : {bid:'pas', why:'partner nodigt uit, minimum → pas'};
   }
   // --- v527: Rubensohl na hun 2♦/2♥/2♠ op onze 1SA (en na hun echte 2♣ als Stayman en Jacoby daar vervallen) ---
   if(onCardK('rubensohl')){
