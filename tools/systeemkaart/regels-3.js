@@ -142,7 +142,7 @@
   // v827: met 13+ niet passen op hun volgbod
   for(const [o,y] of [[D,S],[D,H],[C,S],[C,H]]) for(const n of (y===S||y===H)?[1,2]:[1]) r(V,'hun volgbod: met 13+ en vier kaarten steun niet passen (1'+K[o]+' '+n+K[y]+')',{bij:()=>on('negatief'), na:'1'+K[o]+' '+n+K[y], als:h=>h.hcp>=13&&h.len[o]>=4&&h.len[y]<=4, moet:['*niet pas']});
   r(V,'hun volgbod: 13+ met een eigen vijfkaart klaveren',{bij:()=>on('negatief')&&!on('rubensohl'), na:'1D 2S', als:h=>h.len[C]===5&&h.len[D]<=4&&mx(h)===5&&h.len[H]<=3&&h.len[S]<=3&&tus(h.hcp,13,15)&&stops(h,'S')===0, moet:['3C'], belooft:{'3C':h=>h.len[C]>=5&&h.hcp>=10}});
-  // v830: tweede reeks internetvoorbeelden
+  // v832: tweede reeks internetvoorbeelden
   for(const m of [C,D]) r(V,'3SA op partners preëmpt 3'+K[m],{bij:()=>true, na:'3'+K[m]+' pas', als:h=>h.len[m]>=2&&tus(h.hcp,15,20)&&(h.hcp>=17||pl(h,m,13)>=1)&&[S,H,D,C].every(i=>i===m||stops(h,K[i])>=1), moet:['3N']});
   for(const y of [H,S]) r(V,'negenkaart ruiten over hun 1'+K[y],{bij:()=>true, na:'1'+K[y], als:h=>h.len[D]===9&&h.hcp<=7&&pl(h,D,10)>=2, moet:['5D']});
   // ---------- Slem ----------
