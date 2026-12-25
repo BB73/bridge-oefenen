@@ -66,6 +66,8 @@ const T = [
   {v:'v794', dl:0, vul:'', c:'pas pas 1C 1H 1S 2D'.split(' '), hand:'832.KQT7.K.KQ984', goed:['2S'], k:{sd:0}, t:'partner belooft vijf schoppen na hun 1 harten: steunen met drie (echt spel 25 dec)'},
   {v:'v794', dl:0, vul:'', c:'pas pas 1C 1H 1S 2D'.split(' '), hand:'832.KQT7.K.KQ984', goed:['X'], t:'met het steundoublet op de kaart: doublet = drie schoppen'},
   {v:'v794', dl:0, vul:'', c:'pas pas 1C 1H 1S pas'.split(' '), hand:'832.KQT7.K.KQ984', goed:['2S'], t:'ook als zij passen'},
+  {v:'v795', dl:2, vul:'', c:'2N pas 3H pas 3S pas 3N pas'.split(' '), hand:'A43.AKQ83.Q4.AQ3', goed:['4S'], t:'na de transfer op 2SA: partner heeft vijf schoppen, dus 4 schoppen'},
+  {v:'v795', dl:2, vul:'', c:'1C pas 1H pas 1S pas 3H pas'.split(' '), hand:'QJ92.K9.AQJ.KQ63', goed:['4H'], t:'partner toont een zeskaart: twee kaarten is een fit'},
   {v:'v794', dl:0, vul:'', c:'pas pas 1C 1H 1S 2D'.split(' '), hand:'83.KQT7.K2.KQ984', goed:['pas','2N'], t:'met twee schoppen niet steunen'},
   {v:'v797', dl:2, vul:'', c:'pas pas 1D pas 1H pas'.split(' '), hand:'AJ53.K63.AKQJ7.8', goed:['2S'], t:'18 punten met een singleton: sprong in de tweede kleur (echt spel 25 dec)'},
   {v:'v797', dl:2, vul:'', c:'1D pas 1H pas'.split(' '), hand:'AJ53.K63.KQJ72.8', goed:['1S'], t:'14 punten: tweede kleur zonder sprong'},
