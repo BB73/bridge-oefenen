@@ -54,9 +54,18 @@ const T = [
   {v:'v791', dl:2, vul:'OW', c:'pas 1C pas 1H pas 1S pas 1N pas'.split(' '), hand:'KQ54.AK3.2.AQ654', goed:['3H'], t:'16 of meer: 3 harten'},
   {v:'v791', dl:2, vul:'OW', c:'pas 1C pas 1H pas 1S pas 1N pas 3H pas'.split(' '), hand:'QT.QT98.A653.Q32', goed:['3N'], t:'vierkaart harten met 8 na 3 harten: 3SA'},
   {v:'v791', dl:2, vul:'OW', c:'pas 1D pas 1H pas 1S pas 1N pas'.split(' '), hand:'K854.AK3.A6543.2', goed:['2H'], t:'ook na 1 ruiten'},
+  {v:'v792', dl:1, vul:'', c:'1D pas 3D pas pas'.split(' '), hand:'T.A98732.8.JT942', goed:['3H'], k:{inv:1}, t:'zeskaart en 5 punten na hun zwakke steun: 3 harten in de uitpas (echt spel 25 dec)'},
+  {v:'v792', dl:1, vul:'Allen', c:'1D pas 3D pas pas'.split(' '), hand:'T.A98732.8.JT942', goed:['3H'], k:{inv:1}, t:'ook kwetsbaar 3 harten in de uitpas'},
+  {v:'v792', dl:1, vul:'', c:'1D pas 3D pas pas'.split(' '), hand:'T.A98732.8.JT942', goed:['pas'], k:{inv:0}, t:'hun 3 ruiten is 10-12: partner heeft minder, dus pas'},
+  {v:'v792', dl:1, vul:'', c:'1D pas 3D pas pas'.split(' '), hand:'T5.A9873.84.QJ94', goed:['pas'], k:{inv:1}, t:'uitpas op 3-niveau: vijfkaart is te weinig'},
+  {v:'v792', dl:1, vul:'', c:'1D pas 3D pas pas'.split(' '), hand:'T.A98732.843.JT9', goed:['pas'], k:{inv:1}, t:'uitpas op 3-niveau: drie kaarten in hun kleur is te veel'},
+  {v:'v792', dl:1, vul:'', c:'1D pas 3D pas pas 3H pas'.split(' '), hand:'QJ754.KT.J3.AK87', goed:['pas'], k:{inv:1}, t:'partner telde mijn punten al mee: met twee harten pas'},
+  {v:'v792', dl:1, vul:'', c:'1D pas 3D pas pas 3H pas'.split(' '), hand:'QJ75.KT4.J3.AK87', goed:['4H'], k:{inv:1}, t:'drie troeven en 11+: 4 harten'},
+  {v:'v792', dl:1, vul:'', c:'1D pas 3D pas pas 3H pas'.split(' '), hand:'QJ75.KT4.J32.Q87', goed:['pas'], k:{inv:1}, t:'drie troeven met minder dan 11: pas'},
+  {v:'v792', dl:1, vul:'', c:'1H pas 3H pas pas'.split(' '), hand:'AT8632.4.J753.K4', goed:['3S'], k:{t1:1}, t:'ook na de storende sprong in een hoge kleur'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
-  const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.t1){ state.card = state.card.filter(y=>!['bijbod','bergen','drury'].includes(y)).concat(['twee1','jac2n']); state.t1r = 'wet'; state.t1n = 'forcing'; delete state.jacv; } if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
+  const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.t1){ state.card = state.card.filter(y=>!['bijbod','bergen','drury'].includes(y)).concat(['twee1','jac2n']); state.t1r = 'wet'; state.t1n = 'forcing'; delete state.jacv; } if(k.inv!==undefined) state.card = state.card.filter(y=>y!=='inverted').concat(k.inv ? ['inverted'] : []); if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
   let fout = 0; T.forEach((x, i)=>{ const ok = r[i].n===13 && x.goed.includes(r[i].bod); if(!ok) fout++; console.log(ok ? 'goed' : 'FOUT', x.v, x.t, '→', r[i].bod); });
   // afspelen: vanaf een echt spel tot en met de gegeven kaarten; de robotleider mag de foute kaart in acht pogingen nooit kiezen
   const S = [{v:'v782', dl:3, vul:'OW', c:'pas 1H 2C 2H 3H pas 4C pas pas pas'.split(' '), H:['KQ4.AKT942.J.854', 'T32.7.AK3.AQT972', '9875.J86.98652.K', 'AJ6.Q53.QT74.J63'],

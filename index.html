@@ -2644,7 +2644,10 @@ html.klas body #game.bidmode > #gsrow{left:var(--bL)!important;right:auto!import
 }
 .sdl ul{margin:.2em 0 .3em 1.1em;padding:0}.sdl .tdet{margin:.1rem 0 0}.sdl li{margin:.25em 0;font-size:.92em;line-height:1.35}.sdl summary small{color:var(--muted)}.sdl li.nw{background:#FFF6D6;border-radius:6px;padding:.12em .4em;margin-left:-.4em;list-style-position:inside}.nwb{background:#1D6A4B;color:#fff;border-radius:8px;font-size:.75em;padding:0 .45em;margin-left:.3em;white-space:nowrap}
 @media (prefers-color-scheme: dark){ .sdl li.nw{background:#3A3420} .sdl summary small{color:var(--muted)} }
+@media (min-width:900px){ .sdl .tdet summary{padding:.2rem 0} .sdl li{margin:.12em 0} }      /* v792: een regel erbij in Biedstrijd zonder scrollen */
 @media (max-height:700px){ .sdl .tdet{margin:0} .sdl .tdet summary{padding:.15rem 0} .sdl li{margin:.1em 0;line-height:1.24} .sdl li.nw{padding:.12em .4em} .sdl .tdet summary{line-height:1.25} }      /* v627: vier groepen passen ook op 360×640 en 1280×551 */
+@media (min-width:900px) and (max-height:600px){ .sdl .tdet summary{padding:0} .sdl li{margin:.05em 0;line-height:1.2} }
+@media (max-width:400px) and (max-height:700px){ .sdl .tdet summary{padding:.08rem 0} .sdl li{margin:0;font-size:.86em;line-height:1.2} }
 .sdlh{display:none}      /* v629: met vijf groepen past de uitlegregel niet meer; het kruimelpad zegt al Standaardafspraken */
 
 /* v657 (Bas): laptop, vast paneel rechts van de tafel tijdens het spelen */
@@ -3355,6 +3358,9 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Zij vinden een fit en stoppen op 2-niveau, zoals 1<span class="H">♥︎</span> – pas – 2<span class="H">♥︎</span> – pas – pas: laat ze daar niet spelen. Doublet met 8+ punten, kort in hun kleur en steun voor de rest, of een eigen vijfkaart op 2-niveau. Partner heeft de punten die zij missen.</li>
         <li>Boden zij eerst twee kleuren, zoals 1<span class="D">♦︎</span> – pas – 1<span class="S">♠︎</span> – pas – 2<span class="S">♠︎</span> – pas – pas, dan doubleer je met vier kaarten in allebei de ongeboden kleuren en hooguit twee in hun fitkleur: vanaf 8 punten, kwetsbaar vanaf 10. Met maar drie kaarten in een van die kleuren pas je. Voorbeeld: <span class="S">♠︎</span>74 <span class="H">♥︎</span>B853 <span class="D">♦︎</span>A83 <span class="C">♣︎</span>AB93.</li>
         <li>Partner antwoordt op zo’n uitpasdoublet altijd zo laag mogelijk in zijn beste kleur, ook met 10 of 11 punten: die heb je al meegeteld. Met een vijfkaart in hun troefkleur past hij voor straf. Bieden zij over het doublet heen, dan passen jullie allebei.</li>
+        <li>Springt rechts na jouw pas zwak naar 3 in de openingskleur en passen partner en de openaar, zoals 1<span class="D">♦︎</span> – pas – 3<span class="D">♦︎</span> – pas – pas, dan heeft partner punten maar geen bod. Met een zeskaart, 5 of meer punten en hooguit twee kaarten in hun kleur bied je op 3-niveau, ook kwetsbaar. Zonder zeskaart pas je.</li>
+        <li>Partner weet dan: je hebt een zeskaart met 5–11 punten, en je was te zwak in punten of in kleur voor een direct bod. Zijn punten heb je al meegeteld. Hij verhoogt een hoge kleur alleen naar 4 met drie troeven en 11 of meer punten. Voorbeeld: met <span class="S">♠︎</span>10 <span class="H">♥︎</span>A98732 <span class="D">♦︎</span>8 <span class="C">♣︎</span>B10942 bied je 3<span class="H">♥︎</span>.</li>
+        <li>Is hun sprong naar 3 op hun systeemkaart uitnodigend (10–12), dan heeft partner minder en geldt dit niet.</li>
         <li>Doubleren zij zo jullie 2-niveau, dan bied je alleen door naar 3 als jullie zeker negen troeven hebben (wet van de troeven).</li>
         <li>Voorbeeld: 1<span class="H">♥︎</span> – pas – pas en jij hebt <span class="S">♠︎</span>V1098542 <span class="H">♥︎</span>8 <span class="D">♦︎</span>B8 <span class="C">♣︎</span>A87: bied 1<span class="S">♠︎</span>.</li>
       </ul>
@@ -6930,9 +6936,9 @@ function withSysObj(SY, fn, extra){
   // v572 (Bas: de tegenstanders kunnen een andere kaart spelen): de hele systeemkaart wisselen, ook de keuzes (2♦, 2SA-range, RKC, antwoorden op 2SA, ...) en wat daaruit volgt
   const keys = Array.from(new Set(Object.keys(STDSYS).concat(WZ_OKEYS, extra ? SHARE_KEYS : []))), save = {}; keys.forEach(k=>{ save[k] = state[k]; });
   const g = {LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI};
-  const so = SYS_OTHER, sm = SYS_OTHER_MULTI;
-  try{ SYS_OTHER = save.card || []; SYS_OTHER_MULTI = !!g.MULTI; keys.forEach(k=>{ if(SY[k]===undefined) delete state[k]; else state[k] = SY[k]; }); sysGlobals(); LEAD_SA = SY.leadLen; LEAD_SUIT = SY.leadSuit; LEAD_AK = SY.leadAK; SIG = SY.sig; ATT = SY.att; MULTI = SY._multi!==undefined ? !!SY._multi : isMultiV(D2); return fn(); }
-  finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; keys.forEach(k=>{ if(save[k]===undefined) delete state[k]; else state[k] = save[k]; }); sysGlobals(); ({LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI} = g); }
+  const so = SYS_OTHER, sm = SYS_OTHER_MULTI, st = SYS_OTHER_T1R;
+  try{ SYS_OTHER = save.card || []; SYS_OTHER_MULTI = !!g.MULTI; SYS_OTHER_T1R = save.t1r || ''; keys.forEach(k=>{ if(SY[k]===undefined) delete state[k]; else state[k] = SY[k]; }); sysGlobals(); LEAD_SA = SY.leadLen; LEAD_SUIT = SY.leadSuit; LEAD_AK = SY.leadAK; SIG = SY.sig; ATT = SY.att; MULTI = SY._multi!==undefined ? !!SY._multi : isMultiV(D2); return fn(); }
+  finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; SYS_OTHER_T1R = st; keys.forEach(k=>{ if(save[k]===undefined) delete state[k]; else state[k] = save[k]; }); sysGlobals(); ({LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI} = g); }
 }
 // v572: de afgeleide instellingen opnieuw uit state halen (zoals bij het opstarten)
 function sysGlobals(){
@@ -6943,9 +6949,12 @@ function sysGlobals(){
   W2 = ['ogust','feature','kort'].includes(state.w2) ? state.w2 : 'ogust'; MUID = state.muid==='lengte' ? 'lengte' : 'minmax'; n2Set();
   const c = state.card || []; SYS.muiderberg = c.includes('muiderberg'); SYS.inverted = c.includes('inverted'); SYS.z2h = c.includes('zwak2h'); SYS.acol = c.includes('acol2');
 }
-let SYS_OTHER = null, SYS_OTHER_MULTI = false;
+let SYS_OTHER = null, SYS_OTHER_MULTI = false, SYS_OTHER_T1R = null;
 function oppMulti(){ if(SYS_OTHER) return SYS_OTHER_MULTI; const S = typeof oppSysOf==='function' ? oppSysOf() : null; return S ? (S._multi!==undefined ? !!S._multi : isMultiV(S.d2)) : !!MULTI; }
 // v571: speelt de andere partij deze conventie? (de robot moet weten wat hun volgbod betekent)
+// v792: is hun directe sprong naar 3 in de openingskleur zwak? Dat staat op hun systeemkaart: Inverted minors (laag), de storende sprong bij 2 over 1 of Bergen (hoog)
+function oppZwak3(d){ if(d==='C' || d==='D') return oppOn('inverted'); if(oppOn('bergen')) return true; const S = SYS_OTHER ? null : typeof oppSysOf==='function' ? oppSysOf() : null;
+  return oppOn('twee1') && (SYS_OTHER ? SYS_OTHER_T1R : (S || state).t1r)==='wet'; }
 function oppOn(k){ if(SYS_OTHER) return SYS_OTHER.includes(k); const S = typeof oppSysOf==='function' ? oppSysOf() : null; return S ? (S.card || []).includes(k) : onCardK(k); }
 // Met welke kaart kom je uit in deze kleur? Volgens jullie uitkomstkaart (honneurreeksen, aas-heer, vierde/derde-vijfde, Romeins, uit kleintjes).
 function gLeadCard(cards, sa){
@@ -15170,6 +15179,7 @@ function brModel(calls, dealer){
     if(theyOpen && k===0){
       const before = calls.slice(0, x.i).filter(c=>c!=='pas' && c!=='X' && c!=='XX').pop();
       const cheap = d && d!=='N' && b===brCheapest(d, before);
+      { const u = d && d!=='N' && lvl===3 ? up3At(calls) : null; if(u && u.at===x.i && si<u.x){ set(5, 11); atLeast(si, 6); return; } }      // v792: bod in de uitpas op 3-niveau
       { const u = b==='X' ? up2At(calls) : null; if(u && u.at===x.i){ set(8, 16); u.un.forEach(i=>atLeast(i, u.two ? 4 : 3)); return; } }      // v760: uitpasdoublet op 2-niveau
       if(b==='X'){ if(!N.length || N[0].i > x.i){      // informatiedoublet
           const th = calls.slice(0, x.i).filter((c,j)=>c!=='pas' && c!=='X' && c!=='XX' && ((dealer+j)%2===1)).map(c=>c[1]), un = 'SHDC'.split('').filter(c=>!th.includes(c));
@@ -15238,6 +15248,7 @@ function brModel(calls, dealer){
       if(b==='1N') set(6, BR.t1() && (nOpen[1]==='H'||nOpen[1]==='S') ? 11 : 10);
       else if(b==='2N') set(11,12); else if(b==='3N') set(13,15);
       else if(d===nOpen[1] && (d==='H'||d==='S') && lvl>=3 && /^1[HS]$/.test(nOpen) && ((onCardK('twee1') && t1Struct()==='wet') || (lvl===3 && onCardK('bergen')))){ set(0, lvl===3 && onCardK('bergen') ? 6 : 5); atLeast(si, lvl===4 ? 5 : 4); }      // v575 (tip): storende sprongsteun volgens de systeemkaart
+      else if(d===nOpen[1] && (d==='C'||d==='D') && lvl===3 && x.i===N[0].i+2 && calls[N[0].i+1]==='pas' && onCardK('inverted')){ set(4,9); atLeast(si, 5); }      // v792: met Inverted minors is de sprong zwak, hij las 10–12
       else if(d===nOpen[1]){ if(lvl===2) set(6,9); else if(lvl===3) set(10,12); else set(6,12); atLeast(si, d==='H'||d==='S' ? steunMin() : 3); }
       else if(nOpen==='1N' && b==='2C'){ set(8,37); }
       else if(nOpen==='1N' && (b==='2D' || b==='2H')){ atLeast(b==='2D' ? 1 : 0, 5); set(0,37); }
@@ -16953,9 +16964,24 @@ function brUp2(h, calls, dealer, r){
   if(tr>=9 && bidRank(b3)>bidRank(last)) return {bid:b3, why:'wet van de troeven: '+L[u.y]+' + '+pard+' = '+tr+' troeven → 3-niveau'};
   return {bid:'pas', why:'hun uitpasdoublet: maar '+tr+' troeven zeker → laat ze spelen'};
 }
+// v792 (keuze Bas, 25 dec 2026, standaardafspraak; echt spel): 1x – pas – 3x (zwak) – pas – pas. Zij zijn beperkt, dus partner heeft punten en kon niet bieden.
+// Met een zeskaart, 5+ punten en hooguit twee kaarten in hun kleur bied je op 3-niveau, bij elke kwetsbaarheid (1265 spellen: +2,0 IMP tegen pas). Door de eerste pas is de hand te zwak
+// in punten of kleur voor een direct bod (5–11). Partner heeft zijn punten dus al meegeteld: hij verhoogt een hoge kleur alleen met drie troeven en 11+.
+function up3At(calls){ const f = calls.findIndex(c=>c!=='pas'), o = calls[f]; if(f<0 || !/^1[CDHS]$/.test(o) || calls[f+1]!=='pas' || calls[f+2]!=='3'+o[1] || calls[f+3]!=='pas' || calls[f+4]!=='pas' || !oppZwak3(o[1])) return null; return {at:f+5, x:SI[o[1]]}; }
+const up3Suit = (h, x) => h.hcp>=5 && h.len[x]<=2 ? [0,1,2,3].filter(i=>i<x && h.len[i]>=6).sort((a,b)=>h.len[b]-h.len[a] || a-b)[0] : undefined;
+function brUp3(h, calls, dealer, r){
+  const n = calls.length; if((dealer+n)%4!==0) return r; const u = up3At(calls); if(!u) return r;
+  if(n===u.at){ const i = up3Suit(h, u.x); return i===undefined || (r && r.bid!=='pas') ? r : {bid:'3'+SUITS[i], why:'uitpas op 3-niveau: '+h.len[i]+'k '+SYM[SUITS[i]]+' | 5–11p, te zwak in punten of kleur voor een direct bod'}; }
+  const b = calls[u.at]; if(!/^3[DHS]$/.test(b) || SI[b[1]]>=u.x) return r;
+  if(n===u.at+2 && (calls[n-1]==='pas' || calls[n-1]==='X')){ const i = SI[b[1]];
+    if(i<=1 && h.len[i]>=3 && h.hcp>=11) return {bid:'4'+b[1], why:'partners bod in de uitpas (6k, 5–11p): '+h.len[i]+'k steun en 11+p → manche'};
+    return {bid:'pas', why:'partners bod in de uitpas telde mijn punten al mee | '+(i<=1 ? 'manche pas met drie troeven en 11+p' : 'geen manche')+' → pas'}; }
+  if((dealer+u.at)%4===0 && r && r.bid!=='pas') return {bid:'pas', why:'mijn bod in de uitpas vertelde alles → pas'};
+  return r;
+}
 function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v763
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
-  const o = BRV; BRV = vul; try{ return brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))))); } finally{ BRV = o; } }
+  const o = BRV; BRV = vul; try{ return brUp3(h, calls, dealer, brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer)))))); } finally{ BRV = o; } }
 // v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
 // die om hulp in die kleur vraagt. De openaar doet hem met een uitnodigende hand (die anders 3M bood) en een bijkleur van drie of meer kaarten met twee of drie verliezers.
 // Partner biedt 4M met hulp in die kleur (hooguit één verliezer) of met een maximum en twee verliezers, anders 3M. Zo staat het ook in de theorie en de Exclusion-oefening.
@@ -17254,9 +17280,10 @@ const STD_AFSPR = [
     ['Steun na hun doublet', 'sprong in partners kleur zwak (Wet).', 'v738'] ]],
   ['Biedstrijd en doubletten', [      // v738 (keuze Bas): meebieden en doubleren; Forcing pas (v681) zit in Hun manche
     ['Uitpas op 2-niveau', '{1H} – {2H}: X of 5k. {1D} – {1S} – {2S}: X met 4-4, 8+ (kwetsbaar 10+).', 'v760'],
+    ['Uitpas op 3-niveau', '{1D} – {3D} zwak: 6k, 5–11p; naar 4 met 3k, 11+.', 'v792'],
     ['Strafdoublet laag', 'wij meer punten, zij geen fit.', 'v738'],
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]] ];
-const STD_NIEUW = 'v791';
+const STD_NIEUW = 'v792';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
@@ -17290,7 +17317,7 @@ function brWhyNot(h, calls, dealer, call){
   if(!their.length || our.length) return '';
   if(their.length===1 && their[0].seat===1 && /^1[CDHS]$/.test(their[0].b) && all.length===calls.lastIndexOf(their[0].b)+3){      // v710: uitpaspositie
     let r = null; try{ r = brBalance(h, their[0].b); }catch(e){} if(!r || r.bid===call) return '';
-    return BAL_TXT+'. Je hebt '+pt+(r.bid==='pas' ? '' : '; de systeemkaart zegt '+bidHTML(r.bid))+'.'; }
+    return BAL_TXT+'. Je hebt '+pt+(r.bid==='pas' ? '' : '; de standaardafspraak is '+bidHTML(r.bid))+'.'; }
   const theirS = their.map(x=>x.b[1]).filter(s=>'CDHS'.includes(s)), tsi = theirS.map(s=>SI[s]);
   // v534 (tip): tegen hun 1SA met DONT of (Multi-)Landy gaat het om verdeling, niet om punten
   if(their.length===1 && their[0].b==='1N' && (call==='X' || /^2[CDHS]$/.test(call))){
@@ -17329,6 +17356,9 @@ function brWhyNot(h, calls, dealer, call){
   if(theirS.includes(s)) return '';      // cuebid: daar gaat dit niet over
   const cheap = brCheapest(s, lb); if(!cheap) return '';
   const jump = lvl - +cheap[0], no = []; let eis, kort = false;
+  { const u3 = up3At(calls); if(u3 && u3.at===calls.length && lvl===3){      // v792: de uitpas op 3-niveau heeft eigen eisen
+      if(p<5) no.push('je hebt '+pt); if(n<6) no.push(lenT(si, 'zeskaart')); if(h.len[u3.x]>2) no.push('je hebt '+NTAL[h.len[u3.x]]+' kaarten in hun kleur');
+      return no.length ? zin('Na hun zwakke steun op 3-niveau vraagt een bod in de uitpaspositie een zeskaart, 5 of meer punten en hooguit twee kaarten in hun kleur', no)+duur(p<5) : ''; } }
   if(jump===0){
     if(lvl===1){
       eis = 'Een volgbod op 1-niveau vraagt 8+ punten (niet kwetsbaar met een heel goede kleur 7+) en een vijfkaart met twee honneurs (A H V B 10)';
@@ -18282,7 +18312,7 @@ function bidSummary(){
   const tipW = [];      // v532: per tip de reden (alleen als pas beter was); op de laptop achter "Waarom?"
   const tips = Object.entries(B.adv||{}).filter(([i, a])=>a && a.bid!==B.calls[i] && !(a.ok||[]).includes(B.calls[i])).map(([i, a])=>{ const jb = 'Je bood '+(B.calls[i]==='pas' ? 'pas' : bidHTML(B.calls[i]));
     if(a.no && String(a.why||'').length<40){ tipW.push(a.no); return jb+'; pas was beter. '+a.no; }
-    tipW.push(''); return jb+'; volgens je systeemkaart was '+(a.bid==='pas' ? 'pas' : bidHTML(a.bid))+' beter'+(a.why ? ' ('+a.why+')' : '')+'.'; });
+    tipW.push(''); return jb+'; volgens '+({k:'je systeemkaart', s:'de standaardafspraak', a:'het advies'})[advSrc(a.src, a.why)]+' was '+(a.bid==='pas' ? 'pas' : bidHTML(a.bid))+' beter'+(a.why ? ' ('+a.why+')' : '')+'.'; });
   B.tipN = tips.length;
   if(ct && !B.daily && !B.clubNr && !state.gonlybid && kvOn()){ if(B.kvq===undefined){ try{ B.kvq = kvAsk(B, ct); }catch(e){ B.kvq = null; } } if(B.kvq) h += kvHTML(B.kvq, B.kvp, 'data-kvb'); }      // v662: de kernvraag
   if(tips.length && state.gtips!=='uit') h += LAPTOP() ? '<div class="abtip">'+lampMark()+'<div>'+tips.map((t, k)=>tipW[k] ? '<p>'+t.slice(0, t.length-tipW[k].length)+'</p><details class="abwhy"><summary>Waarom?</summary><div class="abtipsheet"><button class="abtipx" data-abtipx="1" aria-label="Sluiten">×</button><p>'+t+'</p></div></details>' : '<p>'+t+'</p>').join('')+'</div></div>'
@@ -18343,7 +18373,7 @@ document.addEventListener('click', e=>{
     $('game').classList.add('allhands'); const wr = $('bidopenwrap'); if(wr) wr.hidden = false; x.remove(); return; }
   if(x.dataset.abid!==undefined){
     const B = BIDS; if(!B || B.done || (B.dealer+B.calls.length)%4!==2 || !bidLegal(B, x.dataset.abid)) return;
-    let adv = null; try{ adv = brBidV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(err){}
+    let adv = null; try{ adv = brBidS({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(err){}
     if(adv && !bidLegal(B, adv.bid)) adv = {bid:'pas', why:adv.why};
     try{ if(adv && brUnk(makeHand(B.hands[2]), B.calls, (B.dealer+2)%4)) adv = null; }catch(err){}      // v544: vangnet, geen oordeel waar de robot jullie conventie nog niet kent
     const call = x.dataset.abid, at = B.calls.length, commit = () => { if(BIDS!==B || B.done || B.calls.length!==at) return; if(adv && adv.bid==='pas' && call!=='pas'){ const no = brWhyNotV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4, call); if(no) adv = Object.assign({}, adv, {no}); } (B.adv = B.adv || {})[at] = adv; if(adv && adv.bid!==call && !(adv.ok||[]).includes(call) && !B.dev) B.dev = {at, call, adv:adv.bid, tip:1}; B.calls.push(call);      // v575 (tip): ook een gewone biedtip gaat mee in de zelfcontrole
@@ -19941,7 +19971,7 @@ async function glBid(B){ try{
   if(!B || !B.done || B.daily || B.glId) return;
   const id = B.glId = 'g'+Date.now().toString(36)+rnd(1296).toString(36), H = B.hands.map(h=>h.slice()), ct = brContract(B.calls, B.dealer);
   let n = 0, ok = 0; const dev = [];
-  Object.entries(B.adv||{}).forEach(([i, a])=>{ if(!a || !a.bid) return; n++; if(a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ok++; else dev.push([+i, a.bid, String(a.no && String(a.why||'').length<40 ? a.no.replace(/<[^>]+>/g, '') : a.why||'').slice(0, 140)]); });
+  Object.entries(B.adv||{}).forEach(([i, a])=>{ if(!a || !a.bid) return; n++; if(a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ok++; else dev.push([+i, a.bid, String(a.no && String(a.why||'').length<40 ? a.no.replace(/<[^>]+>/g, '') : a.why||'').slice(0, 140)].concat(a.src ? [a.src] : [])); });
   const dbl = ct ? glDbl(B.calls) : 0;
   const b = {c:B.calls.join(' '), dl:B.dealer, vul:B.vul, n, ok, dev, ct: ct ? [ct.level, ct.trump, ct.decl, dbl] : null};
   GL_PEND = {id, sig:glSig(H), t:Date.now()};
@@ -20605,7 +20635,7 @@ function hsGame(){
     return g+'</div>'; })() : '';
   const lines = [];
   if(b && b.f){ const ok = b.sd>=b.pv, dv = b.dev.length;
-    lines.push(['Bieden', (dv ? dv+' van je '+b.n+' biedingen anders dan je systeemkaart' : 'al je biedingen volgens je systeemkaart')+(b.par ? ' · par '+hsCt(b.par[0], b.par[1], b.par[3])+(b.par[2] ? ' door hen' : '') : ''), ok ? 'op par' : hsI(glImpOf(b.sd-b.pv))+' IMP', ok ? 'ok' : 'no', 'hsGb']); }
+    lines.push(['Bieden', (dv ? dv+' van je '+b.n+' biedingen anders dan het advies' : 'al je biedingen volgens het advies')+(b.par ? ' · par '+hsCt(b.par[0], b.par[1], b.par[3])+(b.par[2] ? ' door hen' : '') : ''), ok ? 'op par' : hsI(glImpOf(b.sd-b.pv))+' IMP', ok ? 'ok' : 'no', 'hsGb']); }
   if(p){ if(p.r==='l' || p.r==='d'){ const d = p.ns-p.ddL; lines.push([p.r==='d' ? 'Afspel partner' : 'Afspel', 'na de uitkomst '+p.ddL+' slagen haalbaar, '+(p.r==='d' ? 'partner' : 'jij')+' '+p.ns+(p.er.length ? ' · '+hsErrTxt(e) : ''), d ? hsI(d)+' slag'+(Math.abs(d)>1 ? 'en' : '') : p.er.length ? '0' : 'foutloos', d<0 ? 'no' : 'ok', 'hsGs']); }
     else { const u = p.me===3 ? -p.ll : null, v = p.gi-p.mi;
       lines.push(['Uitkomst', u==null ? 'partner kwam uit' : u ? 'je uitkomst kostte '+(-u)+' slag' : 'je uitkomst hield het par', u==null ? '–' : u ? hsI(u) : '0', u ? 'no' : 'ok', 'hsGs']);
@@ -20650,7 +20680,7 @@ function hsGameBid(){ const e = gl().find(x=>x.id===hsG); if(!e || !e.b) return 
   const b = e.b, C = b.c.split(' ');
   let h = hsCrumb([['Hele spellen','hs'],[hsWhen(e.t),'hsG'],['Bieden','hsGb']]);
   h += '<div class="hslist">'+C.map((c, i)=>[c, i]).filter(([c, i])=>(b.dl+i)%4===2).map(([c, i])=>{ const d = b.dev.find(x=>x[0]===i);
-    return '<div class="hsbid'+(d ? ' dev' : '')+'"><b>'+(c==='pas' ? 'pas' : c==='X' ? 'doublet' : c==='XX' ? 'redoublet' : bidHTML(c))+'</b><span>'+(d ? 'je systeemkaart: <b>'+(d[1]==='pas' ? 'pas' : bidHTML(d[1]))+'</b>'+(d[2] ? ' · '+d[2] : '') : 'zoals je systeemkaart')+'</span></div>'; }).join('')+'</div>';
+    return '<div class="hsbid'+(d ? ' dev' : '')+'"><b>'+(c==='pas' ? 'pas' : c==='X' ? 'doublet' : c==='XX' ? 'redoublet' : bidHTML(c))+'</b><span>'+(d ? advTxt(d[3], d[2])+' <b>'+(d[1]==='pas' ? 'pas' : bidHTML(d[1]))+'</b>'+(d[2] ? ' · '+d[2] : '') : 'zoals het advies')+'</span></div>'; }).join('')+'</div>';
   if(b.f){ const f = b.f, t = [];
     t.push(b.par ? 'Par is <b>'+hsCt(b.par[0], b.par[1], b.par[3])+'</b> door '+(b.par[2] ? 'de tegenpartij' : 'jullie')+', '+scoreTxt(b.pv)+' voor jullie.'+((b.par[2] ? b.pv>0 : b.pv<0) ? ' Dat is een offer: down gaan kost minder dan wat '+(b.par[2] ? 'jullie' : 'de tegenpartij')+' anders haalt.' : '') : 'Par is rondpas.');
     if(b.ct) t.push((b.ct[2]%2 ? 'Het eindcontract ' : 'Jullie eindcontract ')+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+b.td+' slagen: '+scoreTxt(b.sd)+' voor jullie.');
@@ -22188,6 +22218,10 @@ function gaConv(e, V){ const b = e && e.b; if(!(V ? V.bid : GAUC) || !b || !b.c)
 // afspeel- en tegenspeltechnieken van dit spel, met wat ze kostten; de uitkomst hoort erbij als jij uitkwam
 function gaTech(e, def, lead){ const p = e && e.p; if(!p || p.nc) return null; const TC = hsTechCost(e); if(!TC) return null;
   return HSTECH[def ? 't' : 'l'].filter(([k])=>TC[k]).map(([k, nm])=>({k, nm, ts:TC[k].ts, loss:TC[k].loss, free:TC[k].free})); }
+// v792 (Bas: "je systeemkaart zegt pas" klopte niet): noem de herkomst van het advies. d = [plek, bod, reden, herkomst]; bij oude spellen zonder herkomst alleen wat zeker is
+const advSrc = (src, why) => HK_STD.test(String(why||'')) ? 's' : src==='k' ? 'k' : 'a';
+const advTxt = (src, why) => ({k:'je systeemkaart zegt', s:'de standaardafspraak is', a:'het advies was'})[advSrc(src, why)];
+const advTxtHoofd = d => { const t = advTxt(d[3], d[2]); return t.charAt(0).toUpperCase()+t.slice(1); };
 function gaTips(V){ const b = V.b; return {pl:V.tips, bd:V.bid && b ? (b.dev||[]) : [], calls:b && b.c ? b.c.split(' ') : [], zc:V.zc || []}; }
 const gaZcTxt = n => '<span class="gazc">'+(n===1 ? '1 klopte' : n+' klopten')+' achteraf niet</span>';      // v695
 // de robots met jullie systeemkaart (v586), uit het bewaarde spel
@@ -22363,8 +22397,8 @@ function gaScore(o, X, head){ const {e, p, b, V} = o, f = v => v>0 ? '+'+v : v<0
     let rows = ''; for(let i=0; i<cells.length; i+=4) rows += '<tr>'+cells.slice(i, i+4).join('')+'</tr>';
     const auc = '<table class="gatb"><tr><th class="th">W</th><th class="us">N</th><th class="th">O</th><th class="us">Z · jij</th></tr>'+rows+'</table>';
     const nM = calls.filter((c, i)=>(dl+i)%4===2).length, nD = Object.keys(dev).length, d0 = b.dev && b.dev[0];
-    const me = '<button class="gacvr" data-gav="tips"><span class="gawho us">Jij</span><span>'+(nD ? (nD===1 ? hsCallTxt(calls[d0[0]]||'pas')+' <small>je systeemkaart zegt '+hsCallTxt(d0[1])+'</small>' : nD+' van '+nM+' biedingen <small>anders dan je systeemkaart</small>')
-      : nM+' bieding'+(nM===1 ? '' : 'en')+' <small>zoals je systeemkaart</small>')+'</span>'+gaB(nD ? 'r' : 'g', nD ? '✗ '+nD : '✓ '+nM)+'</button>';
+    const me = '<button class="gacvr" data-gav="tips"><span class="gawho us">Jij</span><span>'+(nD ? (nD===1 ? hsCallTxt(calls[d0[0]]||'pas')+' <small>'+advTxt(d0[3], d0[2])+' '+hsCallTxt(d0[1])+'</small>' : nD+' van '+nM+' biedingen <small>anders dan het advies</small>')
+      : nM+' bieding'+(nM===1 ? '' : 'en')+' <small>zoals het advies</small>')+'</span>'+gaB(nD ? 'r' : 'g', nD ? '✗ '+nD : '✓ '+nM)+'</button>';
     const ks = cv ? cv.ks : [], zs = cv ? cv.z : [], nb = cv ? Object.keys(cv.bad).length : 0;
     const cvt = !cv ? 'worden nagekeken…' : !ks.length && !zs.length ? 'geen <small>beide kanten natuurlijk geboden</small>'
       : (ks.length ? ks.map(k=>esc(k)+(cv.bad[k] ? ' ✗' : ' ✓')).join(' · ') : 'jullie: geen')+(zs.length ? ' <small>· zij: '+zs.map(esc).join(', ')+'</small>' : '');
@@ -22461,7 +22495,7 @@ function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = ga
     const zNs = z => { used.add(z); return '<span class="zcnote"><b>Achteraf: deze tip klopte niet.</b> Je '+hsCard(z.c)+' kostte met open kaarten geen slag en '+(def ? 'jullie speelden het contract down.' : 'je maakte je contract.')+zEnd; };
     const zNb = z => { used.add(z); return '<span class="zcnote"><b>Achteraf: deze tip klopte niet.</b> Jullie score ('+scoreTxt(z.s)+') haalde het par ('+scoreTxt(z.p)+'), en het advies '+hsCallTxt(z.a)+' had minder opgeleverd.'+zEnd; };
     const zBadge = gaB('zc', '✗ tip');
-    const bd = tp.bd.map(d=>{ const z = zB(d[0]); return '<div class="gadi"><span class="gapic"><span class="gabid">'+hsCallTxt(tp.calls[d[0]]||'pas')+'</span></span><div><b>Bieden</b><br>Je systeemkaart zegt '+hsCallTxt(d[1])+(gaTxt(d[2]) ? ': '+esc(gaTxt(d[2])) : '')+'.'+(z ? zNb(z) : '')+'</div>'+(z ? zBadge : gaB('', '💡'))+'</div>'; });
+    const bd = tp.bd.map(d=>{ const z = zB(d[0]); return '<div class="gadi"><span class="gapic"><span class="gabid">'+hsCallTxt(tp.calls[d[0]]||'pas')+'</span></span><div><b>Bieden</b><br>'+advTxtHoofd(d)+' '+hsCallTxt(d[1])+(gaTxt(d[2]) ? ': '+esc(gaTxt(d[2])) : '')+'.'+(z ? zNb(z) : '')+'</div>'+(z ? zBadge : gaB('', '💡'))+'</div>'; });
     const pl = tp.pl.map(t=>{ const z = t.ok ? null : zS(t.at, t.card); return '<div class="gadi"><span class="gapic">'+gaCard(t.card)+'</span><div><b>Slag '+(Math.floor(t.at/4)+1)+'</b><br>'+(t.txt || (t.best>=0 ? 'Waarom niet '+hsCard(t.best)+'?' : ''))+'<br><small>'+(t.ok ? 'Je koos daarna een andere kaart.' : 'Je speelde hem toch.')+'</small>'+(z ? zNs(z) : '')+'</div>'+(z ? zBadge : gaB(t.ok ? 'g' : '', t.ok ? '✓' : '💡'))+'</div>'; });
     zc.filter(z=>!used.has(z)).forEach(z=>{ if(z.k==='b') bd.push('<div class="gadi"><span class="gapic"><span class="gabid">'+hsCallTxt(z.c)+'</span></span><div><b>Bieden</b><br>De app vroeg "Weet je het zeker?" bij '+hsCallTxt(z.c)+' (volgens de systeemkaart '+hsCallTxt(z.a)+').'+zNb(z)+'</div>'+zBadge+'</div>');
       else pl.push('<div class="gadi"><span class="gapic">'+gaCard(z.c)+'</span><div><b>Slag '+(Math.floor(z.at/4)+1)+'</b><br>Weet je het zeker?'+(z.b>=0 ? ' Waarom niet '+hsCard(z.b)+'?' : '')+'<br><small>Je speelde hem toch.</small>'+zNs(z)+'</div>'+zBadge+'</div>'); });
@@ -23685,7 +23719,7 @@ function gLampText(){
   const B = BIDS;
   if(B && !B.done){
     if((B.dealer+B.calls.length)%4!==2) return 'Een tip krijg je zodra jij aan de beurt bent.';
-    let a = null; try{ a = brBidV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(e){}
+    let a = null; try{ a = brBidS({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(e){}
     if(!a) return 'Hier heb ik geen tip voor.';
     { let u = null; try{ u = brUnk(makeHand(B.hands[2]), B.calls, (B.dealer+2)%4); }catch(e){} if(u) return 'Hier geef ik geen tip: bij '+brUnkTxt(u)+' kent het advies jullie afspraak nog niet goed genoeg. Kijk op je systeemkaart.'; }      // v544: vangnet
     if(!bidLegal(B, a.bid)) a = {bid:'pas', why:a.why};
@@ -25439,8 +25473,8 @@ function smPairSys(g, side){ const S = g && g.sys && g.sys[side]; if(!S || !S.j)
   return SMSYC[S.j] || (SMSYC[S.j] = (()=>{ try{ return JSON.parse(S.j); }catch(e){ return null; } })()); }
 // v703: de kaart van dit paar, en de kaart van het andere paar als 'hun kaart' (zoals bij Heel spel: wat betekenen hun biedingen)
 function smWith(g, side, fn){ const o = smPairSys(g, side); if(!o) return fn(); const ot = smPairSys(g, 1-side);
-  return withSysObj(o, ()=>{ if(!ot) return fn(); const so = SYS_OTHER, sm = SYS_OTHER_MULTI; SYS_OTHER = ot.card || []; SYS_OTHER_MULTI = ot._multi!==undefined ? !!ot._multi : isMultiV(ot.d2);
-    try{ return fn(); } finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; } }, true); }
+  return withSysObj(o, ()=>{ if(!ot) return fn(); const so = SYS_OTHER, sm = SYS_OTHER_MULTI, st = SYS_OTHER_T1R; SYS_OTHER = ot.card || []; SYS_OTHER_T1R = ot.t1r || ''; SYS_OTHER_MULTI = ot._multi!==undefined ? !!ot._multi : isMultiV(ot.d2);
+    try{ return fn(); } finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; SYS_OTHER_T1R = st; } }, true); }
 // v703: bewaar een afgestemde kaart bij het spel (zelfde opslag als glSk), zodat de analyse later met die kaart rekent
 function smSkKey(g, side){ try{ const o = smPairSys(g, side); if(!o) return null; const k = 'sm'+glHash(JSON.stringify(o)), p = pg(); if(!p.skv || typeof p.skv!=='object') p.skv = {}; if(!p.skv[k]) p.skv[k] = {t:Date.now(), s:o}; return k; }catch(e){ return null; } }
 // v703: tijdens samen spelen rekenen tips, "Weet je het zeker?", de kernvraag en de uitleg met de kaarten die aan tafel zijn afgesproken
@@ -25652,7 +25686,7 @@ async function smEntry(g){
   if(!id || !gl().find(x=>x.id===id)){
     const vul = rb%2 ? ({NZ:'OW', OW:'NZ'})[g.vul] || g.vul : g.vul, adv = {};
     g.calls.forEach((c, i)=>{ const s = (g.dealer+i)%4; if(s!==me) return;
-      try{ const r = smWith(g, me%2, ()=>brBidV({we:smVul(g, me), they:smVul(g, me+1)}, makeHand(g.orig[me]), g.calls.slice(0, i), (g.dealer-me+4)%4)); if(r && r.bid) adv[i] = {bid:r.bid, why:r.why||'', ok:r.ok||[], no:r.no}; }catch(e){} });
+      try{ const r = smWith(g, me%2, ()=>brBidS({we:smVul(g, me), they:smVul(g, me+1)}, makeHand(g.orig[me]), g.calls.slice(0, i), (g.dealer-me+4)%4)); if(r && r.bid) adv[i] = {bid:r.bid, why:r.why||'', ok:r.ok||[], no:r.no, src:r.src}; }catch(e){} });
     const B = {done:true, calls:g.calls.slice(), dealer:(g.dealer+rb)%4, vul, hands:[0,1,2,3].map(i=>g.orig[(i-rb+4)%4].slice()), adv};
     await glBid(B); id = SM_OV[g.id] = B.glId; try{ progBids(B); }catch(e){}      // v703: je biedingen tellen mee in Mijn voortgang
     try{ const x = gl().find(y=>y.id===id), k = [me%2, 1-me%2].map(sd=>smSkKey(g, sd)); if(x && k[0]){ x.smk = k; x.sk = k[0]; glPut(x); } }catch(e){}      // v703: de afgestemde kaarten bij het spel bewaren

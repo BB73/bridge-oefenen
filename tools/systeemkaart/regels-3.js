@@ -92,6 +92,11 @@
   r(V,'Wereldconventie: sprong naar 4 laag = sterke 5-5',{bij:()=>on('leaping'), na:['2H','2S'], als:(h,na)=>{const m=1-K.indexOf(na[1]);return h.len[m]===5&&[D,C].some(i=>h.len[i]===5&&goed(h,i))&&goed(h,m)&&tus(h.hcp,16,18);}, moet:h=>['4'+(h.len[D]===5?'D':'C')], belooft:{'4C':(h,na)=>h.len[C]>=5&&h.len[1-K.indexOf(na[1])]>=5,'4D':(h,na)=>h.len[D]>=5&&h.len[1-K.indexOf(na[1])]>=5}});
   r(V,'Lebensohl na hun zwakke twee en partners doublet: 2SA zwak, 3 in een kleur 8–11',{bij:()=>on('lebzw'), na:['2H X pas','2S X pas'], als:h=>h.hcp<=6&&[D,C].some(i=>h.len[i]===5)&&h.len[S]<4&&h.len[H]<4, moet:['2N'], belooft:{'2N':h=>h.hcp<=8,'3C':h=>h.hcp>=8,'3D':h=>h.hcp>=8}});
   r(V,'tegen hun Multi volgens Bergen: 2 harten/doublet = kort',{bij:()=>on('tegenmulti')&&state.tmv==='bergen', multi:1, na:'2D', belooft:{'2H':h=>h.len[H]<=2,X:h=>h.len[S]<=2||h.hcp>=18,'2S':h=>h.len[C]>=4&&h.len[D]>=4,'2N':h=>tus(h.hcp,15,19)}});
+  // v792: standaardafspraak, maar alleen als hun sprong naar 3 op hun kaart zwak is
+  for(const o of [C,D,H]){ const na='1'+K[o]+' pas 3'+K[o]+' pas pas', zes=h=>[S,H,D].filter(i=>i<o&&h.len[i]>=6);
+    r(V,'uitpas na hun zwakke steun op 3-niveau: zeskaart, 5–11 ('+na+')',{bij:()=>oppZwak3(K[o]), na, als:h=>h.hcp>=5&&h.len[o]<=2&&zes(h).length===1, moet:h=>['3'+K[zes(h)[0]]], belooft:een([S,H,D].filter(i=>i<o).map(i=>['3'+K[i],h=>h.len[i]>=6&&tus(h.hcp,5,11)&&h.len[o]<=2]))});
+    r(V,'hun steun op 3-niveau is uitnodigend: geen licht bod in de uitpas ('+na+')',{bij:()=>!oppZwak3(K[o]), na, belooft:een([S,H,D].filter(i=>i<o).map(i=>['3'+K[i],h=>h.hcp>=10]))}); }
+  for(const i of [S,H]) r(V,'partner van de uitpasbieder: naar 4 met driekaart en 11+, anders pas (3'+K[i]+')',{bij:()=>oppZwak3('D'), na:'1D pas 3D pas pas 3'+K[i]+' pas', als:h=>true, moet:h=>[h.len[i]>=3&&h.hcp>=11?'4'+K[i]:'pas']});
   // ---------- Slem ----------
   const SL='Slem', SM=[[S,'1S pas 2S pas 4N pas'],[H,'1D pas 1H pas 2H pas 4N pas']];
   for(const [t,na] of SM){ if(true) r(SL,'Blackwood: gewone azen ('+na+')',{bij:()=>!(on('bergen')&&BASE==='4h')&&on('blackwood')&&!(on('twalsh')), na, als:h=>true, moet:h=>[['5C','5D','5H','5S','5C'][az(h,-1)]]}); }
