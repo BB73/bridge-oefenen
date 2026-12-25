@@ -34,6 +34,9 @@ const T = [
   {v:'v778', dl:1, vul:'', c:'pas 1D pas 1H pas 1S pas'.split(' '), hand:'9.A8543.KT62.J74', goed:['2D'], t:'terug naar partners eerste kleur met een vierkaart'},
   {v:'v778', dl:1, vul:'', c:'pas 1D X 1H pas 1S pas'.split(' '), hand:'92.KJ8543.62.Q74', goed:['2H'], t:'zeskaart herhalen na hun doublet'},
   {v:'v780', dl:3, vul:'NZ', c:'pas pas 1D 1S X 2S'.split(' '), hand:'A53.KQ2.QJT92.T7', goed:['3D'], t:'zij boden door op 2-niveau na het negatief doublet: minimum met 5k herhaalt, geen 2SA (echt spel 23 dec)'},
+  {v:'v786', dl:2, vul:'OW', c:'pas pas 1S 2H 2N pas'.split(' '), hand:'KQJ954.JT5.AT.73', goed:['3S'], t:'2SA na hun volgbod is natuurlijk, geen Jacoby (echt spel 24 dec)'},
+  {v:'v786', dl:3, vul:'OW', c:'pas 1S pas 1N pas 2C pas 2H pas'.split(' '), hand:'AKT94.T5.AJ6.Q86', goed:['pas'], t:'1SA en daarna een nieuwe kleur is zwak: pas (echt spel 24 dec)'},
+  {v:'v786', dl:2, vul:'', c:'pas pas 1S 2C 2N pas 3S pas'.split(' '), hand:'82.AKJ.Q84.J8652', goed:['pas'], t:'na natuurlijk 2SA is 3 in partners kleur een minimum'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
   const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);

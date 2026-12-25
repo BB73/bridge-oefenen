@@ -3465,7 +3465,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>De openaar omschrijft daarna zijn hand. Met een singleton of renonce biedt hij 3 in die korte kleur.</li>
         <li>Zonder korte kleur: 4 in de troefkleur met een minimum, 3 in de troefkleur met extra kracht (15 punten of meer). Hoe zwakker, hoe sneller naar de manche.</li>
         <li>Passen onder de manche kan niet meer.</li>
-        <li>Je speelt het niet als je al gepast hebt of als de tegenpartij tussenbiedt.</li>
+        <li>Je speelt het niet als je al gepast hebt of als de tegenpartij tussenbiedt. Na hun volgbod is 2SA natuurlijk: 11–12 punten met een stop in hun kleur. De openaar past dan met een minimum, biedt 3 in zijn kleur met een minimum en een zeskaart, en biedt met 14 of meer punten de manche.</li>
         <li>De prijs: 2SA is niet meer natuurlijk. Met 13–15 punten evenwichtig zonder steun moet je iets anders bieden.</li>
         <li><b>Berry's Jacoby 2SA</b> (variant van Berry Westra, te kiezen op je systeemkaart): 2SA belooft steun en 16 of meer fitpunten, dus sleminteresse. Bij vijfkaart hoog is een driekaart steun genoeg. Met 13–15 punten en steun bied je meteen de manche. De openaar biedt een korte kleur op 3-niveau; zonder korte kleur de manche met 12–13 punten en 3 in de troefkleur met meer.</li>
       </ul>
@@ -3492,6 +3492,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>1SA is forcing of semi-forcing. Bij semi-forcing mag de openaar passen met een minimale 5-3-3-2 (12–13 punten). De structuur met de wet van de troeven vraagt een volledig forcing 1SA.</li>
         <li>Na 1<span class="D">♦︎</span> kies je of 2<span class="C">♣︎</span> ook mancheforcing is, of 10 punten of meer belooft.</li>
         <li>Na een 2-over-1-antwoord is de bieding mancheforcing. Steun je daarna partners hoge kleur, dan geldt fast arrival: meteen 4 is een minimum, 3 toont steun met sleminteresse.</li>
+        <li>Biedt de 1SA-bieder daarna op 2-niveau een nieuwe kleur (1<span class="S">♠︎</span> – 1SA – 2<span class="C">♣︎</span> – 2<span class="H">♥︎</span>), dan heeft hij een lange kleur en een zwakke hand. Dat is niet forcing: de openaar past. Alleen met steun en 16 of meer punten nodigt hij uit.</li>
         <li>De openaar na het forcing 1SA: zeskaart herhalen, anders een tweede vierkaart, en anders de beste lage kleur, ook als dat maar een driekaart is.</li>
         <li>De openaar na een 2-over-1-bod hoeft niet te springen. In deze volgorde: partners kleur steunen, een zeskaart herhalen, een tweede vierkaart bieden (ook op 3-niveau: in 2 over 1 belooft dat geen extra kracht), 2SA met een evenwichtige hand, en anders je kleur herhalen.</li>
       </ul>
@@ -17368,11 +17369,12 @@ function brBid(h, calls, dealer){
       if(p>=6) return legal({bid: brCheapest(o, last), why:'steun'});
     }
     const m5 = [0,1].find(i=>SUITS[i]!==o && SUITS[i]!==os && h.len[i]>=5);
-    if(m5!==undefined && p>=6){ const b = brCheapest(SUITS[m5], last); if(+b[0]===1) return legal({bid:b, why:'nieuwe kleur: 5+k'}); if(p>=10 && +b[0]===2) return legal({bid:b, why:'nieuwe kleur: 2-niveau | 10+p'}); }
+    if(m5!==undefined && p>=6){ const b = brCheapest(SUITS[m5], last); if(b && +b[0]===1) return legal({bid:b, why:'nieuwe kleur: 5+k'}); if(p>=10 && +b[0]===2) return legal({bid:b, why:'nieuwe kleur: 2-niveau | 10+p'}); }
     const unM = [0,1].filter(i=>SUITS[i]!==o && SUITS[i]!==os && h.len[i]>=4);
     if(unM.length && onCardK('negatief') && (open!=='1N' || state.rubd==='neg') && bidRank(ob)<=bidRank(ndlV()) && p>=(lvl<=1 ? 6 : lvl===2 ? 8 : lvl===3 ? 10 : 12)) return legal({bid:'X', why:'neg. X: 4k ongeboden hoge kleur'});
     const nw = [0,1,2,3].filter(i=>SUITS[i]!==o && SUITS[i]!==os && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
-    if(nw!==undefined){ const b = brCheapest(SUITS[nw], last); if(+b[0]===1 && p>=6) return {bid:b, why:'nieuwe kleur'}; if(+b[0]===2 && p>=10) return legal({bid:b, why:'nieuwe kleur: 2-niveau | 10+p'}); }
+    if(nw!==undefined){ const b = brCheapest(SUITS[nw], last) || '';      // v786: boven 7 in hun kleur is er geen bod meer (de robot liep hier vast)
+      if(+b[0]===1 && p>=6) return {bid:b, why:'nieuwe kleur'}; if(+b[0]===2 && p>=10) return legal({bid:b, why:'nieuwe kleur: 2-niveau | 10+p'}); }
     if(stops(h, os)>=1 && p>=8 && bidRank(brCheapest('N', last))<=bidRank('3N')){ const b = p>=13 ? '3N' : p>=11 ? '2N' : brCheapest('N', last); return legal({bid:b, why:'stop in hun kleur'}); }
     return {bid:'pas', why:'geen bod'};
   }
@@ -17394,6 +17396,10 @@ function brBid(h, calls, dealer){
       return legal({bid: brCheapest(open[1], last), why:'kleur herhalen'});
     }
     const ppN = all.slice(0, N[0].i).some(x=>x.seat===2);      // v633: na 2SA van een gepaste partner is het geen Jacoby: 10–11 natuurlijk (met 12 had hij geopend)
+    // v786 (echt spel 24 dec): na hun volgbod is 2SA geen Jacoby maar natuurlijk, 11–12 met een stop (theorie Jacoby 2SA: niet als de tegenpartij tussenbiedt)
+    if(sb==='2N' && /^1[HS]$/.test(open) && all.slice(N[0].i+1, S[0].i).some(x=>/^[12][CDHS]$/.test(x.b))){
+      const mz = h.len[SI[open[1]]]>=6, gr = ppN ? 15 : 14, w = '2SA na hun volgbod = natuurlijk (11–12p, stop)';
+      return legal(p>=gr ? {bid:mz ? '4'+open[1] : '3N', why:w+' + '+p+'p → manche'} : mz && last==='2N' ? {bid:'3'+open[1], why:w+' | 6k '+SYM[open[1]]+', minimum'} : {bid:'pas', why:w+' + '+p+'p → pas'}); }
     const r = ppN && sb==='2N' && all[N[0].i+1].b==='pas' && /^1[HS]$/.test(open) ? (p>=15 ? {bid:'3N', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → manche'} : {bid:'pas', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → pas'}) : brRebid(h, open, sb, last, their.filter(x=>/^[1-7][CDHS]$/.test(x.b)).map(x=>x.b[1]));
     if(r.bid==='pas' || !last || bidRank(r.bid)>bidRank(last)) return r;
     return legal(brPlace(h, calls, dealer, last));
@@ -17452,7 +17458,7 @@ function brBid(h, calls, dealer){
     if(suits.every(d=>d!=='N') && new Set(suits).size===3 && h.hcp>=12){
       const four = SUITS.find(d=>!suits.includes(d)), fi = SI[four];
       const fitAny = suits.some(d=>h.len[SI[d]]+ (d===S[0].b[1] ? 5 : 4) >= 8 && (d==='H'||d==='S'));
-      if(!fitAny && stops(h, four)===0){ const b = brCheapest(four, last); if(+b[0]<=3) return {bid:b, why:'4e kleur: forcing'}; }
+      if(!fitAny && stops(h, four)===0){ const b = brCheapest(four, last); if(b && +b[0]<=3) return {bid:b, why:'4e kleur: forcing'}; }
     }
   }
   // v754: de openaar na 1♣ – 1♦ – 1♥ – 1♠: vierkaart schoppen steunen, anders 1SA of klaveren herhalen (met Vierde kleur op de kaart volgt zonder fit het blok hieronder)
@@ -17463,10 +17469,18 @@ function brBid(h, calls, dealer){
       if(L[3]>=6 || (L[3]>=5 && Math.min(...L)<=1)) return legal({bid:(p>=16 ? '3' : '2')+'C', why:L[3]+'k ♣︎, geen fit ♠︎'+(p>=16 ? ' | 16+p' : ' | 12–15p')});
       return legal(p>=18 ? {bid:'2N', why:'geen fit ♠︎ | 18–19p'} : {bid:'1N', why:'geen fit ♠︎ | 12–17p'}); }
   }
+  // v786 (echt spel 24 dec): 1♠ – 1SA – 2♣ – 2♥: de 1SA-bieder toont een lange kleur en is zwak. Geen vierde kleur en niet forcing
+  if(!their.length && N.length===2 && S.length===2 && N[0].i<S[0].i && /^1[HS]$/.test(N[0].b) && S[0].b==='1N' && /^2[CD]$/.test(N[1].b) && /^2[DH]$/.test(S[1].b) && last===S[1].b && S[1].b[1]!==N[0].b[1] && !(onCardK('bart') && N[0].b==='1S' && N[1].b==='2C' && S[1].b==='2D')){
+    const k = SI[S[1].b[1]];
+    if(h.hcp>=16 && h.len[k]>=3) return legal({bid:'3'+S[1].b[1], why:'partner heeft een lange '+SYM[S[1].b[1]]+' en is zwak | steun, 16+p → uitnodigend'});
+    if(h.hcp<=17) return {bid:'pas', why:'partner toont na 1SA een lange '+SYM[S[1].b[1]]+' en is zwak → pas'}; }
+  // v786: na mijn natuurlijke 2SA over hun volgbod herhaalt partner zijn hoge kleur op 3-niveau: zeskaart, minimum
+  if(S.length===2 && N.length===1 && /^1[HS]$/.test(S[0].b) && N[0].b==='2N' && S[1].b==='3'+S[0].b[1] && last===S[1].b && all.slice(S[0].i+1, N[0].i).some(x=>/^[12][CDHS]$/.test(x.b)))
+    return {bid:'pas', why:'partner heeft een zeskaart '+SYM[S[0].b[1]]+' en een minimum → pas'};
   // antwoord op partners vierde kleur
   if(onCardK('vierde') && !their.length && N.length===2 && S.length===2 && N[0].i<S[0].i){
     const suits = [N[0].b[1], twS(S[0]), N[1].b[1]], fb = S[1].b;
-    if(new Set(suits).size===3 && !suits.includes(fb[1]) && fb[1]!=='N'){
+    if(new Set(suits).size===3 && !suits.includes('N') && !suits.includes(fb[1]) && fb[1]!=='N'){
       if(stops(h, fb[1])>=1) return legal({bid: h.hcp>=15 ? '3N' : brCheapest('N', last), why:'stop 4e kleur'});
       const rs = twS(S[0]); if(h.len[SI[rs]]>=3) return legal({bid: brCheapest(rs, last), why:'3k steun 1e kleur'});
       return legal({bid: brCheapest(N[0].b[1], last), why:'kleur herhalen'});
