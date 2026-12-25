@@ -4,7 +4,7 @@
   const lang=h=>h.len.indexOf(mx(h)), een=o=>Object.fromEntries(o);
   // ---------- Openingen ----------
   const OP='Opening', eerst=['','pas'];
-  r(OP,'Vierkaart hoog: 1 harten/schoppen vanaf vier kaarten',{bij:()=>BASE==='4h'&&c2gewoon(), na:['','pas pas'], als:h=>tus(h.hcp,12,19)&&Math.max(h.len[S],h.len[H])>=5&&Math.max(h.len[D],h.len[C])<=4&&!bal(h), moet:h=>[h.len[S]>=h.len[H]?'1S':'1H'], belooft:{'1H':h=>h.len[H]>=4,'1S':h=>h.len[S]>=4}});
+  r(OP,'Vierkaart hoog: 1 harten/schoppen vanaf vier kaarten',{bij:()=>BASE==='4h'&&c2gewoon(), na:['','pas pas'], als:h=>tus(h.hcp,12,19)&&Math.max(h.len[S],h.len[H])>=5&&Math.max(h.len[D],h.len[C])<=4&&!bal(h)&&!SK.afw(h)&&!SK.acl(h), moet:h=>[h.len[S]>=h.len[H]?'1S':'1H'], belooft:{'1H':h=>h.len[H]>=4,'1S':h=>h.len[S]>=4}});
   r(OP,'4-4 in de lage kleuren: de afgesproken kleur',{bij:()=>c2gewoon(), na:['','pas pas pas'], als:h=>h.len[D]===4&&h.len[C]===4&&h.len[S]<4&&h.len[H]<4&&tus(h.hcp,12,19)&&!tus(h.hcp,15,17), moet:()=>[state.m44==='ruiten'?'1D':'1C']});
   r(OP,'1SA ook met 5-4-2-2',{bij:()=>['5422','beide'].includes(nt1sV()), na:'', als:h=>{const s=[...h.len].sort((a,b)=>b-a).join('');return s==='5422'&&tus(h.hcp,15,17)&&h.len[S]<4&&h.len[H]<4;}, moet:['1N']});
   r(OP,'1 in een kleur met 15–17 en een vijfkaart hoog (1SA niet met vijfkaart hoog)',{bij:()=>!NT5&&vijf()&&c2gewoon(), na:'', als:h=>bal(h)&&tus(h.hcp,15,17)&&Math.max(h.len[S],h.len[H])===5, moet:h=>[h.len[S]===5?'1S':'1H']});
@@ -25,7 +25,7 @@
   r(OP,'Preëmptief op 5-niveau met een achtkaart laag',{bij:()=>!!state.pre5&&on('o:4x'), kw:false, na:eerst, als:h=>[D,C].some(i=>h.len[i]===8&&hon(h,i,12)===2)&&tus(h.hcp,5,8)&&h.len[S]<4&&h.len[H]<4&&h.hcp+top2(h)<20, moet:h=>['5'+K[lang(h)]]});
   // ---------- Bijbod ----------
   for(const M of [H,S]){ const o='1'+K[M], A='Antwoord op 1 '+NM[M], n=x=>x+K[M];
-    r(A,'steun zonder 2 over 1: uitnodigend met vier troeven, 10–12',{bij:()=>!t21()&&!on('bergen')&&vijf(), na:o+' pas', als:h=>h.len[M]===4&&h.hcp>=9&&tus(sp(h),10,12)&&mn(h)>=2&&mx(h)<=4, moet:[n(3)], belooft:{[n(3)]:h=>h.len[M]>=4&&tus(sp(h),9,13)}});
+    r(A,'steun zonder 2 over 1: uitnodigend met vier troeven, 10–12',{bij:()=>!t21()&&!on('bergen')&&vijf(), na:o+' pas', als:h=>h.len[M]===4&&h.hcp>=9&&tus(sp(h),10,12)&&mn(h)>=2&&mx(h)<=4, moet:[n(3)], belooft:{[n(3)]:h=>h.len[M]>=4&&(tus(sp(h),9,13)||tus(h.hcp,10,12))}});
     r(A,'2 over 1 klassiek: 3 = uitnodigend met vier troeven, 10–11',{bij:()=>t21()&&state.t1r!=='wet'&&!on('bergen'), na:o+' pas', als:h=>h.len[M]===4&&tus(h.hcp,10,11)&&tus(sp(h),10,11)&&mx(h)<=4, moet:[n(3)], belooft:{[n(3)]:h=>h.len[M]>=4&&h.hcp>=6}});
     r(A,'nieuwe kleur op 2-niveau: vanaf 11 punten, niet minder',{bij:()=>!t21()&&vijf(), na:o+' pas', belooft:een((M===S?[H,D,C]:[D,C]).map(i=>['2'+K[i],h=>h.hcp>=(h.len[M]>=3?8:10)&&h.len[i]>=(i===H?5:3)]))});
     r(A,'1SA: 6–10',{bij:()=>!t21()&&vijf(), na:o+' pas', als:h=>tus(h.hcp,6,9)&&h.len[M]<3&&(M===S||h.len[S]<4)&&mx(h)<=5, moet:['1N'], belooft:{'1N':h=>tus(h.hcp,5,11)}});
@@ -46,20 +46,20 @@
   r(N1,'Montreal: 1 harten/schoppen is een vijfkaart, anders 1 ruiten',{bij:()=>on('montreal'), na:'1C pas', als:h=>tus(h.hcp,6,11)&&Math.max(h.len[S],h.len[H])>=4&&Math.min(h.len[S],h.len[H])<=4&&mx(h)<=5&&h.len[C]<5, moet:h=>[h.len[S]>=5?'1S':h.len[H]>=5?'1H':'1D'], belooft:{'1H':h=>h.len[H]>=5,'1S':h=>h.len[S]>=5}});
   for(const m of [C,D]) r('Antwoord op 1 '+NM[m],'zonder Inverted minors: steun 6–9 naar 2, 10–12 naar 3',{bij:()=>!on('inverted')&&!on('twalsh')&&vijf(), na:'1'+K[m]+' pas', als:h=>h.len[m]===5&&h.len[S]<4&&h.len[H]<4&&h.len[5-m]<4&&!bal(h)&&(tus(h.hcp,6,8)||tus(h.hcp,10,11)), moet:h=>h.hcp<=8?['2'+K[m],'1N']:['3'+K[m]], belooft:{['2'+K[m]]:h=>h.len[m]>=4&&h.hcp<=10}});
   // ---------- Na 1SA en 2SA ----------
-  const A1='Na partners 1SA', stay=()=>on('stayman')&&!(on('puppet1')&&state.pup1==='2c'), pre=['1N pas','1D 1N pas'];
-  r(A1,'Stayman: 2 klaveren met een vierkaart hoog, 8+',{bij:()=>stay()||on('ballumer'), na:pre, als:h=>Math.max(h.len[S],h.len[H])===4&&tus(h.hcp,8,14)&&mx(h)<=4&&mn(h)>=2&&[...h.len].sort().join('')!=='3334', moet:['2C'], belooft:{'2C':h=>Math.max(h.len[S],h.len[H])>=4||h.hcp<8&&stzV()!=='nee'}});
+  const A1='Na partners 1SA', stay=()=>on('stayman')&&!(on('puppet1')&&state.pup1==='2c'), pup3=()=>on('puppet1')&&state.pup1!=='2c', pre=['1N pas','1D 1N pas'];
+  r(A1,'Stayman: 2 klaveren met een vierkaart hoog, 8+',{bij:()=>stay()||on('ballumer'), na:pre, als:h=>Math.max(h.len[S],h.len[H])===4&&tus(h.hcp,8,14)&&mx(h)<=4&&mn(h)>=2&&[...h.len].sort().join('')!=='3334', moet:h=>['2C'].concat(pup3()?['3C']:[], on('ballumer')&&h.len[H]<4?['3D']:[]), belooft:{'2C':h=>Math.max(h.len[S],h.len[H])>=4||h.hcp<8&&stzV()!=='nee'}});
   r(A1,'Stayman: de openaar',{bij:stay, na:'1N pas 2C pas', als:h=>true, moet:h=>[h.len[H]>=4?'2H':h.len[S]>=4?'2S':'2D'].concat(h.len[H]>=4&&h.len[S]>=4?['2S']:[])});
   r(A1,'Ballumer: de openaar vertelt alleen over harten',{bij:()=>on('ballumer'), na:'1N pas 2C pas', als:h=>true, moet:h=>[h.len[H]>=5?(h.hcp<=15?'2N':'3H'):h.len[S]>=5?'2S':h.len[H]===4?'2H':'2D']});
   r(A1,'Zwakke Stayman (Garbage/Crawling)',{bij:()=>on('stayman')&&stay()&&stzV()!=='nee', na:'1N pas', als:h=>h.hcp<=6&&h.len[S]===4&&h.len[H]===4&&h.len[C]<=1&&h.len[D]>=4, moet:['2C']});
   r(A1,'Puppet Stayman via 3 klaveren',{bij:()=>on('puppet1')&&state.pup1!=='2c', na:'1N pas', belooft:{'3C':h=>h.hcp>=8&&Math.max(h.len[S],h.len[H])>=3}});
   r(A1,'Texas: zeskaart hoog, manche',{bij:()=>on('texas'), na:'1N pas', als:h=>[S,H].some(i=>h.len[i]===6)&&tus(h.hcp,10,12)&&h.len.filter(n=>n>=4).length===1, moet:h=>[h.len[H]===6?'4D':'4H'], belooft:{'4D':h=>h.len[H]>=6,'4H':h=>h.len[S]>=6}});
   r(A1,'Texas: de openaar maakt af',{bij:()=>on('texas'), na:['1N pas 4D pas','1N pas 4H pas'], als:h=>true, moet:(h,na)=>[/4D/.test(na)?'4H':'4S']});
-  r(A1,'Zonder Jacoby: vijfkaart hoog zwak is 2 in de kleur',{bij:()=>!on('jacoby')&&(on('stayman')||on('ballumer')), na:'1N pas', als:h=>[S,H].some(i=>h.len[i]===5)&&mx(h)===5&&h.hcp<=6&&h.len.filter(n=>n>=5).length===1, moet:h=>['2'+K[lang(h)]]});
+  r(A1,'Zonder Jacoby: vijfkaart hoog zwak is 2 in de kleur',{bij:()=>!on('jacoby')&&(on('stayman')||on('ballumer'))&&!on('texas'), na:'1N pas', als:h=>[S,H].some(i=>h.len[i]===5)&&mx(h)===5&&h.hcp<=6&&h.len.filter(n=>n>=5).length===1&&!(h.len[S]>=4&&h.len[H]>=4), moet:h=>['2'+K[lang(h)]]});
   r(A1,'Smolen: 5-4 hoog, sprong in de vierkaart',{bij:()=>on('smolen')&&stay()&&on('jacoby'), na:'1N pas 2C pas 2D pas', als:h=>tus(h.hcp,10,14)&&[S,H].some(i=>h.len[i]===5&&h.len[1-i]===4), moet:h=>[h.len[S]===5?'3H':'3S'], belooft:{'3H':h=>h.len[H]===4&&h.len[S]>=5,'3S':h=>h.len[S]===4&&h.len[H]>=5}});
   r(A1,'Gerber: 4 klaveren vraagt azen',{bij:()=>on('gerber'), na:['1N pas 4C pas','2N pas 4C pas'], als:h=>true, moet:h=>[['4D','4H','4S','4N','4D'][az(h,-1)]]});
   const A2='Na partners 2SA';
-  r(A2,'Stayman: 3 klaveren met een vierkaart hoog',{bij:()=>on('na2sa')&&C2!=='sa', na:'2N pas', als:h=>Math.max(h.len[S],h.len[H])===4&&tus(h.hcp,5,9)&&mx(h)<=4&&mn(h)>=2, moet:['3C'], belooft:{'3C':h=>Math.max(h.len[S],h.len[H])>=4}});
-  r(A2,'Stayman: antwoord van de openaar',{bij:()=>on('na2sa')&&C2!=='sa', na:'2N pas 3C pas', als:h=>true, moet:h=>[h.len[H]>=4?'3H':h.len[S]>=4?'3S':'3D'].concat(h.len[H]>=4&&h.len[S]>=4?['3S']:[])});
+  r(A2,'Stayman: 3 klaveren met een vierkaart hoog',{bij:()=>!on('puppet2')&&C2!=='sa', na:'2N pas', als:h=>Math.max(h.len[S],h.len[H])===4&&tus(h.hcp,5,9)&&mx(h)<=4&&mn(h)>=2, moet:['3C'], belooft:{'3C':h=>Math.max(h.len[S],h.len[H])>=4}});
+  r(A2,'Stayman: antwoord van de openaar',{bij:()=>!on('puppet2')&&C2!=='sa', na:'2N pas 3C pas', als:h=>true, moet:h=>[h.len[H]>=4?'3H':h.len[S]>=4?'3S':'3D'].concat(h.len[H]>=4&&h.len[S]>=4?['3S']:[])});
   // ---------- Zij komen tussen ----------
   const T='Na hun tussenbod';
   for(const [v,nu] of [['2D',D],['2H',H],['2S',S]]){ const M=[S,H].filter(i=>i!==nu);
@@ -81,7 +81,7 @@
     r(V,'Michaels cuebid ('+o+')',{bij:()=>on('michaels'), na:o, als:h=>tus(h.hcp,9,11)&&(oi>=2?h.len[S]===5&&h.len[H]===5&&goed(h,S)&&goed(h,H):h.len[hg[0]]===5&&[D,C].some(i=>h.len[i]===5&&goed(h,i))&&goed(h,hg[0])), moet:['2'+o[1]], belooft:{['2'+o[1]]:h=>hg.every(i=>h.len[i]>=5)&&(oi>=2||[D,C].some(i=>h.len[i]>=5))}});
     if(oi>0) r(V,'sprongvolgbod: goede zeskaart, 11–15 of 16–18 zoals gekozen ('+o+')',{bij:()=>on('volgbod')&&jovV()!=='zwak', na:o, als:h=>{const i=[S,H,D].filter(i=>i<oi).find(i=>h.len[i]===6&&hon(h,i,12)>=2);return i!==undefined&&h.len.every((n,j)=>j===i||n<=3)&&(jovV()==='inter'?tus(h.hcp,12,14):tus(h.hcp,16,17));}, moet:h=>['2'+K[lang(h)]], belooft:een([S,H,D].filter(i=>i<oi).map(i=>['2'+K[i],h=>h.len[i]>=6&&(jovV()==='inter'?tus(h.hcp,10,15):tus(h.hcp,15,18))]))});
     r(V,'storend kwetsbaar: agressief, zevenkaart met 2 van AHVB10 ('+o+')',{bij:()=>on('volgbod')&&stoV()==='agr', kw:true, na:o, als:h=>{const i=lang(h);return h.len[i]===7&&i!==oi&&hon(h,i,10)===2&&tus(h.hcp,5,8)&&h.len.every((n,j)=>j===i||n<=3);}, moet:h=>['3'+K[lang(h)]]}); }
-  r(V,'informatiedoublet: hoogte zoals gekozen',{bij:()=>on('doublet')&&tdlV()!=='3S', na:['3S','4H'], als:(h,na)=>tdlV()==='4H'&&(()=>{const i=K.indexOf(na[1]);return tus(h.hcp,16,18)&&h.len[i]<=1&&h.len.every((n,j)=>j===i||n>=4);})(), moet:['X'], belooft:{X:(h,na)=>tdlV()==='4H'?h.hcp>=12:h.hcp>=13||h.len[K.indexOf(na[1])]>=4}});
+  r(V,'informatiedoublet: hoogte zoals gekozen',{bij:()=>on('doublet')&&tdlV()!=='3S', nooit:()=>tdlV()!=='4H', na:['3S','4H'], als:(h,na)=>tdlV()==='4H'&&(()=>{const i=K.indexOf(na[1]);return tus(h.hcp,16,18)&&h.len[i]<=1&&h.len.every((n,j)=>j===i||n>=4);})(), moet:['X'], belooft:{X:(h,na)=>tdlV()==='4H'?h.hcp>=12:h.hcp>=13||h.len[K.indexOf(na[1])]>=4}});
   r(V,'nieuwe kleur na partners volgbod: forcing, vijfkaart 10+',{bij:()=>on('volgbod')&&/^f/.test(nkvV()), na:['1C 1H pas','1D 1H pas'], als:h=>h.len[S]===5&&h.hcp>=10&&h.hcp<=15&&h.len[H]<=2&&mx(h)===5&&h.len.filter(n=>n>=5).length===1, moet:['1S'], belooft:{'1S':h=>h.len[S]>=5&&h.hcp>=8}});
   r(V,'nieuwe kleur forcing: volgbieder past niet',{bij:()=>on('volgbod')&&/^f/.test(nkvV()), na:['1C 1H pas 1S pas'], als:h=>true, moet:['*niet pas']});
   r(V,'tegen hun 1SA: Landy',{bij:()=>on('landy'), na:['1N','1N pas pas'], als:h=>tus(h.hcp,10,14)&&h.len[S]+h.len[H]>=9&&Math.min(h.len[S],h.len[H])>=4&&h.hcp<=14&&mx(h)===5, moet:['2C'], belooft:{'2C':h=>h.len[S]+h.len[H]>=9&&Math.min(h.len[S],h.len[H])>=4}});
@@ -94,8 +94,8 @@
   r(V,'tegen hun Multi volgens Bergen: 2 harten/doublet = kort',{bij:()=>on('tegenmulti')&&state.tmv==='bergen', multi:1, na:'2D', belooft:{'2H':h=>h.len[H]<=2,X:h=>h.len[S]<=2||h.hcp>=18,'2S':h=>h.len[C]>=4&&h.len[D]>=4,'2N':h=>tus(h.hcp,15,19)}});
   // ---------- Slem ----------
   const SL='Slem', SM=[[S,'1S pas 2S pas 4N pas'],[H,'1D pas 1H pas 2H pas 4N pas']];
-  for(const [t,na] of SM){ if(true) r(SL,'Blackwood: gewone azen ('+na+')',{bij:()=>on('blackwood')&&!(on('twalsh')), na, als:h=>true, moet:h=>[['5C','5D','5H','5S','5C'][az(h,-1)]]}); }
-  r(SL,'Blackwood: heren vragen',{bij:()=>on('blackwood')&&state.heren!=='stroom', na:'1S pas 2S pas 4N pas 5C pas 5N pas', als:h=>true, moet:h=>[['6C','6D','6H','6S','6C'][h.suits.filter(x=>x.includes(13)).length]]});
+  for(const [t,na] of SM){ if(true) r(SL,'Blackwood: gewone azen ('+na+')',{bij:()=>!(on('bergen')&&BASE==='4h')&&on('blackwood')&&!(on('twalsh')), na, als:h=>true, moet:h=>[['5C','5D','5H','5S','5C'][az(h,-1)]]}); }
+  r(SL,'Blackwood: heren vragen',{bij:()=>!(on('bergen')&&BASE==='4h')&&on('blackwood')&&state.heren!=='stroom', na:'1S pas 2S pas 4N pas 5C pas 5N pas', als:h=>true, moet:h=>[['6C','6D','6H','6S','6C'][h.suits.filter(x=>x.includes(13)).length]]});
   // ---------- Overig ----------
   const O='Overig', cb=[[S,'1C pas 1S pas 1N pas'],[S,'1D pas 1S pas 1N pas'],[H,'1D pas 1H pas 1N pas']];
   for(const [M,na] of cb){ const l=()=>!on('twalsh')||na[1]==='D';

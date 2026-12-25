@@ -7,7 +7,7 @@ const N=+process.env.N||25;
 const r=await p.evaluate(([N,ONLY,CONV])=>{
  const glob=()=>{ RKC=state.rkc||'1430'; MUIDL=state.muidl||'kw'; ACOLD=!!state.acold; RKH=state.rkh||'aantal'; FKF=state.fkf||'gf'; HEREN=state.heren||'5sa'; D2=state.d2||'zwak'; MULTI=isMultiV(D2); NT5=!!state.nt5; BASE=state.base||'5h3'; PUP1=state.pup1||'3c'; C2=state.c2||'std'; W2=state.w2||'ogust'; n2Set();
    SYS.muiderberg=state.card.includes('muiderberg'); SYS.inverted=state.card.includes('inverted'); SYS.z2h=state.card.includes('zwak2h'); SYS.acol=state.card.includes('acol2'); };
- const snap=JSON.stringify(state);
+ newQuestion.ruw=true; const snap=JSON.stringify(state);
  const own=id=>{ const P=PRESETS[id]; const keep=JSON.parse(snap); for(const k of Object.keys(state)) delete state[k]; Object.assign(state, keep, JSON.parse(JSON.stringify(P.opts))); state.card=CARDKEYS.filter(k=>P.card.includes(k)); state.oppSys='eigen'; glob(); };
  const ids=Object.keys(PRESETS).filter(k=>!ONLY.length||ONLY.includes(k)), out=[];
  for(const opp of ids){ const us = opp==='app' ? 'nbb' : 'app';

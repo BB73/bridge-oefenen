@@ -1,6 +1,6 @@
 // Toets: doet de robot wat er op de systeemkaart staat, op de kaart van elke speler? Draaien vóór elke versie (python3 -m http.server 8765 in de repo).
 // node tools/systeemkaart/toets.js [poort] [aantal handen] [kaart] [filter]
-//   kaart: alle (standaard: de standaardkaarten van de app + kaarten/*.json) | preset:<id> | <bestand.json> | los:<n> (n kaarten met willekeurige keuzes) | spelers:<spelcheck.json> (alle kaarten uit de database)
+//   kaart: alle (standaard: de standaardkaarten van de app + kaarten/*.json) | preset:<id> | <bestand.json> | los:<n> of los:<n>@<vanaf> (n kaarten met willekeurige keuzes) | spelers:<spelcheck.json> (alle kaarten uit de database)
 // "plicht" = handen waarvoor de regel geldt, "belofte" = alle willekeurige handen waarmee de robot het bod van de regel doet.
 // Regels die niet op een kaart staan (bij) worden voor die kaart overgeslagen.
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -8,7 +8,7 @@ const [port, N, wie, filt] = [+(process.argv[2]||8765), +(process.argv[3]||60), 
 const lees = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 async function kaarten(p){
   if(/^preset:/.test(wie)) return [{naam:wie, preset:wie.slice(7)}];
-  if(/^los:/.test(wie)) return Array.from({length:+wie.slice(4)}, (_, i)=>({naam:'los '+(i+1), los:i+1}));
+  if(/^los:/.test(wie)){ const [n, van] = wie.slice(4).split('@').map(Number); return Array.from({length:n}, (_, i)=>({naam:'los '+(i+(van||1)), los:i+(van||1)})); }
   if(/^spelers:/.test(wie)){ const m = new Map(); for(let r of Object.values(lees(wie.slice(8)))){ try{ if(typeof r==='string') r = JSON.parse(r); let s = typeof r.sk==='string' ? JSON.parse(r.sk) : r.sk; for(const k of [].concat(s)) if(k && k.card){ const q = JSON.stringify(k); m.set(q, (m.get(q)||0)+1); } }catch(e){} }
     return [...m].map(([q, n], i)=>({naam:'speler '+(i+1)+' ('+n+' spellen)', sk:JSON.parse(q)})); }
   if(wie!=='alle') return [{naam:path.basename(wie), sk:lees(wie)}];
@@ -25,7 +25,7 @@ const zet = (p, K) => p.evaluate(({sk, preset, los})=>{
 const toets = (p, i) => p.evaluate(([i, N])=>{ const r = SK.R[i];
   let z = (window.__zaad + i*7919)>>>0; const rnd = ()=>{ z = (z+0x6D2B79F5)>>>0; let t = z; t = Math.imul(t^(t>>>15), t|1); t ^= t+Math.imul(t^(t>>>7), t|61); return ((t^(t>>>14))>>>0)/4294967296; };      // vaste reeks handen: twee keer draaien geeft hetzelfde
   const deck = [...Array(52).keys()], hand = ()=>{ for(let k=0;k<13;k++){ const j = k+Math.floor(rnd()*(52-k)); [deck[k], deck[j]] = [deck[j], deck[k]]; } return deck.slice(0, 13); };
-  window.__oppMulti = r.multi ? true : undefined; state.oppSys = r.opp || 'eigen'; const out = {blok:r.blok, tekst:r.tekst, nooit:!r.als, ctx:[]}, kws = r.kw===undefined ? [false, true] : [r.kw];
+  window.__oppMulti = r.multi ? true : undefined; state.oppSys = r.opp || 'eigen'; const out = {blok:r.blok, tekst:r.tekst, nooit:!r.als||!!(r.nooit&&r.nooit()), ctx:[]}, kws = r.kw===undefined ? [false, true] : [r.kw];
   for(const na of [].concat(r.na)){ const calls = na ? na.split(' ') : [], dl = ((-calls.length)%4+4)%4, o = {na, n:0, ok:0, fout:{}, b:0, bs:0, bf:{}};
     const bied = (c, h, kw)=>{ let y = null; try{ y = brBidV({we:kw, they:!!r.tkw}, h, calls, dl); }catch(e){ return {bid:'ERR '+e.message, why:''}; } if(y && y.bid!=='pas' && !bidLegal({calls, dealer:dl}, y.bid)) return {bid:'ongeldig '+y.bid, why:y.why}; return y || {bid:'niets', why:''}; };
     // wat de speler eerder in deze bieding deed moet kloppen met de hand (ook een eigen pas)
