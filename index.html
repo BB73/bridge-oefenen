@@ -2842,7 +2842,7 @@ dialog#samen.smwide{width:min(96vw, 175dvh)!important;max-width:none!important;h
 .smsyc{display:none} #samen.smwide .smsys:not(.now) .smsyc, #samen.smwide .smsys.now ~ .smsys.now .smsyc{display:inline}
 #game.smendh #gdl,#game.smendh #gdr,#game.smendh .glamp{display:none!important} #game.smendh #gsq{margin-left:auto;margin-right:auto}
 .smnxt{margin:.2rem 0}.smnxt [data-smnext]{font:inherit;font-weight:700;padding:.3rem 1rem;margin-left:.4rem;border-radius:9px;background:#1D3557;color:#fff;border:0;cursor:pointer}
-body.vierh .alleen5,body:not(.vierh) .alleen4{display:none!important}      /* v699: tekst voor vier- of vijfkaart hoog */
+body.vierh .alleen5,body:not(.vierh) .alleen4,body.m44r .m44c,body:not(.m44r) .m44d{display:none!important}      /* v699: tekst voor vier- of vijfkaart hoog */
 /* v720 (Bas): signalen tijdens het spelen als alert, vaste plek en hoogte zodat niets verspringt */
 .sgal{box-sizing:border-box;padding:.45rem .7rem;border-radius:10px;background:#EEF4FD;border:1px solid #BFD3F2;color:#1B2A3A;text-align:left;font-size:.92rem;line-height:1.35;height:100%;overflow-y:auto}
 .sgal .alc{position:static!important;display:inline-flex!important;margin:0 .2rem 0 0!important;vertical-align:-.15em;width:1rem;height:1.3rem;font-size:.75rem;transform:rotate(8deg)}
@@ -3355,7 +3355,7 @@ if(APP_DICHT){
       <h3>Openen</h3>
       <ul>
         <li>12–21 punten: open 1 in een kleur. Met een vijfkaart of langer in harten of schoppen open je in die kleur; met twee even lange kleuren de hoogste.</li>
-        <li>Geen vijfkaart hoog: open in je langste lage kleur. Met 4-4 open je 1<span class="D">♦︎</span>, met 3-3 open je 1<span class="C">♣︎</span>. Zo beloven 1<span class="C">♣︎</span> en 1<span class="D">♦︎</span> minstens een driekaart; dat is niet alerteerbaar.</li>
+        <li>Geen vijfkaart hoog: open in je langste lage kleur. Met 4-4 open je <span class="m44c">1<span class="C">♣︎</span></span><span class="m44d">1<span class="D">♦︎</span></span> (te kiezen op de systeemkaart), met 3-3 open je 1<span class="C">♣︎</span>. Zo beloven 1<span class="C">♣︎</span> en 1<span class="D">♦︎</span> minstens een driekaart; dat is niet alerteerbaar.</li>
         <li>Variant, in te stellen bij Biedsysteem: 1<span class="D">♦︎</span> belooft een vierkaart. Zonder vierkaart ruiten open je 1<span class="C">♣︎</span>, ook met een tweekaart (bij 4-4-3-2). Dat 1<span class="C">♣︎</span> moet partner alerteren.</li>
         <li>Variant vierkaart hoog: je opent je langste kleur, en zonder vijfkaart een vierkaart. Van twee vierkaarten de laagste; met drie vierkaarten de kleur onder de singleton, en harten bij een singleton klaveren. Die keuzeregels zijn de invulling van de app.</li>
         <li>15–17 punten, evenwichtig, geen vijfkaart hoog: 1SA. 20–22 punten, evenwichtig: 2SA.</li>
@@ -3631,6 +3631,7 @@ if(APP_DICHT){
         <li>Partner kiest. Liggen beide kleuren vast, dan biedt hij de manche in de hoge kleur met drie kaarten of meer mee, en anders 5 in de lage kleur.</li>
         <li>Is de hoge kleur nog onbekend, dan vraagt 4<span class="D">♦︎</span> na 4<span class="C">♣︎</span> welke het is. Na 4<span class="D">♦︎</span> biedt partner 4<span class="H">♥︎</span>: pas of corrigeer.</li>
         <li>Het nadeel: 4<span class="C">♣︎</span> en 4<span class="D">♦︎</span> zijn niet meer natuurlijk. Met een sterke hand en één lange lage kleur moet je iets anders vinden.</li>
+        <li>In de app spring je vanaf 15 punten, met in beide kleuren twee van de vijf hoogste honneurs (A, H, V, B, 10).</li>
         <li>Wat je tegen een Multi 2<span class="D">♦︎</span> speelt, verschilt per paar; dat zit niet in de app.</li>
       </ul>
       <h3>Smolen</h3>
@@ -13989,6 +13990,7 @@ function renderModes(){
   chips($('c2'), {'std':'Alleen sterk', 'sa':'Sterk, ook 20–21 evenwichtig', 'ruiten':'Sterk of zwak in ruiten'}, state.c2, 'v');
   $('c2hint').innerHTML = state.c2==='std' ? 'Vanaf '+(N2HI+1)+' punten evenwichtig, of 22 met een onevenwichtige hand. 2SA is '+n2txt()+' evenwichtig.' : state.c2==='sa' ? 'Ook de evenwichtige hand van 20–21 opent '+bidHTML('2C')+' en biedt daarna 2SA. De 2SA-opening vervalt voor deze hand.' : bidHTML('2C')+' is sterk, óf een zwakke twee in ruiten (zeskaart, 6–10 punten). Na '+bidHTML('2D')+' past de zwakke hand. Alerteren.';
   chips($('basem'), {'h5':'Vijfkaart hoog', 'h4':'Vierkaart hoog'}, state.base==='4h' ? 'h4' : 'h5', 'v');
+  document.body.classList.toggle('m44r', state.m44==='ruiten');
   document.body.classList.toggle('vierh', state.base==='4h');      // v699: theorie en lessen tonen de tekst voor vier- of vijfkaart hoog
   chips($('basec'), {'5h3':'Vanaf 3 kaarten', '5h2':'Vanaf 2 kaarten'}, state.base, 'v');
   $('basec').hidden = $('basecl').hidden = state.base==='4h';
@@ -16055,6 +16057,7 @@ function brAnsTO(h, open, last){
     if(os!=='N' && bidRank('4'+os)>bidRank(last) && lvl<=2) return {bid:brCheapest(os, last), why:'cuebid op partners doublet: manchekracht, forcing (geen Michaels: dat is een cuebid direct na hun opening)'};      // v749 (tip)
   }
   const b = brCheapest(su, last);
+  if(lvl===1 && last===open && major && L>=4 && p>=9 && p<=11) return {bid:(+b[0]+1)+su, why:'4+k '+SYM[su]+' | 9–11p'};      // v830: ook met een zevenkaart springen, zoals de theorie zegt
   if(lvl>=2 && p<=5 && +b[0]>=4) return {bid:'pas', why:'te zwak → doublet laten staan'};
   return {bid:b, why: p<=8 ? 'op X: beste kleur | 0–8p' : 'op X: beste kleur'};
 }
@@ -16174,6 +16177,9 @@ function brOverOpen(h, open, bal2){
   const ls = [0,1,2,3].filter(i=>i!==oi && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
   if(ls!==undefined && p>=12){ const bb = brCheapest(SUITS[ls], open); if(+bb[0]<=3) return {bid:bb, why:'volgbod: 5k'}; }
   if(ls!==undefined && h.len[ls]>=7 && +open[0]===1){ const bb = brCheapest(SUITS[ls], open), hn = h.suits[ls].filter(r=>r>=10).length; if(+bb[0]<=2 && (p>=11 ? hn>=1 : p>=8 && hn>=2 && +bb[0]===1)) return {bid:bb, why:'volgbod: 5+k '+SYM[SUITS[ls]]}; }      // v777 (echt spel 23 dec): met een zevenkaart en 11 punten paste de robot (te sterk voor de storende sprong, te lang voor het gewone volgbod)
+  // v830: twee vijfkaarten waar geen tweekleurenbod voor is (de hoogste en de laagste kleur, of te weinig in de kleuren): een gewoon volgbod in de hoogste, zoals de theorie zegt
+  if(+open[0]===1 && p>=8 && p<=11 && h.len[oi]<=3){ const hi = [0,1,2,3].find(i=>i!==oi && h.len[i]>=5), n2 = [0,1,2,3].filter(i=>i!==oi && h.len[i]>=5).length;
+    if(n2===2){ const b = brCheapest(SUITS[hi], open), r = h.suits[hi], h5 = r.filter(x=>x>=10).length, h3 = r.filter(x=>x>=12).length; if(+b[0]===1 ? h5>=2 || (p>=10 && h5>=1) : +b[0]===2 && p===11 && (h3>=2 || h5>=3)) return {bid:b, why:'volgbod: 5+k '+SYM[SUITS[hi]]}; } }
   return {bid:'pas', why: twoNo || 'geen bod'};
 }
 // ---------- v449: de biedcomputer kent Smolen, het steundoublet en Lebensohl (alleen als ze op de kaart staan) ----------
@@ -16533,7 +16539,7 @@ function brConv2(h, all, bids, calls, dealer){
   if(on('muiderberg')){
     if((m = /^2:2([HS]) 3:pas$/.exec(key))){
       const M = m[1], mi = SI[M], sup = L[mi];
-      if(Math.max(...L)<=6){
+      if(Math.max(...L)<=6 || (p<=12 && (sup===2 || sup===3))){      // v830: ook met een eigen zevenkaart: partner heeft er vijf, geen zes
         if(p>=16 && sup<=2) return {bid:'2N', why:'Muiderberg: 2SA vraagt lage kleur + kracht'};
         if(p>=13 && p<=15 && sup>=3) return {bid:'3D', why:'Muiderberg: uitnodigend'};
         if(p<=12 && sup>=4) return {bid:'3'+M, why:'Muiderberg: 4k steun | storend'};
@@ -19857,7 +19863,7 @@ function bookHTML(){
   h += '<h2>Basissysteem en openingen</h2><p class="bvar">'+(five ? 'Vijfkaart hoog' : 'Vierkaart hoog')+(on('twee1') ? ', 2 over 1 mancheforcing' : '')+'.</p><ul>'
      + '<li>Punten: aas 4, heer 3, vrouw 2, boer 1. Met 12–21 punten open je 1 in een kleur.</li>'
      + (five ? '<li>'+B('1H')+' en '+B('1S')+' beloven een vijfkaart. Met twee even lange kleuren open je de hoogste.</li>' : '<li>Je opent je langste kleur; zonder vijfkaart een vierkaart. Van twee vierkaarten de laagste, met drie vierkaarten de kleur onder de singleton.</li>')
-     + (state.base==='5h3' ? '<li>Zonder vijfkaart hoog open je je langste lage kleur: met 4-4 '+B('1D')+', met 3-3 '+B('1C')+'. Beide beloven minstens een driekaart.</li>' : state.base==='5h2' ? '<li>'+B('1D')+' belooft een vierkaart. Zonder vierkaart ruiten open je '+B('1C')+', ook met een tweekaart. Partner alerteert '+B('1C')+'.</li>' : '')
+     + (state.base==='5h3' ? '<li>Zonder vijfkaart hoog open je je langste lage kleur: met 4-4 '+B(state.m44==='ruiten' ? '1D' : '1C')+', met 3-3 '+B('1C')+'. Beide beloven minstens een driekaart.</li>' : state.base==='5h2' ? '<li>'+B('1D')+' belooft een vierkaart. Zonder vierkaart ruiten open je '+B('1C')+', ook met een tweekaart. Partner alerteert '+B('1C')+'.</li>' : '')
      + '<li>1SA: 15–17 punten, evenwichtig'+(state.nt5 ? ', ook met een vijfkaart hoog' : ', zonder vijfkaart hoog')+'.</li>'
      + (state.c2==='sa' ? '<li>'+B('2C')+': sterk en kunstmatig, ook met 20–21 evenwichtig (daarna 2SA). Een 2SA-opening is er dan niet voor die hand.</li>' : '<li>2SA: '+n2txt()+' punten, evenwichtig.</li><li>'+B('2C')+': sterk en kunstmatig, vanaf 23 punten (of 22 onevenwichtig)'+(state.c2==='ruiten' ? ', óf een zwakke twee in ruiten; na '+B('2D')+' past de zwakke hand (alerteren)' : '')+'.</li>')
      + '<li>'+B('2D')+': '+d2txt+'.</li>'
@@ -24653,7 +24659,7 @@ const LTH = {
     <li>Tel je punten: aas 4, heer 3, vrouw 2, boer 1.</li>
     <li>Met 12 of meer punten open je. Met minder pas je.</li>
     <li>Heb je vijf of meer harten of schoppen, open dan in die kleur: {1H} of {1S}. Met twee even lange kleuren kies je de hoogste.</li>
-    <li class="alleen5">Geen vijfkaart harten of schoppen: open in je langste lage kleur, {1C} of {1D}. Met vier-vier open je {1D}, met drie-drie {1C}.</li>
+    <li class="alleen5">Geen vijfkaart harten of schoppen: open in je langste lage kleur, {1C} of {1D}. Met vier-vier open je <span class="m44c">{1C}</span><span class="m44d">{1D}</span>, met drie-drie {1C}.</li>
     <li class="alleen4">Jullie spelen vierkaart hoog: zonder vijfkaart open je een vierkaart, ook in harten of schoppen. Van twee vierkaarten open je de laagste.</li>
     <li>Met 15, 16 of 17 punten en een evenwichtige hand zonder vijfkaart harten of schoppen open je 1SA. Evenwichtig is: geen kleur van nul of één kaart, en hooguit één kleur van twee kaarten.</li>
   </ul>
