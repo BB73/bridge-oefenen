@@ -139,6 +139,9 @@
   for(const o of [C,D]) for(const M of [S,H]) r(V,'partners informatiedoublet: 9-11 met een vierkaart hoog springt (1'+K[o]+')',{bij:()=>on('doublet'), na:'1'+K[o]+' X pas', als:h=>h.len[M]===4&&h.len[1-M]<=3&&mx(h)===4&&tus(h.hcp,9,11), moet:['2'+K[M]], belooft:{['2'+K[M]]:h=>h.len[M]>=4&&tus(h.hcp,9,11)}});
   r(V,'vrij bod over hun nieuwe kleur na partners doublet',{bij:()=>on('doublet'), na:'1D X 1S', als:h=>h.len[H]===5&&tus(h.hcp,5,8)&&mx(h)===5&&h.len.filter(n=>n>=5).length===1, moet:['2H'], belooft:{'2H':h=>h.len[H]>=(h.hcp>=9?4:5)}});
   r(V,'hun volgbod: met kracht niet passen',{bij:()=>on('negatief'), na:'1S 2H', als:h=>h.hcp>=12&&h.len[S]<=2, moet:['*niet pas']});
+  // v827: met 13+ niet passen op hun volgbod
+  for(const [o,y] of [[D,S],[D,H],[C,S],[C,H]]) for(const n of (y===S||y===H)?[1,2]:[1]) r(V,'hun volgbod: met 13+ en vier kaarten steun niet passen (1'+K[o]+' '+n+K[y]+')',{bij:()=>on('negatief'), na:'1'+K[o]+' '+n+K[y], als:h=>h.hcp>=13&&h.len[o]>=4&&h.len[y]<=4, moet:['*niet pas']});
+  r(V,'hun volgbod: 13+ met een eigen vijfkaart klaveren',{bij:()=>on('negatief')&&!on('rubensohl'), na:'1D 2S', als:h=>h.len[C]===5&&h.len[D]<=4&&mx(h)===5&&h.len[H]<=3&&h.len[S]<=3&&tus(h.hcp,13,15)&&stops(h,'S')===0, moet:['3C'], belooft:{'3C':h=>h.len[C]>=5&&h.hcp>=10}});
   // ---------- Slem ----------
   const SL='Slem', SM=[[S,'1S pas 2S pas 4N pas'],[H,'1D pas 1H pas 2H pas 4N pas']];
   for(const [t,na] of SM){ if(true) r(SL,'Blackwood: gewone azen ('+na+')',{bij:()=>!(on('bergen')&&BASE==='4h')&&on('blackwood')&&!(on('twalsh')), na, als:h=>true, moet:h=>[['5C','5D','5H','5S','5C'][az(h,-1)]]}); }
