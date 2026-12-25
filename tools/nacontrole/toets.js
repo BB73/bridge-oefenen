@@ -1,5 +1,5 @@
 // Vaste toets: gespeelde spellen waarin de robot een fout maakte. Draaien vóór elke versie (python3 -m http.server 8765 in de repo).
-// k = afwijkende systeemkaart (ntx: variant na 1SA–doublet, dont:0 = zonder DONT).
+// k = afwijkende systeemkaart (t1: 2 over 1 met de storende sprong en Jacoby 2SA; ntx: variant na 1SA–doublet, dont:0 = zonder DONT).
 // Nieuw foutspel: zet het erbij met de versie waarin het is opgelost. hand = ♠.♥.♦.♣, goed = biedingen die mogen.
 const T = [
   {v:'v754', dl:0, vul:'', c:['1C','pas','1D','pas'], hand:'64.AK63.AJ5.QT83', goed:['1H'], t:'vierkaart harten niet overslaan'},
@@ -15,10 +15,10 @@ const T = [
   {v:'v758', dl:0, vul:'', c:'1D 1N pas'.split(' '), hand:'KJ62.A985.74.Q63', goed:['2C'], t:'na ons 1SA-volgbod: Stayman'},
   {v:'v758', dl:0, vul:'', c:'pas 1H pas 4H'.split(' '), hand:'83.2.KQ985.KJ764', goed:['pas'], t:'4SA voor de lage kleuren niet na een eerdere pas'},
   {v:'v758', dl:3, vul:'', c:'1H pas 4H'.split(' '), hand:'83.2.KQ985.KJ764', goed:['4N'], t:'4SA voor de lage kleuren als je nog niet paste'},
-  {v:'v787', dl:0, vul:'', c:'pas pas 1C pas'.split(' '), hand:'K8632.987.Q743.6', goed:['1S'], t:'5 punten en kort in klaveren: antwoorden op 1 klaveren (gespeeld spel 25 dec)'},
-  {v:'v787', dl:2, vul:'', c:'1C pas'.split(' '), hand:'K8632.98.Q743.64', goed:['pas'], t:'5 punten met twee klaveren: passen'},
-  {v:'v787', dl:2, vul:'', c:'1D pas'.split(' '), hand:'K8632.987.Q743.6', goed:['pas'], t:'5 punten op 1 ruiten: passen'},
-  {v:'v787', dl:2, vul:'', c:'1C X'.split(' '), hand:'K8632.987.Q743.6', goed:['pas'], t:'5 punten na hun doublet: passen'},
+  {v:'v788', dl:0, vul:'', c:'pas pas 1C pas'.split(' '), hand:'K8632.987.Q743.6', goed:['1S'], t:'5 punten en kort in klaveren: antwoorden op 1 klaveren (gespeeld spel 25 dec)'},
+  {v:'v788', dl:2, vul:'', c:'1C pas'.split(' '), hand:'K8632.98.Q743.64', goed:['pas'], t:'5 punten met twee klaveren: passen'},
+  {v:'v788', dl:2, vul:'', c:'1D pas'.split(' '), hand:'K8632.987.Q743.6', goed:['pas'], t:'5 punten op 1 ruiten: passen'},
+  {v:'v788', dl:2, vul:'', c:'1C X'.split(' '), hand:'K8632.987.Q743.6', goed:['pas'], t:'5 punten na hun doublet: passen'},
   {v:'v762', dl:3, vul:'Allen', c:'pas pas 1N X'.split(' '), hand:'KJT943.J.K943.JT', goed:['2H'], k:{ntx:'dont'}, t:'hun DONT-doublet op onze 1SA is geen strafdoublet: gewoon transfer'},
   {v:'v762', dl:3, vul:'Allen', c:'pas pas 1N X 2H pas 2S pas'.split(' '), hand:'KJT943.J.K943.JT', goed:['3S','4S'], k:{ntx:'dont'}, t:'na hun DONT-doublet en onze transfer verder bieden'},
   {v:'v762', dl:3, vul:'Allen', c:'pas pas 1N X'.split(' '), hand:'KJT943.J.K943.JT', goed:['pas'], k:{ntx:'dont', dont:0}, t:'na een strafdoublet: ontsnappen in DONT-stijl, sterk = pas'},
@@ -41,9 +41,14 @@ const T = [
   {v:'v786', dl:2, vul:'OW', c:'pas pas 1S 2H 2N pas'.split(' '), hand:'KQJ954.JT5.AT.73', goed:['3S'], t:'2SA na hun volgbod is natuurlijk, geen Jacoby (echt spel 24 dec)'},
   {v:'v786', dl:3, vul:'OW', c:'pas 1S pas 1N pas 2C pas 2H pas'.split(' '), hand:'AKT94.T5.AJ6.Q86', goed:['pas'], t:'1SA en daarna een nieuwe kleur is zwak: pas (echt spel 24 dec)'},
   {v:'v786', dl:2, vul:'', c:'pas pas 1S 2C 2N pas 3S pas'.split(' '), hand:'82.AKJ.Q84.J8652', goed:['pas'], t:'na natuurlijk 2SA is 3 in partners kleur een minimum'},
+  {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas'.split(' '), hand:'J84.KJ963.63.AQ3', goed:['1N'], k:{t1:1}, t:'steun met 10–12 na een eigen pas: 1SA forcing, 4 harten is 0–5 (echt spel 25 dec)'},
+  {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas 1N pas 2H pas'.split(' '), hand:'J84.KJ963.63.AQ3', goed:['3H'], k:{t1:1}, t:'na 1SA forcing de steun tonen'},
+  {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas 1N pas 2H pas 3H pas'.split(' '), hand:'KQ.A87542.AK7.84', goed:['4H'], k:{t1:1}, t:'openaar neemt de uitnodiging aan vanaf 14'},
+  {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas'.split(' '), hand:'84.KJ963.6532.93', goed:['4H'], k:{t1:1}, t:'4 in partners kleur: vijfkaart, 0–5, ook na een eigen pas'},
+  {v:'v787', dl:3, vul:'', c:'1H pas'.split(' '), hand:'AQ4.KJ9.A863.754', goed:['2D'], k:{t1:1}, t:'Jacoby 2SA belooft vier troeven: met drie eerst een nieuwe kleur'},
 ];
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
-  const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
+  const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.t1){ state.card = state.card.filter(y=>!['bijbod','bergen','drury'].includes(y)).concat(['twee1','jac2n']); state.t1r = 'wet'; state.t1n = 'forcing'; delete state.jacv; } if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
   let fout = 0; T.forEach((x, i)=>{ const ok = r[i].n===13 && x.goed.includes(r[i].bod); if(!ok) fout++; console.log(ok ? 'goed' : 'FOUT', x.v, x.t, '→', r[i].bod); });
   // afspelen: vanaf een echt spel tot en met de gegeven kaarten; de robotleider mag de foute kaart in acht pogingen nooit kiezen
   const S = [{v:'v782', dl:3, vul:'OW', c:'pas 1H 2C 2H 3H pas 4C pas pas pas'.split(' '), H:['KQ4.AKT942.J.854', 'T32.7.AK3.AQT972', '9875.J86.98652.K', 'AJ6.Q53.QT74.J63'],

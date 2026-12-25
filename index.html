@@ -3488,8 +3488,9 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>1<span class="S">♠︎</span> na 1<span class="H">♥︎</span> blijft gewoon: vanaf 6 punten met een vierkaart.</li>
         <li>Steun: 2 in partners kleur met 6–9 punten. Voor de sprong naar 3 kies je uit twee structuren.</li>
         <li>Klassiek: 3 in partners kleur is uitnodigend, met vier troeven en 10–11 punten. Met drie troeven en 10–11 punten bied je eerst 1SA en spring je daarna.</li>
-        <li>Wet van de troeven: 3 in partners kleur is storend (vierkaart, 0–5 punten) en 4 ook (vijfkaart of langer). Elke uitnodiging met 10–11 punten loopt dan via 1SA.</li>
-        <li>Spelen jullie Bergen-raises, dan gaat die structuur voor. Met Jacoby 2SA op de kaart bied je met een sterke vierkaart steun 2SA.</li>
+        <li>Wet van de troeven: 3 in partners kleur is storend (vierkaart, 0–5 punten) en 4 ook (vijfkaart of langer). Elke uitnodiging met steun (10–12 steunpunten, ook met vijf troeven) loopt dan via 1SA; daarna bied je 3 in partners kleur. De openaar biedt de manche vanaf 14 punten.</li>
+        <li>Na een eigen pas geldt hetzelfde: 2, 3 en 4 in partners kleur zijn zwak tot 9 punten, en met meer bied je eerst 1SA. Alleen met Drury op de kaart toon je die hand met 2<span class="C">♣︎</span>.</li>
+        <li>Spelen jullie Bergen-raises, dan gaat die structuur voor. Met Jacoby 2SA op de kaart bied je met een sterke vierkaart steun 2SA; met drie troeven en manchekracht eerst een nieuwe kleur (desnoods een driekaart) en daarna steun.</li>
         <li>1SA is forcing of semi-forcing. Bij semi-forcing mag de openaar passen met een minimale 5-3-3-2 (12–13 punten). De structuur met de wet van de troeven vraagt een volledig forcing 1SA.</li>
         <li>Na 1<span class="D">♦︎</span> kies je of 2<span class="C">♣︎</span> ook mancheforcing is, of 10 punten of meer belooft.</li>
         <li>Na een 2-over-1-antwoord is de bieding mancheforcing. Steun je daarna partners hoge kleur, dan geldt fast arrival: meteen 4 is een minimum, 3 toont steun met sleminteresse.</li>
@@ -5780,7 +5781,7 @@ function respWhy(r, open){
     case 'steun4': return su===open[1] ? sm+'+k steun '+sy+' | manche' : '4+k '+sy;
     case 'steunlaag2': case 'steunlaag3': return '5+k steun '+sy;
     case 'sa': case 'sa2': return 'geen steun, geen 4k op 1-niveau';
-    case 'sa3': return '1SA: 3k steun '+SYM[open[1]]+', steunt later';
+    case 'sa3': return '1SA forcing: '+r.sup+'k steun '+SYM[open[1]]+(r.gm ? ' | 13+ steunp, daarna 4' : ' | 10–12 steunp, uitnodigend → daarna 3')+SYM[open[1]];
     case 'salang': return '1SA: geen steun, lange eigen kleur';
     case 'gf': return (su==='H' ? '5+k ' : '4+k ')+sy+' | 2 over 1, mancheforcing';
     case 'pre3': return '4+k steun '+sy+' | zwak, storend';
@@ -5791,7 +5792,7 @@ function respWhy(r, open){
   if(su) return (b[0]==='2' && su==='H' && open==='1S' ? '5+k ' : '4+k ')+sy;
   return b==='1N' ? 'geen 4k op 1-niveau' : b==='2N' || b==='3N' ? 'evenwichtig, geen 4k hoog'+(b==='2N' ? ' | uitnodigend' : '') : '';
 }
-// v787 (keuze Bas, standaardafspraak): op partners 1♣ antwoord je ook met 5 punten als je hooguit één klaveren hebt en een vierkaart of langer hoog. De volgorde van de kleuren blijft gewoon.
+// v788 (keuze Bas, standaardafspraak): op partners 1♣ antwoord je ook met 5 punten als je hooguit één klaveren hebt en een vierkaart of langer hoog. De volgorde van de kleuren blijft gewoon.
 // De systeemkaart gaat voor: bij Montreal belooft 1♥/1♠ een vijfkaart, en bij de zwakke sprong met een zevenkaart past een zeskaart.
 function licht1C(h, open){
   const M = Math.max(h.len[0], h.len[1]);
@@ -7127,7 +7128,7 @@ function resp21(h, open){
   const os = open[1], oi = SI[os], p = h.hcp, [S,H] = h.len, sup = h.len[oi], st = t1Struct();
   if(p>17 || Math.max(...h.len)>6) return null;
   const out = (bid, kind, suit) => ({bid, kind, suit, n: suit ? h.len[SI[suit]] : 0, sup});
-  if(st!=='klassiek' && sup>=4 && p>=2 && p<=5) return sup>=5 ? out('4'+os, 'pre4', os) : out('3'+os, 'pre3', os);      // storend: negen of tien troeven
+  if(st!=='klassiek' && sup>=4 && p>=(st==='wet' ? 0 : 2) && p<=5) return sup>=5 ? out('4'+os, 'pre4', os) : out('3'+os, 'pre3', os);      // storend: negen of tien troeven
   if(p<6) return {bid:'pas', kind:'pas'};
   const lower = (os==='S' ? [1,2,3] : [2,3]).filter(i=>h.len[i]>=(i===1 ? 5 : 4));
   const L = lower.length ? Math.max(...lower.map(i=>h.len[i])) : 0;
@@ -7141,13 +7142,14 @@ function resp21(h, open){
     return out('2'+SUITS[pick], 'gf', SUITS[pick]);
   }
   if(sup>=steunMin()){      // v699: vierkaart hoog
-    if(sup>4) return null;
+    if(sup>4) return st==='wet' && p>=10 && p<=11 && p+distPts(h)<=12 ? out('1N', 'sa3', os) : null;      // v787: ook met vijf troeven loopt de uitnodiging via 1SA (4 is zwak)
     if(sup===4 && (st==='bergen' || st==='rbergen')){
       if(p<7) return null;
       return p<=9 ? out(st==='bergen' ? '3C' : '3D', 'bergc', os) : out(st==='bergen' ? '3D' : '3C', 'bergd', os);
     }
     if(p<=9) return out('2'+os, 'steun2', os);
-    return (sup===4 && st==='klassiek') ? out('3'+os, 'steun3', os) : out('1N', 'sa3', os);
+    if(sup===4 && st==='wet' && p+distPts(h)>=13 && onCardK('jac2n') && !jacBerry()) return null;      // v787: manchekracht in steunpunten: Jacoby 2SA (zie brRespond)
+    return (sup===4 && st==='klassiek') ? out('3'+os, 'steun3', os) : Object.assign(out('1N', 'sa3', os), {gm: p+distPts(h)>=13});
   }
   if(spades) return out('1S', 'een', 'S');
   return (p>=10 && L>=5) ? out('1N', 'salang', SUITS[pick]) : out('1N', 'sa', null);
@@ -14982,14 +14984,21 @@ function brRespond(h, open){
     if(p>=10) return {bid: rev ? '3C' : '3D', why:'Bergen: 4k steun | 10–12p'};
   }
   if(j4Zwak() && (os==='H' || os==='S') && L[oi]>=5 && p<=8 && Math.min(...L)<=1) return {bid:'4'+os, why:'storend: 5+k steun + korte kleur | weinig p', ok: p>=6 ? ['2'+os] : undefined};      // v634
-  if(licht1C(h, o)){ const M = L[0]>L[1] || (L[0]===L[1] && L[0]>=5) ? 0 : 1, wal = onCardK('walsh');      // v787: 1♦ alleen als je dat met 6 punten ook had geboden
+  if(licht1C(h, o)){ const M = L[0]>L[1] || (L[0]===L[1] && L[0]>=5) ? 0 : 1, wal = onCardK('walsh');      // v788: 1♦ alleen als je dat met 6 punten ook had geboden
     const i = L[2]>=4 && !wal && (L[2]>L[M] || (L[2]===4 && L[M]===4)) ? 2 : M; return {bid:'1'+SUITS[i], why:LICHT_TXT+L[i]+'k '+SYM[SUITS[i]]}; }
+  const t1wet = (os==='H' || os==='S') && BR.t1() && t1Struct()==='wet';      // v787 (Bas, 25 dec): 2 over 1 met de storende sprong: 3 en 4 in partners kleur zijn altijd 0–5, ook als gepaste hand en met een lange kleur ernaast
+  if(t1wet && p<=5 && L[oi]>=4) return {bid:(L[oi]>=5 ? '4' : '3')+os, why:(L[oi]>=5 ? '5+k' : '4k')+' steun '+SYM[os]+' | 0–5p, storend'};
   if(p<6) return {bid:'pas', why:'0–5p'};
   if(os==='H' || os==='S'){
     if(L[oi]>=steunMin()){      // v699: bij vierkaart hoog steun je met vier troeven
       const rs = raiseSpec(os), sp = p + (L[oi]>=5 || BR.t1() ? distPts(h) : 0);      // v624 (tip Bas): steunpunten, zoals bij Steunen (oefeningen met drie of vier troeven zonder 2 over 1 houden hun eigen telling)
       if(sp<=9) return {bid:'2'+os, why:steunMin()+'+k steun | 6–9 steunp'};
       if(onCardK('jac2n') && jacBerry() && L[oi]>=jacNeed() && jacFp(h)>=16) return {bid:'2N', why:'Berry\'s Jacoby 2SA: steun | 16+ fitp, slem'};
+      if(t1wet && sp<=12) return {bid:'1N', why:'1SA forcing: steun '+SYM[os]+' | 10–12 steunp, uitnodigend → daarna 3'+SYM[os]};
+      if(t1wet && onCardK('jac2n') && !jacBerry() && L[oi]===3){      // v787: Jacoby 2SA belooft op de kaart vier troeven; met drie eerst een nieuwe kleur (mancheforcing), of 1SA en daarna 4
+        if(p<12) return {bid:'1N', why:'1SA forcing: 3k steun '+SYM[os]+' | '+sp+' steunp → daarna 4'+SYM[os]};
+        if(os==='H' && L[0]>=4) return {bid:'1S', why:'4+k ♠︎, steunt later'};
+        const b = j4Nieuw(h, os); if(b) return {bid:b, why:'2/1: nieuwe kleur | mancheforcing, 3k steun '+SYM[os]+' volgt (2SA belooft 4k)'}; }
       if(sp>=rs.lo && (sp<=rs.hi || rs.bid==='2N')) return {bid:rs.bid, why: rs.bid==='2N' ? '2SA = mancheforcing steun | '+sp+' steunp' : 'steun | '+rs.lo+'–'+rs.hi+' steunp'};
       if(onCardK('jac2n') && !jacBerry() && sp>=13) return {bid:'2N', why:'Jacoby 2SA: 4+k steun | mancheforcing'};
       if(j4Zwak()){ const b = j4Nieuw(h, os); if(b) return {bid:b, why:'steun + manchekracht; '+bidHTML('4'+os)+' is zwak → eerst een nieuwe kleur (forcing)'}; }      // v634
@@ -15061,7 +15070,7 @@ function brRebid(h, open, resp, last, zk){
     return {bid:'3N', why:why+'geen fit → 3SA'};
   }
   if(resp==='1N'){
-    if(bal && p<=14) return {bid:'pas', why:'evenwichtig | min'};
+    if(bal && p<=14 && !(BR.t1() && (os==='H' || os==='S') && state.t1n!=='semi')) return {bid:'pas', why:'evenwichtig | min'};      // v787: 1SA is forcing bij 2 over 1, ook na een lichte opening
     if(L[oi]>=6) return {bid: p>=16 ? '3'+os : '2'+os, why:'6+k'};
     const minO = os==='C' || os==='D';      // v575 (tip): 1SA op een lage kleur ontkent een vierkaart hoog, dus geen hoge kleur meer bieden
     const sec = [3,2,1,0].filter(i=>i!==oi && vrijK(i) && L[i]>=4 && !(minO && i<=1) && (bidRank('2'+SUITS[i])<bidRank('2'+os) || p>=16));
@@ -15687,6 +15696,15 @@ function brConv2(h, all, bids, calls, dealer){
   const A = all.slice(bids[0].i), key = A.map(x=>x.seat+':'+x.b).join(' '), p = h.hcp, L = h.len, on = onCardK;
   const aces = [0,1,2,3].filter(i=>h.suits[i].includes(14)).length, kings = [0,1,2,3].filter(i=>h.suits[i].includes(13)).length;
   let m;
+  // v787: 1M – 2x (mancheforcing) – … – 3M toont steun met 15+ (fast arrival): de openaar past nooit onder de manche. Vanaf 17 vraagt hij azen
+  if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:2([CDH]) 3:pas 0:[23][CDHSN] 1:pas 2:3([HS]) 3:pas$/.exec(key)) && m[1]===m[3] && m[2]!==m[1] && !all.slice(0, bids[0].i).some(x=>x.seat===2))
+    return p>=17 ? {bid:'4N', why:(brAskConv()==='rkc' ? 'RKC' : 'Blackwood')+': 2/1, partner steunt met 15+ | '+p+'p → slem mogelijk'} : {bid:'4'+m[1], why:'2/1: 3'+SYM[m[1]]+' is mancheforcing → 4'+SYM[m[1]]};
+  // v787: na 1M – 1SA (forcing) laat de antwoorder zijn steun zien: uitnodigend 3, met 13+ steunpunten 4. De openaar biedt de manche vanaf 14
+  if(on('twee1') && (m = /^2:1([HS]) 3:pas 0:1N 1:pas 2:([2-4][CDHSN]) 3:pas$/.exec(key)) && L[SI[m[1]]]>=steunMin() && p+distPts(h)>=10){ const M = m[1], b = m[2], sp = p + distPts(h);
+    if(b==='4'+M) return {bid:'pas', why:'manche in onze fit → pas'};
+    const extra = b[0]>='3' || b==='2N' || (M==='H' && b==='2S');
+    if(bidRank(b)<bidRank('4'+M)) return sp>=13 || extra ? {bid:'4'+M, why:'steun '+SYM[M]+' | '+(extra ? 'partner heeft extra kracht' : sp+' steunp')+' → manche'} : {bid:'3'+M, why:'na 1SA forcing: steun '+SYM[M]+' | 10–12 steunp, uitnodigend'}; }
+  if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:1N 3:pas 0:2[CDHS] 1:pas 2:3([HS]) 3:pas$/.exec(key)) && m[1]===m[2]) return p>=14 ? {bid:'4'+m[1], why:'partner nodigt uit (10–12 met steun) | 14+p → manche'} : {bid:'pas', why:'partner nodigt uit (10–12 met steun) | min → pas'};
   // --- Lebensohl na hun zwakke twee (zoals de oefening newLBZQ); vóór het gewone antwoord op een doublet ---
   if(on('lebzw')){
     if((m = /^1:2([HS]) 2:X 3:pas$/.exec(key))){ const xi = SI[m[1]], r = lbzTyp(h, xi);
@@ -16445,11 +16463,14 @@ function brConv2(h, all, bids, calls, dealer){
   return null;
 }
 function brResp1(h, all, bids){
-  const A = all.slice(bids[0].i), key = A.map(x=>x.seat+':'+x.b).join(' '), L = h.len, on = onCardK; let m;
+  const A = all.slice(bids[0].i), key = A.map(x=>x.seat+':'+x.b).join(' '), p = h.hcp, L = h.len, on = onCardK; let m;
   // --- Eerste antwoord op partners opening van 1 in een kleur: dezelfde regels als de oefening Bijbod (respAction) ---
   if(on('twee1') && key==='2:1D 3:pas' && bids[0].i<2 && state.t1d!=='tien' && L[3]>=5 && L[3]<=6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && h.hcp>=10 && h.hcp<=11){      // v573: zoals de oefening 2 over 1 (2♣ na 1♦ is mancheforcing)
     const cl = h.suits[3], upg = L[3]===6 && (cl.includes(14) || cl.includes(13)) && cl.filter(r=>r>=10).length>=2 && L.some(l=>l<=1);
     return upg ? {bid:'2C', why:'2/1: goede 6k ♣︎ + korte kleur → mancheforcing'} : {bid:'1N', why:'2/1: 2♣ mancheforcing, dus 1SA | 10–11p'}; }
+  // v787 (Bas, 25 dec): na een eigen pas gelden bij 2 over 1 dezelfde steunregels van de systeemkaart (2 = 6–9, 1SA en dan 3 = 10–11, storend 3/4), behalve als Drury de uitnodiging toont
+  if(on('twee1') && (m = /^2:(1[HS]) 3:pas$/.exec(key)) && all.slice(0, bids[0].i).some(x=>x.seat===0)){ let r = null; try{ r = resp21(h, m[1]); }catch(e){}
+    if(r && ['pre3','pre4','steun2','steun3','sa3'].includes(r.kind) && !(on('drury') && p>=10)) return {bid:r.bid, why:respWhy(r, m[1])}; }
   if((m = /^2:(1[CDHS]) 3:pas$/.exec(key)) && bids[0].i<2 && !((m[1]==='1H' || m[1]==='1S') && L[SI[m[1][1]]]>=4 && on('bergen'))){ let r = null; try{ r = on('twee1') && /^1[HS]$/.test(m[1]) ? resp21(h, m[1]) : respAction(h, m[1]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.why || ({pas:'te zwak', jac:'Jacoby 2SA: 4+k steun | mancheforcing'})[r.kind] || respWhy(r, m[1])}; }      // v670 (tip Bas): Jacoby 2SA via de oefenregels kreeg alleen 'antwoord'
   return null;
 }
@@ -16902,6 +16923,15 @@ brOpen = brMerk(brOpen, 'k'); brConv = brMerk(brConv, 'k'); brConv2 = brMerk(brC
 brU4 = brMerk(brU4, 'k'); brU2Open = brMerk(brU2Open, 'k'); brAnswer4N = brMerk(brAnswer4N, 'k'); brAfterAnswer = brMerk(brAfterAnswer, 'k'); brOverOpen = brMerk(brOverOpen, 'k');
 const HK_STD = /licht antwoord|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
 function brSrcOf(r){ const t = BR_T, w = String(r && r.why || ''); if(!r) return ''; if(t && t.n==='i' && t.bid===r.bid) return 'i'; if(HK_STD.test(w)) return 's'; return HK_KAART.test(w) || (t && t.n==='k' && t.bid===r.bid) ? 'k' : 's'; }
+// v787 (Bas, 25 dec: "alles wat op de systeemkaart staat moet je uitvoeren"): 2 over 1 is mancheforcing, dus zonder tussenbod past niemand onder de manche
+function brGFDoor(h, calls, dealer, r){
+  if(!r || r.bid!=='pas' || !brGF(calls, dealer)) return r;
+  const at = calls.map((b, i)=>({b, s:(dealer+i)%4, i})), op = at.find(x=>x.b!=='pas'), last = [...at].reverse().find(x=>x.b!=='pas');
+  if((op.s!==0 && op.s!==2) || at.some(x=>x.s%2===1 && x.b!=='pas') || at.slice(0, op.i).some(x=>x.s===(op.s+2)%4) || last.s!==2 || last.i<=op.i+1 || bidRank(last.b)>=bidRank('3N')) return r;
+  const m = brModel(calls, dealer), M = [0,1].filter(i=>h.len[i]+m.len[i]>=8 && (h.len[i]>=2 && m.len[i]>=2)).sort((a,b)=>(h.len[b]+m.len[b])-(h.len[a]+m.len[a]))[0];
+  return M!==undefined ? {bid:'4'+SUITS[M], why:'2/1: mancheforcing → manche, fit '+SYM[SUITS[M]]} : {bid:'3N', why:'2/1: mancheforcing → manche, geen fit in een hoge kleur'};
+}
+{ const f0 = brBid; brBid = function(h, calls, dealer){ return brGFDoor(h, calls, dealer, f0(h, calls, dealer)); }; Object.assign(brBid, f0); }
 // het bod van de robot met zijn herkomst (src)
 function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, calls, dealer); if(!r) return r; return Object.assign({}, r, {src:brSrcOf(r)}); }
 const HK_BID = {k:'Systeemkaart', s:'Standaard', i:'Inschatting'};
@@ -16979,8 +17009,8 @@ const STD_AFSPR = [
     ['Regel van 20', 'punten plus je twee langste kleuren 20 of meer is openingskracht.', 'v575'] ]],      // v630 (keuze Bas): Wet van de troeven staat op de systeemkaart, dus niet in deze lijst
   ['Openen en antwoorden', [
     ['Regel van 15', 'twijfel je in de vierde hand, open dan als punten plus schoppen 15 of meer is.', 'v627'],
-    ['Licht antwoord', 'op {1C}: 5p, max. één klaveren, 4k hoog.', 'v787'],
-    ['Nieuwe kleur', 'forcing na partners opening, niet als je al paste.', 'v627'] ]],      // v787: 'Na een eigen pas' hierin opgenomen, anders scrolt de lijst
+    ['Licht antwoord', 'op {1C}: 5p, max. één klaveren, 4k hoog.', 'v788'],
+    ['Nieuwe kleur', 'forcing na partners opening, niet als je al paste.', 'v627'] ]],      // v788: 'Na een eigen pas' hierin opgenomen, anders scrolt de lijst
   ['Herbod van de openaar', [
     ['Reverse', 'een tweede kleur hoger dan de eerste op 2-niveau: 16+, de eerste kleur langer, forcing.', 'v629'],
     ['Na de reverse', 'eigen kleur, 2SA of voorkeur is zwak (6–8); de rest is mancheforcing.', 'v629'] ]],
@@ -16996,7 +17026,7 @@ const STD_AFSPR = [
     ['Uitpas op 2-niveau', '{1H} – {2H}: X of 5k. {1D} – {1S} – {2S}: X met 4-4, 8+ (kwetsbaar 10+).', 'v760'],
     ['Strafdoublet laag', 'wij meer punten, zij geen fit.', 'v738'],
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]] ];
-const STD_NIEUW = 'v787';
+const STD_NIEUW = 'v788';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
@@ -17354,14 +17384,17 @@ function brBid(h, calls, dealer){
     }
     if(!w){ const r = brRespond(h, open), M = open[1];      // v633: een gepaste hand biedt geen Jacoby 2SA en geen mancheforcing 2SA-steun; 3 in de kleur is dan 10–12, met meer de manche
       if(r && r.bid==='2N' && (M==='H' || M==='S') && all.slice(0, bids[0].i).some(x=>x.seat===0)){ const sp = p + distPts(h);
+        if(onCardK('twee1') && t1Struct()==='wet') return legal({bid:'1N', why:'gepast, geen Jacoby: 1SA forcing met steun '+SYM[M]+' | '+sp+' steunp → daarna 4'+SYM[M]});      // v787: 3 en 4 zijn zwak
         return legal(sp>=13 ? {bid:'4'+M, why:'gepast, geen Jacoby: steun | '+sp+' steunp → manche'} : {bid:'3'+M, why:'gepast, geen Jacoby: 4k steun | 10–12 steunp'}); }
       return legal(r); }
     if(w.b==='X'){
       if(p>=10) return legal({bid:'XX', why:'XX: 10+p'});
-      if(licht1C(h, open)) return {bid:'pas', why:'0–5p'};      // v787: licht antwoorden alleen als de tegenpartij past
+      if(licht1C(h, open)) return {bid:'pas', why:'0–5p'};      // v788: licht antwoorden alleen als de tegenpartij past
       if(onCardK('wet') && /^1[HS]$/.test(open) && p>=3){ const M = open[1], n0 = vierH() ? 4 : 5, fit = h.len[SI[M]];      // v738 (standaard): na hun doublet is de sprong in partners kleur zwak, volgens de wet
         if(fit>=(9-n0)){ const tr = n0 + fit, lv = Math.min(tr - 6, 4); if(lv>=3) return legal({bid:lv+M, why:'na hun doublet: wet van de troeven, '+tr+' troeven → '+lv+'-niveau (zwak, storend)'}); } }
-      const r = brRespond(h, open); return legal(r);
+      const r = brRespond(h, open);
+      if(r.bid==='1N' && /^1[HS]$/.test(open) && h.len[SI[open[1]]]>=steunMin()) return legal({bid:'2'+open[1], why:'na hun doublet: steun '+SYM[open[1]]+' | minder dan 10p (met meer XX)'});      // v787: na hun doublet is 1SA niet forcing
+      return legal(r);
     }
     // volgbod van West
     const ob = w.b, os = ob[1], o = open[1], oi = SI[o], lvl = +ob[0];
