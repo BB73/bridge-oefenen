@@ -123,6 +123,11 @@
   for(const o of [C,D,H,S]) for(const na of ['1'+K[o]+' X 2'+K[o]+' pas pas', '1'+K[o]+' pas pas X 2'+K[o]+' pas pas']){ const un=[S,H,D,C].filter(i=>i!==o);
     r(V,'tweede doublet: informatief, 15+ en kort in hun kleur ('+na+')',{bij:()=>on('doublet'), na, als:h=>tus(h.hcp,15,16)&&h.len[o]<=2&&un.every(i=>tus(h.len[i],3,4)), moet:['X'], belooft:{X:h=>h.hcp>=15&&h.len[o]<=2&&un.every(i=>h.len[i]>=3)}});
     r(V,'partners tweede doublet: bieden, niet passen ('+na+' X pas)',{bij:()=>on('doublet'), na:na+' X pas', als:h=>h.len[o]<=3, moet:['*niet pas']}); }
+  // v822: standaardafspraken na de biedproblemen van internet
+  for(const [o,y] of [[D,H],[C,S],[C,H],[D,S]]){ const na='1'+K[o]+' 1'+K[y]+' X 2'+K[y]+' pas pas', x=y===H?S:H;
+    r(V,'tweede doublet na een negatief doublet: overwaarde ('+na+')',{bij:()=>on('negatief')&&!on('twalsh'), na, als:h=>tus(h.hcp,10,12)&&h.len[y]<=3&&h.len[x]===4&&stops(h,K[y])===0, moet:['X'], belooft:{X:h=>h.hcp>=9}}); }
+  for(const o of [C,D,H,S]) r(V,'partners informatiedoublet op 3-niveau laten staan met een vijfkaart (3'+K[o]+')',{bij:()=>on('doublet'), na:'3'+K[o]+' X pas', als:h=>h.len[o]>=5&&h.suits[o].some(c=>c>=10), moet:['pas']});
+  for(const o of [H,S]) r(V,'hun opening van 4'+K[o]+': met 19 of meer niet passen',{bij:()=>on('doublet'), na:'4'+K[o], als:h=>h.hcp>=19, moet:['*niet pas']});
   // ---------- Slem ----------
   const SL='Slem', SM=[[S,'1S pas 2S pas 4N pas'],[H,'1D pas 1H pas 2H pas 4N pas']];
   for(const [t,na] of SM){ if(true) r(SL,'Blackwood: gewone azen ('+na+')',{bij:()=>!(on('bergen')&&BASE==='4h')&&on('blackwood')&&!(on('twalsh')), na, als:h=>true, moet:h=>[['5C','5D','5H','5S','5C'][az(h,-1)]]}); }
