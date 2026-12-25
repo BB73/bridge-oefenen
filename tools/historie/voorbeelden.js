@@ -94,4 +94,10 @@ module.exports = [
   {v:'v825', c:'1S 2H', hand:'K4.975.AQ97.K865', goed:['X'], t:'met 12 punten zonder steun of stop niet passen op hun volgbod'},
   {v:'v825', c:'1D pas 1H pas 1S pas', hand:'A32.KQ432.A32.32', goed:['2C'], kaart:'nbb', t:'geen stop in klaveren: vierde kleur in plaats van 3SA'},
   {v:'v825', c:'1S pas 1N pas 2D pas', hand:'K3.Q432.32.Q5432', goed:['2S'], t:'voorkeur terug naar partners vijfkaart schoppen met twee tegen twee'},
+  {v:'v827', vul:'Allen', c:'1N pas 2D pas 2H pas 2N pas 3N pas', hand:'Q72.AJ853.J2.T94', goed:['pas'], echt:1, t:'na transfer en 2SA kiest partner 3SA: geen driekaart harten, dus passen'},
+  {v:'v827', vul:'Allen', c:'1N pas 2D pas 2H pas 2N pas 3N pas', hand:'Q72.AJ853.J2.T94', goed:['pas'], kaart:B, t:'hetzelfde op een kaart met 2 over 1'},
+  {v:'v827', c:'1N pas 2H pas 2S pas 2N pas 3N pas', hand:'AQ432.JT4.Q98.T9', goed:['pas'], t:'ook na de transfer naar schoppen: 3SA laten staan'},
+  {v:'v827', c:'1N pas 2D pas 2H pas 3D pas 3N pas', hand:'86.AK642.QJ542.A', goed:['pas'], t:'tweede kleur getoond, partner kiest 3SA: geen 4 harten met een vijfkaart'},
+  {v:'v827', c:'1N pas 2H pas 2S pas 3H pas 4H pas', hand:'KQ953.AJ743.8.Q8', goed:['pas'], t:'5-5 hoog getoond en partner kiest harten: niet terug naar schoppen'},
+  {v:'v827', c:'1N pas 2D pas 2H pas 2N pas', hand:'AK84.K97.KT93.A3', goed:['4H'], t:'openaar met een driekaart harten en een maximum kiest wel 4 harten'},
 ];

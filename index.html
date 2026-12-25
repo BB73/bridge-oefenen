@@ -15549,6 +15549,8 @@ function brModel(calls, dealer){
       else { set(6,10); atLeast(si, 6); }   // sprong: zwak
       return;
     }
+    // v827 (gespeeld spel 25 dec, 3SA weggehaald naar 4♥ met zeven troeven): de afgemaakte transfer na onze 1SA (opening of volgbod) belooft niets, ook niet als er daarna is doorgeboden; na hun doublet pas als partner SA kiest
+    if(k===1 && S[0].b==='1N' && N.length && N[0].i===S[0].i+2 && x.i===N[0].i+2 && BR.hasJac() && (N[0].b==='2D' && b==='2H' || N[0].b==='2H' && b==='2S') && (calls[S[0].i+1]==='pas' && calls[N[0].i+1]==='pas' || S.some(y=>y.i>x.i && y.b[1]==='N') && /^(pas|X)$/.test(calls[S[0].i+1]) && /^(pas|X)$/.test(calls[N[0].i+1]))) return;
     if(theyOpen && k>=1){ if(d && d!=='N'){ const solo = /^[12][CDHS]$/.test(S[0].b) && !N.some(y=>y.i<x.i);      // v616: herbod van de volgbieder terwijl partner zweeg: tweede kleur vijfkaart, eigen kleur zeskaart
       atLeast(si, solo ? (d===S[0].b[1] ? 6 : 5) : 4); } return; }
     if(zOpened && k===0){
@@ -15605,10 +15607,9 @@ function brModel(calls, dealer){
       return;
     }
     // herbieding van de opener: beperkt de sterkte
-    if(zOpened && k===1 && S[0].b==='1N' && (N.length===1 || (N[0] && N[0].b==='2C' && /^2[HS]$/.test(b) && onCardK('puppet1') && state.pup1==='2c')) && N[0].i===S[0].i+2 && x.i===N[0].i+2 && calls[S[0].i+1]==='pas' && calls[N[0].i+1]==='pas'){      // v790: het antwoord op Stayman en de afgemaakte transfer zijn geen echte kleuren
+    if(zOpened && k===1 && S[0].b==='1N' && N.length && N[0].i===S[0].i+2 && x.i===N[0].i+2 && calls[S[0].i+1]==='pas' && calls[N[0].i+1]==='pas'){      // v790: het antwoord op Stayman is geen echte kleur, behalve de hoge
       const nb = N[0].b, pup = onCardK('puppet1') && state.pup1==='2c';
-      if(nb==='2C' && BR.hasStay() || nb==='2C' && pup){ if(b==='2D') return; if(b==='2H' || b==='2S'){ atLeast(si, pup ? 5 : 4); return; } }
-      if(onCardK('jacoby') && (nb==='2D' && b==='2H' || nb==='2H' && b==='2S')) return; }
+      if(nb==='2C' && BR.hasStay() || nb==='2C' && pup){ if(b==='2D') return; if(b==='2H' || b==='2S'){ atLeast(si, pup ? 5 : 4); return; } } }
     if(zOpened && k===1 && (b==='X' || b==='XX') && N.length===1 && steunX(calls, x.i)){ atLeast(SI[N[0].b[1]], 3); return; }      // v794: steundoublet
     if(zOpened && k===1 && N.length && lvl){
       const prev = S[0].b, nb = N[0].b, jump = lvl > +(brCheapest(d, calls.slice(0, x.i).reverse().find(c=>c!=='pas' && c!=='X' && c!=='XX')) || '8')[0];
@@ -16444,6 +16445,7 @@ function brConv2(h, all, bids, calls, dealer){
       if(L[mi]===5 && p>=18 && L[1-mi]<=3 && Math.max(L[2], L[3])>=4 && !excl) return {bid:L[2]>=4 && L[2]>=L[3] ? '3D' : '3C', why:'na transfer: tweede kleur | mancheforcing, 18+p: slemkracht'};
       if(k===M || (k==='55' && M==='S')) return {bid:jResp2(h, M, k), why:'na transfer: '+(k==='55' ? '5-5 hoog → 2e kleur' : h.hcp<8 ? 'zwak → pas' : 'kracht + lengte')}; }
     if((m = /^2:1N 3:pas 0:(2D|2H) 1:pas 2:2([HS]) 3:pas 0:3[CD] 1:pas 2:3N 3:pas$/.exec(key)) && (m[1]==='2D') === (m[2]==='H') && p>=18 && L[SI[m[2]]]===5) return p+15>=37 ? {bid:'7N', why:'geen fit | samen 37+p → groot slem'} : {bid:'6N', why:'geen fit | samen 33+p → klein slem'};      // v815
+    if((m = /^2:1N 3:pas 0:(2D|2H) 1:pas 2:2([HS]) 3:pas 0:2N 1:pas 2:3N 3:pas$/.exec(key)) && (m[1]==='2D') === (m[2]==='H') && L[SI[m[2]]]===5) return {bid:'pas', why:'na transfer: partner kiest 3SA, dus geen driekaart '+SYM[m[2]]+' → pas'};      // v827 (gespeeld spel 25 dec)
     if((m = /^0:1N 1:pas 2:(2D|2H) 3:pas 0:2([HS]) 1:pas 2:(\S+) 3:pas$/.exec(key)) && (m[1]==='2D') === (m[2]==='H')){ const M = m[2], r2 = m[3];
       const b = ['2N','3N','3'+M,'4'+M].includes(r2) ? jOpen3(h, M, r2) : jOpen3b(h, M, r2, r2==='3H' && M==='S' ? '55' : null);
       if(b) return {bid:b, why:'na transfer: '+(b==='pas' ? 'min of geen fit' : b[1]===M ? 'fit' : 'geen fit')}; }
