@@ -3401,7 +3401,7 @@ html:not([data-sto=agr]) .sto-agr,html[data-sto=agr] .sto-deg{display:none!impor
         <li>Zo’n verhoging met een zwakke hand (tot 9 punten) is storend bedoeld, niet uitnodigend.</li>
         <li>Met 8 troeven ga je niet naar 3-niveau: laat de tegenpartij dan spelen.</li>
         <li>Na partners volgbod (vijf troeven) geldt hetzelfde: met drie troeven 2-niveau (na hun tussenbod ook al met 4 punten), met vier een zwakke sprong naar 3 (kwetsbaar niet: dan 2-niveau, want één down kost dan te veel), met vijf naar 4. Met 10 of meer punten bied je hun kleur (cue). Na hun doublet op partners opening is de sprong in partners kleur ook zwak.</li>
-        <li>Springt partner zo naar 3 na jouw volgbod, dan bied je de manche vanaf 16 steunpunten: je punten plus 3 voor een renonce, 2 voor een singleton en 1 voor een doubleton. Met minder pas je.</li>
+        <li>Paste de tegenpartij na jouw volgbod en springt partner zo naar 3, dan bied je de manche vanaf 16 steunpunten: je punten plus 3 voor een renonce, 2 voor een singleton en 1 voor een doubleton. Met minder pas je. Bood de tegenpartij er nog tussen, dan pas je ook met 16.</li>
         <li><b>Hun manche na een biedstrijd.</b> Hebben jullie samen de manche (25+) of boden jullie die zelf, dan is het jullie spel: doublet of doorbieden, en pas is forcing. Anders doubleer je vanaf 2½ snelle slagen in je eigen hand, en verder pas je.<span class="sto-agr"> Jullie spelen Storend bieden: Agressief, dus je offert ook: wij niet kwetsbaar en zij wel, tot het niveau van de wet, vanaf 5 punten en met weinig verdediging. Bij gelijke kwetsbaarheid alleen op 4-niveau (bijvoorbeeld 4<span class="S">♠︎</span> over 4<span class="H">♥︎</span>) met hooguit 8 verliezers. Heb je al preëmptief geboden, dan biedt partner.</span></li>
         <li><b>Strafdoublet laag.</b> Hebben jullie allebei geboden en samen de meeste punten, en komt de tegenpartij zonder fit op 2- of 3-niveau in een kleur waarin jij vier kaarten met honneurs hebt: doublet voor straf. Partner laat dat staan.</li>
         <li>Heb je samen genoeg punten voor de manche, dan bied je die gewoon.</li>
@@ -16998,13 +16998,12 @@ function brUp3(h, calls, dealer, r){
   if((dealer+u.at)%4===0 && r && r.bid!=='pas') return {bid:'pas', why:'mijn bod in de uitpas vertelde alles → pas'};
   return r;
 }
-// v795 (nameting v600–v793): 1x – 1M van mij – (pas of een bod) – 3M van partner – pas. Partners sprong is zwak met vier troeven (3–9), maar met 16+ steunpunten is de manche beter dan passen
-// (2.640 spellen: 15 steunpunten −1,6 IMP, 16 +0,9, 17 +3,0). Sinds v757 paste de robot hier altijd, omdat brPlace de korte kleuren alleen telt als partner lengte in de kleur beloofde.
+// v796 (nameting v600–v793): 1x – 1M van mij – pas – 3M van partner – pas. Partners sprong is zwak met vier troeven (3–9), maar met 16+ steunpunten is de manche beter dan passen
+// (324 spellen, oud tegen nieuw: +2,0 ±0,5 IMP; met 15 steunpunten kost het 2,8). Na een tussenbod is dat niet zo (−1,4 ±0,6): daar blijft het pas. Sinds v757 paste de robot hier altijd, omdat brPlace de korte kleuren alleen telt als partner lengte in de kleur beloofde.
 function brSprongSteun(h, calls, dealer, r){
   const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if((dealer+n)%4!==0 || !r || r.bid!=='pas' || n!==f+5) return r;
   const o = calls[f], mij = calls[f+1], tb = calls[f+2], st = calls[f+3];
-  if(!/^1[CDHS]$/.test(o) || !/^1[HS]$/.test(mij) || st!=='3'+mij[1] || calls[f+4]!=='pas') return r;
-  const zo = brCheapest(mij[1], /^[1-7]/.test(tb) ? tb : mij); if(!zo || zo[0]!=='2') return r;      // na een tussenbod op 3-niveau is 3 geen sprong
+  if(!/^1[CDHS]$/.test(o) || !/^1[HS]$/.test(mij) || tb!=='pas' || st!=='3'+mij[1] || calls[f+4]!=='pas') return r;
   const sp = h.hcp + distPts(h);
   return sp>=16 ? {bid:'4'+mij[1], why:'sprongsteun van partner is zwak (4k, tot 9p): '+h.hcp+'p + '+distPts(h)+' voor je korte kleuren = '+sp+' → manche vanaf 16'}
     : {bid:'pas', why:'sprongsteun van partner is zwak (4k, tot 9p): '+sp+' steunpunten, manche pas vanaf 16 → pas'};
@@ -17308,13 +17307,13 @@ const STD_AFSPR = [
     ['Steun eerst', 'belooft partner een vijfkaart, dan verhoog je al met drie.', 'v794'],
     ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'],
     ['Steun na hun doublet', 'sprong in partners kleur zwak (Wet).', 'v738'],
-    ['Sprongsteun na je volgbod', '{1D} – {1S} – pas – {3S}: zwak; {4S} vanaf 16 steunpunten.', 'v795'] ]],
+    ['Sprongsteun na je volgbod', '{1D} – {1S} – pas – {3S}: zwak; {4S} vanaf 16 steunpunten.', 'v796'] ]],
   ['Biedstrijd en doubletten', [      // v738 (keuze Bas): meebieden en doubleren; Forcing pas (v681) zit in Hun manche
     ['Uitpas op 2-niveau', '{1H} – {2H}: X of 5k. {1D} – {1S} – {2S}: X met 4-4, 8+ (kwetsbaar 10+).', 'v760'],
     ['Uitpas op 3-niveau', '{1D} – {3D} zwak: 6k, 5–11p; naar 4 met 3k, 11+.', 'v792'],
     ['Strafdoublet laag', 'wij meer punten, zij geen fit.', 'v738'],
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]] ];
-const STD_NIEUW = 'v795';
+const STD_NIEUW = 'v796';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'
