@@ -106,4 +106,7 @@ module.exports = [
   {v:'v833', c:'1D', hand:'AQ8765.5.6.KQT62', goed:['1S'], t:'schoppen en klaveren op 1 ruiten: geen tweekleurenbod, dus gewoon volgbod in de hoogste kleur'},
   {v:'v830', c:'1D X pas', hand:'QJT7642.9.K43.K9', goed:['2S'], t:'9 punten met een lange schoppen na partners doublet: springen, ook met een zevenkaart'},
   {v:'v830', c:'2S pas', hand:'A93.J986432.6.A9', goed:['pas'], plus:['muiderberg'], min:['zwak2h','zwak2a'], o:{d2:'multi',multi:true}, t:'Muiderberg belooft een vijfkaart: met een driekaart mee passen, ook met een eigen zevenkaart'},
+  {v:'v833', c:'1H 1S', hand:'986.AJ864.K53.KJ', goed:['2S'], t:'12 punten en een vijfkaart steun na hun 1 schoppen: hun kleur bieden (steun, 10+), geen 2 harten'},
+  {v:'v833', c:'1C 1S 2H pas 3H pas', hand:'AJ.KJT87.8.K9872', goed:['4H'], t:'vrij bod en partner steunt: met 12 punten naar de manche'},
+  {v:'v833', c:'1D 1S 2H pas', hand:'Q95.KQ97.AKJ64.6', goed:['4H'], t:'15 punten met steun voor partners vrije bod: direct de manche'},
 ];

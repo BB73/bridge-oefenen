@@ -15223,7 +15223,7 @@ function steunX(calls, i, altijd){
   if(!(altijd || onCardK('steundbl')) || o<0 || i!==o+4 || !/^1[CDH]$/.test(op) || !/^1[HS]$/.test(rs||'') || rs[1]===op[1] || !/^(pas|X|1[DH])$/.test(calls[o+1]) || calls[o+1][1]===rs[1] || (op==='1C' && calls[o+1]==='pas' && onCardK('twalsh'))) return false;
   return ov==='X' ? state.sdr!==false : /^[12][CDHS]$/.test(ov||'') && ov[1]!==rs[1] && bidRank(ov)<bidRank('2'+rs[1]);
 }
-function brRebid(h, open, resp, last, zk, vijf){
+function brRebid(h, open, resp, last, zk, vijf, voor){      // voor = het laatste bod vóór dat van partner (hun volgbod telt mee)
   const vrijK = i => !(zk && zk.includes(SUITS[i]));
   const p = h.hcp, L = h.len, bal = BR.bal(h), os = open[1], oi = SI[os], rs = resp[1], ri = SI[rs];
   if(resp==='pas') return {bid:'pas', why:'partner past'};
@@ -15251,7 +15251,9 @@ function brRebid(h, open, resp, last, zk, vijf){
   if(resp==='4'+os || resp==='3N' || resp[0]>='4') return {bid:'pas', why:'partner koos het contract'};
   if(resp==='2N' && onCardK('jac2n') && (os==='H'||os==='S')) return {bid:'4'+os, why:'Jacoby 2SA: min → manche'};
   if(ri!==undefined && rs!=='N' && rs!==os && state.jsr!=='zwak' && state.jsr!=='zwak7' && +resp[0]===+brCheapest(rs, open)[0]+1){      // v602: de sterke sprong in een nieuwe kleur (16+) is mancheforcing: niet passen
-    const why = 'sprong nieuwe kleur (16+p, mancheforcing) → ';
+    const vrij = !!voor && +resp[0]===+(brCheapest(rs, voor)||'9')[0];      // v833: 2♥ over hun 1♠ is geen sprong maar een vrij bod
+    const why = vrij ? 'nieuwe kleur na hun volgbod, forcing → ' : 'sprong nieuwe kleur (16+p, mancheforcing) → ';
+    if(vrij && ri<=1 && L[ri]>=3 && p>=15 && resp==='2'+rs) return {bid:'4'+rs, why:why+'steun + 15+p → manche'};
     if(L[ri]>=(ri<=1 ? 3 : 4)) return {bid:brCheapest(rs, resp), why:why+'steun'};
     if(L[oi]>=6) return {bid:brCheapest(os, resp), why:why+'6k'};
     return {bid:'3N', why:why+'geen fit → 3SA'};
@@ -16891,7 +16893,7 @@ function brConv2(h, all, bids, calls, dealer){
       if(!ok) return bidRank('1'+SUITS[two[0]])>bidRank(m[1]) ? {bid:'1'+SUITS[two[0]], why:'geen 2-kleurenbod → hoogste kleur'} : {bid:'pas', why:'geen 2-kleurenbod, hoogste kleur niet op 1-niveau'}; } }
   if((m = /^3:(1[CDHS])$/.exec(key)) && on('volgbod')){ let r = null; const kw0 = KW; KW = !!(BRV && BRV.we); try{ r = volgAction(h, m[1]); }catch(e){} finally{ KW = kw0; }      // v571: kwetsbaar geen sprong op een matige kleur, zoals de oefening
     if(r && r.bid) return {bid:r.bid, why:sprongSterk(r.bid, m[1]||'') ? 'sterk sprongvolgbod: goede 6k '+SYM[r.bid[1]]+' | 16–18p' : 'volgbod'}; }
-  if((m = /^2:1([CDHS]) 3:(1[DHS])$/.exec(key)) && on('negatief') && m[2][1]!==m[1]){ let r = null; try{ r = negAction(h, m[2]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.bid==='X' ? 'neg. X: ongeboden hoge kleur' : 'antwoord na volgbod'}; }
+  if((m = /^2:1([CDHS]) 3:(1[DHS])$/.exec(key)) && on('negatief') && m[2][1]!==m[1] && !(m[1]==='H' && L[1]>=3)){ let r = null; try{ r = negAction(h, m[2]); }catch(e){} if(r && r.bid) return {bid:r.bid, why:r.bid==='X' ? 'neg. X: ongeboden hoge kleur' : 'antwoord na volgbod'}; }
   if((m = /^0:1([CD]) 1:(1[DHS]) 2:X 3:pas$/.exec(key)) && on('negatief')){ const os = m[2][1], oi = SI[os], mo = m[1];
     const shown = os==='H' ? [0] : os==='S' ? [1] : [1,0], fit = shown.filter(i=>L[i]>=4), bal = BR.bal(h);
     const stopIn = i => { const s = h.suits[i]; return s.includes(14) || (s.includes(13) && s.length>=2) || (s.includes(12) && s.length>=3); };
@@ -18393,7 +18395,9 @@ function brBid(h, calls, dealer){
   const inv = brInviteBid(calls, dealer);
   if(inv && N.length){
     const me = brModel(calls, (dealer+2)%4), pm = brModel(calls, dealer);
-    const need = Math.ceil((me.lo + Math.min(me.hi, me.lo+6))/2);
+    // v833: na hun volgbod is 3 in mijn kleur de laagste steun van de openaar (12–14 punten); met 12 is de manche van 25 er dan
+    const vrij2 = N.length===1 && S.length===2 && /^2[HS]$/.test(N[0].b) && S[1].b==='3'+N[0].b[1] && inv.b===S[1].b && S[0].i<N[0].i && +S[0].b[0]===1 && S[0].b[1]!==N[0].b[1] && their.length===1 && their[0].i===S[0].i+1 && /^1[DHS]$/.test(their[0].b);
+    const need = vrij2 ? 12 : Math.ceil((me.lo + Math.min(me.hi, me.lo+6))/2);
     const fitM = [0,1].filter(i=>h.len[i] + pm.len[i]>=8).sort((a,b)=>(h.len[b]+pm.len[b])-(h.len[a]+pm.len[a]))[0];
     const d = inv.b[1];
     if(h.hcp >= need){
@@ -18576,7 +18580,7 @@ function brBid(h, calls, dealer){
     if(sb==='2N' && /^1[HS]$/.test(open) && all.slice(N[0].i+1, S[0].i).some(x=>/^[12][CDHS]$/.test(x.b))){
       const mz = h.len[SI[open[1]]]>=6, gr = ppN ? 15 : 14, w = '2SA na hun volgbod = natuurlijk (11–12p, stop)';
       return legal(p>=gr ? {bid:mz ? '4'+open[1] : '3N', why:w+' + '+gr+'+p → manche'} : mz && last==='2N' ? {bid:'3'+open[1], why:w+' | 6k '+SYM[open[1]]+', minimum'} : {bid:'pas', why:w+' + '+p+'p → pas'}); }
-    const r = ppN && sb==='2N' && all[N[0].i+1].b==='pas' && /^1[HS]$/.test(open) ? (p>=15 ? {bid:'3N', why:'2SA gepast = natuurlijk (10–11p) + 15+p → manche'} : {bid:'pas', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → pas'}) : brRebid(h, open, sb, last, their.filter(x=>/^[1-7][CDHS]$/.test(x.b)).map(x=>x.b[1]), vijfNaVolg(calls, S[0].i));
+    const r = ppN && sb==='2N' && all[N[0].i+1].b==='pas' && /^1[HS]$/.test(open) ? (p>=15 ? {bid:'3N', why:'2SA gepast = natuurlijk (10–11p) + 15+p → manche'} : {bid:'pas', why:'2SA gepast = natuurlijk (10–11p) + '+p+'p → pas'}) : brRebid(h, open, sb, last, their.filter(x=>/^[1-7][CDHS]$/.test(x.b)).map(x=>x.b[1]), vijfNaVolg(calls, S[0].i), calls.slice(0, S[0].i).filter(c=>/^[1-7]/.test(c)).pop());
     if(r.bid==='pas' || !last || bidRank(r.bid)>bidRank(last)) return r;
     return legal(brPlace(h, calls, dealer, last));
   }
