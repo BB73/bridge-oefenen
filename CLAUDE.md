@@ -25,7 +25,7 @@ Dit bestand leest Claude aan het begin van elke sessie. Het zijn de vaste afspra
    Pushen naar `main` alleen na een expliciet "ja" van Bas, per versie. Is er na zijn ja iets anders live gegaan: opnieuw samenvoegen, nummeren en keuren.
    Commit met `-c user.name="Claude" -c user.email="noreply@anthropic.com"`; push met `git -c push.negotiate=true push origin HEAD:main`.
 6. Na een push: controleer dat de nieuwe versie online staat (`sw.js` op GitHub Pages), en zeg dat hij een minuut moet wachten en de app twee keer moet herladen.
-7. `APP_DICHT` blijft `true` tot Bas zegt dat de app weer open mag.
+7. De app is open voor iedereen (`APP_DICHT` = `false`, keuze Bas, 25 dec 2026). Op `true` ziet iedereen behalve de webmaster "Under construction"; dat alleen als Bas erom vraagt.
 Het hele draaiboek in gewone taal: https://claude.ai/artifact/VbF9DsEpEUBUjwibxfiPZb
 
 ## Vaste regels voor de app
