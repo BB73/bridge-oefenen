@@ -17633,6 +17633,8 @@ function brLes(h, calls, dealer, r){
   if(zij && k>=3 && /^1[CDHS]$/.test(o) && c[k-2]==='X' && c.slice(1, -2).every(x=>x==='pas') && /^[12][CDHS]$/.test(c[k-1]) && c[k-1][1]!==o[1] && r.bid==='pas' && p>=5 && p<=8){
     const v = [0,1,2,3].filter(i=>i!==SI[o[1]] && i!==SI[c[k-1][1]]).map(i=>({i, b:brCheapest(SUITS[i], c[k-1])})).filter(z=>+z.b[0]===1 ? L[z.i]>=4 : +z.b[0]===2 && L[z.i]>=5).sort((a,b)=>L[b.i]-L[a.i] || a.i-b.i)[0];
     if(v) return {bid:v.b, why:'vrij bod na partners doublet: '+L[v.i]+'k '+SYM[SUITS[v.i]]+' | 5–8p'}; }
+  // een vrij bod op 2-niveau op een driekaart bestaat niet
+  if(zij && k>=3 && /^1[CDHS]$/.test(o) && c[k-2]==='X' && c.slice(1, -2).every(x=>x==='pas') && /^1[DHS]$/.test(c[k-1]) && c[k-1][1]!==o[1] && /^2[CDHS]$/.test(r.bid) && r.bid[1]!==o[1] && r.bid[1]!==c[k-1][1] && L[SI[r.bid[1]]]<4) return {bid:'pas', why:'vrij bod: geen vierkaart om te bieden → pas'};
   // na mijn vrije bod (5–8p) en partners sprongloze 2SA: de grens is bekend, dus geen slem zoeken
   if(zij && k>=7 && p<=8 && /^1[CDHS]$/.test(o) && c[k-2]==='2N' && c[k-1]==='pas' && r.bid && (r.bid==='4N' || +r.bid[0]>=6)) return p>=7 ? {bid:'3N', why:'ik toonde al 5–8p, partner is sterk | 7–8p → manche'} : {bid:'pas', why:'ik toonde al 5–8p en heb een minimum → pas'};
   // zij volgen op partners opening: met kracht niet passen
@@ -17665,7 +17667,8 @@ function brLes(h, calls, dealer, r){
       return {bid:'pas', why:'geen stop '+nm+', geen manche → pas'}; } }
   // voorkeur na 1M – 1SA – lagere kleur
   if(!zij && (dealer+f)%4===2 && k===6 && /^1[HS]$/.test(o) && c[2]==='1N' && /^2[CDH]$/.test(c[4]) && c[4][1]!==o[1] && [1,3,5].every(i=>c[i]==='pas') && r.bid==='pas'){
-    const m = SI[o[1]], z = SI[c[4][1]], ei = [1,2].find(i=>i>m && i<z && L[i]>=6); if(ei!==undefined) return {bid:'2'+SUITS[ei], why:'eigen '+L[ei]+'k '+SYM[SUITS[ei]]+' na 1SA | zwak, om te spelen'};
+    const m = SI[o[1]], z = SI[c[4][1]], ei = [1,2].find(i=>i>m && i<z && L[i]>=6 && !(i===2 && c[4]==='2C' && (onCardK('gazzilli') || onCardK('bart'))));      // 2♦ is dan kunstmatig
+     if(ei!==undefined) return {bid:'2'+SUITS[ei], why:'eigen '+L[ei]+'k '+SYM[SUITS[ei]]+' na 1SA | zwak, om te spelen'};
     if(z>m && L[m]===2 && L[z]<=3) return {bid:'2'+o[1], why:'voorkeur: partner heeft vijf '+SYM[o[1]]+', twee kaarten mee | zwak'}; }
   // de openaar na die voorkeur: partner heeft er meestal twee en is zwak
   if(!zij && (dealer+f)%4===0 && k===8 && /^1[HS]$/.test(o) && c[2]==='1N' && /^2[CDH]$/.test(c[4]) && c[4][1]!==o[1] && c[6]==='2'+o[1] && [1,3,5,7].every(i=>c[i]==='pas')){ const m = SI[o[1]], w = 'partners voorkeur: vaak maar twee kaarten '+SYM[o[1]]+' en zwak';
