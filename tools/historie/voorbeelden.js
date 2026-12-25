@@ -54,4 +54,8 @@ module.exports = [
   {v:'v772', c:'1C', hand:'K8642.A3.KQ4.972', goed:['1S'], t:'11 of meer: een honneur in de kleur is genoeg'},
   {v:'v773', vul:'Allen', c:'1C 1S pas', hand:'Q753.84.K8542.72', goed:['2S'], t:'kwetsbaar met vier troeven: 2-niveau in plaats van de sprong'},
   {v:'v773', vul:'', c:'1C 1S pas', hand:'Q753.84.K8542.72', goed:['3S'], t:'niet kwetsbaar met vier troeven: storende sprong'},
+  {v:'v807', c:'2D pas 2N pas', hand:'64.AQJT43.Q3.862', goed:['3C'], kaart:'nbb', t:'Multi, 2SA-vraag: maximum met harten'},
+  {v:'v807', c:'2D pas 2N pas', hand:'AQJT43.64.Q3.862', goed:['3D'], kaart:'nbb', t:'Multi, 2SA-vraag: maximum met schoppen'},
+  {v:'v807', c:'2D pas 2N pas', hand:'64.AJT643.J3.862', goed:['3H'], kaart:'nbb', t:'Multi, 2SA-vraag: minimum met harten'},
+  {v:'v807', c:'2D pas 2N pas', hand:'AJT643.64.J3.862', goed:['3S'], kaart:'nbb', t:'Multi, 2SA-vraag: minimum met schoppen'},
 ];
