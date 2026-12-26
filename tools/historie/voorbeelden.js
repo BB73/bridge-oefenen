@@ -193,4 +193,10 @@ module.exports = [
   {v:'v842', c:'1C pas 1S pas 2N pas', hand:'AQ542.K54.32.J75', goed:['3S'], kaart:'sayc', t:'vijfkaart schoppen na 2SA (18-19): 3 schoppen vraagt drie kaarten steun'},
   {v:'v842', c:'1C pas 1S pas 2N pas 3S pas', hand:'K76.AJ4.AK2.AQ52', goed:['4S'], kaart:'sayc', t:'partner toont een vijfkaart: met drie mee 4 schoppen'},
   {v:'v842', c:'1C pas 1S pas 2C pas', hand:'AQ542.AK54.32.J7', goed:['2H'], kaart:'sayc', t:'vijf schoppen, vier harten en 14 punten: 2 harten is 1 ronde forcing'},
+  {v:'v844', c:'1D 2C pas 3C X pas', hand:'KQ9.T98754.6.T97', goed:['4H'], t:'het doublet van partner na jouw pas is informatief: met een zeskaart harten 4 harten, niet passen'},
+  {v:'v844', c:'1D 1S pas pas X pas', hand:'T97.QT87.K6.9843', goed:['2H'], t:'partner heropent met een doublet: vierkaart harten noemen, niet passen'},
+  {v:'v844', c:'1C 2H pas pas X pas 2S pas', hand:'T9.62.AK3.AKQJ64', goed:['3C'], kaart:'sayc', t:'zeskaart, 17+ en kort in partners schoppen na het heropeningsdoublet: terug naar de eigen kleur'},
+  {v:'v844', c:'1D pas pas 1S X pas 2H pas 4H pas pas X', hand:'A2.AK94.AKQJ2.96', goed:['pas'], kaart:'sayc', t:'na de manche op partners gedwongen antwoord niet doorbieden, ook niet na hun doublet'},
+  {v:'v844', c:'1D 3C pas pas X pas 3H pas', hand:'AT2.AKJ8.Q8763.A', goed:['4H'], kaart:'sayc', t:'18 punten en vier harten mee na het heropeningsdoublet: manche'},
+  {v:'v844', c:'1H 1S pas pas', hand:'5.AQ872.KJ74.A93', goed:['X'], kaart:'sayc', t:'met het negatief doublet kan partners pas een strafpas zijn: kort in schoppen en 14 punten doubleert de openaar'},
 ];

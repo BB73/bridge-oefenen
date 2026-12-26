@@ -63,6 +63,9 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Na een volgbod van 1♠: doublet met vier harten.', '1C 1S', h=>h.len[H]===4 && tus(h.hcp, 6, 10) && h.len[C]<5 && h.len[D]<6, ['X']);
   r('2♠ met 12–14 punten, 3♠ met 15–17 en 4♠ met 18 of meer.', '1C 1H 1S pas', h=>h.len[S]===3 && tus(h.hcp, 12, 14) && h.len.every(n=>n>=2), ['2S'], {zonder:['steundbl']});
   r('Voorbeeld: 1♦ – (2♠) – 3♠.', '1D 2S', h=>h.len[D]===4 && tus(h.hcp, 14, 15) && h.len[H]<4 && h.len[C]<5 && tus(h.len[S], 2, 4) && !stop(h, S) && hon(h, S, 11)===0, ['3S']);
+  r('12 of meer punten met een singleton', '1H 1S pas pas', h=>h.len[H]===5 && mx(h)===5 && h.len[S]===1 && h.len[C]>=3 && h.len[D]>=3 && tus(h.hcp, 12, 15), ['X']);
+  r('op 1-niveau 13 of meer met een tweekaart', '1H 1S pas pas', h=>h.len[H]===5 && h.len[S]===2 && h.len[C]===3 && h.len[D]===3 && tus(h.hcp, 13, 14), ['X']);
+  r('Jouw doublet vraagt dan 16 of meer punten.', '1H 1S pas pas', h=>h.len[H]===5 && mx(h)===5 && h.len[S]===1 && h.len[C]>=3 && h.len[D]>=3 && tus(h.hcp, 12, 14), ['pas'], {zonder:['negatief']});
   // steunen, 2 over 1, steunconventies
   r('De openaar na 2 in zijn kleur: pas met een minimum (tot 15 punten)', '1H pas 2H pas', h=>h.len[H]===5 && bal(h) && tus(h.hcp, 12, 14), ['pas']);
   r('De openaar na 2 in zijn kleur: pas met een minimum (tot 15 punten), 3 in de kleur als uitnodiging met 16–18, de manche met 19 of meer.', '1S pas 2S pas', h=>h.len[S]===5 && h.hcp===19, ['4S', '3N']);
