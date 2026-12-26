@@ -13596,7 +13596,7 @@ function alertSet(calls, conv){
     }
   }
   if(/^2[DHS]$/.test(O) && !(O==='2D' && MULTI) && lho==='2N' && resp==='pas' && at(3)==='3C' && has('stayman')){ mark(3, 'Stayman: vraagt naar een vierkaart hoog'); if(at(4)==='pas' && at(5)==='3D') mark(5, 'Antwoord op Stayman: geen vierkaart hoog'); }      // v825
-  if(/^[23][CDHS]$/.test(O) && O!=='2C' && (lho==='4C' || lho==='4D') && su(lho)!==su(O) && has('leaping')) mark(1, 'Leaping Michaels: deze lage kleur en een hoge kleur, minstens 5-5');
+  if(/^2[DHS]$/.test(O) && (lho==='4C' || lho==='4D') && has('leaping')) mark(1, 'Leaping Michaels: deze lage kleur en een hoge kleur, minstens 5-5');
   // na ons openingsbod en hun volgbod
   if(lv(O)===1 && lho && !['pas','X','XX'].includes(lho) && resp){
     if(su(O)!=='N' && su(resp)===su(lho) && su(lho)!==su(O) && lv(resp)<=3) mark(2, 'Cuebid in hun kleur: steun voor '+SYM[su(O)]+', '+('HS'.includes(su(O)) ? '3+ kaarten, 10+p' : 'meestal 4+ kaarten, 10+p; vraagt een stop'));      // v827: ook met 13+ zonder stop; v665 (Bas): kaarten en punten in plaats van "limietkracht"
@@ -18109,7 +18109,7 @@ function brNooitPas(h, calls, dealer, r){
   const N = van(2), M = van(0), hun = van(1).concat(van(3)).filter(kl).map(x=>SI[x.c[1]]);
   if(/^[1-7][CDHS]$/.test(r.bid) && /^eigen \d\+k|^op X: beste|4k steun|^4k .*9–11p/.test(r.why||'') && hun.includes(SI[r.bid[1]]) && ![...N, ...M].some(x=>x.c[1]===r.bid[1]) && fSoort(calls.concat(r.bid), dealer)[n]!=='nf'){
     if(!(last==='X' && calls[n-1]==='pas')) r = {bid:'pas', why:'hun kleur: een bod daarin is een vraag → pas'};
-    else{ const k = [0,1,2,3].filter(i=>!hun.includes(i) && ok(goedk(i))).sort((a, b)=>L[b]-L[a])[0]; return k!==undefined ? {bid:goedk(k), why:'op X: beste ongeboden kleur | 0–8p'} : r; } }
+    else{ const k = [0,1,2,3].filter(i=>!hun.includes(i) && ok(goedk(i))).sort((a, b)=>L[b]-L[a])[0]; return k!==undefined ? {bid:goedk(k), why:'op X: beste ongeboden kleur'} : r; } }
   if(r.bid!=='pas' || n<2 || calls[n-1]!=='pas' || !/^[1-7]/.test(last||'')) return r;
   const s = fSoort(calls, dealer)[n-2]; if(s!=='r1' && s!=='mf') return r;
   const lang = (X, i) => { const Z = X.filter(x=>kl(x) && SI[x.c[1]]===i); if(!Z.length) return 0; const e = Z[0], eerst = X[0]===e, voor = calls.slice(0, e.i).every(c=>c==='pas');
@@ -18165,7 +18165,7 @@ function brForcing(h, calls, dealer, r){
         if(h.len[1]>=4) return {bid:top ? '4H' : '3H', why:'steun ♥︎ | '+(top ? '14+p → manche' : 'minimum')};
         if(h.len[0]>=3) return {bid:top ? '3S' : '2S', why:'3k steun ♠︎ | '+(top ? '14+p' : 'minimum')};
         if(stops(h, vr)>=1) return {bid:top ? '3N' : '2N', why:'stop '+SYM[vr]+' | '+(top ? '14+p → manche' : 'minimum')};
-        return {bid:'3'+mb, why:'geen stop '+SYM[vr]+', 6+k '+SYM[mb]}; }
+        return {bid:'3'+mb, why:'geen stop '+SYM[vr]+' → '+SYM[mb]+' herhalen'}; }
       if(k===10 && a[6]==='2H' && a[8]){ const b = a[8];
         if(/^(4H|3N)$/.test(b)) return {bid:'pas', why:'partner kiest de manche → pas'};
         if(b==='3S') return {bid:'4S', why:'fit ♠︎ → manche'};
@@ -18326,8 +18326,8 @@ function fSoort(calls, dealer){
     if(open && (O==='2C' || O==='2D')) return nieuw && (i-o)%4===2 ? 'r1' : 'nf';      // na de opening voor één ronde
     if(open) return fsKleur();
     // wij kwamen erbij: volgbod of doublet
-    if(hun){ if(eerst && !dbl.length) return 'r1'; return 'r1'; }
-    if(eerst && !dbl.length) return 'nf';
+    if(hun) return eerst && dbl.length===1 && (i-dbl[0].i)%4===2 && zij.filter(x=>x.b[1]===g).every(x=>(x.i-o)%4===2) ? 'nf' : 'r1';      // na partners doublet is de kleur die de antwoorder noemde gewoon echt
+    if(eerst && !dbl.length) return /^3/.test(O) && i===o+1 && /^4[CD]$/.test(c) && has('leaping') ? 'mf' : 'nf';      // wereldconventie: twee kleuren en sterk
     if(!nieuw) return c==='2N' ? 'nf' : 'nf';
     if(zijn.length===1 && !mijn.length && !dbl.length){      // partners volgbod, ik noem een nieuwe kleur
       if(gepast) return 'nf'; if(/^[23]/.test(O)) return calls[i-1]==='pas' ? 'r1' : 'nf';

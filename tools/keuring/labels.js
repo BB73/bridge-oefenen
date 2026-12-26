@@ -16,7 +16,7 @@ const T = [
   {c:'1N - 2C', l:'r1'}, {c:'1N - 2D', l:'r1', plus:['jacoby']}, {c:'1N - 2D - 2H', l:'nf', plus:['jacoby']}, {c:'1N - 2D - 2H - 3H', l:'nf', plus:['jacoby']}, {c:'1N - 2D - 2H - 3C', l:'mf', plus:['jacoby']}, {c:'1N - 2N', l:'nf'}, {c:'1N - 4N', l:'nf'}, {c:'1N - 4D', l:'r1', plus:['texas']},
   {c:'2C - 2D', l:'mf'}, {c:'3N - 4C', l:'nf', plus:['gambling']}, {c:'2H - 2N', l:'r1'}, {c:'2H - 3H', l:'nf'}, {c:'2H - 2S', l:'r1', min:['muiderberg']}, {c:'2D', l:'nf', k:'nbb'}, {c:'2D - 2H', l:'nf', k:'nbb'},
   {c:'1C 1D 1S', l:'r1'}, {c:'1C 1S 2H', l:'r1'}, {c:'1S 2H 3C', l:'mf'}, {c:'1S 2D 2H', l:'r1', plus:['twee1']}, {c:'1C X 1H', l:'r1'}, {c:'1S X 2C', l:'nf'}, {c:'1H 2C 3C', l:'r1'}, {c:'1C 1S X - 2D - 2H', l:'nf'},
-  {c:'1C 1H - 1S', l:'nf', o:{nkv:'nf'}}, {c:'1C 1H - 1S', l:'r1', o:{nkv:'f1'}}, {c:'1D 1S - 2H', l:'nf', o:{nkv:'f1n'}}, {c:'1C 1H - 2C', l:'r1'}, {c:'2H 2S - 3D', l:'r1'}, {c:'1C 1H - 2H', l:'nf'}, {c:'1H X - 2H', l:'r1'}, {c:'1H X - 2C', l:'nf'},
+  {c:'1C 1H - 1S', l:'nf', o:{nkv:'nf'}}, {c:'1C 1H - 1S', l:'r1', o:{nkv:'f1'}}, {c:'1D 1S - 2H', l:'nf', o:{nkv:'f1n'}}, {c:'1C 1H - 2C', l:'r1'}, {c:'2H 2S - 3D', l:'r1'}, {c:'1C 1H - 2H', l:'nf'}, {c:'1H X - 2H', l:'r1'}, {c:'1D X 1S 2S', l:'nf'}, {c:'1D X 1S 2D', l:'r1'}, {c:'1H X - 2C', l:'nf'},
   {c:'1C 2S 3D', l:'r1', plus:['rubensohl']}, {c:'1C 2D 3C', l:'nf', plus:['rubensohl']},
 ];
 (async()=>{ const [port, N, zaad] = [+(process.argv[2]||8765), +(process.argv[3]||1500), +(process.argv[4]||1)], b = await L.browser(), dir = path.join(L.root, 'tools/systeemkaart/kaarten'), regels = fs.readdirSync(path.join(L.root, 'tools/systeemkaart')).filter(x=>/^regels.*\.js$/.test(x)).sort().map(f=>path.join(L.root, 'tools/systeemkaart', f));
