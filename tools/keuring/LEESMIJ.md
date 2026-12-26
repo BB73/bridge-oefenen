@@ -24,6 +24,8 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 | `vergelijk.js` | nieuw tegen live op dezelfde nieuwe spellen: gezond verstand (gemiste fit, manche, slem; met het totaal dat nu nog niet goed gaat, zet dat ook in de checklist aan Bas), IMP's per reden van een anders gekozen bod, en hoe vaak de robot biedt wat WBridge5 bood. `[spellen per kaart] [zaad] [ref]` |
 | `bronnen.json` | gangbaar: per versie `{"v", "afspraak", "bron": ["https://…"], "staat": "wat de bron zegt"}`, of `"afspraak": "geen nieuwe biedafspraak: …"` |
 
+Gezond verstand telt eerlijk (Bas, 27 dec 2026: "Een manche gemist, maar tegenstander down spelen en doubleren kan even interessant zijn"): of een versie slechter is, hangt alleen nog af van gemiste fits, manches en slems die met open kaarten meer dan 2 IMP hadden opgeleverd boven de eindstand, met de echte kwetsbaarheid, hun contract down (al dan niet gedoubleerd) en een eigen offer dat gedoubleerd down gaat. De oude telling op punten en troeven staat er nog naast, zodat het verloop vergelijkbaar blijft; ook cijfer 2 van de maatstaf telt nog op de oude manier.
+
 ## De maatstaf
 Drie cijfers bovenaan elke checklist, met het verloop per versie (ja van Bas, 25 dec 2026, op zijn vraag "Hoe kun je een maatstaf geven over hoe goed de app is?"). Het zijn cijfers, geen ✓ of ✗.
 
