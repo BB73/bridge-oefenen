@@ -121,4 +121,6 @@ module.exports = [
   {v:'v834', c:'2D 3C pas 3D pas', hand:'A85.84.A8.KT9432', goed:['4C'], kaart:'2over1-b.json', t:'partner biedt hun kleur na je volgbod op hun zwakke twee: niet passen'},
   {v:'v834', c:'1S pas 1N pas 2C pas 2D pas', hand:'KQ975.73.AJ.A765', goed:['2S'], kaart:'ita', t:'Gazzilli: 2 ruiten is kunstmatig, de gewone opening biedt 2 schoppen'},
   {v:'v834', c:'1S pas 1N pas 2C pas 2D pas', hand:'AQ972.AKJ3.Q5.85', goed:['2H'], kaart:'ita', t:'Gazzilli: 16 punten met een vierkaart harten, mancheforcing'},
+  {v:'v839', c:'1D pas 1S pas 1N pas 2D pas', hand:'J52.AK43.KQ63.J5', goed:['pas'], t:'14 punten, minimum al verteld: partner kiest 2 ruiten, dus passen en geen 2SA'},
+  {v:'v839', c:'1C X pas 2H pas', hand:'QJT6.A62.K943.A8', goed:['pas'], t:'informatiedoublet met 14 punten: passen op partners 2 harten, geen 2SA'},
 ];
