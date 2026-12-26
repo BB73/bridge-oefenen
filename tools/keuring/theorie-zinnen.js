@@ -7,6 +7,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   // openen
   r('15–17 punten, evenwichtig, geen vijfkaart hoog: 1SA.', '', h=>bal(h) && geen5(h) && tus(h.hcp, 15, 17), ['1N']);
   r('20–22 punten, evenwichtig: 2SA.', '', h=>bal(h) && geen5(h) && tus(h.hcp, 20, 22), ['2N']);
+  r('dan bied je met een evenwichtige hand en 18 of meer punten 3SA.', '1C pas 2C pas', h=>bal(h) && geen5(h) && tus(h.hcp, 18, 19), ['3N'], {zonder:['inverted']});
   r('Met 4-4 open je 1♣ (te kiezen op de systeemkaart), met 3-3 open je 1♣.', '', h=>tus(h.hcp, 12, 14) && geen5(h) && h.len[D]===4 && h.len[C]===4, ['1C']);
   r('Met 4-4 open je 1♦ (te kiezen op de systeemkaart), met 3-3 open je 1♣.', '', h=>tus(h.hcp, 12, 14) && geen5(h) && h.len[D]===4 && h.len[C]===4, ['1D'], {st:{m44:'ruiten'}});
   r('Met 4-4 open je 1♣ (te kiezen op de systeemkaart), met 3-3 open je 1♣.', '', h=>tus(h.hcp, 12, 14) && geen5(h) && h.len[D]===3 && h.len[C]===3, ['1C']);
