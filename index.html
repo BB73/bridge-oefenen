@@ -3490,7 +3490,7 @@ if(APP_DICHT){
       <h3>Hun opening op 3-niveau</h3>
       <ul>
         <li>Een eigen hoge kleur: 3 met een gewone hand, meteen 4 met een zeskaart en 18 of meer punten of een zevenkaart en 16 of meer.</li>
-        <li>Passen partner en rechts (3<span class="C">♣︎</span> – pas – pas), dan doubleer je al met 10 punten en hooguit één kaart in hun kleur, of 11 met een tweekaart. Je hebt minstens drie kaarten in elke ongeboden hoge kleur en vier in een ervan.</li>
+        <li>Passen partner en rechts (3<span class="C">♣︎</span> – pas – pas), dan doubleer je al met 10 punten en hooguit één kaart in hun kleur, of 11 met een tweekaart. Je hebt minstens drie kaarten in elke andere kleur en een vierkaart in een hoge kleur.</li>
         <li>Partner doubleert hun 3<span class="C">♣︎</span> of 3<span class="D">♦︎</span>. Heb je allebei de hoge kleuren (4-4 of 5-4) en genoeg voor de manche, bied dan hun kleur op 4-niveau. Partner kiest zijn langste hoge kleur.</li>
         <li>Partner doubleert en je hebt vier kaarten met een honneur in hun kleur, 6 of meer punten en geen ongeboden vierkaart hoog: pas, voor straf.</li>
         <li>Partner opende 1 in een kleur en zij springen naar 3: een nieuwe kleur is forcing. Een hoge kleur bied je met een vijfkaart vanaf 11 punten, een zevenkaart mag vanaf 10. Een lage kleur bied je met een zeskaart en 11 of meer punten, als je geen vijfkaart hoog, geen stop in hun kleur en geen steun hebt. Voorbeeld: 1<span class="S">♠︎</span> – (3<span class="D">♦︎</span>) – 4<span class="C">♣︎</span>.</li>
@@ -15474,7 +15474,7 @@ function brLengte(calls, S, N, x, k){
 function stoorModel(calls, S, N, x, k, theyOpen, theirOpen){
   const f = calls.findIndex(c=>c!=='pas'), c = calls.slice(f, x.i), j = c.length, b = x.b, lvl = +b[0], si = SI[b[1]], prev = calls[x.i-1];
   if(k===0 && theyOpen && /^3[CDHS]$/.test(theirOpen)){ const y = SI[theirOpen[1]];
-    if(b==='X' && !N.length && j===3 && c[1]==='pas' && c[2]==='pas') return {pt:[10,37], len:[0,1].filter(i=>i!==y).map(i=>[i,3])};
+    if(b==='X' && !N.length && j===3 && c[1]==='pas' && c[2]==='pas') return {pt:[10,37], len:[0,1,2,3].filter(i=>i!==y).map(i=>[i,3])};
     if(y>=2 && b==='4'+theirOpen[1] && N.length===1 && N[0].b==='X' && N[0].i===x.i-2 && prev==='pas') return {pt:[10,37], len:[[0,4],[1,4]]}; }
   if(k===0 && !theyOpen && j===2 && /^1[CDHS]$/.test(c[0]) && /^3[CDHS]$/.test(prev) && lvl===4 && si!==undefined && b[1]!==c[0][1] && b[1]!==prev[1] && b===brCheapest(b[1], prev)) return {pt:[10,37], len:[[si, si<=1 ? 5 : 6]]};
   if(k===1 && !theyOpen && j===4 && S[0].i===f && N.length===1 && N[0].i===x.i-2 && /^1[CDHS]$/.test(c[0]) && b[1]===c[0][1] && N[0].b[1]===b[1] && /^[23]/.test(N[0].b) && /^[12][CDHS]$/.test(c[1]) && prev[1]===c[1][1] && lvl<=4 && b===brCheapest(b[1], prev)) return {pt:[11,17], len:[[si, lvl===4 && si<=1 ? 6 : 5]]};
@@ -17800,7 +17800,7 @@ function brStoor(h, calls, dealer, r){
     // sterk met een lange hoge kleur: meteen de manche in plaats van 3
     if(k===1 || uit){ const M = [0,1].find(i=>i!==y && L[i]>=6 && r.bid==='3'+SUITS[i] && p>=(L[i]>=7 ? 16 : 18)); if(M!==undefined) return {bid:'4'+SUITS[M], why:'sterk na hun '+bidTxt(o)+': 6k '+SYM[SUITS[M]]+' met 18+p of 7k met 16+p → manche'}; }
     // uitpasdoublet
-    if(uit && r.bid==='pas' && L[y]<=2 && p>=(L[y]<=1 ? 10 : 11) && un.every(i=>L[i]>=(i<=1 ? 3 : 2)) && [0,1].some(i=>i!==y && L[i]>=4)) return {bid:'X', why:'uitpasdoublet: kort '+hk(o)+', 3+k in de hoge kleuren | 10+p'};
+    if(uit && r.bid==='pas' && L[y]<=2 && p>=(L[y]<=1 ? 10 : 11) && un.every(i=>L[i]>=3) && [0,1].some(i=>i!==y && L[i]>=4)) return {bid:'X', why:'uitpasdoublet: kort '+hk(o)+', 3+k in elke andere kleur | 10+p'};
     if(k>=3 && c[k-1]==='pas' && c[k-2]==='X' && na.length===1){
       // beide hoge kleuren en genoeg voor de manche: hun kleur, dan kiest partner
       if(y>=2 && L[0]>=4 && L[1]>=4 && L[0]<=5 && L[1]<=5 && /^4[HS]$/.test(r.bid)) return {bid:'4'+o[1], why:'hun kleur = beide hoge kleuren (4+k), kies maar | 10+p'};
@@ -17876,7 +17876,7 @@ const brMerk = (f, n) => function(){ const x = f.apply(this, arguments); if(x &&
 brPlace = brMerk(brPlace, 'i');
 brOpen = brMerk(brOpen, 'k'); brConv = brMerk(brConv, 'k'); brConv2 = brMerk(brConv2, 'k'); brResp1 = brMerk(brResp1, 'k'); brRespond = brMerk(brRespond, 'k'); brExcl = brMerk(brExcl, 'k');
 brU4 = brMerk(brU4, 'k'); brU2Open = brMerk(brU2Open, 'k'); brAnswer4N = brMerk(brAnswer4N, 'k'); brAfterAnswer = brMerk(brAfterAnswer, 'k'); brOverOpen = brMerk(brOverOpen, 'k');
-const HK_STD = /partner heeft een 7k|sterk na hun|kort .*in de hoge kleuren|beide hoge kleuren|koos de hoge kleur|nieuwe kleur na hun sprong|nieuwe kleur is forcing|doorbieden: steun|dichte \d|evenwichtig, stop|gaat voor een doublet|tegenover 2SA|partners informatiedoublet: |doublet met kracht|cuebid: genoeg voor|vraagt een stop|nieuwe kleur op 3-niveau|partners voorkeur|voorkeur: partner|na 1SA \| zwak|sprongsteun van partner|partner heeft een 8k|driekaart ♥︎ alsnog|licht antwoord|herhaalde? doublet|tweede doublet|laten staan voor straf|partners doublet is|te sterk om te passen|op hun 4-niveau|partner paste|partner heeft een stop|overwaarde is al verteld|vrij bod na|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /offer boven|wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
+const HK_STD = /partner heeft een 7k|sterk na hun|beide hoge kleuren|koos de hoge kleur|nieuwe kleur na hun sprong|nieuwe kleur is forcing|doorbieden: steun|dichte \d|evenwichtig, stop|gaat voor een doublet|tegenover 2SA|partners informatiedoublet: |doublet met kracht|cuebid: genoeg voor|vraagt een stop|nieuwe kleur op 3-niveau|partners voorkeur|voorkeur: partner|na 1SA \| zwak|sprongsteun van partner|partner heeft een 8k|driekaart ♥︎ alsnog|licht antwoord|herhaalde? doublet|tweede doublet|laten staan voor straf|partners doublet is|te sterk om te passen|op hun 4-niveau|partner paste|partner heeft een stop|overwaarde is al verteld|vrij bod na|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /offer boven|wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
 function brSrcOf(r){ const t = BR_T, w = String(r && r.why || ''); if(!r) return ''; if(t && t.n==='i' && t.bid===r.bid) return 'i'; if(HK_STD.test(w)) return 's'; return HK_KAART.test(w) || (t && t.n==='k' && t.bid===r.bid) ? 'k' : 's'; }
 // v787 (Bas, 25 dec: "alles wat op de systeemkaart staat moet je uitvoeren"): 2 over 1 is mancheforcing, dus zonder tussenbod past niemand onder de manche
 function brGFDoor(h, calls, dealer, r){
