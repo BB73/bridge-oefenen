@@ -149,7 +149,7 @@
   r(V,'na onze zwakke twee is hun kleur van partner een cuebid: niet passen',{bij:()=>(on('zwak2h')||on('zwak2a'))&&w2(H)&&!on('muiderberg'), na:'2H 2S 3S pas', als:h=>h.hcp<=10&&h.len[H]===6, moet:['3N','4H'], belooft:{'4H':h=>h.len[H]>=6}});
   for(const M of [S,H]){ const na='1'+K[M]+' pas 1N pas 2C pas 2D pas';
     r('Herbod openaar','Gazzilli: na 2 ruiten 2 in de kleur met een gewone opening, anders sterk ('+NM[M]+')',{bij:()=>on('gazzilli')&&vijf(), na, als:h=>true, moet:h=>h.hcp<=15?['2'+K[M]]:['*niet pas'], belooft:{['2'+K[M]]:h=>h.hcp<=15,'2N':h=>h.hcp>=16,['3'+K[M]]:h=>h.hcp>=16&&h.len[M]>=6,['2'+K[1-M]]:h=>h.hcp>=16&&h.len[1-M]>=4,'3D':h=>h.hcp>=16&&h.len[D]>=4,'3C':h=>h.hcp>=16&&h.len[C]>=4}}); }
-  // v835: tweede reeks internetvoorbeelden
+  // v836: tweede reeks internetvoorbeelden
   for(const m of [C,D]) r(V,'3SA op partners preëmpt 3'+K[m],{bij:()=>true, na:'3'+K[m]+' pas', als:h=>h.len[m]>=2&&tus(h.hcp,15,20)&&(h.hcp>=17||[S,H,D,C].filter(i=>pl(h,i,14)).length>=3)&&[S,H,D,C].every(i=>i===m||stops(h,K[i])>=1), moet:['3N']});
   for(const y of [H,S]) r(V,'negenkaart ruiten over hun 1'+K[y],{bij:()=>true, na:'1'+K[y], als:h=>h.len[D]===9&&h.hcp<=7&&pl(h,D,10)>=2, moet:['5D']});
   // ---------- Slem ----------
