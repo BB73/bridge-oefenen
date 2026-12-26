@@ -3984,12 +3984,12 @@ if(APP_DICHT){
       <p class="tmv-b"><b>Bergen-verdediging</b> (jullie keuze): 2<span class="H">♥︎</span> = kort in harten, 10–15. Doublet = kort in schoppen, 10–15, of 18+ met elke verdeling. 2<span class="S">♠︎</span> = beide lage kleuren, 5-5. 2SA = 16–18 met dekking. 3 in een kleur = een goede zeskaart, 12–15. Partner kiest na 2<span class="H">♥︎</span> of het doublet zijn beste andere kleur. Met een evenwichtige hand zonder korte hoge kleur pas je.</p>
       <h3>Landy</h3>
       <ul>
-        <li>Tegen hun 1SA: 2<span class="C">♣︎</span> toont beide hoge kleuren, minstens 5-4, met 8–15 punten. De andere volgbiedingen zijn natuurlijk met een zeskaart.</li>
+        <li>Tegen hun 1SA: 2<span class="C">♣︎</span> toont beide hoge kleuren, minstens 5-4, met 8–15 punten. De andere volgbiedingen zijn natuurlijk met een zeskaart. Klaveren toon je dus met 3<span class="C">♣︎</span>. Met een zevenkaart bied je een lage kleur op 3-niveau, en een hoge kleur op 3-niveau met 8–10 punten en op 2-niveau met 11–15.</li>
         <li>Partner kiest zijn langste hoge kleur op 2-niveau. Zijn ze even lang, dan biedt hij 2<span class="D">♦︎</span> en kies jij. Met fit en 11 of meer punten springt hij naar 3. Met een vijfkaart mee, een korte kleur en 11 of meer steunpunten biedt hij meteen 4.</li>
       </ul>
       <h3>Multi-Landy</h3>
       <ul>
-        <li>2<span class="C">♣︎</span>: beide hoge kleuren. 2<span class="D">♦︎</span>: een zeskaart in één hoge kleur. 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span>: een vijfkaart in die kleur met een vierkaart of langer in een lage kleur.</li>
+        <li>2<span class="C">♣︎</span>: beide hoge kleuren. 2<span class="D">♦︎</span>: een zeskaart in één hoge kleur. 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span>: een vijfkaart in die kleur met een vierkaart of langer in een lage kleur. 3<span class="C">♣︎</span> en 3<span class="D">♦︎</span> zijn natuurlijk met een zeskaart of langer, 3<span class="H">♥︎</span> en 3<span class="S">♠︎</span> met een zevenkaart.</li>
         <li>Na 2<span class="D">♦︎</span> biedt partner 2<span class="H">♥︎</span>, pas of corrigeer. Na 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span> past hij met twee of meer kaarten mee, en vraagt hij anders met 2SA naar de lage kleur.</li>
       </ul>
       <p>Je speelt DONT, Landy óf Multi-Landy. Het doublet van Multi-Landy zit niet in de app; de puntengrenzen zijn een eigen invulling.</p>
@@ -15536,6 +15536,9 @@ function brModel(calls, dealer){
       else if((ml && b==='2D') || (cap && b==='2C')){ set(8,37); return; }
       else if((ml || cap) && (b==='2H' || b==='2S')){ set(8,37); atLeast(si, 5); return; }
     }
+    if(theyOpen && k===0 && theirOpen==='1N' && x.i===fi+1 && si!==undefined && saNatuurlijk()){      // v839: natuurlijk volgbod op hun 1SA
+      if(lvl===3){ set(8, 15); atLeast(si, si>=2 ? 6 : 7); return; }
+      if(lvl===2 && !onCardK('landy') && !onCardK('mlandy')){ set(8, 15); atLeast(si, 6); return; } }
     if(theyOpen && k===0){
       const before = calls.slice(0, x.i).filter(c=>c!=='pas' && c!=='X' && c!=='XX').pop();
       const cheap = d && d!=='N' && b===brCheapest(d, before);
@@ -17767,6 +17770,18 @@ function brReeks2(h, calls, dealer, r){
   if((dealer+f)%4===0 && k===4 && /^1[HS]$/.test(o) && /^[12][CDHS]$/.test(c[1]) && c[2]==='X' && c[3]!=='pas' && r.bid==='3'+o[1] && L[SI[o[1]]]>=7 && p>=13) return {bid:'4'+o[1], why:'7+k '+SYM[o[1]]+' tegenover partners doublet | 13+p → manche'};
   return r;
 }
+// v839 (keuze Bas, 26 dec 2026, "Ja, live en ook herstellen"; bronnen in tools/keuring/bronnen.json): een goede lange kleur op hun 1SA. Landy, Multi-Landy en natuurlijk pasten met een zevenkaart, en natuurlijk ook met een zeskaart
+const saNatuurlijk = () => !onCardK('dont') && !onCardK('cappelletti');
+function saLang(h, calls, dealer, r){
+  const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if(f<0 || !r || r.bid!=='pas' || (dealer+n)%4!==0 || (dealer+f)%2!==1 || !saNatuurlijk()) return r;
+  const c = calls.slice(f); if(c[0]!=='1N' || c.length!==1) return r;      // alleen direct: in de uitpas verloor het (−0,6 tot −1,5 IMP)
+  const L = h.len, p = h.hcp, len = Math.max(...L), i = L.indexOf(len), K = SUITS[i], landy = onCardK('landy'), multi = !landy && onCardK('mlandy');
+  if(p<8 || p>15 || len<6 || L.some((x, j)=>j!==i && x>=5) || !goodSuit(h, i)) return r;
+  // gemeten (672 handen): met een zevenkaart laag wint 3 van 2, met een zevenkaart hoog en 11+ wint 2 van 3
+  const drie = len>=7 ? i>=2 || p<=10 || multi : (landy || multi) && i===3 || multi && i===2;
+  if(len===6 && !drie && (landy || multi)) return r;      // de zeskaarten van Landy en Multi-Landy staan in landyShape
+  return {bid:(drie ? '3' : '2')+K, why:'natuurlijk: goede '+(len>=7 ? 7 : 6)+'+k '+SYM[K]+' tegen hun 1SA | 8–15p'};
+}
 // v834 (keuze Bas, 25 dec 2026, "Alleen de vijf fouten"; analyse gemiste fit, manche en slem, bronnen in tools/keuring/bronnen.json)
 function brFit(h, calls, dealer, r){
   const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if((dealer+n)%4!==0 || f<0 || !r) return r;
@@ -17802,7 +17817,7 @@ function brFit(h, calls, dealer, r){
 }
 function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v763
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
-  const o = BRV; BRV = vul; try{ return brFit(h, calls, dealer, brReeks2(h, calls, dealer, brLes(h, calls, dealer, brNet(h, calls, dealer, brDbl2(h, calls, dealer, brSprongSteun(h, calls, dealer, brUp3(h, calls, dealer, brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer)))))))))))); } finally{ BRV = o; } }
+  const o = BRV; BRV = vul; try{ return brFit(h, calls, dealer, saLang(h, calls, dealer, brReeks2(h, calls, dealer, brLes(h, calls, dealer, brNet(h, calls, dealer, brDbl2(h, calls, dealer, brSprongSteun(h, calls, dealer, brUp3(h, calls, dealer, brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))))))))))))); } finally{ BRV = o; } }
 const stopKu = ku => (h, i) => ku ? true : stopIn(h, i);      // v823: is hun volgbod kunstmatig, dan is er geen kleur van hen om te stoppen
 // v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
 // die om hulp in die kleur vraagt. De openaar doet hem met een uitnodigende hand (die anders 3M bood) en een bijkleur van drie of meer kaarten met twee of drie verliezers.
