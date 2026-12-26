@@ -17784,7 +17784,8 @@ function brFit(h, calls, dealer, r){
     else if((dealer+li)%2===1 && calls.slice(li+1).every(x=>x==='pas')) return {bid:'pas', why:v+'laat ze spelen'}; }
   // v839 (keuze Bas, 26 dec 2026): met 12–14 punten niet alsnog 2SA als mijn hand al verteld is en partner geen manche zoekt
   if(r.bid==='2N' && p>=12 && p<=14 && /geen 8k fit/.test(w) && /deelcontract/.test(w) && !vier && calls[n-2]!=='X' && !(onCardK('twalsh') && ons[0].b==='1C')){
-    const zijLaatst = (dealer+li)%2===1 && calls.slice(li+1).every(x=>x==='pas'), laag = partner && /^2[CDHS]$/.test(last), ik = ons.filter(x=>x.s===0), hij = ons.some(x=>x.s===2);
+    const zijLaatst = (dealer+li)%2===1 && calls.slice(li+1).every(x=>x==='pas'), hunK = calls.some((x, i)=>(dealer+i)%2===1 && bod(x) && x[1]===last[1]),      // hun kleur is een cuebid: nooit passen
+      laag = partner && /^2[CDHS]$/.test(last) && !hunK && L[SI[last[1]]]>=1, ik = ons.filter(x=>x.s===0), hij = ons.some(x=>x.s===2);
     if(hij && (dealer+f)%2===0 && ons[0].s===0 && /^1[CDHS]$/.test(ons[0].b) && (laag || zijLaatst)) return {bid:'pas', why:'mijn opening is minimaal en al verteld, samen geen manche → '+(laag ? 'pas, partner kiest '+SYM[last[1]] : 'pas, laat ze spelen')};
     if(laag && ik.length===1 && ik[0].b==='X' && (dealer+f)%2===1) return {bid:'pas', why:'mijn doublet had geen overwaarde, samen geen manche → pas, partners '+SYM[last[1]]}; }
   // 2. na partners 3SA hoort hij een kleur op 4-niveau als eindbod: vraag niet om de troefkleur maar bied de slem of nodig uit
