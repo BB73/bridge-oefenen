@@ -19156,21 +19156,37 @@ function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(abB
   return abPenPas(B, i) ? 'laat partners doublet staan: nu voor straf' : ''; }
 // v739 (Bas): ook je eigen bod krijgt uitleg. Past het bij je systeemkaart, dan de uitleg van de biedrobot bij jouw hand. Wijkt het af, dan wat het bod volgens je systeemkaart betekent:
 // de app trekt handen waarmee de robot op deze plek precies dit bod doet en neemt de uitleg die het vaakst voorkomt. Doet de robot dit bod hier nooit, dan staat er dat er geen afspraak voor is.
+// v842 (vraag Bas over 1♠–2♥–2♠–3♣, "6+k klaveren klopt niet"): die handen moeten ook je eerdere biedingen hebben gedaan. Bestaat zo'n hand niet, dan staat er hoe partner het bod leest.
 const AB_NOAFS = 'geen afspraak op je systeemkaart voor dit bod';
 function abOwnWhy(B, i, call, adv){
   if(call==='pas') return '';
   if(adv && adv.why && adv.bid===call) return adv.why;
-  const vul = {we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, pre = B.calls.slice(0, i), rel = (B.dealer+2)%4, cnt = {}, t0 = performance.now();
+  const vul = {we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, pre = B.calls.slice(0, i), rel = (B.dealer+2)%4, cnt = {}, t0 = performance.now(), eerder = pre.map((x, j)=>j).filter(j=>(B.dealer+j)%4===2);
+  const past = h => { try{ return eerder.every(j=>(brBidV(vul, h, pre.slice(0, j), rel)||{bid:'pas'}).bid===pre[j]); }catch(e){ return false; } };
   let seed = (i+1)*7919 + B.dealer*104729, n = 0, ok = 0;
   const rand = () => { seed = (seed + 0x6D2B79F5)|0; let t = Math.imul(seed ^ seed>>>15, 1|seed); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; };
   const HI = [], LO = []; for(let c=0; c<52; c++) (c%13>=8 ? HI : LO).push(c);      // kaart c: c%13 8..12 = 10 B V H A
   const pick = (a, k) => { a = a.slice(); for(let q=0; q<k; q++){ const j = q+Math.floor(rand()*(a.length-q)), z = a[q]; a[q] = a[j]; a[j] = z; } return a.slice(0, k); };
-  while(ok<40 && n<3000 && (n<400 || performance.now()-t0<120)){ n++;
-    const nh = Math.floor(rand()*11), d = n%2 ? pick(HI.concat(LO), 13) : pick(HI, nh).concat(pick(LO, 13-nh));
-    let r = null; try{ r = brBidV(vul, makeHand(d), pre, rel); }catch(e){}
-    if(!r || r.bid!==call || !r.why) continue; ok++; cnt[r.why] = (cnt[r.why]||0)+1; }
+  // de helft van de handen krijgt de lengtes die partner in je biedingen leest: zo vindt de app ook een zeldzame hand (bv. 6-5) op tijd
+  let lg = [0,0,0,0]; try{ if(eerder.some(j=>pre[j]!=='pas')) lg = brModel(pre.concat(call), B.dealer).len.slice(); }catch(e){}
+  if(/^[1-7][CDHS]$/.test(call)) lg[SI[call[1]]] = Math.max(lg[SI[call[1]]], 4);
+  const metLg = lg.reduce((a, b)=>a+b, 0)<=13;
+  const lang = () => { let d = []; lg.forEach((k, q)=>{ const a = []; for(let c=q*13; c<q*13+13; c++) a.push(c); d = d.concat(pick(a, k)); });
+    const rest = HI.concat(LO).filter(c=>!d.includes(c)), k = 13-d.length, hoog = rest.filter(c=>c%13>=8), w = Math.min(Math.floor(rand()*(k+1)), hoog.length); return d.concat(n%4===3 ? pick(rest, k) : pick(hoog, w).concat(pick(rest.filter(c=>c%13<8), k-w))); };
+  while(ok<40 && n<6000 && (n<400 || performance.now()-t0<150)){ n++;
+    const nh = Math.floor(rand()*11), d = metLg && n%4>=2 ? lang() : n%2 ? pick(HI.concat(LO), 13) : pick(HI, nh).concat(pick(LO, 13-nh));
+    if(d.length!==13) continue; const h = makeHand(d); let r = null; try{ r = brBidV(vul, h, pre, rel); }catch(e){}
+    if(!r || r.bid!==call || !r.why || !past(h)) continue; ok++; cnt[r.why] = (cnt[r.why]||0)+1; }
   const best = Object.entries(cnt).sort((a, b)=>b[1]-a[1])[0];
-  return best ? best[0] : '';
+  return best ? best[0] : abLeest(B, i, call, adv);
+}
+// v842: geen hand past bij dit bod en je eerdere biedingen samen: zeg eerlijk dat er geen afspraak voor is, en wat partner erin leest (zoals de robot tegenover je het telt)
+function abLeest(B, i, call, adv){
+  if(!/^[1-7][CDHS]$/.test(call) || (adv && (adv.ok||[]).includes(call))) return '';
+  const C = Object.assign({}, B, {calls:B.calls.slice(0, i).concat(call)});
+  try{ if(abCueTxt(C, i) || alertDeal(C.calls, B.dealer).has(i)) return '';
+    const m = brModel(C.calls, B.dealer), L = [0,1,2,3].filter(k=>m.len[k]>=4); if(!L.includes(SI[call[1]])) return '';
+    return AB_NOAFS+'; partner leest '+L.map(k=>m.len[k]+'+k '+SYM[SUITS[k]]).join(' en ')+(m.lo>0 ? ' | '+(m.hi>=30 ? m.lo+'+' : m.lo===m.hi ? m.lo : m.lo+'–'+m.hi)+'p' : ''); }catch(e){ return ''; }
 }
 // v659 (Bas): bij de uitleg ook het aantal punten. Slim: de app trekt honderden handen en houdt alleen die waarmee de biedrobot (volgens de systeemkaart van die speler)
 // precies dezelfde biedingen had gedaan als deze speler tot nu toe, passen meegeteld. Zo nemen de vorige biedingen de range vanzelf mee, en is hij overal gelijk aan wat de robot speelt.
@@ -19212,7 +19228,7 @@ function abPts(B, i){
 }
 abPts.busy = 0;
 const abPtsTxt = r => (r.hi-r.lo>=12 || r.hi>=30 ? r.lo+'+' : r.lo===r.hi ? r.lo : r.lo+'–'+r.hi)+'p';      // v663 (Bas): kort, '12–14p'
-function abPtsAdd(B, i, w){ const p = abPts(B, i); if(!p) return w; const r = B.pts[i], sam = x => x.replace(/samen\s*[≤±]?\s*[\d–+]+\s*p/g, y=>'§'.repeat(y.length)), t = sam(String(w||'').replace(/<[^>]*>/g, ''));      // v673: 'samen 25+p' gaat over beide spelers, niet over de bieder
+function abPtsAdd(B, i, w){ if(String(w||'').startsWith(AB_NOAFS)) return w; const p = abPts(B, i); if(!p) return w; const r = B.pts[i], sam = x => x.replace(/samen\s*[≤±]?\s*[\d–+]+\s*p/g, y=>'§'.repeat(y.length)), t = sam(String(w||'').replace(/<[^>]*>/g, ''));      // v673: 'samen 25+p' gaat over beide spelers, niet over de bieder
   // staat het al in de uitleg (bv. 1SA 15–17p), of telt de uitleg punten op een eigen manier (Unusual 2SA), dan alleen een range die meer zegt
   let m = [...t.matchAll(/(\d+)\s*[–-]\s*(\d+)\s*p/g)].pop(), a = null;
   if(m) a = [+m[1], +m[2]]; else if((m = [...t.matchAll(/(\d+)\+\s*p/g)].pop())) a = [+m[1], 37]; else if((m = [...t.matchAll(/(?:^|[^\d–+-])(\d+)p\b/g)].pop())) a = [+m[1], +m[1]];
