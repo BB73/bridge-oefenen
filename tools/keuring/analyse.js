@@ -5,7 +5,10 @@
 const L = require('./lib'), fs = require('fs'), path = require('path');
 (async()=>{ const [port, N, zaad] = [+(process.argv[2]||8765), +(process.argv[3]||80), +(process.argv[4]||1)], b = await L.browser(), W = 3;
   const deel = async w => { const p = await L.pagina(await L.context(b), port); await p.addScriptTag({content:fs.readFileSync(path.join(L.root, 'tools/controle/lib.js'), 'utf8')});
-    return p.evaluate(async ([N, zaad])=>{ zaai(zaad); await ddsLoad(); const F = {}, Z = {}, uit = {spellen:0, schermen:0, beweringen:0, dds:ddsOK()}; if(!uit.dds) return Object.assign(uit, {F:[]});
+    return p.evaluate(async ([N, zaad])=>{ zaai(zaad); await ddsLoad();
+      // eigen klok: de robot rekent met een tijdslimiet, dus op een drukke computer speelde hij met hetzelfde zaad andere spellen en was een fout niet te herhalen
+      { let klok = Date.now(), t = 0; Date.now = ()=>Math.floor(klok += 0.5); performance.now = ()=>(t += 0.5); }
+      const F = {}, Z = {}, uit = {spellen:0, schermen:0, beweringen:0, dds:ddsOK()}; if(!uit.dds) return Object.assign(uit, {F:[]});
       const kaal = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\uFE0E/g, '').replace(/\s+/g, ' ').trim(); }, ruim = h => kaal(String(h).replace(/</g, ' <')).replace(/([♠♥♦♣]) /g, '$1').replace(/(\d) (?=[♠♥♦♣])/g, '$1'), fout = (s, w, ex) => { const o = F[s] = F[s]||{n:0, w:String(w).slice(0, 300), ex}; o.n++; }, KN = '23456789TBVHA', SY = '♠♥♦♣', NZ = 'NOZW';
       const kaart = t => { const m = /([♠♥♦♣]) ?(10|[2-9TBVHA])/.exec(t); return m ? SY.indexOf(m[1])*13+KN.indexOf(m[2]==='10' ? 'T' : m[2]) : null; }, getal = t => +String(t).replace('−', '-').replace('+', '');
       // eigen bridgescore, los van de app
@@ -62,10 +65,14 @@ const L = require('./lib'), fs = require('fs'), path = require('path');
         try{ gReviewOpen(g); const s = kaal(RV.sum); if(/undefined|NaN/.test(s)) fout('kapotte tekst: per slag', s, ex); const m = /: (\d+)((?: [−+] \d+)*) = (\d+)\./.exec(s); if(m){ let u = +m[1]; for(const z of m[2].matchAll(/([−+]) (\d+)/g)) u += z[1]==='+' ? +z[2] : -z[2]; wel(u===+m[3] && u===(def ? 13-ns : ns), 'som bij Per slag', s); } uit.schermen++; DEMO = null; RV = null; }catch(z){ fout('per slag loopt vast: '+z.message, '', ex); }
         await new Promise(z=>setTimeout(z)); }
       return Object.assign(uit, {Z, F:Object.entries(F)}); }, [Math.ceil(N/W), zaad*10+w]); };
-  const D = await Promise.all(Array.from({length:W}, (_, w)=>deel(w))); await b.close(); const F = new Map(), som = k => D.reduce((a, d)=>a+d[k], 0); for(const d of D) for(const [k, o] of d.F){ const q = F.get(k); if(q) q.n += o.n; else F.set(k, o); }
+  const VAST = ['score in de balk', 'slagen in de balk', 'bieding, spel en ligging tellen niet op', 'de betere kaart is niet beter', 'fout bij de verkeerde speler', 'er zat wel meer in', 'het beste spel', 'de uitkomst', 'conventie belooft wat er niet is', 'gemaakt of down', 'bieding en spel tellen niet op', 'honneurpunten', 'troeven', 'korte kleuren', 'korte kleur klopt niet', 'totaal is niet de som', 'puntengrens', 'stops', 'leider', 'kwetsbaarheid', 'beste contract met open kaarten', 'som bij Per slag'];
+  const D = await Promise.all(Array.from({length:W}, (_, w)=>deel(w)));
+  // een zeldzame tekst kan in honderd spellen toevallig ontbreken: dan eerst drie keer zoveel andere spellen
+  for(let i=1;i<=3 && N>=60 && D.every(d=>d.dds) && VAST.some(k=>!D.some(d=>d.Z[k]));i++) D.push(...await Promise.all(Array.from({length:W}, (_, w)=>deel(w+i*W))));
+  await b.close(); const F = new Map(), som = k => D.reduce((a, d)=>a+d[k], 0); for(const d of D) for(const [k, o] of d.F){ const q = F.get(k); if(q) q.n += o.n; else F.set(k, o); }
   if(!D.every(d=>d.dds)){ console.log('NIET GOED: de rekenhulp met open kaarten laadt niet'); process.exit(1); }
   // vangnet: een bewering die in geen enkel spel meer voorkomt, wordt niet meer getoetst (tekst veranderd?)
-  const Z = {}; for(const d of D) for(const [k, n] of Object.entries(d.Z)) Z[k] = (Z[k]||0)+n; if(process.env.TEL) console.log(Z); const VAST = ['score in de balk', 'slagen in de balk', 'bieding, spel en ligging tellen niet op', 'de betere kaart is niet beter', 'fout bij de verkeerde speler', 'er zat wel meer in', 'het beste spel', 'de uitkomst', 'conventie belooft wat er niet is', 'gemaakt of down', 'bieding en spel tellen niet op', 'honneurpunten', 'troeven', 'korte kleuren', 'korte kleur klopt niet', 'totaal is niet de som', 'puntengrens', 'stops', 'leider', 'kwetsbaarheid', 'beste contract met open kaarten', 'som bij Per slag'];
+  const Z = {}; for(const d of D) for(const [k, n] of Object.entries(d.Z)) Z[k] = (Z[k]||0)+n; if(process.env.TEL) console.log(Z);
   if(N>=60) for(const k of VAST) if(!Z[k]) F.set('wordt niet meer getoetst, de tekst is veranderd: '+k, {n:1, w:'', ex:''});
   for(const [k, o] of F) console.log('FOUT '+o.n+'x '+k+': "'+o.w+'" ['+o.ex+']');
   console.log(F.size ? '\nNIET GOED: '+F.size+' keer' : '\nAlles goed: '+som('spellen')+' spellen, '+som('schermen')+' schermen, '+som('beweringen')+' beweringen nagerekend'); process.exit(F.size ? 1 : 0); })();
