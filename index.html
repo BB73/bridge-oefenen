@@ -13620,6 +13620,9 @@ function alertSet(calls, conv){
   if((O==='2H' || O==='2S') && muider && quiet && resp==='3D') mark(2, 'Uitnodiging voor de manche in jouw hoge kleur: drie of meer kaarten mee, 13–15 punten');
   if((at(4)==='X' || (at(4)==='XX' && at(3)==='X')) && steunX(calls, o+4, has('steundbl'))) mark(4, at(4)==='X' ? 'Steundoublet: precies drie kaarten in partners kleur' : 'Steunredoublet: precies drie kaarten in partners kleur');
   if(at(4)==='X' && at(5)==='pas' && lv(at(6)) && lv(at(3)) && su(at(6))===su(at(3)) && steunX(calls, o+4, has('steundbl'))) mark(6, 'Cuebid: 13 of meer punten, vraagt een stop in hun kleur');      // v809
+  // de strafpas (Bas): die pas heeft een speciale betekenis en krijgt dus een alert, altijd, ook met een zwakke hand
+  if(strafpasKan([O, lho, resp])){ mark(2, 'Zwak, of juist sterk in '+SYM[su(lho)]+' (een doublet was negatief)');
+    if(heropX(calls.slice(o, o+5)) && at(5)==='pas' && at(6)==='pas') mark(6, 'Strafpas: het doublet blijft staan, voor straf'); }
   // vanaf het vierde niveau: alleen nog kunstmatige biedingen in de eerste biedronde
   const f = calls.findIndex(b=>lv(b)>=4);
   [...out.keys()].forEach(i=>{ if(f>=0 && i>=f && i>o+3 && !exk.has(i)) out.delete(i); if(calls[i]==='XX') out.delete(i); });
@@ -17812,7 +17815,9 @@ function brLes(h, calls, dealer, r){
 }
 // v836 (keuze Bas, 25 dec 2026, "Ja, herstel alle negen"; tweede reeks van 50 internetvoorbeelden, bronnen in tools/keuring/bronnen.json).
 // Wij openen, zij volgen, partner (ik) past, de openaar doubleert: dat is informatief. X op plaats 4 na de opening, de hoogte is het laatste bod van hen.
-function heropX(c){ if(/^1[CDHS]$/.test(c[0]) && c[1]==='pas' && c[2]==='pas' && /^[12][CDHS]$/.test(c[3]) && c[3][1]!==c[0][1] && c[4]==='X') return {o:SI[c[0][1]], y:SI[c[3][1]], b:c[3]};      // zij heropenen zelf
+// onze opening, hun volgbod en partners pas: met het negatief doublet op de kaart (tot en met de grens) kan die pas ook een strafpas zijn
+function strafpasKan(c){ return /^1[CDHS]$/.test(c[0]) && /^[1234][CDHS]$/.test(c[1]) && c[1][1]!==c[0][1] && c[2]==='pas' && onCardK('negatief') && bidRank(c[1])<=bidRank(ndlV()); }
+function heropX(c){ if(window.HX===0) return null; if(/^1[CDHS]$/.test(c[0]) && c[1]==='pas' && c[2]==='pas' && /^[12][CDHS]$/.test(c[3]) && c[3][1]!==c[0][1] && c[4]==='X') return {o:SI[c[0][1]], y:SI[c[3][1]], b:c[3]};      // zij heropenen zelf
   if(/^1[CDHS]$/.test(c[0]) && c[1]==='2'+c[0][1] && c[2]==='pas' && /^[23][CDHS]$/.test(c[3]) && c[3][1]!==c[0][1] && c[4]==='X') return {o:SI[c[0][1]], y:SI[c[3][1]], b:c[3]};      // na hun tweekleurenbod
   if(!/^1[CDHS]$/.test(c[0]) || !/^[123][CDHS]$/.test(c[1]) || c[1][1]===c[0][1] || c[2]!=='pas' || c[4]!=='X' || !(c[3]==='pas' || /^[23][CDHS]$/.test(c[3]) && c[3][1]===c[1][1])) return null;
   return {o:SI[c[0][1]], y:SI[c[1][1]], b:c[3]==='pas' ? c[1] : c[3]}; }
@@ -17845,6 +17850,9 @@ function brReeks2(h, calls, dealer, r){
   // 5b. de openaar in de uitpas: een doublet belooft steun voor de ongeboden hoge kleur; met een eigen zeskaart en een tweekaart daar herhaalt hij zijn kleur
   if((dealer+f)%4===0 && k===4 && r.bid==='X' && heropX(c.concat('X')) && L[SI[o[1]]]>=6){ const a = SI[o[1]], y = heropX(c.concat('X')).y, M = [0,1].filter(i=>i!==a && i!==y), e = brCheapest(o[1], heropX(c.concat('X')).b);
     if(p<=(L[a]>=7 ? 18 : 16) && M.some(i=>L[i]<=2) && +e[0]<=3) return {bid:e, why:'eigen 6+k '+SYM[o[1]]+', geen steun voor '+M.map(i=>SYM[SUITS[i]]).join(' en ')+' → kleur herhalen'}; }
+  // 5c. met het negatief doublet op de kaart (tot en met de grens) kan partners pas een strafpas zijn: kort in hun kleur doubleert de openaar al met een gewone opening
+  if(window.HL!==0 && (dealer+f)%4===0 && k===4 && r.bid==='pas' && /^1[CDHS]$/.test(o) && /^[123][CDHS]$/.test(c[1]) && c[1][1]!==o[1] && c[2]==='pas' && c[3]==='pas' && strafpasKan(c)){ const a = SI[o[1]], y = SI[c[1][1]];
+    if(p>=(L[y]===0 ? 11 : L[y]===1 ? 12 : c[1][0]==='1' ? 13 : 99) && L[y]<=2 && [0,1,2,3].every(i=>i===a || i===y || L[i]>=3)) return {bid:'X', why:'partner kan een strafpas hebben: kort '+SYM[c[1][1]]+' en steun voor de rest → X'}; }
   // 6. partner heropent met een doublet, of doubleert opnieuw nadat zij steunden
   const x = heropX(c);
   // na de manche is het klaar, ook als zij doubleren
