@@ -13,6 +13,7 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 |---|---|
 | `maatstaf.js` + `maatstaf.json` | cijfer 1 van de maatstaf, en het verloop van alle drie per versie (zie onder) |
 | `bieden.js` + `pagina.js` | forcing, uitleg, alerts, gaten, vastlopers op alle standaardkaarten, kaarten van spelers en willekeurige kaarten; en of heel spel, samen spelen en de robots met dezelfde kaart hetzelfde bieden, alerteren en uitkomen. `ALLES=1` toont ook de oude meldingen |
+| `labels.js` | het label NF, 1F of MF bij elk bod (`fSoort` in index.html): een vaste tabel met het juiste label per systeemkaart, en op alle kaarten dat niemand past op 1F of MF, dat de uitleg het label niet tegenspreekt en dat het woord forcing niet los in de uitleg staat |
 | `geheim.js` | de uitleg bij een bod noemt wat het bod belooft (4+k), niet de echte lengte of de exacte punten, en de belofte klopt met de hand |
 | `teksten.js` | de antwoordtekst van elke oefening: punten, lengtes en het genoemde bod kloppen met de hand en het antwoord |
 | `spelen.js` | de reden bij elke gespeelde kaart, de vuistregeltips, de kernvraag, en de uitleg bij een eigen bod dat afwijkt van de systeemkaart |

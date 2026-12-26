@@ -67,7 +67,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('De openaar na 2 in zijn kleur: pas met een minimum (tot 15 punten)', '1H pas 2H pas', h=>h.len[H]===5 && bal(h) && tus(h.hcp, 12, 14), ['pas']);
   r('De openaar na 2 in zijn kleur: pas met een minimum (tot 15 punten), 3 in de kleur als uitnodiging met 16–18, de manche met 19 of meer.', '1S pas 2S pas', h=>h.len[S]===5 && h.hcp===19, ['4S', '3N']);
   r('De openaar na een storende sprong: pas.', '1H 1S 3H pas', h=>h.len[H]===5 && bal(h) && tus(h.hcp, 12, 14), ['pas']);
-  r('De enkele verhoging (2 in partners kleur) is sterk: 10 of meer punten, forcing.', '1C pas', h=>geen4(h) && h.len[C]>=5 && h.len[D]<4 && tus(h.hcp, 11, 15), ['2C'], {kaart:['inverted']});
+  r('De enkele verhoging (2 in partners kleur) is sterk: 10 of meer punten, 1 ronde forcing.', '1C pas', h=>geen4(h) && h.len[C]>=5 && h.len[D]<4 && tus(h.hcp, 11, 15), ['2C'], {kaart:['inverted']});
   r('De openaar na de sterke verhoging: 2SA met een evenwichtige hand en 12–14 punten', '1C pas 2C pas', h=>bal(h) && geen5(h) && tus(h.hcp, 12, 14) && [S, H, D].every(i=>stop(h, i)), ['2N'], {kaart:['inverted']});
   r('Een antwoord van 1♥ of 1♠ belooft bij deze afspraak altijd een vijfkaart.', '1C pas', h=>h.len[H]===5 && h.len[S]<5 && tus(h.hcp, 6, 12) && mx(h)===5, ['1H'], {kaart:['montreal'], zonder:['walsh', 'twalsh']});
   r('Heb je geen vijfkaart hoog, dan bied je 1♦', '1C pas', h=>geen5(h) && !geen4(h) && h.len[C]<5 && h.len[D]<6 && tus(h.hcp, 6, 12), ['1D'], {kaart:['montreal'], zonder:['walsh', 'twalsh']});
