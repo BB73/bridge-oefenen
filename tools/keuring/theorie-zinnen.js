@@ -92,6 +92,11 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('3♥ of 3♠ met een vijfkaart; 3♦ zonder vijfkaart maar met een vierkaart hoog; 3SA zonder vier- of vijfkaart hoog.', '2N pas 3C pas', h=>bal(h) && h.len[S]===4 && h.len[H]<5, ['3D'], {kaart:['puppet2'], zonder:['na2sa']});
   // tegen 1SA
   r('2♣ toont beide hoge kleuren, minstens 5-4, met 8–15 punten.', '1N', h=>h.len[S]===5 && h.len[H]===5 && tus(h.hcp, 9, 14), ['2C'], {kaart:['landy'], zonder:['dont', 'mlandy', 'cappelletti']});
+  r('Met een goede zevenkaart in een lage kleur bied je die op 3-niveau, met 8–15 punten.', '1N', h=>h.len[C]===7 && h.len[S]<4 && h.len[H]<4 && h.len[D]<5 && tus(h.hcp, 8, 15) && hon(h, C, 12)>=2, ['3C'], {kaart:['landy'], zonder:['dont', 'mlandy', 'cappelletti']});
+  r('Een bod op 3-niveau is natuurlijk: een goede zevenkaart met 8–15 punten.', '1N', h=>h.len[S]===7 && h.len[H]<4 && h.len[D]<5 && h.len[C]<5 && tus(h.hcp, 8, 15) && hon(h, S, 12)>=2, ['3S'], {kaart:['mlandy'], zonder:['dont', 'landy', 'cappelletti']});
+  r('Een doublet is negatief: een vierkaart of langer in een ongeboden hoge kleur, met 8 of meer punten na 3♣ of 3♦ en 10 of meer na 3♥ of 3♠.', '1N 3C', h=>h.len[H]===4 && h.len[S]<5 && tus(h.hcp, 8, 14), ['X']);
+  r('3 in een nieuwe hoge kleur is mancheforcing: een vijfkaart met 10 of meer punten.', '1N 3D', h=>h.len[S]===5 && h.len[H]<5 && tus(h.hcp, 10, 14), ['3S']);
+  r('3SA is 10 of meer punten zonder vierkaart in een ongeboden hoge kleur, met of zonder stop.', '1N 3H', h=>h.len[S]<4 && tus(h.hcp, 10, 14), ['3N']);
   r('Doublet: één lange kleur (zeskaart of langer). Partner biedt 2♣, jij past of verbetert.', '1N X pas', h=>h.hcp<=9 && bal(h), ['2C'], {kaart:['dont'], zonder:['landy', 'mlandy', 'cappelletti']});
   r('2♦: beide hoge kleuren, minstens 5-4. Partner kiest.', '1N', h=>h.len[S]===5 && h.len[H]===5 && tus(h.hcp, 9, 14), ['2D'], {kaart:['cappelletti'], zonder:['landy', 'mlandy', 'dont']});
   // azen vragen

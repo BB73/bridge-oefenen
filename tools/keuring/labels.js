@@ -1,5 +1,5 @@
 // NF, 1F en MF (Bas, 26 dec 2026: "daar moet absolute duidelijkheid over zijn"). node tools/keuring/labels.js [poort] [spellen per kaart] [zaad]
-// 1 een vaste tabel: elk bod heeft het label dat bij de systeemkaart en de bron hoort (bronnen: bronnen.json, v841). 2 op alle standaardkaarten, kaarten van spelers en willekeurige kaarten: niemand past op 1F of MF,
+// 1 een vaste tabel: elk bod heeft het label dat bij de systeemkaart en de bron hoort (bronnen: bronnen.json, v842). 2 op alle standaardkaarten, kaarten van spelers en willekeurige kaarten: niemand past op 1F of MF,
 // de uitleg spreekt het label niet tegen, en het woord forcing staat niet nog eens los in de uitleg.
 const fs = require('fs'), path = require('path'), L = require('./lib');
 // c = bieding met - voor pas, l = het label van het laatste bod, k = kaart (standaard sayc), plus/min/o = conventies erbij, eraf, andere keuzes
