@@ -161,6 +161,8 @@ module.exports = [
   {v:'v836', c:'1N X pas', hand:'AQJ963.432.Q85.9', goed:['2S'], kaart:'us21', t:'DONT: een eigen goede zeskaart schoppen noemen in plaats van 2 klaveren'},
   {v:'v836', c:'1H', hand:'9.5.QJT987542.J8', goed:['5D'], t:'negenkaart ruiten en weinig punten: 5 ruiten, niet passen'},
   {v:'v836', c:'3D pas', hand:'A74.A94.K42.A952', goed:['3N'], kaart:'nbb', t:'partners preëmpt in ruiten: met drie azen en ruiten heer 3SA, niet passen'},
+  {v:'v839', c:'1D pas 1S pas 1N pas 2D pas', hand:'J52.AK43.KQ63.J5', goed:['pas'], t:'14 punten, minimum al verteld: partner kiest 2 ruiten, dus passen en geen 2SA'},
+  {v:'v839', c:'1C X pas 2H pas', hand:'QJT6.A62.K943.A8', goed:['pas'], t:'informatiedoublet met 14 punten: passen op partners 2 harten, geen 2SA'},
   {v:'v841', c:'1N', hand:'AJ3.3.Q4.KQJ9864', goed:['3C'], kaart:'nbb', t:'zevenkaart klaveren tegen hun 1SA bij Landy: 3 klaveren, niet passen (internetreeks 26 dec)'},
   {v:'v841', c:'1N', hand:'AJ3.3.KQJ9864.Q4', goed:['3D'], kaart:'nbb', t:'zevenkaart ruiten tegen hun 1SA bij Landy: 3 ruiten'},
   {v:'v841', c:'1N', hand:'KQJ9864.A3.Q42.3', goed:['2S'], kaart:'nbb', t:'zevenkaart schoppen en 12 punten tegen hun 1SA bij Landy: 2 schoppen'},
