@@ -38,6 +38,4 @@ De rijen v786 tot en met v830 zijn achteraf gemeten, alle op dezelfde 144.000 sp
 
 Grenzen: bij "uitleg" telt de toets honneurpunten, dus een uitleg met verdelingspunten kan een onterechte melding geven. "Beeld" meet twee bied- en twee speeloefeningen en geen eindschermen.
 
-Bekend en nog open: met twee vijfkaarten zonder passend tweekleurenbod en 8–11 punten past de robot, terwijl de theorie een gewoon volgbod in de hoogste kleur noemt. Proef 25 dec 2026: +1,7 IMP per anders spel, maar vaker een contract met hooguit zes troeven; wacht op keuze van Bas.
-
 Uitleg, nog niet getoetst: theoriezinnen die niet in `theorie-zinnen.js` staan (vooral over spelen en tegenspel, en puntengrenzen op een andere kaart dan de standaardkaart), het scherm "Waarom kost deze kaart een slag", de kansberekening zelf en "pech, geen fout" in de analyse, en of een goede reden bij een speeltip ook de beste reden is.
