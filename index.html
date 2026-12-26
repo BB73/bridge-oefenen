@@ -3498,7 +3498,7 @@ if(APP_DICHT){
         <li>8 troeven: 2-niveau. 9 troeven: 3-niveau. 10 troeven: 4-niveau.</li>
         <li>Tel zo: een opening van 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span> belooft <span class="alleen5">vijf</span><span class="alleen4">vier</span> kaarten, een zwakke twee zes, een enkele steun <span class="alleen5">drie</span><span class="alleen4">vier</span>.</li>
         <li>Zo’n verhoging met een zwakke hand (tot 9 punten) is storend bedoeld, niet uitnodigend.</li>
-        <li>Met 8 troeven ga je niet naar 3-niveau: laat de tegenpartij dan spelen.</li>
+        <li>Met 8 troeven ga je niet naar 3-niveau: laat de tegenpartij dan spelen. De openaar met een vijf-vierverdeling is een uitzondering, zie hieronder.</li>
         <li>Opende je zelf, steunde partner je kleur en bieden zij nog een keer hun kleur, dan bied je door met 11–17 punten. Op 3-niveau met een vijf-vierverdeling. Op 4-niveau in een hoge kleur met een zevenkaart of een zes-vier, in een lage kleur met tien troeven, zoals 1<span class="C">♣︎</span> – 2<span class="H">♥︎</span> – 3<span class="C">♣︎</span> – 3<span class="H">♥︎</span> – 4<span class="C">♣︎</span>. Het is niet uitnodigend.</li>
         <li>Na partners volgbod (vijf troeven) geldt hetzelfde: met drie troeven 2-niveau (na hun tussenbod ook al met 4 punten), met vier een zwakke sprong naar 3 (kwetsbaar niet: dan 2-niveau, want één down kost dan te veel), met vijf naar 4. Met 10 of meer punten bied je hun kleur (cue). Na hun doublet op partners opening is de sprong in partners kleur ook zwak.</li>
         <li>Paste de tegenpartij na jouw volgbod en springt partner zo naar 3, dan bied je de manche vanaf 16 steunpunten: je punten plus 3 voor een renonce, 2 voor een singleton en 1 voor een doubleton. Met minder pas je. Bood de tegenpartij er nog tussen, dan pas je ook met 16.</li>
@@ -5780,8 +5780,9 @@ function newWQ(stepKey){
     if(!n) continue;
     const o = makeHand(n.rest.slice(0,13));
     if(o.len[SI[O]]<3 || o.hcp<5) continue;
-    return Object.assign(base, {d:{sc:'C', M, O, open, wover, raise, mine:len, theirs:steunMin(), total:len+steunMin()}, me:me.h, partner:n.h,
-      answer: want==='C3' ? '3'+M : 'pas', last:raise, auction:{start:3, calls:[open, wover, '2'+M, raise]}});
+    const vv = want!=='C3' && len>=5 && me.h.len[SI[O]]<=3 && me.h.len.some((x, i)=>i!==mi && x>=4);      // v832: met een vijf-vier bied je door, zoals de robot (brStoor)
+    return Object.assign(base, {d:{sc:'C', vv, M, O, open, wover, raise, mine:len, theirs:steunMin(), total:len+steunMin()}, me:me.h, partner:n.h,
+      answer: want==='C3' || vv ? '3'+M : 'pas', last:raise, auction:{start:3, calls:[open, wover, '2'+M, raise]}});
   }
 }
 function promptW(q){
@@ -5805,6 +5806,7 @@ function explainW(q){
     if(q.answer==='pas') return 'Partner heeft met zijn zwakke twee een zeskaart '+suit+'. Jij hebt er '+N[d.mine]+': samen '+d.total+' troeven. Met '+(d.total===8 ? '8 troeven zit je op 2-niveau precies goed' : 'minder dan 8 troeven ga je zeker niet hoger')+': pas.';
     return 'Partner heeft met zijn zwakke twee een zeskaart '+suit+'. Jij hebt er '+N[d.mine]+': samen '+d.total+' troeven. Met '+d.total+' troeven mag je tot '+lvl+'-niveau: '+B(q.answer)+'. Dat is storend bedoeld, niet uitnodigend.';
   }
+  if(d.vv) return 'Jij hebt '+N[d.mine]+' '+suit+' en partner beloofde er met zijn steun '+N[d.theirs]+': samen 8 troeven. Dan hoor je op 2-niveau, maar jij hebt een vierkaart of langer naast je vijfkaart. Met die verdeling win je een extra slag en bied je door: '+B(q.answer)+'. Met een 5-3-3-2 had je gepast.';
   if(q.answer==='pas') return 'Jij hebt '+N[d.mine]+' '+suit+' en partner beloofde er met zijn steun '+N[d.theirs]+': samen 8 troeven. Met 8 troeven hoor je op 2-niveau. Laat de tegenpartij spelen: pas.';
   return 'Jij hebt '+N[d.mine]+' '+suit+' en partner beloofde er met zijn steun '+N[d.theirs]+': samen 9 troeven. Met 9 troeven mag je naar 3-niveau: '+B(q.answer)+'.';
 }
@@ -9613,7 +9615,7 @@ function newTMQ(stepKey){
   if(state.tmv==='bergen') return newTMB(stepKey);
   const B = bidHTML, step = [1,2,3].includes(+stepKey) ? +stepKey : [1,1,1,2,2,3,3][rnd(7)];
   const shp = h => [...h.len].sort((a,b)=>b-a).join(''), bal = h => ['4333','4432','5332'].includes(shp(h)) && h.len[0]<=4 && h.len[1]<=4;
-  const stop = (h,i) => { const r = h.suits[i]; return r.includes(14) || (r.includes(13) && r.length>=2) || (r.includes(12) && r.length>=3); };
+  const stop = (h,i) => stops(h, SUITS[i])>=1;      // v832: zelfde dekking als de robot, dus ook B met drie kleintjes
   const multi = B('2D')+' (Multi: een zwakke twee in harten of schoppen)';
   for(let t=0;t<600;t++){
     if(step===1){
