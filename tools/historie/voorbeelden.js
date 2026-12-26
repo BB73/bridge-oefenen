@@ -187,4 +187,10 @@ module.exports = [
   {v:'v841', c:'1N 3C', hand:'AQ83.K872.K73.T8', goed:['X'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 klaveren: twee vierkaarten hoog is een negatief doublet'},
   {v:'v841', c:'1N 3H', hand:'KJ8.72.AQJ64.K95', goed:['3N'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 harten: 14 punten zonder vierkaart schoppen is 3SA'},
   {v:'v841', c:'1D pas 1S pas 1N pas 2D pas', hand:'Q4.AJT9.AK852.T8', goed:['pas'], kaart:'nbb', t:'na 1SA (12–14) kiest partner ruiten: passen, geen 3 ruiten als uitnodiging'},
+  {v:'v842', c:'1C 2S 3D pas', hand:'K3.K4.AKQ2.97532', goed:['3H', '3N'], kaart:'app', t:'Rubensohl na 1 klaveren: de transfer naar harten nooit passen'},
+  {v:'v842', c:'2H 2S pas 3D pas', hand:'AKQ87.Q63.QJ96.3', goed:['3S', '4D', '5D', '3H'], kaart:'sayc', t:'nieuwe kleur na partners volgbod op hun zwakke twee is 1 ronde forcing: niet passen'},
+  {v:'v842', c:'2D 2H', hand:'AKQ.32.AK954.875', goed:['4S'], kaart:'dd', t:'partner opende Multi en zij boden harten: partner heeft schoppen, dus geen steun in ruiten'},
+  {v:'v842', c:'1C pas 1S pas 2N pas', hand:'AQ542.K54.32.J75', goed:['3S'], kaart:'sayc', t:'vijfkaart schoppen na 2SA (18-19): 3 schoppen vraagt drie kaarten steun'},
+  {v:'v842', c:'1C pas 1S pas 2N pas 3S pas', hand:'K76.AJ4.AK2.AQ52', goed:['4S'], kaart:'sayc', t:'partner toont een vijfkaart: met drie mee 4 schoppen'},
+  {v:'v842', c:'1C pas 1S pas 2C pas', hand:'AQ542.AK54.32.J7', goed:['2H'], kaart:'sayc', t:'vijf schoppen, vier harten en 14 punten: 2 harten is 1 ronde forcing'},
 ];
