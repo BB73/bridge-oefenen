@@ -199,4 +199,5 @@ module.exports = [
   {v:'v844', c:'1D pas pas 1S X pas 2H pas 4H pas pas X', hand:'A2.AK94.AKQJ2.96', goed:['pas'], kaart:'sayc', t:'na de manche op partners gedwongen antwoord niet doorbieden, ook niet na hun doublet'},
   {v:'v844', c:'1D 3C pas pas X pas 3H pas', hand:'AT2.AKJ8.Q8763.A', goed:['4H'], kaart:'sayc', t:'18 punten en vier harten mee na het heropeningsdoublet: manche'},
   {v:'v844', c:'1H 1S pas pas', hand:'5.AQ872.KJ74.A93', goed:['X'], kaart:'sayc', t:'met het negatief doublet kan partners pas een strafpas zijn: kort in schoppen en 14 punten doubleert de openaar'},
+  {v:'v844', c:'1C 2S pas pas X pas 3D pas', hand:'2.AK63.J85.KQ973', goed:['pas'], kaart:'sayc', t:'partners antwoord op het doublet van de openaar was gedwongen, dus niet mancheforcing: passen, geen 3SA'},
 ];

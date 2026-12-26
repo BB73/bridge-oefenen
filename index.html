@@ -17882,7 +17882,9 @@ function brReeks2(h, calls, dealer, r){
     // op hetzelfde niveau zonder extra kracht (equal level conversion), een niveau hoger vanaf 17. Gemeten: +3,5 IMP per anders spel (697 spellen)
     { const e = brCheapest(SUITS[x.o], a); if(i!==x.o && +a[0]<=3 && L[i]<=2 && L[x.o]>=6 && +e[0]<=3 && (e[0]===a[0] || p>=17) && r.bid==='pas') return {bid:e, why:'eigen 6+k '+SYM[SUITS[x.o]]+', kort in partners '+SYM[a[1]]}; }
     // gemeten (1.518 spellen): 3SA verliest met 16–19 punten (−2,8 tot −1,1 IMP), is met 20 neutraal en wint vanaf 21 (+2,9)
-    if(i>=2 && r.bid==='pas' && p>=21 && stops(h, SUITS[x.y])>=1 && +a[0]<=3) return {bid:'3N', why:'stop '+SYM[SUITS[x.y]]+', partner kan zwak zijn | 21+p → 3SA'}; }
+    if(i>=2 && r.bid==='pas' && p>=21 && stops(h, SUITS[x.y])>=1 && +a[0]<=3) return {bid:'3N', why:'stop '+SYM[SUITS[x.y]]+', partner kan zwak zijn | 21+p → 3SA'};
+    // partners antwoord was gedwongen: zonder sprong van hem geen manche op de gok
+    if(p<=20 && +a[0]===+brCheapest(a[1], x.b)[0] && (r.bid==='3N' || +r.bid[0]>=4) && L[x.o]<=6 && !(i===x.o && i<=1)) return {bid:'pas', why:'partner moest bieden en kan zwak zijn → pas'}; }
   return r;
 }
 // v840 (50 internetvoorbeelden over storen en offeren): de tien situaties waarin de robot paste of te laag bood. Alles breed gemeten; bronnen in tools/keuring/bronnen.json
@@ -18409,6 +18411,7 @@ function fSoort(calls, dealer){
     if(/^Exclusion|^Texas|^Gerber|^Splinter/.test(A)) return /^Splinter/.test(A) ? 'mf' : 'r1';
     if(/^4[DH]$/.test(c) && W.length===1 && (E==='1N' || E==='2N') && has('texas') && W[0].i===o && i===o+2 && calls[i-1]==='pas') return 'r1';
     if(fsManche(c)) return 'nf';
+    if(open && i>=o+6 && goed && !hun && heropX(calls.slice(o, o+5))) return 'nf';      // partners gedwongen antwoord op het doublet van de openaar, en wat daarna komt
     if(vast[k]){ return c==='2N' && mijn.length===1 && mijn[0].i===o && O==='2C' && d2!=='benji' ? 'mf0' : 'mf'; }
     // de opening
     if(i===o){
@@ -18620,9 +18623,8 @@ const STD_AFSPR = [
     ['Strafdoublet laag', 'wij meer punten, zij geen fit.', 'v738'],
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'] ]],
   ['Doublet: het vervolg', [
-    ['Partner heropent met X', 'bied; sprong 7–10p. Laten staan: lengte.', 'v844'],
     ['Na negatief X', '{1D} – {1H} – X – {2H} – pas – pas – X: 10+ (kort 9).', 'v822'],
-    ['Partners X laten staan', 'goede 5k; na hun 3-opening 4k.', 'v840'],
+    ['Partners X', 'na je pas: sprong 7–10p. Straf: 5k (3-opening 4k).', 'v844'],
     ['Vrij bod', '{1D} – X – {1S} – {2H}: 5k, 5–8p.', 'v825'],
     ['Zij op 4', '17+: goede 6k of X. Partners X: weg met renonce of 6-5.', 'v822'] ]] ];
 const STD_NIEUW = 'v844';
