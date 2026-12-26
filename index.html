@@ -4046,6 +4046,7 @@ if(APP_DICHT){
         <li>De openaar herhaalt zijn kleur zo laag mogelijk met een zeskaart en 12–15 punten, zonder fit voor partner en zonder tweede vierkaart.</li>
         <li>Met een goede zeskaart (minstens twee van aas, heer en vrouw) en 16–18 punten springt hij naar 3 in zijn kleur. Dat nodigt uit voor de manche.</li>
         <li>Dat geldt ook na een tussenbod van de tegenpartij, en ook als partner gepast heeft.</li>
+        <li>Steunt partner je lage kleur tot 2 met 6–9 punten (1<span class="C">♣︎</span> – 2<span class="C">♣︎</span>), dan bied je met een evenwichtige hand en 18 of meer punten 3SA. 4SA vraagt azen; dat bied je alleen met een korte kleur zonder stop.</li>
         <li>Bood de tegenpartij een kleur, dan is dat nooit jouw tweede kleur, ook niet met een vierkaart. Bied dan SA met een stop in hun kleur, en anders je eigen kleur.</li>
         <li>Een vierkaart hoog sla je niet over: na 1<span class="C">♣︎</span> – 1<span class="D">♦︎</span> bied je met vier harten 1<span class="H">♥︎</span> en met vier schoppen 1<span class="S">♠︎</span>, ook met een evenwichtige hand. Met allebei begin je met 1<span class="H">♥︎</span>. Dat geldt ook met 18–19 punten evenwichtig: partner past bijna nooit op dit bod. 1SA ontkent dan een vierkaart hoog. Alleen bij Walsh sla je hem met een evenwichtige hand over, omdat partners 1<span class="D">♦︎</span> daar al een vierkaart hoog ontkent.</li>
         <li>Met vier kaarten bij partners hoge kleur steun je liever. Met een evenwichtige hand zonder zeskaart herbied je 1SA.</li>
@@ -15260,6 +15261,8 @@ function brRebid(h, open, resp, last, zk, vijf, voor){      // voor = het laatst
   if(open==='2C' || (open==='2D' && D2==='benji')){ if(bal && p<=N2HI+2) return {bid:'2N', why:n2c2()+' evenwichtig'}; const s = L.indexOf(Math.max(...L)); return {bid: brCheapest(SUITS[s], resp), why:'langste kleur'}; }
   if(open[0]==='2' || open[0]==='3') return {bid:'pas', why:'preëmptief geopend → partner beslist'};
   // 1-niveau-openingen
+  if(rs===os && resp[0]==='2' && p>=18 && (os==='C'||os==='D')){      // v837: hier stond 4SA, en dat las partner als azen vragen
+    const kort = [0,1,2,3].some(i=>i!==oi && L[i]<2 && stops(h, SUITS[i])<1); return !kort ? {bid:'3N', why:'steun van partner, 18+p → manche'} : onCardK('rkcb') || onCardK('blackwood') ? {bid:'4N', why:'steun van partner, 18+p en een korte kleur zonder stop → sleutelkaarten vragen'} : {bid:'5'+os, why:'steun van partner, 18+p en een korte kleur zonder stop → manche in '+SYM[os]}; }
   if(rs===os && resp[0]==='2') return p>=18 ? {bid:'4'+(os==='H'||os==='S' ? os : 'N'), why:'18+p → manche'} : p>=15 ? {bid:'3'+os, why:'15–17p → uitnodigen'} : {bid:'pas', why:'min'};
   if(resp==='2N' && raiseSpec(os).bid==='2N' && (os==='H'||os==='S')) return {bid:'4'+os, why:'2SA = mancheforcing steun (13–15p) → manche'};      // v624: niet afslaan, het is mancheforcing
   if(resp===raiseSpec(os).bid && (os==='H'||os==='S')) return p>=14 ? {bid:'4'+os, why:'limietsteun + extra → manche'} : resp==='3'+os ? {bid:'pas', why:'min → afslaan'} : {bid:'3'+os, why:'min → afslaan'};
