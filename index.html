@@ -15550,7 +15550,7 @@ function brModel(calls, dealer){
     }
     if(theyOpen && k===0 && theirOpen==='1N' && x.i===fi+1 && si!==undefined && saNatuurlijk()){      // v841: natuurlijk volgbod op hun 1SA
       if(lvl===3){ set(8, 15); atLeast(si, 7); return; }
-      if(lvl===2 && !onCardK('landy') && !onCardK('mlandy')){ set(8, 15); atLeast(si, 6); return; } }
+      if(lvl===2 && !onCardK('landy') && !onCardK('mlandy')){ set(si<=1 ? 8 : 11, 15); atLeast(si, 6); return; } }
     if(theyOpen && k===0){
       const before = calls.slice(0, x.i).filter(c=>c!=='pas' && c!=='X' && c!=='XX').pop();
       const cheap = d && d!=='N' && b===brCheapest(d, before);
@@ -17785,14 +17785,17 @@ function brReeks2(h, calls, dealer, r){
 // v841 (keuze Bas, 26 dec 2026, "Ja, live en ook herstellen"; bronnen in tools/keuring/bronnen.json): een goede lange kleur op hun 1SA. Landy, Multi-Landy en natuurlijk pasten met een zevenkaart, en natuurlijk ook met een zeskaart
 const saNatuurlijk = () => !onCardK('dont') && !onCardK('cappelletti');
 function saLang(h, calls, dealer, r){
-  const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if(f<0 || !r || r.bid!=='pas' || (dealer+n)%4!==0 || (dealer+f)%2!==1 || !saNatuurlijk()) return r;
+  const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if(f<0 || !r || (dealer+n)%4!==0 || (dealer+f)%2!==1 || !saNatuurlijk()) return r;
+  if(n===f+3 && calls[f]==='1N' && /^2[CDHS]$/.test(calls[f+1]) && calls[f+2]==='pas' && /^2[DHS]$/.test(r.bid) && h.hcp<=12 && !onCardK('landy') && !onCardK('mlandy')){ const m = SI[calls[f+1][1]], e = SI[r.bid[1]];      // partner heeft een zeskaart: een eigen kleur alleen met een zeskaart en hooguit een singleton mee
+    return h.len[e]>=6 && h.len[m]<=1 ? r : {bid:'pas', why:'partners '+calls[f+1][0]+SYM[calls[f+1][1]]+' tegen hun 1SA is een zeskaart → pas'}; }
+  if(r.bid!=='pas') return r;
   const c = calls.slice(f); if(c[0]!=='1N' || c.length!==1) return r;      // alleen direct: in de uitpas verloor het (−0,6 tot −1,5 IMP)
   const L = h.len, p = h.hcp, len = Math.max(...L), i = L.indexOf(len), K = SUITS[i], landy = onCardK('landy'), multi = !landy && onCardK('mlandy');
   if(p<8 || p>15 || len<6 || L.some((x, j)=>j!==i && x>=5) || !goodSuit(h, i)) return r;
-  // gemeten (576 handen): een zevenkaart wint 1 tot 2 IMP; 3 in een lage kleur met een zeskaart levert bij Landy en Multi-Landy niets op
-  if(len===6 && (landy || multi)) return r;      // de zeskaarten van Landy en Multi-Landy staan in landyShape
+  // gemeten (576 handen): een zevenkaart wint 1 tot 2 IMP; een zeskaart op 2-niveau zonder conventie wint alleen vanaf 11 punten duidelijk (ongeveer 1 IMP); 3 in een lage kleur met een zeskaart levert bij Landy en Multi-Landy niets op
+  if(len===6 && (landy || multi || p<11)) return r;      // de zeskaarten van Landy en Multi-Landy staan in landyShape
   const drie = len>=7 && (i>=2 || multi);
-  return {bid:(drie ? '3' : '2')+K, why:'natuurlijk: goede '+(len>=7 ? 7 : 6)+'+k '+SYM[K]+' tegen hun 1SA | 8–15p'};
+  return {bid:(drie ? '3' : '2')+K, why:'natuurlijk: goede '+(len>=7 ? 7 : 6)+'+k '+SYM[K]+' tegen hun 1SA | '+(len>=7 ? 8 : 11)+'–15p'};
 }
 // v841: partner (of ik) opende 1SA en zij volgen op 3-niveau. De app paste daar zelfs met 14 punten. Doublet 8+ met een vierkaart hoog, een nieuwe hoge kleur 5+k en 10+ mancheforcing, 3SA 10+ met of zonder stop
 function saNaDrie(h, calls, dealer, r){
