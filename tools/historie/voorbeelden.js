@@ -186,4 +186,5 @@ module.exports = [
   {v:'v841', c:'1N 3C', hand:'AQ832.AQJ.T97.54', goed:['3S'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 klaveren: vijfkaart schoppen en 13 punten is 3 schoppen, niet passen'},
   {v:'v841', c:'1N 3C', hand:'AQ83.K872.K73.T8', goed:['X'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 klaveren: twee vierkaarten hoog is een negatief doublet'},
   {v:'v841', c:'1N 3H', hand:'KJ8.72.AQJ64.K95', goed:['3N'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 harten: 14 punten zonder vierkaart schoppen is 3SA'},
+  {v:'v841', c:'1D pas 1S pas 1N pas 2D pas', hand:'Q4.AJT9.AK852.T8', goed:['pas'], kaart:'nbb', t:'na 1SA (12–14) kiest partner ruiten: passen, geen 3 ruiten als uitnodiging'},
 ];
