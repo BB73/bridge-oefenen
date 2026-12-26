@@ -13555,7 +13555,7 @@ function alertSet(calls, conv){
       if(resp==='3C' && reb==='3D' && (rr==='3H' || rr==='3S')) mark(6, 'Toont een vierkaart in de andere hoge kleur'); }
     { const f = at(3)==='pas' && at(5)==='pas' ? stayFit([O, resp, reb, rr]) : ''; if(f && has(PUP1==='2c' && onCardK('puppet1') ? 'puppet1' : 'stayman')){ mark(6, 'Fit in '+SYM[f]+' en sleminteresse'); if(/^4[CDH]$/.test(at(8)||'') && at(8)[1]!==f) mark(8, 'Controlebod: maximum en aas of heer in deze kleur'); } }      // v805
     if((resp===t+'D' || resp===t+'H') && (O==='2N' || BR.hasJac() || conv)) mark(2, resp===t+'D' ? 'Transfer: belooft een vijfkaart harten' : 'Transfer: belooft een vijfkaart schoppen');
-    if(O==='1N' && resp==='3C' && !pup) mark(2, 'Transfer: belooft een zeskaart ruiten');      // v842
+    if(O==='1N' && resp==='3C' && !stay && has('texas')) mark(2, 'Transfer: belooft een zeskaart ruiten');      // v842
     if(O==='1N' && resp==='2S') mark(2, 'Kunstmatig: vraagt partner 3♣︎ te bieden (een lange lage kleur)');
     if(resp==='4C' && (has('gerber') || has('texas'))) mark(2, has('gerber') ? 'Gerber: vraagt naar azen' : 'Kunstmatig');
     if((resp==='4D' || resp==='4H') && has('texas')) mark(2, resp==='4D' ? 'Texas: transfer naar 4♥︎' : 'Texas: transfer naar 4♠︎');
@@ -17966,6 +17966,8 @@ function brFit(h, calls, dealer, r){
   return r;
 }
 function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v763
+  // v842: 1♣ – 1♠ bij Transfer Walsh toont geen schoppen. Na hun doublet daarop biedt de openaar verder alsof er gepast is, en steunt hij geen schoppen
+  { const n = calls.length, o = calls.findIndex(b=>b!=='pas'); if((dealer+n)%4===0 && o>=0 && n===o+4 && calls.slice(o).join(' ')==='1C pas 1S X' && onCardK('twalsh')) return brBidV(vul, h, [...calls.slice(0, n-1), 'pas'], dealer); }
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
   const o = BRV; BRV = vul; try{ return brFit(h, calls, dealer, brStoor(h, calls, dealer, saNaDrie(h, calls, dealer, saLang(h, calls, dealer, brReeks2(h, calls, dealer, brLes(h, calls, dealer, brNet(h, calls, dealer, brDbl2(h, calls, dealer, brSprongSteun(h, calls, dealer, brUp3(h, calls, dealer, brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))))))))))))))); } finally{ BRV = o; } }
 const stopKu = ku => (h, i) => ku ? true : stopIn(h, i);      // v823: is hun volgbod kunstmatig, dan is er geen kleur van hen om te stoppen
@@ -18417,6 +18419,7 @@ function fSoort(calls, dealer){
       if(ope && mijn.length===1){      // tweede bod van de openaar
         const na = ant ? ant.b : '';
         if(!nieuw){ if(r2 && stil && !gepast && !fsGep(ant.i)){ if(c==='2'+a) return 'r1'; if(c==='3'+a) return 'mf'; } return 'nf'; }
+        if(ant && dbl.some(x=>x.i===o+2) && 'HS'.includes(g)) return 'nf';      // partners negatieve doublet noemde die hoge kleur al: steun, geen nieuwe kleur
         if((na==='2N' && ant.i===o+2) || (b===a && +ant.b[0]>=2)) return 'r1';      // hulpkleur na steun, nieuwe kleur na 2SA
         if(sprong) return ant ? 'mf' : 'nf';
         if(!ant) return 'nf';
