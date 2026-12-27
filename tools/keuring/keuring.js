@@ -43,6 +43,7 @@ const PUNTEN = [
   ['lezing', 'Partner leest een bod goed', tel('tools/systeemkaart/lezing.js', ['1000'], /situaties, (\d+) keer/)],
   ['bieden', '', eigen('tools/keuring/bieden.js', ()=>['4000', String(U.zaad)])],
   ['labels', 'NF, 1F en MF: label klopt en niemand past te vroeg', jaNee('tools/keuring/labels.js', ()=>['4000', String(U.zaad)])],
+  ['passen', 'Niemand past te vroeg na een tussenbod (los van de live versie)', jaNee('tools/keuring/passen.js', ()=>['300000', String(U.zaad)])],
   ['punten', 'Punten bij elk bod, ook op een trage telefoon', jaNee('tools/keuring/punten.js', ()=>['60', String(U.zaad)])],
   ['waarom', 'Tik op een label: de reden klopt en past in beeld', jaNee('tools/keuring/waarom.js', ()=>['400', String(U.zaad)])],
   ['geheim', 'Uitleg verraadt de hand niet', jaNee('tools/keuring/geheim.js', ()=>['60000', String(U.zaad)])],
