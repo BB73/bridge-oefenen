@@ -19,7 +19,7 @@ const T = [
   {v:'v817', dl:2, vul:'NZ', c:'4D pas'.split(' '), hand:'AJ74.A82.K3.AT95', goed:['5D'], t:'16 punten en twee troeven na partners 4 ruiten: manche'},
   {v:'v862', dl:3, vul:'', c:'pas 1S 2D 4S pas pas X'.split(' '), hand:'AJT7.AKQ63.Q4.Q3', goed:['pas'], t:'zij doubleren onze manche: passen, niet met 4SA doorlopen naar 5 of 6'},
   {v:'v862', dl:1, vul:'', c:'pas 1S 3H 4S pas pas X'.split(' '), hand:'T8763.K.AKQJT53.', goed:['pas'], t:'idem met een renonce'},
-  {v:'v862', dl:0, vul:'NZ', c:'1H pas 3H pas'.split(' '), hand:'QT4.JT532.AQJ.K6', goed:['4S'], t:'kwetsbaar is samen 24 genoeg voor de manche'},
+  {v:'v862', dl:0, vul:'NZ', c:'1H pas 3H pas'.split(' '), hand:'QT4.JT532.AQJ.K6', goed:['4H'], t:'kwetsbaar is samen 24 genoeg voor de manche'},
   {v:'v862', dl:0, vul:'OW', c:'1H pas 3H pas'.split(' '), hand:'QT4.JT532.AQJ.K6', goed:['pas'], t:'niet kwetsbaar blijft de manchegrens 25'},
   {v:'v862', dl:2, vul:'', c:'1D pas 1S pas 2N pas'.split(' '), hand:'KQ74.K82.K95.A43', goed:['6N'], t:'samen 33 met partners minimum (18-19): slem, geen 3SA (keuze Bas 27 dec)'},
   {v:'v862', dl:2, vul:'', c:'1D pas 1S pas 2N pas'.split(' '), hand:'KQ74.QJ2.K95.J43', goed:['3N'], t:'samen hooguit 31: gewoon 3SA'},
