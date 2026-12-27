@@ -45,7 +45,12 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   // doublet en volgbod
   r('0–8 punten: je langste ongeboden kleur zo laag mogelijk. Je moet bieden, ook met 0 punten.', '1D X pas', h=>h.hcp<=6 && h.len[S]>=5 && h.len[S]>Math.max(h.len[H], h.len[C]) && h.len[D]<5, ['1S']);
   r('1SA: 8–10 punten, verdeeld, met een stop in hun kleur.', '1H X pas', h=>tus(h.hcp, 8, 10) && bal(h) && hon(h, H, 13)>=1 && h.len[H]>=3 && h.len[S]<4 && mx(h)<5, ['1N']);
-  r('Sprong in een hoge kleur: 9–11 punten met een vierkaart of langer, aanmoedigend.', '1D X pas', h=>tus(h.hcp, 9, 11) && h.len[S]>=4 && h.len[H]<4 && h.len[D]<4 && h.len[C]<7, ['2S']);
+  r('Sprong in een hoge kleur: 9–11 punten met een vierkaart of langer, aanmoedigend.', '1D X pas', h=>tus(h.hcp, 9, 11) && h.len[S]>=4 && !(h.len[S]>=5 && [0,1,2,3].reduce((a, i)=>a+Math.max(0, 3-h.len[i]), h.hcp)>=(h.len[S]===5 ? 12 : 11)) && h.len[H]<4 && h.len[D]<4 && h.len[C]<7, ['2S']);
+  r('Met een vijfkaart hoog telt de verdeling mee: vanaf 12 steunpunten (punten plus 3 voor een renonce, 2 voor een singleton, 1 voor een doubleton) bied je meteen de manche.', '1C X pas', h=>tus(h.hcp, 9, 11) && h.len[S]===5 && h.len[H]<5 && h.len[C]<4 && mx(h)===5 && [0,1,2,3].reduce((a, i)=>a+Math.max(0, 3-h.len[i]), h.hcp)>=12, ['4S']);
+  r('Een doublet mag al met 15 punten als je minstens twee kaarten in hun kleur hebt', '4H', h=>tus(h.hcp, 15, 16) && h.len[H]>=2 && mx(h)<6, ['X']);
+  r('is dan 11 punten genoeg, en na een zwakke twee ook.', '1D', h=>h.hcp===11 && h.len[S]===4 && h.len[H]===4 && h.len[D]<=1 && mx(h)===4, ['X']);
+  r('Met drie kaarten in hun kleur en steun voor alle andere kleuren (4-3-3-3) doubleer je vanaf 14 punten.', '1D', h=>h.hcp===14 && h.len[D]===3 && mx(h)===4 && Math.min(...h.len)===3, ['X']);
+  r('dan bied je met 16 of meer punten je eigen vijfkaart of langer, als je niet de verdeling hebt voor een tweede doublet.', '1H X 2H pas pas', h=>tus(h.hcp, 17, 19) && h.len[H]<=2 && h.len[S]<=2 && h.len[D]>=5 && h.len[C]<5, ['3D']);
   r('Na 1SA van partner (8–10) past de doubleerder met 12–14 punten', '1D X pas 1N pas', h=>tus(h.hcp, 12, 14) && h.len[S]===4 && h.len[H]===4 && h.len[D]===2 && h.len[C]===3, ['pas']);
   r('Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk.', '1D', h=>h.len[S]===6 && h.len[H]<5 && tus(h.hcp, 11, 15) && hon(h, S, 11)>=2, ['1S']);
   r('Goede zeskaart en 6–10 punten: bied met een sprong naar 2-niveau.', '1D', h=>h.len[S]===6 && h.len[H]<4 && h.len[C]<5 && tus(h.hcp, 6, 9) && hon(h, S, 12)>=2 && mx(h)===6 && azen(h)<2, ['2S']);
