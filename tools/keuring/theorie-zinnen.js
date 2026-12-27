@@ -69,7 +69,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Met drie kaarten in hun kleur en steun voor alle andere kleuren (4-3-3-3) doubleer je vanaf 14 punten.', '1D', h=>h.hcp===14 && h.len[D]===3 && mx(h)===4 && Math.min(...h.len)===3, ['X']);
   r('dan bied je met 16 of meer punten je eigen vijfkaart of langer, als je niet de verdeling hebt voor een tweede doublet.', '1H X 2H pas pas', h=>tus(h.hcp, 17, 19) && h.len[H]<=2 && h.len[S]<=2 && h.len[D]>=5 && h.len[C]<5, ['3D']);
   r('Na 1SA van partner (8–10) past de doubleerder met 12–14 punten', '1D X pas 1N pas', h=>tus(h.hcp, 12, 14) && h.len[S]===4 && h.len[H]===4 && h.len[D]===2 && h.len[C]===3, ['pas']);
-  r('Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk.', '1D', h=>h.len[S]===6 && h.len[H]<5 && tus(h.hcp, 11, 15) && hon(h, S, 11)>=2, ['1S']);
+  r('Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk.', '1D', h=>h.len[S]===6 && h.len[H]<5 && h.len[C]<6 && tus(h.hcp, 11, 15) && hon(h, S, 11)>=2, ['1S']);
   r('Goede zeskaart en 6–10 punten: bied met een sprong naar 2-niveau.', '1D', h=>h.len[S]===6 && h.len[H]<4 && h.len[C]<5 && tus(h.hcp, 6, 9) && hon(h, S, 12)>=2 && mx(h)===6 && azen(h)<2, ['2S']);
   r('1SA-volgbod: 15–18 punten, een evenwichtige hand en een dekking in hun kleur.', '1H', h=>bal(h) && tus(h.hcp, 15, 18) && stop(h, H) && h.len[H]>=3 && h.len[S]<4 && mx(h)<5, ['1N']);
   r('met ♠H63 ♥A1064 ♦A87542', '1S', null, ['2D'], {z:'♠H63 ♥A1064 ♦A87542 met 11 punten is 21: bied 2♦ op hun 1♠', hand:'H63 AT64 A87542 -'});
