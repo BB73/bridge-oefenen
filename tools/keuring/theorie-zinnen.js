@@ -42,6 +42,13 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('heb je precies 5 punten, hooguit één klaveren en een vierkaart of langer in harten of schoppen, dan antwoord je wel.', '1C pas', h=>h.hcp===5 && h.len[C]<=1 && !geen4(h), ['1D', '1H', '1S', '2H', '2S', '3H', '3S', '3D']);
   r('Voor 2♥ na 1♠ heb je een vijfkaart nodig.', '1S pas', h=>h.len[H]===4 && h.len[S]<3 && tus(h.hcp, 11, 15), ['1N', '2C', '2D', '2N', '3N']);
   r('herhaalt', '1C pas 1S pas', h=>h.len[S]===4 && tus(h.hcp, 12, 13) && bal(h), ['2S'], {z:'(bijvoorbeeld 1♣ – 1♠ – 2♠: vier troeven en 12–14 punten)'});
+  { const ps = h=>h.len.reduce((t, n, i)=>{ const s = h.suits[i], A = s.includes(14), K = s.includes(13), Q = s.includes(12); return t+Math.min(n, (A ? 1 : 0)+(K && n>=2 ? (A || Q || n>=3 ? 1 : .5) : 0)+(Q && n>=3 ? (A || K ? 1 : .5) : 0)+Math.max(0, n-3)); }, 0), een = (h, i)=>h.len[i]>=7 && h.len.every((n, j)=>j===i || n<=3);      // v861
+    r('Met een hoge kleur en acht of meer speelslagen biedt hij meteen de manche.', '1H pas 1S pas', h=>een(h, H) && tus(h.hcp, 11, 17) && ps(h)>=8, ['4H']);
+    r('Steunt partner die hoge kleur op 2-niveau, dan zijn zeven speelslagen genoeg.', '1S pas 2S pas', h=>een(h, S) && tus(h.hcp, 11, 17) && ps(h)>=7, ['4S']);
+    r('biedt hij 5 in die kleur als de tegenpartij meebiedt.', '1C 1D X 1S', h=>een(h, C) && tus(h.hcp, 11, 17) && ps(h)>=9, ['5C']);
+    r('Past de tegenpartij, dan doet hij dat alleen met een negenkaart.', '1D pas 1S pas', h=>een(h, D) && h.len[D]===9 && tus(h.hcp, 11, 17) && ps(h)>=8, ['5D']);
+    r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1D 1S pas 2S', h=>een(h, D) && tus(h.hcp, 12, 15) && ps(h)>=8 && ps(h)<10, ['3D']);
+    r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1H 1S pas 2S', h=>een(h, H) && tus(h.hcp, 12, 17) && ps(h)>=9, ['4H']); }
   // doublet en volgbod
   r('0–8 punten: je langste ongeboden kleur zo laag mogelijk. Je moet bieden, ook met 0 punten.', '1D X pas', h=>h.hcp<=6 && h.len[S]>=5 && h.len[S]>Math.max(h.len[H], h.len[C]) && h.len[D]<5, ['1S']);
   r('1SA: 8–10 punten, verdeeld, met een stop in hun kleur.', '1H X pas', h=>tus(h.hcp, 8, 10) && bal(h) && hon(h, H, 13)>=1 && h.len[H]>=3 && h.len[S]<4 && mx(h)<5, ['1N']);
@@ -55,7 +62,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Met drie kaarten in hun kleur en steun voor alle andere kleuren (4-3-3-3) doubleer je vanaf 14 punten.', '1D', h=>h.hcp===14 && h.len[D]===3 && mx(h)===4 && Math.min(...h.len)===3, ['X']);
   r('dan bied je met 16 of meer punten je eigen vijfkaart of langer, als je niet de verdeling hebt voor een tweede doublet.', '1H X 2H pas pas', h=>tus(h.hcp, 17, 19) && h.len[H]<=2 && h.len[S]<=2 && h.len[D]>=5 && h.len[C]<5, ['3D']);
   r('Na 1SA van partner (8–10) past de doubleerder met 12–14 punten', '1D X pas 1N pas', h=>tus(h.hcp, 12, 14) && h.len[S]===4 && h.len[H]===4 && h.len[D]===2 && h.len[C]===3, ['pas']);
-  r('Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk.', '1D', h=>h.len[S]===6 && h.len[H]<5 && tus(h.hcp, 11, 15) && hon(h, S, 11)>=2, ['1S']);
+  r('Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk.', '1D', h=>h.len[S]===6 && h.len[H]<5 && h.len[C]<6 && tus(h.hcp, 11, 15) && hon(h, S, 11)>=2, ['1S']);
   r('Goede zeskaart en 6–10 punten: bied met een sprong naar 2-niveau.', '1D', h=>h.len[S]===6 && h.len[H]<4 && h.len[C]<5 && tus(h.hcp, 6, 9) && hon(h, S, 12)>=2 && mx(h)===6 && azen(h)<2, ['2S']);
   r('1SA-volgbod: 15–18 punten, een evenwichtige hand en een dekking in hun kleur.', '1H', h=>bal(h) && tus(h.hcp, 15, 18) && stop(h, H) && h.len[H]>=3 && h.len[S]<4 && mx(h)<5, ['1N']);
   r('met ♠H63 ♥A1064 ♦A87542', '1S', null, ['2D'], {z:'♠H63 ♥A1064 ♦A87542 met 11 punten is 21: bied 2♦ op hun 1♠', hand:'H63 AT64 A87542 -'});
@@ -145,7 +152,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Met een minimum biedt hij 3SA met een stop in de andere twee kleuren', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===2 && h.len[H]===3 && h.len[C]===3 && [H, C].every(i=>h.suits[i][0]===14) && tus(h.hcp, 10, 11), ['3N'], {zonder:['twee1']});
   r('anders 3♠ met twee schoppen', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===2 && h.len[H]===3 && h.len[C]===3 && h.suits[C][0]<10 && tus(h.hcp, 10, 11), ['3S'], {zonder:['twee1']});
   r('en anders 4♦.', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===1 && h.len[C]<5 && h.len[H]<5 && Math.min(h.suits[C][0], h.suits[H][0])<10 && tus(h.hcp, 10, 11), ['4D'], {zonder:['twee1']});
-  // v860
+  // v864
   r('bied je een vijfkaart hoog op 2- of 3-niveau vanaf 12 punten', '3D', h=>h.len[H]===5 && h.len[S]<4 && h.len[D]>=2 && h.len[C]<5 && tus(h.hcp, 12, 15), ['3H', 'X']);
   r('Een vijfkaart in een lage kleur bied je op 3-niveau vanaf 13.', '2S', h=>h.len[D]===5 && h.len[H]<4 && h.len[S]===3 && h.len[C]<5 && h.hcp===13, ['3D', 'X']);
   r('Doubleer dan al vanaf 12 punten met hooguit vier kaarten in hun kleur', '2S pas pas', h=>h.len[H]===4 && h.len[S]===3 && h.len[D]===3 && tus(h.hcp, 12, 14), ['X']);
