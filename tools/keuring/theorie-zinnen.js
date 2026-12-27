@@ -145,7 +145,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Met een minimum biedt hij 3SA met een stop in de andere twee kleuren', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===2 && h.len[H]===3 && h.len[C]===3 && [H, C].every(i=>h.suits[i][0]===14) && tus(h.hcp, 10, 11), ['3N'], {zonder:['twee1']});
   r('anders 3♠ met twee schoppen', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===2 && h.len[H]===3 && h.len[C]===3 && h.suits[C][0]<10 && tus(h.hcp, 10, 11), ['3S'], {zonder:['twee1']});
   r('en anders 4♦.', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===1 && h.len[C]<5 && h.len[H]<5 && Math.min(h.suits[C][0], h.suits[H][0])<10 && tus(h.hcp, 10, 11), ['4D'], {zonder:['twee1']});
-  // v859
+  // v860
   r('Heb je 15 of meer nuttige punten, zoek dan slem.', '1S pas 2N pas 3D pas', h=>h.len[S]===4 && h.len[D]>=2 && h.suits[D][0]<11 && tus(h.hcp, 15, 16) && Math.min(...h.len)>=2, ['4N', '4C', '4H'], {kaart:['jac2n']});
   // de losse beweringen die geen bod zijn: kansen, nagerekend in theorie.js
   return {R}; })();

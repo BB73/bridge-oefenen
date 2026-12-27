@@ -184,7 +184,7 @@
     Object.assign(state, d.o); state.card = CARDKEYS.filter(k=>k!=='openen' && d.card.includes(k)); };
   for(const na of ['1S pas 2D pas 3D pas','1S pas 2C pas 3C pas','1H pas 2D pas 3D pas','1H pas 2C pas 3C pas'])      // v853
     r('Tweede bod antwoorder','2 in een lage kleur belooft nog een bod: niet passen op de steun ('+na+')',{bij:()=>!t21()&&vijf(), na, als:h=>h.hcp>=10, moet:['*niet pas']});
-  // v859: samen 33 punten is slem, eerst controle dan azen vragen, nuttige punten na Jacoby 2SA
+  // v860: samen 33 punten is slem, eerst controle dan azen vragen, nuttige punten na Jacoby 2SA
   { const tw=()=>!on('twalsh'), eind=['4N','6N','6C','6D','6H','6S','7N'];
   for(const [na,M] of [['1D pas 1S pas 2N pas',S],['1D pas 1H pas 2N pas',H]]) r('Slem','samen 33+: na 2SA (18–19) met 15+ niet in 3SA blijven ('+na+')',{bij:tw, na, als:h=>bal(h)&&h.len[M]===4&&h.len[1-M]<=3&&tus(h.hcp,15,18), moet:eind});
   r('Slem','samen 33+ met partners maximum: na 3SA (25–27) van de sterke 2 klaveren-opening met 6–7 kwantitatief 4SA',{bij:()=>N2HI<=22&&state.c2!=='sa'&&state.d2!=='benji', na:'2C pas 2D pas 3N pas', als:h=>bal(h)&&h.len[S]<=4&&h.len[H]<=4&&tus(h.hcp,6,7), moet:['4N']});
