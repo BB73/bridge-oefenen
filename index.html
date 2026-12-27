@@ -1847,6 +1847,7 @@ html.klas main.table:is(.play,.lead,.kbid) .sq .tc, html.klas main.table:is(.pla
 .hsstrip{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.88rem;color:var(--muted)}.hsstrip b{color:var(--ink);font-size:1.02rem}
 .hslist{display:flex;flex-direction:column;background:var(--surface,#fff);border:1px solid var(--line);border-radius:12px;padding:2px 8px}
 .hsrow{display:grid;grid-template-columns:5.2em 3.1em 1fr auto .8em;align-items:center;gap:6px;width:100%;font:inherit;font-size:.84rem;text-align:left;padding:7px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.vg5 button{padding-left:.2rem;padding-right:.2rem}@media (max-width:600px){.vgsw.vg5{gap:.2rem}.vg5 button{flex:1 1 auto;min-width:0;font-size:.72rem}}#resbody .hsrow.hsvr{grid-template-columns:minmax(0,1.35fr) 2.9em minmax(0,1fr) 4.2em .8em}.hsvr .m{overflow:visible;text-overflow:clip}.hsvr .w{color:var(--muted);white-space:nowrap}
 .hslist .hsrow:first-child,.hsrecent h3+.hsrow{border-top:0}
 .hsrow .d{color:var(--muted);font-size:.74rem;line-height:1.1}.hsrow .c{font-weight:700}
 .hsrow .m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -22478,7 +22479,7 @@ function glGame(g, rows){ try{
   const pl = Object.assign(glPlayBase(g), c ? Object.assign(c, {rd: sg*bridgeScore(lv, tr, dbl, dv, c.ddS)}) : {nc:1, ddS:null, ddL:null, ll:0, mi:0, gi:0, pa:0, er:[], rd:null});
   const e = glEntryFor(g);
   if(!e.t) e.t = Date.now(); e.v = GL_V; if(!e.sk){ const sk = glSk(); if(sk) e.sk = sk; } e.p = pl; if(g.clubNr) e.club = g.clubNr;
-  glPut(e); glSkPrune(); afUsage(e); setTimeout(()=>pmStart(e), 50);      // v712
+  glPut(e); glSkPrune(); afUsage(e); setTimeout(()=>pmStart(e), 50); setTimeout(()=>vrRun(), 400);      // v712
   try{ gImpShow(); }catch(err){} try{ gAnaDraw(); }catch(err){}
 }catch(e){} }
 { const pg0 = progGame; progGame = function(g){ const fresh = g && !g.pgDone; const r = pg0.apply(this, arguments);
@@ -22964,13 +22965,13 @@ function hsTechCost(e){ const p = e && e.p; if(!p || p.nc) return null; const T 
   return R; }
 // ---------- v598 (Bas, stap 4–7): per afspraak. Bieden, uitkomst, afspelen en tegenspel gekoppeld aan jullie systeemkaart ----------
 // Elk spel levert een rijtje afspraken op: welke regel gold, of je hem volgde en wat het kostte (bieden in IMP, kaartspel in slagen).
-const AF_V = 1, AF_CAT = {b:'Bieden', u:'Uitkomst', a:'Afspelen', t:'Tegenspel'};
+const AF_V = 1, AF_CAT = {b:'Bieden', u:'Uitkomst', a:'Afspelen', t:'Tegenspel', v:'Vuistregels'};
 const AF_OEF = {'Stayman':['stayman'], 'Transfer':['jacoby'], 'Jacoby 2SA':['jac2n'], 'Niemeijer/Puppet':['puppet1','puppet2'], 'Smolen':['smolen'], 'RKC/Blackwood':['rkcb','blackwood'],
   '4SA kwantitatief':['kwant4'], 'Drury':['drury'], 'Bergen':['bergen'], 'Muiderberg':['muiderberg'], 'Gambling 3SA':['gambling'], 'Unusual 2SA':['unusual'], 'Michaels':['michaels'],
   'Upper cuebid':['uppercue'], 'Negatief doublet':['negatief'], 'Informatiedoublet':['doublet'], 'Steundoublet':['steundbl'], 'Responsief doublet':['responsive'], 'Lebensohl':['lebensohl'],
   'Rubensohl':['rubensohl'], 'Zwakke twee':['zwak2h','zwak2a'], '2 over 1':['twee1'], 'Cappelletti':['cappelletti'], 'Splinter':['splinter'], 'Multi 2♦':['multi'], 'Gerber':['gerber'], 'Texas':['texas'], 'Exclusion':['exclusion']};
 const afSafe = k => String(k).replace(/[.#$\[\]\/]/g, '_').slice(0, 60);
-function afOefKs(it){ const ks = it.c==='b' ? (AF_OEF[it.nm] || HSOEF[it.ph] || []) : it.c==='u' ? HSOEF.uitk : it.k==='t:signaal' ? ['signaal'] : it.tk ? (HSOEF[it.tk] || []) : [];
+function afOefKs(it){ const ks = it.c==='v' ? VR[it.k.slice(2)].oef : it.c==='b' ? (AF_OEF[it.nm] || HSOEF[it.ph] || []) : it.c==='u' ? HSOEF.uitk : it.k==='t:signaal' ? ['signaal'] : it.tk ? (HSOEF[it.tk] || []) : [];
   return ks.filter(x=>(BIDDABLE.includes(x) || PLAYABLE.includes(x)) && (PLAYABLE.includes(x) || !CARDKEYS.includes(x) || ALW(x) || cardOn(x))); }
 // per eigen bod: welke afspraak gold (de conventie uit de uitleg of de alert, anders de biedfase)
 function afBidKeys(e){ const b = e.b, out = {}; if(!b || !b.c) return out;
@@ -23017,25 +23018,93 @@ function afOf(e){ if(!e) return []; const p = e.p && !e.p.nc ? e.p : null, b = e
 const AF_C = new Map();
 // samentellen over een rij spellen
 function afAgg(L, cat){ const M = {};
-  L.forEach(e=>{ const seen = {}; afOf(e).forEach(it=>{ if(it.c!==cat) return; const m = M[it.k] || (M[it.k] = {k:it.k, nm:it.nm, c:cat, n:0, g:0, d:0, nd:0, ids:[], last:'', it});
+  L.forEach(e=>{ const seen = {}; (cat==='v' ? vrOf(e) : afOf(e)).forEach(it=>{ if(it.c!==cat) return; const m = M[it.k] || (M[it.k] = {k:it.k, nm:it.nm, c:cat, n:0, g:0, d:0, nd:0, ids:[], last:'', it});
     m.n++; if(it.ok) m.g++; else if(!m.last && it.t) m.last = it.t;
     if(cat==='b'){ if(!seen[it.k] && it.d!=null){ seen[it.k] = 1; m.d += it.d; m.nd++; } } else { m.d += it.d||0; m.nd++; }
     if(!m.ids.includes(e.id)) m.ids.push(e.id); }); });
   return Object.values(M).sort((a, b)=>(a.g/a.n)-(b.g/b.n) || b.n-a.n); }
+// ---------- v876 (Bas 27 dec: "Is ook fijn voor een speler dat hij daar beter in kan scoren", mock-up goedgekeurd): hoe vaak pas je een vuistregel toe? ----------
+// Per eigen kaart met een echte keuze kijkt vrMoments of een van deze zes regels speelt, met alleen wat aan tafel te zien was. Daarna rekent vrCalc na of de kaart
+// van de regel ook echt niets kostte; kostte hij wel een slag, dan was het een uitzondering en telt het moment niet mee (ook niet als goed).
+const VR_V = 1, VR = {
+  dek: {nm:'Plaatje op plaatje', oef:['dekken'], t:'Dek een plaatje met een plaatje. Heeft de dummy een serie, dek dan pas het laatste.'},
+  koest: {nm:'Tweede man houdt zich koest', oef:['dekken'], t:'Speel als tweede hand laag. Wordt er een plaatje voorgespeeld, dan dek je.'},
+  derde: {nm:'Derde man doet wat hij kan', oef:[], t:'Speel als derde hand hoog op partners kleintje. Van een serie de laagste.'},
+  terug: {nm:'Speel partners kleur terug', oef:['terug'], t:'Kom je aan slag, speel dan de kleur van partner terug.'},
+  ophou: {nm:'Ophouden om te breken', oef:['ophouden'], t:'Neem je aas in hun kleur niet meteen. Hebben jullie samen zeven kaarten, neem hem dan wel.'},
+  troef: {nm:'Eerst troef trekken', oef:['troef'], t:'Begin met troef. Wil je nog introeven in de dummy, wacht dan even.'}};
+function vrMoments(p){ const H = glHDec(p.H).map(h=>h.slice()), log = glLog(glDec(p.L), p.tr), def = p.r==='t', me = p.me, out = [], tr = p.tr, once = {}; if(p.r==='d' || log.length!==52) return out;
+  const st = {hands:H, turn:3, trick:[], ns:0, ew:0, played:[], defSuit:null, over:false, voids:[{},{},{},{}], trump:tr, level:p.lv, role:def ? 'tegen' : 'leider', me};
+  let leader = 3;
+  for(let n=0; n<52; n++){ const s = log[n].seat, c = log[n].card, su = gSuit(c), r = gRank(c); if(!st.trick.length) leader = s;
+    const L = gLegal(st, s);
+    if((def ? s===me : s%2===0) && L.length>1 && n>0){ const pos = st.trick.length+1; let k = '', rule = null, ok = false;
+      const seen = x => st.played.includes(x) || st.hands[s].includes(x) || (!def && st.hands[(s+2)%4].includes(x));
+      const gelijk = (a, b) => { if(gSuit(a)!==gSuit(b)) return false; for(let x=Math.min(a, b)+1; x<Math.max(a, b); x++) if(!seen(x)) return false; return true; };      // alles ertussen is weg of van jullie: dezelfde kaart
+      if(pos===1){
+        if(def){ const ps = st.pSw && st.pSw[(s+2)%4]!=null ? st.pSw[(s+2)%4] : s===1 ? st.defSuit : null, own = ps==null ? [] : L.filter(x=>gSuit(x)===ps);
+          let vast = true; for(let x=c+1; x<=su*13+12; x++) if(!st.played.includes(x) && !st.hands[s].includes(x)) vast = false;
+          if(own.length && own.length<L.length && ps!==tr && !once['t'+ps] && (su===ps || !vast)){ once['t'+ps] = 1; k = 'terug'; ok = su===ps; rule = ok ? c : own.length<=2 ? Math.max(...own) : Math.min(...own); } }
+        else if(tr<4 && !once.tr){ const own = L.filter(x=>gSuit(x)===tr), kort = [0,1,2,3].some(q=>q!==tr && st.hands[0].filter(x=>gSuit(x)===q).length<=2 && st.hands[0].filter(x=>gSuit(x)===q).length<st.hands[2].filter(x=>gSuit(x)===q).length) && st.hands[0].some(x=>gSuit(x)===tr);
+          if(own.length && own.length<L.length && !gCantDraw(st)){ once.tr = 1; ok = su===tr; if(ok || !kort){ k = 'troef'; rule = ok ? c : null; } } } }      // kan de dummy nog introeven, dan is wachten geen fout
+      else { const led = gSuit(st.trick[0].card), win = gWinner(st.trick, tr), wr = gRank(win.card), own = L.filter(x=>gSuit(x)===led).sort((a, b)=>a-b);
+        if(own.length>1){ const lo = own[0], hi = own[own.length-1], wint = gSuit(win.card)===led, over = own.filter(x=>wint && gRank(x)>wr);
+          if(pos===2 && def){ const d = gDekken(st, s);
+            if(d && over.length<own.length){ k = 'dek'; rule = d==='dek' ? over[0] : lo; ok = d==='dek' ? over.includes(c) : !over.includes(c); } }
+          if(pos===2 && def && !k && gRank(st.trick[0].card)<10 && gRank(hi)>=11 && gRank(lo)<=10 && over.includes(hi)){ k = 'koest'; rule = lo; ok = r<=10; }
+          if(pos===3 && def && st.trick[0].seat%2===1 && gRank(st.trick[0].card)<=10 && wint && gRank(hi)>=10 && over.includes(hi) && over.length<own.length && !gelijk(hi, st.trick[0].card)){
+            const z = gZoHoog(st, s); k = 'derde'; rule = z!=null ? z : own.filter(x=>gelijk(x, hi))[0]; ok = c===hi || c===z || gelijk(c, hi); }
+          if(!def && tr===4 && st.trick[0].seat%2===1 && wint && win.seat%2===1){ const all = st.hands[0].concat(st.hands[2]).filter(x=>gSuit(x)===led), A = led*13+12, weg = st.played.filter(x=>gSuit(x)===led && !st.trick.some(t=>t.card===x)).length;
+            if(own.includes(A) && gRank(lo)<wr && !all.includes(A-1) && all.length + (st.trick.some(t=>t.seat%2===0 && gSuit(t.card)===led) ? 1 : 0)<=6 && weg<=8 && !over.some(x=>x!==A)){ k = 'ophou'; rule = lo; ok = c!==A; } } } }
+      if(k) out.push({k, ok:ok ? 1 : 0, n, t:Math.floor(n/4)+1, c, rule, s, h:st.hands.map(h=>h.slice()), l:leader, p:st.trick.map(t=>t.card), legal:L.slice()}); }
+    if(!gPlay(st, s, c)) return out; }
+  return out; }
+// klopte de regel hier? Dan kost de kaart van de regel (bij troef: een van je troeven) met deze kaarten geen slag
+async function vrCalc(p){ const tr = p.tr, out = [];
+  for(const m of vrMoments(p)){ const r = await ddsAsync({all:1, h:m.h, t:tr, l:m.l, p:m.p, legal:m.legal}); if(!r) return null;
+    const v = m.legal.map(c=>r[c]); if(!v.every(x=>x>=0)) return null; const mx = Math.max(...v);
+    const rule = m.rule!=null ? m.rule : m.legal.filter(c=>gSuit(c)===tr).sort((a, b)=>r[b]-r[a] || a-b)[0];
+    if(r[rule]===mx && (!m.ok || r[m.c]===mx)) out.push([m.k, m.ok, m.t, m.c, rule]); }
+  return out; }
+let VR_BUSY = false; const VR_MIS = {};      // niet na te rekenen: niet blijven proberen
+const vrOpen = () => gl().filter(e=>e.p && !e.p.nc && e.p.r!=='d' && e.p.H && e.p.L && !VR_MIS[e.id] && !(e.vr && e.vr.v===VR_V && e.vr.L===e.p.L));
+// na elk spel, en voor eerder gespeelde spellen zodra je de vuistregels opent (nieuwste eerst)
+async function vrRun(all){ if(VR_BUSY) return; VR_BUSY = true; let n = 0; const mis = VR_MIS;
+  try{ await ddsLoad(); for(;;){ const e = vrOpen().pop(); if(!e || (!all && n) || (G && !G.over && !$('results').open)) break;      // tijdens een spel is de rekenhulp voor het spel zelf
+      let r = null; try{ r = await vrCalc(e.p); }catch(x){} const cur = gl().find(x=>x.id===e.id); n++;
+      if(r && cur && cur.p && cur.p.L===e.p.L) cur.vr = {v:VR_V, L:e.p.L, m:r}; else mis[e.id] = 1;
+      if(all && n%10===0) vrShow(); } }catch(x){}finally{ VR_BUSY = false; }
+  if(n){ save(); pgPushSoon(); vrShow(); } }
+function vrShow(){ if(resTab==='hsAf' && hsAfc==='v' && $('results').open) renderResults(); }
+function vrOf(e){ if(!e || !e.vr || e.vr.v!==VR_V || !e.p || e.vr.L!==e.p.L) return [];
+  return e.vr.m.filter(m=>VR[m[0]]).map(([k, ok, t, c, rule])=>({c:'v', k:'v:'+k, nm:VR[k].nm, ok, d:0, t:ok ? '' : 'slag '+t+': '+gaTxt(hsCard(c))+', beter '+gaTxt(hsCard(rule))})); }
+// de periode ervoor, om je vooruitgang te zien
+function vrVorig(){ const L = gl(); if(hsPer==='l24') return L.slice(-48, -24);
+  if(hsPer==='mnd'){ const a = new Date(); a.setDate(1); a.setHours(0,0,0,0); const b = new Date(a); b.setMonth(b.getMonth()-1); return L.filter(e=>e.t>=b.getTime() && e.t<a.getTime()); }
+  return []; }
+function vrHTML(R){ const V = afAgg(vrVorig(), 'v'), pc = L => { const n = L.reduce((a, m)=>a+m.n, 0); return n ? Math.round(100*L.reduce((a, m)=>a+m.g, 0)/n) : null; };
+  const now = pc(R), was = pc(V), rest = vrOpen().length; if(rest) setTimeout(()=>vrRun(true), 300);
+  let h = '<div class="hsstrip"><span><b>'+R.length+'</b> vuistregel'+(R.length===1 ? '' : 's')+'</span><span><b>'+(now==null ? '–' : now+'%')+'</b> toegepast</span><span class="mut">'+(rest ? 'nog '+rest+' na te rekenen' : was==null ? '' : (hsPer==='l24' ? 'vorige 24: ' : 'vorige maand: ')+was+'%')+'</span></div>';
+  if(!R.length) return h+'<p class="ressum">'+(rest ? 'Je spellen worden nagerekend. Dat duurt even.' : 'Nog geen momenten waarop een vuistregel gold in deze periode.')+'</p>';
+  const rows = R.map(m=>{ const p = Math.round(100*m.g/m.n), o = V.find(x=>x.k===m.k), w = o && o.n>=3 && m.n>=3 ? Math.round(100*o.g/o.n) : null;
+    return '<button class="hsrow hscv hsvr" data-hsafk="'+m.k+'"><span class="d">'+m.nm+'</span><span class="m">'+m.g+'/'+m.n+'</span><span class="w">'+(w==null ? '' : 'was '+w+'%')+'</span><span class="v '+(w==null || p===w ? '' : p>w ? 'pos' : 'neg')+'">'+(w==null || p===w ? '' : p>w ? '▲ ' : '▼ ')+p+'%</span><b>›</b></button>'; });
+  const top = R.filter(m=>m.n-m.g>0).sort((a, b)=>(b.n-b.g)-(a.n-a.g))[0], ks = top ? afOefKs(top.it) : [];
+  return h + hsPaged(rows) + (top ? '<div class="hstip"><span class="hstipt"><span>Meeste winst: '+top.nm.charAt(0).toLowerCase()+top.nm.slice(1)+'</span></span>'+(ks.length ? '<button class="hsoef" data-resks="'+ks.join(',')+'">Oefen ›</button>' : '')+'</div>' : ''); }
 let hsAfc = 'b', hsAfk = '';
 function hsAfHTML(){ const L = hsList().slice().reverse(), cat = AF_CAT[hsAfc] ? hsAfc : 'b', R = afAgg(L, cat), cnt = c => afAgg(L, c).reduce((a, m)=>a+m.n, 0);
   let h = hsCrumb([['Hele spellen','hs'],['Per afspraak','hsAf']])
-    + '<div class="vgsw">'+Object.keys(AF_CAT).map(c=>'<button data-afc="'+c+'" aria-pressed="'+(c===cat)+'">'+AF_CAT[c]+'</button>').join('')+'</div>';
+    + '<div class="vgsw vg5">'+Object.keys(AF_CAT).map(c=>'<button data-afc="'+c+'" aria-pressed="'+(c===cat)+'">'+AF_CAT[c]+'</button>').join('')+'</div>';
+  if(cat==='v') return h+vrHTML(R);      // v876
   const n = R.reduce((a, m)=>a+m.n, 0), g = R.reduce((a, m)=>a+m.g, 0);
   h += '<div class="hsstrip"><span><b>'+R.length+'</b> afspraken</span><span><b>'+(n ? Math.round(100*g/n)+'%' : '–')+'</b> '+(cat==='b' || cat==='u' ? 'zoals jullie kaart' : 'zonder slagverlies')+'</span><span class="mut">'+(cat==='b' ? 'IMP per spel tegen par' : 'slagen per keer')+'</span></div>';
   if(!R.length) return h+'<p class="ressum">Nog geen '+(cat==='u' ? 'uitkomsten van jou' : 'spellen')+' in deze periode.</p>';
   const rows = R.map(m=>{ const v = m.nd ? m.d/m.nd : null; return '<button class="hsrow hscv" data-hsafk="'+trEsc(m.k)+'"><span class="d">'+trEsc(m.nm)+(m.last ? '<small class="afl">laatst: '+trEsc(m.last)+'</small>' : '')+'</span><span class="c">'+m.n+'×</span><span class="m">'+m.g+' van '+m.n+' goed</span><span class="v '+hsCls(v)+'">'+hsF1(v)+'</span><b>›</b></button>'; });
   return h + hsPaged(rows); }
-function hsAfGames(){ const L = hsList().slice().reverse(), m = afAgg(L, hsAfk.split(':')[0]).find(x=>x.k===hsAfk), nm = m ? m.nm : hsAfk;
-  const rows = L.filter(e=>afOf(e).some(it=>it.k===hsAfk)).map(e=>{ const its = afOf(e).filter(it=>it.k===hsAfk), bad = its.find(it=>!it.ok);
-    return hsRow(e, bad ? (bad.t || 'anders dan de afspraak') : 'zoals de afspraak', bad ? '✗' : '✓', bad ? 'neg' : 'pos'); });
+function hsAfGames(){ const L = hsList().slice().reverse(), v = hsAfk.slice(0, 2)==='v:', of = v ? vrOf : afOf, m = afAgg(L, hsAfk.split(':')[0]).find(x=>x.k===hsAfk), nm = m ? m.nm : v ? VR[hsAfk.slice(2)].nm : hsAfk;
+  const rows = L.filter(e=>of(e).some(it=>it.k===hsAfk)).map(e=>{ const its = of(e).filter(it=>it.k===hsAfk), bad = its.find(it=>!it.ok);
+    return hsRow(e, bad ? (bad.t || 'anders dan de afspraak') : v ? 'toegepast' : 'zoals de afspraak', bad ? '✗' : '✓', bad ? 'neg' : 'pos'); });
   const ks = m ? afOefKs(m.it) : [], oef = ks.length ? '<div class="hstip"><span class="hstipt"><span>'+trEsc(nm)+'</span></span><button class="hsoef" data-resks="'+ks.join(',')+'">Oefen ›</button></div>' : '';
-  return hsCrumb([['Hele spellen','hs'],['Per afspraak','hsAf'],[trEsc(nm),'hsAfk']]) + oef + (rows.length ? hsPaged(rows) : '<p class="ressum">Geen spellen in deze periode.</p>'); }
+  return hsCrumb([['Hele spellen','hs'],['Per afspraak','hsAf'],[trEsc(nm),'hsAfk']]) + (v ? '<p class="ressum">'+VR[hsAfk.slice(2)].t+'</p>' : '') + oef + (rows.length ? hsPaged(rows) : '<p class="ressum">Geen spellen in deze periode.</p>'); }
 // ---------- stap 6: een leermoment als dezelfde afspraak voor de derde keer misgaat ----------
 function afLm(e){ try{ if(!e) return null; const bad = afOf(e).filter(it=>!it.ok && it.k!=='u:keuzesa' && it.k!=='u:keuzekl'); if(!bad.length) return null;
   const L = gl().filter(x=>x.p || x.b), i = L.findIndex(x=>x.id===e.id), win = L.slice(Math.max(0, i-23), i+1), shown = (pg().lm || {});
