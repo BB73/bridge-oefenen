@@ -56,7 +56,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
     r('Past de tegenpartij, dan doet hij dat alleen met een negenkaart.', '1D pas 1S pas', h=>een(h, D) && h.len[D]===9 && tus(h.hcp, 11, 17) && ps(h)>=8, ['5D']);
     r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1D 1S pas 2S', h=>een(h, D) && tus(h.hcp, 12, 15) && ps(h)>=8 && ps(h)<10, ['3D']);
     r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1H 1S pas 2S', h=>een(h, H) && tus(h.hcp, 12, 17) && ps(h)>=9, ['4H']); }
-  // v872: SA na partners volgbod, en niet te vroeg passen
+  // v877: SA na partners volgbod, en niet te vroeg passen
   r('Na een volgbod op 2-niveau: 2SA met 11–12 punten, 3SA met 13 of meer.', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, S) && tus(h.hcp, 11, 12), ['2N']);
   r('Na een volgbod op 2-niveau: 2SA met 11–12 punten, 3SA met 13 of meer.', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, S) && tus(h.hcp, 13, 16), ['3N']);
   r('Na een volgbod op 1-niveau: 1SA met 12–13 punten, 3SA met 14 of meer.', '1D 1S pas', h=>h.len[D]===5 && h.len[S]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, D) && tus(h.hcp, 14, 16), ['3N']);
