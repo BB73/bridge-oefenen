@@ -97,7 +97,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Een antwoord van 1♥ of 1♠ belooft bij deze afspraak altijd een vijfkaart.', '1C pas', h=>h.len[H]===5 && h.len[S]<5 && tus(h.hcp, 6, 12) && mx(h)===5, ['1H'], {kaart:['montreal'], zonder:['walsh', 'twalsh']});
   r('Heb je geen vijfkaart hoog, dan bied je 1♦', '1C pas', h=>geen5(h) && !geen4(h) && h.len[C]<5 && h.len[D]<6 && tus(h.hcp, 6, 12), ['1D'], {kaart:['montreal'], zonder:['walsh', 'twalsh']});
   r('Met 6–11 punten bied je een vierkaart harten of schoppen vóór je ruiten', '1C pas', h=>h.len[D]===5 && h.len[H]===4 && h.len[S]<4 && tus(h.hcp, 6, 11), ['1H'], {kaart:['walsh'], zonder:['montreal', 'twalsh']});
-  r('1♦ toont vier harten of meer, 1♥ vier schoppen of meer.', '1C pas', h=>h.len[H]>=4 && h.len[S]<4 && h.len[C]<5 && h.len[D]<5 && tus(h.hcp, 6, 15), ['1D'], {kaart:['twalsh'], zonder:['montreal', 'walsh']});
+  r('1♦ toont vier harten of meer, 1♥ vier schoppen of meer.', '1C pas', h=>tus(h.len[H], 4, 7) && h.len[S]<4 && h.len[C]<5 && h.len[D]<5 && tus(h.hcp, 6, 15), ['1D'], {kaart:['twalsh'], zonder:['montreal', 'walsh']});
   r('2♣ toont steun (drie of meer kaarten) en 10–11 punten', 'pas pas 1S pas', h=>h.len[S]===3 && tus(h.hcp, 10, 11) && top2(h)+h.hcp<20, ['2C'], {kaart:['drury']});
   r('In de app spring je vanaf 15 punten, met in beide kleuren twee van de vijf hoogste honneurs (A, H, V, B, 10).', '2S', h=>h.len[H]===5 && h.len[C]===5 && tus(h.hcp, 15, 19) && hon(h, H, 10)>=2 && hon(h, C, 10)>=2, ['4C'], {kaart:['leaping']});
   r('3♥ = vier harten en vijf schoppen, 3♠ = vier schoppen en vijf harten.', '1N pas 2C pas 2D pas', h=>h.len[S]===5 && h.len[H]===4 && tus(h.hcp, 10, 14), ['3H'], {kaart:['smolen']});
