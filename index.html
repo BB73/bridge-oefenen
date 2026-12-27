@@ -18330,7 +18330,11 @@ function saHun(h, calls, dealer, r){
     if(pa && L[pi]>=3 && hoogst(steun) && +steun[0]<=3) return {bid:steun, why:w+'partners kleur, 3+k '+SYM[pa.b[1]]};
     return r; }
   const forc = /^nieuwe kleur/.test(r.why);
-  if(pa && L[pi]>=3 && hoogst(steun)) return {bid:steun, why:w+'steun '+SYM[pa.b[1]]+', 3+k'};
+  // manchekracht (12+) en partner bood het laatst: een nieuw of herhaald bod is dan niet forcing en kost de manche. Dan de manche in partners hoge kleur, en zonder die keus blijft het SA
+  const sterk = !zij && p>=12, vier = pa && pi<=1 && r.bid==='3N' && p>=12 && bidRank('4'+pa.b[1])>bidRank(last) ? '4'+pa.b[1] : null;
+  if(pa && L[pi]>=3 && vier) return {bid:vier, why:w+'steun '+SYM[pa.b[1]]+', 3+k → manche'};
+  if(pa && L[pi]>=3 && hoogst(steun) && !(sterk && pi>=2 && +steun[0]>3)) return {bid:steun, why:w+'steun '+SYM[pa.b[1]]+', 3+k'};
+  if(sterk && (r.bid==='2N' || pa && L[pi]>=3)) return r;
   if(L[e]>=5 && hoogst(eig) && +eig[0]<=3) return {bid:eig, why:w+'eigen kleur, 5+k '+SYM[SUITS[e]]};
   if(!forc && (zij || p<=11)) return {bid:'pas', why:w+'pas'};
   return r; }
