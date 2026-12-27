@@ -253,4 +253,9 @@ module.exports = [
   {v:'v858', c:'1D X pas 1H pas 1N pas', hand:'K83.QJ742.T93.84', goed:['3H'], kaart:'us21', t:'partner heeft 18-20: met 6 punten naar de manche, geen 4SA'},
   {v:'v858', c:'1N pas 2D pas 2H pas', hand:'K85.AQ873.A52.Q3', goed:['3N'], kaart:'us21', t:'15 punten na een transfer: 3SA, 4SA vraagt 16'},
   {v:'v858', c:'1H pas 3H pas', hand:'A85.AQ873.Q8652.', goed:['4H'], kaart:'app', t:'uitnodigende steun met een renonce en zes verliezers: manche'},
+  {v:'v861', c:'pas pas 1C 1D X 1S', hand:'A.QJT..AKJ875432', goed:['5C'], kaart:'app', t:'negenkaart klaveren en renonce ruiten: geen 1SA maar de manche (echt spel 27 dec)'},
+  {v:'v861', c:'1C pas 1H pas', hand:'A.QJT..AKJ875432', goed:['5C'], kaart:'app', t:'negenkaart klaveren zonder tussenbod: geen 2 klaveren'},
+  {v:'v861', c:'1H 1S pas 2S', hand:'4.AKQ9652.AK3.74', goed:['4H'], kaart:'app', t:'negen speelslagen, partner past: zelf de manche'},
+  {v:'v861', c:'1D 1S pas 2S', hand:'4.A3.AKJ9652.Q74', goed:['3D'], kaart:'app', t:'zevenkaart, partner past: nog een keer bieden'},
+  {v:'v861', c:'1C 1D X 1S', hand:'A4.QJ5.73.AK8652', goed:['2C'], kaart:'app', t:'geen stop in hun eerste kleur: geen 1SA'},
 ];
