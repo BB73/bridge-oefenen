@@ -18472,7 +18472,11 @@ function brMetLen(calls, dealer, r){
   const [n, soms] = Array.isArray(v) ? v : [v]; if(!n) return r;
   const kop = w.split(' | ')[0].replace(/: 5k$/, '');
   return Object.assign({}, r, {why:kop+(/:/.test(kop) ? ', ' : ': ')+n+'+k '+SYM[r.bid[1]]+(soms ? ', soms '+soms : '')+w.slice(w.split(' | ')[0].length)}); }
-{ const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ return brMetLen(calls, dealer, f0(vul, h, calls, dealer)); }; }
+// v851 (vraag Bas, 27 dec 2026: bij 1♦ – 1♥ – 2♦ stond "6k"): kan het er ook een meer zijn, dan staat er een plus bij, en de kleur
+const BR_PLUS = /^(6k(?=$| \|)|\S*2\/1: 6k$|(?:.*[:,] )?eigen [56]k|.*nog een bod: 6k|.*heropenings-X: 6k|(?:zwakke 2 \+ |Muiderberg: |Bergen: )?4k(?= steun)|(?:.*[: ])?goede [56]k)/;
+function brPlus(r){ if(!r || !r.why || !/^[1-7][CDHS]$/.test(r.bid)) return r; const w = String(r.why), m = BR_PLUS.exec(w); if(/^5k herhalen/.test(w)) return Object.assign({}, r, {why:'herhalen, 5+k '+SYM[r.bid[1]]+', soms 4'+w.slice(11)}); if(!m) return r; const k = m[0].replace(/(\d)k$/, '$1+k'), na = w.slice(m[0].length);
+  return Object.assign({}, r, {why:k+(/^ ?(steun|[♠♥♦♣])/.test(na) ? '' : ' '+SYM[r.bid[1]])+na}); }
+{ const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ return brPlus(brMetLen(calls, dealer, f0(vul, h, calls, dealer))); }; }
 function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, calls, dealer); if(!r) return r; return Object.assign({}, r, {src:brSrcOf(r)}); }
 // v790: een oefening spreekt de systeemkaart van de speler nooit tegen. Vraagt een oefening een bod dat op deze kaart iets anders betekent (bijvoorbeeld een sprong naar 3 met vier troeven
 // terwijl Bergen op de kaart staat), dan komt er een andere vraag. Alleen voor conventies die op de kaart staan; wie iets nieuws oefent, krijgt de gewone vragen.
@@ -19663,7 +19667,11 @@ function abLeest(B, i, call, adv){
 // v659 (Bas): bij de uitleg ook het aantal punten. Slim: de app trekt honderden handen en houdt alleen die waarmee de biedrobot (volgens de systeemkaart van die speler)
 // precies dezelfde biedingen had gedaan als deze speler tot nu toe, passen meegeteld. Zo nemen de vorige biedingen de range vanzelf mee, en is hij overal gelijk aan wat de robot speelt.
 // Voor de anderen trekt hij uit de kaarten die jij niet hebt. Past je eigen eerdere bod niet bij de systeemkaart, dan telt alleen dit bod.
-function abPtsCalc(B, i){
+// v851 (vraag Bas, 27 dec 2026: bij 1♦ – 1♥ – 2♦ stonden op de telefoon geen punten): het aantal handen hing af van de klok, dus een trage telefoon vond er soms te weinig en liet de punten dan voorgoed weg.
+// Nu is het aantal handen overal gelijk; duurt het te lang voor één beurt, dan gaat de berekening de volgende beurt verder (abPtsStap). Handen die het bod zeker niet kunnen doen, vallen af voordat de robot ernaar kijkt.
+function abPtsCalc(B, i){ const g = abPtsGen(B, i); let x; do x = g.next(); while(!x.done); return x.value; }
+function abPtsStap(B, i, ms){ const J = B.ptsJ = B.ptsJ || {}, g = J[i] = J[i] || abPtsGen(B, i), t0 = performance.now(); let x; do x = g.next(); while(!x.done && performance.now()-t0<ms); if(!x.done) return false; delete J[i]; B.pts[i] = x.value; return true; }
+function* abPtsGen(B, i){
   const s = (B.dealer+i)%4, opp = s%2===1, vul = {we:sideVul(B.vul, s%2), they:sideVul(B.vul, 1-s%2)};
   const mine = B.calls.map((x, j)=>j<=i && (B.dealer+j)%4===s ? j : -1).filter(j=>j>=0);
   const deck = []; for(let c=0; c<52; c++) if(s===2 || !B.hands || !B.hands[2] || !B.hands[2].includes(c)) deck.push(c);
@@ -19674,11 +19682,19 @@ function abPtsCalc(B, i){
   const lc = (n, k) => { let r = 0; for(let q=1; q<=k; q++) r += Math.log(n-k+q) - Math.log(q); return r; };
   const HI = deck.filter(c=>c%13>=9), LO = deck.filter(c=>c%13<9), mH = Math.min(HI.length, 13), lU = -lc(deck.length, 13);
   const pick = (a, k) => { a = a.slice(); for(let q=0; q<k; q++){ const j = q+Math.floor(rand()*(a.length-q)), z = a[q]; a[q] = a[j]; a[j] = z; } return a.slice(0, k); };
-  const run = only => { const W = new Array(41).fill(0), t0 = performance.now(); let n = 0, ok = 0;
-    while(ok<200 && n<5000 && (n<300 || performance.now()-t0<60) && !(n>=2000 && ok<3)){ n++;
+  // wat een hand zeker nodig heeft: een opening van 1 in een kleur heeft 10–21 punten en de lengte van de systeemkaart, een kleur herhalen minstens een vierkaart
+  const eis = [], op = mine.find(j=>abIsOp(B, j)); if(op!=null) eis.push([op, SI[B.calls[op][1]], withSys(opp, ()=>parseInt(abOpTxt(B.calls[op]), 10))]);
+  if(op!=null && mine[1]===op+4) { const c = B.calls[op+4]; if(c[1]===B.calls[op][1] && /^[2-4]/.test(c)) eis.push([op+4, SI[c[1]], 4]); }
+  // zeldzame handen: een storende opening of een sprongvolgbod heeft een lange kleur, Unusual 2SA de twee laagste ongeboden kleuren
+  { const j0 = mine.find(j=>B.calls[j]!=='pas'), c = B.calls[j0]||'', v = B.calls.slice(0, j0||0).filter(x=>x!=='pas'), O = v[0]||'';
+    if(!v.length && /^[34][CDHS]$/.test(c)) eis.push([j0, SI[c[1]], 6]); else if(!v.length && /^2[HS]$/.test(c)) eis.push([j0, SI[c[1]], 5]);
+    else if(v.length===1 && /^1[CDHS]$/.test(O) && B.calls[j0-1]===O){ if(/^[2-4][CDHS]$/.test(c) && c[1]!==O[1] && +c[0]>+brCheapest(c[1], O)[0]) eis.push([j0, SI[c[1]], 5]); else if(c==='2N' && withSys(opp, ()=>onCardK('unusual'))) 'CDHS'.replace(O[1], '').slice(0, 2).split('').forEach(k=>eis.push([j0, SI[k], 5])); } }
+  const run = function*(only){ const W = new Array(41).fill(0), E = eis.filter(e=>only.includes(e[0])), OP = only.includes(op); let n = 0, ok = 0, q = 0;
+    while(ok<160 && n<30000 && q<2500){ n++; if(n%50===0 || q%10===9) yield;
       const d = n%2 ? pick(deck, 13) : (()=>{ const nh = Math.floor(rand()*(mH+1)); return LO.length>=13-nh ? pick(HI, nh).concat(pick(LO, 13-nh)) : null; })();
       if(!d) continue;
-      const h = makeHand(d); if(!only.every(j=>rob(h, j)===B.calls[j])) continue;
+      if(E.length){ const l = [0,0,0,0]; let p = 0; for(const c of d){ l[gSuit(c)]++; if(c%13>8) p += c%13-8; } if((OP && (p<10 || p>21)) || E.some(e=>l[e[1]]<e[2])) continue; }
+      q++; const h = makeHand(d); if(!only.every(j=>rob(h, j)===B.calls[j])) continue;
       const nh = d.filter(c=>c%13>=9).length, lB = LO.length>=13-nh ? -Math.log(mH+1) - lc(HI.length, nh) - lc(LO.length, 13-nh) : -Infinity;
       W[h.hcp] += 1/(.5 + .5*Math.exp(lB - lU)); ok++; }
     if(ok<12) return null;
@@ -19688,14 +19704,15 @@ function abPtsCalc(B, i){
     return {lo, hi: Math.max(lo, hi)}; };
   // lukt het niet met alle biedingen samen (een zeldzame reeks, of jouw eerdere bod week af van de systeemkaart), dan zonder de vroegste: de range wordt dan iets ruimer, maar klopt nog steeds
   const rev = mine.slice().reverse(); let r = null;
-  for(const k of [...new Set([rev.length, rev.length-1, 1])]) if(k>=1 && !r) r = run(rev.slice(0, k));
-  if(r && mine.some(j=>abIsOp(B, j))) r.hi = Math.max(r.lo, Math.min(21, s!==2 && B.hands && B.hands[2] ? 40-makeHand(B.hands[2]).hcp : 21));      // v848 (Bas): 1 in een kleur gaat tot en met 21 (2♣ vanaf 22); 20 en 21 komen zo weinig voor dat de steekproef ze soms wegliet, en bij een later bod van de openaar kwam hij soms tot 23
+  for(const k of [...new Set([rev.length, rev.length-1, 1])]) if(k>=1 && !r) r = yield* run(rev.slice(0, k));
+  // v848 (Bas): 1 in een kleur gaat tot en met 21 (2♣ vanaf 22); 20 en 21 komen zo weinig voor dat de steekproef ze soms wegliet. v851: dat geldt alleen voor de opening zelf; een later bod van de openaar houdt zijn eigen, smallere grens (die stond door v848 ook op 21)
+  if(r && op!=null){ const top = Math.min(21, s!==2 && B.hands && B.hands[2] ? 40-makeHand(B.hands[2]).hcp : 21); r.hi = Math.max(r.lo, i===op ? top : Math.min(r.hi, top)); }
   return r;
 }
 function abPts(B, i){
   const c = B.calls[i]; if(!c || c==='pas') return '';
   B.pts = B.pts || {};
-  if(!(i in B.pts)){ if(abPts.busy>90) return ''; const t0 = performance.now(); let r = null; try{ r = abPtsCalc(B, i); }catch(e){} B.pts[i] = r; abPts.busy += performance.now()-t0; }
+  if(!(i in B.pts)){ if(abPts.busy>90) return ''; const t0 = performance.now(); let af = true; try{ af = abPtsStap(B, i, 90-abPts.busy); }catch(e){ B.pts[i] = null; } abPts.busy += performance.now()-t0; if(!af) return ''; }
   const r = B.pts[i]; if(!r || (r.lo<=3 && (r.hi-r.lo>=12 || r.hi>=30))) return '';      // '0+ punten' zegt niets (bv. een transfer): dan geen punten
   return '<span class="abpt">'+abPtsTxt(r)+'</span>';
 }
