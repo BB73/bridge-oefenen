@@ -4444,6 +4444,7 @@ if(APP_DICHT){
       <h3>Tegenspel: terugspelen</h3>
       <ul>
         <li>Speel je partners kleur terug: met twee overgebleven kaarten de hoogste, met drie of meer de laagste.</li>
+        <li>Dat geldt vooral tegen SA: samen spelen jullie de kleur vrij. Tegen een troefcontract is een andere kleur vaker beter, bijvoorbeeld als de leider partners kleur kan introeven.</li>
       </ul>
       <h3>Tegenspel: lengtesignaal</h3>
       <ul>
@@ -7929,6 +7930,12 @@ const hkN = x => x.toFixed(1).replace('.', ',');
 function hkCardHTML(c){ return '<span class="'+SUITS[gSuit(c)]+'">'+SYM[SUITS[gSuit(c)]]+'</span>'+(gRank(c)===10 ? '10' : RANK[gRank(c)] || gRank(c)); }
 function hkLine(nm, x){ return '<p class="hkl"><b>'+nm+' '+hkCardHTML(x.card)+'</b> '+(x.k==='v' ? '<span class="hk">Vuistregel</span> '+(x.why || '') : '<span class="hk hk-i">Berekening</span> '
   + (x.r==null ? 'verwacht '+hkN(x.a)+' slagen, elke kaart is even goed.' : 'verwacht '+hkN(x.a)+' slagen, '+(x.k==='w' ? 'volgens de vuistregel ' : '')+'met '+hkCardHTML(x.o)+' '+hkN(x.r)+'.'))+'</p>'; }
+// v854: welke kleur speelt deze tegenspeler terug als hij aan slag is? Partners wissel gaat voor, anders partners uitkomst. null = geen (niet aan slag, of partner koos nog geen kleur).
+function gPartnerTerug(st, seat){
+  if(seat%2===0 || st.trick.length || !st.played.length) return null;
+  const pa = (seat+2)%4, sw = st.pSw && st.pSw[pa];
+  return sw!=null ? sw : pa===3 ? st.defSuit : null;
+}
 // Sterk tegenspel: de vuistregelkaart blijft staan als die volgens de berekening niets kost; anders de beste kaart (de laagste van de gelijkwaardige).
 function gAIStrong(st, seat){
   const rule = gAI(st, seat), legal = gLegal(st, seat);
@@ -7938,6 +7945,14 @@ function gAIStrong(st, seat){
   if(!ev) return rule;
   let best = -1; legal.forEach(c=>{ if(ev[c]>best) best = ev[c]; });
   if(ev[rule]>=best-0.25) return rule;
+  // v854 (Bas, 27 dec: "daarna ook de punten 3 t/m 5"; robot speelde partners kleur niet altijd terug): in SA zijn twaalf verdelingen te weinig om daarvoor van partners kleur af te stappen.
+  // Reken dan nog achttien verdelingen erbij en wijk alleen af als dat samen minstens een halve slag scheelt.
+  // Alleen in SA: tegen een troefcontract kostte dezelfde regel 0,04 slag per keer (1.397 keer gemeten), daar is een andere kleur vaak echt beter.
+  if((st.trump===undefined || st.trump===4) && gPartnerTerug(st, seat)===gSuit(rule)){
+    let e2 = null; try{ e2 = gEvalDDS(st, seat, 2, (seat+2)%4, 18, 250); }catch(e){}
+    if(e2){ const n = ev.n+e2.n, z = {n}; legal.forEach(c=>{ z[c] = (ev[c]*ev.n+e2[c]*e2.n)/n; }); ev = z; best = Math.max(...legal.map(c=>ev[c])); }
+    if(ev[rule]>=best-0.5) return rule;
+  }
   const top = legal.filter(c=>ev[c]>=best-1e-9);
   return hkPlay(top.reduce((a,b)=>gRank(b)<gRank(a) ? b : a), 'w', ev, rule);
 }
