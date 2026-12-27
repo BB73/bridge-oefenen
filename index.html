@@ -317,6 +317,7 @@ table.clubsum.wzt td.none{text-align:left !important;font-weight:400 !important;
 #game .handlabel{text-align:center}
 .gtip{flex:none;margin-top:.4rem;padding:.5rem .65rem;border-radius:10px;border:1px solid var(--bad);background:var(--bad-bg)}
 .gtip p{margin:0 0 .45rem;font-size:.9rem;line-height:1.3}
+.gtip .tk{display:block;font-weight:800;font-size:1.12em;margin:0 0 .15rem} .gtip .tl{display:block;margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--line);font-size:.94em}
 .gtipbtns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
 .gtipbtns button{font:inherit;font-weight:700;font-size:.95rem;height:2.5rem;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .gtipbtns #gtipback{background:var(--ink);color:var(--bg)}
@@ -25783,7 +25784,7 @@ function gStart(){ GCL = null; demoClear(); if(GAUC && GAUC.fresh) GAUC.fresh = 
     gPending = {seat, card, tip};
     gBusy = true; gRender();
     G.tips = (G.tips||0)+1; G.tipL = (G.tipL||[]).concat({at:G.played.length, card, txt:tip.text, best:tip.best!=null ? tip.best : -1});      // v590: de tips bewaren voor het overzicht na het spel
-    $('gtiptext').innerHTML = tip.text; gTipMode(false);
+    $('gtiptext').innerHTML = tipKop(tip.text); gTipMode(false);
     $('gtip').hidden = false;
   });
 });
@@ -25825,6 +25826,30 @@ setTimeout(()=>{ try{ gDefRender(); }catch(e){} }, 0);
 $('gtipsc').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.gtips = b.dataset.gtips; save(); gDefRender(); });
 // Het lampje: een tip vooraf, als jij aan de beurt bent (bieden of spelen). Telt niet als fout.
 function gTipMode(vooraf){ $('gtip').classList.remove('dok'); $('gtipback').hidden = vooraf; $('gtipgo').hidden = vooraf; $('gtipok').hidden = !vooraf; }
+// v873 (Bas 27 dec, mock-up goedgekeurd: "Als kopje / kernregel bij de feedback", "Met een vinkje voor de uitzondering"): de oneliner als kop boven de speeltip, met de uitzondering eronder.
+// [herkenning in de tip, kop, wat er van die tekst overblijft (undefined = alles laten staan), uitzondering]. Geen vuistregel herkend: de tip blijft zoals hij was.
+const TIP_KOP = [
+  [/Dek een (?:plaatje met een plaatje|honneur met een honneur): zo maak je een lagere kaart hoog\./, 'Plaatje op plaatje', 'Zo maak je een lagere kaart hoog bij jou of je partner.', 'als er een serie in de dummy ligt: dek dan pas de laatste.'],
+  [/Dek pas het laatste plaatje van een serie: de dummy/, 'Plaatje op plaatje, maar pas op het laatste', 'De dummy'],
+  [/Tweede hand laag: wacht/, 'Tweede man houdt zich koest', 'Wacht', 'als er een plaatje wordt voorgespeeld en jij een hoger plaatje hebt: dan dek je.'],
+  [/Zo hoog als nodig: de/, 'Derde man doet wat hij kan, zo hoog als nodig', 'De'],
+  [/Derde hand hoog: (?=(.))./, 'Derde man doet wat hij kan', (m, c)=>c.toUpperCase(), 'als je een serie hebt: speel daar de laagste van.'],
+  [/Als laatste speler win je zo goedkoop mogelijk\./, 'Win de slag zo goedkoop mogelijk', 'Je speelt als laatste, dus deze kaart is genoeg.'],
+  [/Je speelt als laatste, dus je kunt de slag zo goedkoop mogelijk winnen\./, 'Win de slag zo goedkoop mogelijk'],
+  [/Speel de kleur van partner terug: (?=(.))./, 'Speel partners kleur terug', (m, c)=>c.toUpperCase(), 'als de leider die kleur kan troeven: dan is een andere kleur vaak beter.'],
+  [/Tegen SA kom je uit in je langste kleur|Singleton: straks kun je introeven/, 'Kort tegen troef, lang tegen SA'],
+  [/Deblokkeren: speel/, 'Houd je verbindingen open', 'Deblokkeer: speel'],
+  [/Ophouden: neem/, 'Ophouden om te breken', 'Neem', 'als jullie samen zeven kaarten in die kleur hebben: neem de aas dan meteen.'],
+  [/Snijden: speel/, 'Snijden naar de kracht, niet er vandaan', 'Snijd: speel', 'als alleen de vrouw ontbreekt en jullie samen negen kaarten hebben: sla dan aas en heer.'],
+  [/Je speelt [^.]* weg van je |Speel klein naar de hoge kaarten toe/, 'Snijden naar de kracht, niet er vandaan'],
+  [/Troef trekken: haal/, 'Eerst troef trekken', 'Haal', 'als je nog in de dummy wilt introeven: wacht dan nog even.'],
+  [/Meestal trek je eerst troef\. Alleen als de dummy nog moet introeven, wacht je daarmee\./, 'Eerst troef trekken', '', 'als de dummy nog moet introeven: wacht dan nog even.'],
+];
+function tipKop(html){
+  for(const [re, kop, nieuw, beh] of TIP_KOP){ if(!re.test(html)) continue;
+    const t = (nieuw===undefined ? html : html.replace(re, nieuw)).replace(/^<b>Tip:<\/b> /, '').trim();
+    return '<span class="tk">'+kop+'</span> '+t+(beh ? ' <span class="tl"><b>Behalve</b> '+beh+'</span>' : ''); }
+  return html; }
 function gLampText(){
   if(dailyQuiet()) return 'Bij het probleem van de dag krijg je geen tip: probeer het eerst zelf.';
   const B = BIDS;
@@ -25855,7 +25880,7 @@ function gLampText(){
 }
 $('glamp').addEventListener('click', ()=>{ if(gTipSwOn()){ gTipToggle(); return; } if(!$('gtip').hidden && $('gtipok').hidden) return; gTipShow(); });
 function gTipShow(){
-  $('gtiptext').innerHTML = '<b>Tip:</b> '+gLampText(); gTipMode(true); $('gtip').hidden = false;
+  { const t = '<b>Tip:</b> '+gLampText(); $('gtiptext').innerHTML = BIDS && !BIDS.done ? t : tipKop(t); } gTipMode(true); $('gtip').hidden = false;
   if(G) G.asked = (G.asked||0)+1; }
 $('gtipok').addEventListener('click', ()=>{ $('gtip').hidden = true; gTipMode(false); });
 $('gbidc').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.gbid = b.dataset.gbid; state.gonlybid = false; save(); gDefRender(); });

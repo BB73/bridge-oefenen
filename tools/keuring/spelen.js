@@ -24,6 +24,9 @@ const fs = require('fs'), path = require('path'), L = require('./lib');
           for(const kies of [c, legal[(t+st.played.length)%legal.length]]){ let alt = '', w = ''; try{ alt = kaal(gAltWhy(st, s, kies)); w = kaal(gWhy(st, s, kies)); }catch(e){ fout('reden loopt vast: '+e.message, '', ''); }
             const su = gSuit(kies), rk = gRank(kies), tr = st.trump, h = st.hands[s], ex = 'contract '+st.contract+', '+'NOZW'[s]+' speelt '+kn(kies)+', slag '+st.trick.map(q=>kn(q.card)).join(' ')+', hand '+h.map(kn).join(' '), win = st.trick.length ? gWinner(st.trick, tr) : null, na = win ? gWinner(st.trick.concat({seat:s, card:kies}), tr).seat===s : null;
             const test = (re, ok, naam) => { for(const q of [alt, w]) if(re.test(q)){ uit.beweringen++; if(!ok()) fout(naam, q, ex); } };
+            // v873: de oneliner als kop boven de tip
+            for(const q of [alt, w]) if(q){ const m = /^<span class="tk">([^<]+)<\/span> (.*?)(?: <span class="tl"><b>Behalve<\/b> ([^<]+)<\/span>)?$/.exec(tipKop('<b>Tip:</b> Speel X. '+q)); if(m){ uit.beweringen++; uit.koppen = (uit.koppen||0)+1; if(kapot(m[0]) || !/^Speel X\. [A-Z]/.test(m[2]) || /Tip:|: *$/.test(m[2]) || m[3] && !/^als .*\.$/.test(m[3])) fout('kop boven de tip: tekst loopt niet', kaal(m[0]), ''); }
+              else if(/^(Dek |Tweede hand|Derde hand|Zo hoog|Als laatste speler|Speel de kleur van partner|Deblokkeren|Ophouden|Snijden|Troef trekken)/.test(q)) fout('kop boven de tip ontbreekt', q, ''); }
             if(kapot(alt+w)) fout('reden: kapotte tekst', alt+' '+w, ex);
             test(/hoogste kaart die nog in de kleur zit/, ()=>!st.hands.some((z, i)=>i!==s && z.some(y=>gSuit(y)===su && gRank(y)>rk)), 'niet de hoogste kaart');
             test(/^Singleton/, ()=>h.filter(y=>gSuit(y)===su).length===1, 'geen singleton');
@@ -38,4 +41,4 @@ const fs = require('fs'), path = require('path'), L = require('./lib');
         gPlay(st, s, c); } }
     return Object.assign(uit, {F:Object.entries(F)}); }, [N, zaad]);
   await b.close(); for(const [k, o] of r.F) console.log('FOUT '+o.n+'x '+k+': "'+o.w+'" ['+o.ex+']');
-  console.log(r.F.length ? '\nNIET GOED: '+r.F.length+' keer' : '\nAlles goed: '+r.spellen+' spellen, '+r.beweringen+' redenen nagerekend, '+r.vragen+' kernvragen, '+r.eigen+' eigen biedingen'); process.exit(r.F.length ? 1 : 0); })();
+  console.log(r.F.length ? '\nNIET GOED: '+r.F.length+' keer' : '\nAlles goed: '+r.spellen+' spellen, '+r.beweringen+' redenen nagerekend, '+(r.koppen||0)+' koppen boven een tip, '+r.vragen+' kernvragen, '+r.eigen+' eigen biedingen'); process.exit(r.F.length ? 1 : 0); })();
