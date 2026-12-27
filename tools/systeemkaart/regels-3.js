@@ -181,4 +181,6 @@
     const o = {}; WZ_OKEYS.forEach(k=>{ o[k] = state[k]; }); const d = {card:state.card.slice(), o, rus:'top'};
     WZ_Q.forEach(q=>{ if(q.b==='uit' || q.show && !q.show(d)) return; const k = q.o.filter(x=>!x.show || x.show(d)); if(k.length) k[rnd(k.length)].set(d); }); wzFix(d);
     Object.assign(state, d.o); state.card = CARDKEYS.filter(k=>k!=='openen' && d.card.includes(k)); };
+  for(const na of ['1S pas 2D pas 3D pas','1S pas 2C pas 3C pas','1H pas 2D pas 3D pas','1H pas 2C pas 3C pas'])      // v853
+    r('Tweede bod antwoorder','2 in een lage kleur belooft nog een bod: niet passen op de steun ('+na+')',{bij:()=>!t21()&&vijf(), na, als:h=>h.hcp>=10, moet:['*niet pas']});
 }

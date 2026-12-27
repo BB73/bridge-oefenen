@@ -133,5 +133,9 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('3SA met een stop in beide hoge kleuren, anders 5♦.', '1C pas 1D pas', h=>zv(h) && hs(h) && tus(h.hcp, 19, 20), ['3N'], {zonder:['twalsh', 'montreal']}); }
   r('Met 15 of meer evenwichtig bied je dan 3SA (2SA is 12–14)', '1S pas 2C pas', h=>bal(h) && h.len[S]===5 && h.len[C]<4 && tus(h.hcp, 15, 18), ['3N'], {zonder:['twee1']});
   r('met een zeskaart en 16 of meer spring je naar 3 in je kleur', '1S pas 2D pas', h=>h.len[S]===6 && [H, D, C].every(i=>h.len[i]<4) && tus(h.hcp, 16, 18), ['3S'], {zonder:['twee1']});
+  // v853
+  r('Met een minimum biedt hij 3SA met een stop in de andere twee kleuren', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===2 && h.len[H]===3 && h.len[C]===3 && [H, C].every(i=>h.suits[i][0]===14) && tus(h.hcp, 10, 11), ['3N'], {zonder:['twee1']});
+  r('anders 3♠ met twee schoppen', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===2 && h.len[H]===3 && h.len[C]===3 && h.suits[C][0]<10 && tus(h.hcp, 10, 11), ['3S'], {zonder:['twee1']});
+  r('en anders 4♦.', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===1 && h.len[C]<5 && h.len[H]<5 && Math.min(h.suits[C][0], h.suits[H][0])<10 && tus(h.hcp, 10, 11), ['4D'], {zonder:['twee1']});
   // de losse beweringen die geen bod zijn: kansen, nagerekend in theorie.js
   return {R}; })();

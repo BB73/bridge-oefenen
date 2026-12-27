@@ -217,4 +217,7 @@ module.exports = [
   {v:'v852', c:'1C pas 1D pas', hand:'KJ5.6.AJ74.A9843', goed:['2D'], kaart:'app', t:'minimum met vier ruiten mee: 2 ruiten'},
   {v:'v852', c:'1S pas 2C pas', hand:'AQJ43.QJ9.KQT.J3', goed:['3N'], kaart:'app', t:'16 evenwichtig na partners 10+: 3SA, geen 2SA'},
   {v:'v852', c:'1S pas 2D pas', hand:'AKJ652.QT.QJT.A7', goed:['3S'], kaart:'app', t:'zeskaart en 17 punten na partners 10+: 3 schoppen'},
+  {v:'v853', c:'1S pas 2C pas 3C pas', hand:'KT3.K5.AJ764.654', goed:['3H','3S','3N','4S'], kaart:'app', t:'11 punten: niet passen op partners steun, hij kan 16+ hebben'},
+  {v:'v853', c:'1S pas 2D pas 3D pas', hand:'98.AJT4.K654.K63', goed:['3N'], kaart:'app', t:'11 punten met stops in harten en klaveren: 3SA'},
+  {v:'v853', c:'1S pas 2D pas 3D pas', hand:'8.A43.JT876.AK94', goed:['3N'], kaart:'app', t:'12 punten, beide kleuren gestopt: 3SA, niet passen'},
 ];
