@@ -56,7 +56,7 @@ Vijf cijfers bovenaan elke checklist, met het verloop per versie (ja van Bas, 25
    - Weinig voorbeelden geeft veel toeval; de marge staat erbij. Vergelijk nieuw en live alleen op dezelfde regel (dezelfde voorbeelden).
 2. **Echte missers:** het deel van de willekeurige spellen dat op punten en troeven een gemiste of te hoge eindstand heeft, zonder de spellen waar alleen een hoge fit gemist is terwijl zij spelen.
 3. **Tweede mening:** hoe vaak de robot biedt wat WBridge5 bood.
-4. **Afspelen door de leider** en 5. **tegenspel** (sinds v871): verlies per spel in IMP's en slagen tegenover perfect spel, uit `spel.js`. Nul kan niet: een speler ziet twee handen niet. Het gaat om het verloop. Twee losse cijfers, want "een verbetering in de ene rol kan een verslechtering in de andere anders makkelijk maskeren" (Bas).
+4. **Afspelen door de leider** en 5. **tegenspel** (sinds v871): verlies per spel in IMP's en slagen tegenover perfect spel, uit `spel.js`. Nul kan niet: een speler ziet twee handen niet. Het gaat om het verloop. De beginstand (v870) is gemeten op ruim 900 spellen; één keuring van 240 spellen heeft een marge van ongeveer 0,5 IMP, dus kijk naar het verschil met live en niet naar het rauwe cijfer bij het punt. Twee losse cijfers, want "een verbetering in de ene rol kan een verslechtering in de andere anders makkelijk maskeren" (Bas).
 
 Cijfer 2 tot en met 5 zijn het cijfer van live plus het verschil dat op dezelfde nieuwe spellen gemeten is; zo lijkt een versie niet beter of slechter door makkelijke of moeilijke spellen. Het rauwe cijfer van deze keuring staat bij de punten eronder.
 
