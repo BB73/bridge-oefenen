@@ -184,4 +184,12 @@
     Object.assign(state, d.o); state.card = CARDKEYS.filter(k=>k!=='openen' && d.card.includes(k)); };
   for(const na of ['1S pas 2D pas 3D pas','1S pas 2C pas 3C pas','1H pas 2D pas 3D pas','1H pas 2C pas 3C pas'])      // v853
     r('Tweede bod antwoorder','2 in een lage kleur belooft nog een bod: niet passen op de steun ('+na+')',{bij:()=>!t21()&&vijf(), na, als:h=>h.hcp>=10, moet:['*niet pas']});
+  // v859: samen 33 punten is slem, eerst controle dan azen vragen, nuttige punten na Jacoby 2SA
+  { const tw=()=>!on('twalsh'), eind=['4N','6N','6C','6D','6H','6S','7N'];
+  for(const [na,M] of [['1D pas 1S pas 2N pas',S],['1D pas 1H pas 2N pas',H]]) r('Slem','samen 33+: na 2SA (18–19) met 15+ niet in 3SA blijven ('+na+')',{bij:tw, na, als:h=>bal(h)&&h.len[M]===4&&h.len[1-M]<=3&&tus(h.hcp,15,18), moet:eind});
+  r('Slem','samen 33+ met partners maximum: na 3SA (25–27) van de sterke 2 klaveren-opening met 6–7 kwantitatief 4SA',{bij:()=>N2HI<=22&&state.c2!=='sa', na:'2C pas 2D pas 3N pas', als:h=>bal(h)&&h.len[S]<=4&&h.len[H]<=4&&tus(h.hcp,6,7), moet:['4N']});
+  r('Slem','de openaar neemt die uitnodiging alleen aan met 26–27',{bij:()=>N2HI<=22&&state.c2!=='sa', na:'2C pas 2D pas 3N pas 4N pas', als:h=>bal(h)&&tus(h.hcp,25,27), moet:h=>h.hcp>=26?['6N','6C','6D','6H','6S']:['pas']});
+  for(const M of [S,H]) for(const k of [C,D]){ const na='1'+K[M]+' pas 2N pas 3'+K[k]+' pas';
+    r('Slem','Jacoby 2SA, partner kort: 15+ punten buiten die kleur zoekt slem ('+na+')',{bij:()=>on('jac2n')&&!jacBerry()&&vijf(), na, als:h=>h.len[M]>=4&&h.hcp-h.suits[k].reduce((s,x)=>s+(x<14&&x>10?x-10:0),0)>=15, moet:h=>['4N','4C','4D','4H','3S'].filter(b=>b!=='4'+K[M]).concat([S,H,D,C].filter(i=>!h.len[i]).map(i=>'5'+K[i]))});
+    r('Slem','controlebod na de korte kleur: aas, heer, singleton of renonce ('+na+')',{bij:()=>on('controle')&&on('jac2n')&&!jacBerry()&&state.ctrl!=='klassiek'&&vijf(), na, belooft:Object.fromEntries([S,H,D,C].filter(i=>i!==M&&i!==k&&!(M===S&&i===S)).map(i=>[(M===H&&i===S?'3':'4')+K[i],h=>pl(h,i,13)>=1||h.len[i]<=1]))}); } }
 }
