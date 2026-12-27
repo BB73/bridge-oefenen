@@ -229,6 +229,12 @@ module.exports = [
   {v:'v855', c:'1C pas 1H 2D', hand:'84.KQ75.A2.AT852', goed:['pas'], kaart:'dd', t:'Transfer Walsh: 1 harten belooft geen harten, dus geen steun in harten'},
   {v:'v855', c:'1C pas 1D 1S', hand:'84.KQ75.A2.AT852', goed:['2H'], kaart:'dd', t:'Transfer Walsh: 1 ruiten belooft harten, ook na hun volgbod steunen'},
   {v:'v855', c:'1D X pas 1S pas', hand:'KJT.AKT.J.AKJT86', goed:['2C'], kaart:'app', t:'eerst doublet, dan met 21 punten de eigen zeskaart, net als met 20'},
+  // v859 (Bas, 27 dec 2026: "Pak ze alle 4 op"): de zeldzame oude meldingen die met nieuwe spellen bovenkwamen
+  {v:'v859', c:'1H X pas 2D pas', hand:'AKQJ4.8.AKT4.AT2', goed:['2S'], kaart:'app', t:'eerst doublet, dan met 21 punten de eigen vijfkaart, net als met 20'},
+  {v:'v859', c:'1C X pas 1H pas', hand:'AKT532.A8.AKQ.J3', goed:['1S'], kaart:'app', t:'eerst doublet, dan met 21 punten de eigen zeskaart, ook op 1-niveau'},
+  {v:'v859', c:'pas 1S', hand:'2.QJ865432.A6.KT', goed:['4H'], kaart:'app', vul:'Allen', t:'achtkaart en 10 punten: storend 4 harten, net als met 9'},
+  {v:'v859', c:'1H pas 2H pas 3H pas', hand:'.K95.98542.AT864', goed:['4H'], kaart:'app', t:'renonce en 7 punten: maximum in steunpunten, uitnodiging aannemen'},
+  {v:'v859', c:'1D pas pas X 2D 2H pas', hand:'AKQJT9.JT6.2.KQ9', goed:['2S'], kaart:'app', t:'uitpasdoublet en dan de eigen kleur: vanaf 15 punten'},
   {v:'v858', c:'1H 1S 2H 4S', hand:'3.KQ975.KQ972.A3', goed:['5H'], kaart:'sayc', t:'5-5 en een singleton in hun kleur: doorbieden, geen doublet'},
   {v:'v858', c:'1D 1H 2C 2S 3D', hand:'AQJ9.QT8753.T7.5', goed:['3S'], kaart:'us21', t:'negen schoppen samen: niet laten spelen'},
   {v:'v858', c:'2D', hand:'KT83.AKJ5.3.T972', goed:['X'], kaart:'app', t:'ideale verdeling na hun zwakke twee: doublet vanaf 11'},
