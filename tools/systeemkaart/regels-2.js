@@ -119,7 +119,8 @@
     r(T,'Rubensohl na '+v+': kleur op 2-niveau is spelen, transfers vanaf 2SA, naar hun kleur = Stayman',{opp:'std', bij:()=>on('rubensohl'), na:pp('1N '+v), als:h=>h.hcp>=10&&h.hcp<=14&&M.some(i=>h.len[i]===4)&&M.every(i=>h.len[i]<=4)&&mx(h)<=4&&h.len[nu]<=3, moet:[st],
       belooft:Object.assign({'2H':h=>h.len[H]>=5&&h.hcp<=9,'2S':h=>h.len[S]>=5&&h.hcp<=9,'2N':h=>h.len[C]>=5},v==='2D'?{'3C':h=>h.hcp>=8&&(h.len[S]===4||h.len[H]===4),'3D':h=>h.len[H]>=5,'3H':h=>h.len[S]>=5}:v==='2H'?{'3C':h=>h.len[D]>=5,'3D':h=>h.hcp>=8&&h.len[S]===4,'3H':h=>h.len[S]>=5}:{'3C':h=>h.len[D]>=5,'3D':h=>h.len[H]>=5,'3H':h=>h.hcp>=8&&h.len[H]===4})}); }
   r(T,'Rubensohl: transfer met vijfkaart hoog en manchekracht',{opp:'std', bij:()=>on('rubensohl'), na:pp('1N 2S'), als:h=>h.len[H]===5&&tus(h.hcp,10,14)&&mx(h)===5&&h.len[S]<=3, moet:['3D']});
-  r(T,'Rubensohl: zwak met een vijfkaart op 2-niveau spelen',{opp:'std', bij:()=>on('rubensohl')&&state.rubm!=='inv', na:pp('1N 2D'), als:h=>tus(h.hcp,3,7)&&(h.len[H]===5)!==(h.len[S]===5)&&Math.min(h.len[H],h.len[S])<=3&&mx(h)===5, moet:h=>[h.len[H]===5?'2H':'2S']});
+  r(T,'Rubensohl: zwak met een vijfkaart op 2-niveau spelen',{opp:'std', bij:()=>on('rubensohl')&&state.rubm!=='inv', na:pp('1N 2D'), als:h=>tus(h.hcp,3,8)&&(h.len[H]===5)!==(h.len[S]===5)&&Math.min(h.len[H],h.len[S])<=3&&mx(h)===5, moet:h=>[h.len[H]===5?'2H':'2S']});
+  r(T,'Rubensohl: 8 punten met een zeskaart, net als zwak: transfer',{opp:'std', bij:()=>on('rubensohl')&&state.rubm!=='inv', na:pp('1N 2H'), als:h=>h.hcp===8&&h.len[D]===6&&mx(h)===6&&h.len[S]<=3&&h.len[C]<=3, moet:['3C']});      // v854
   // ---------- Volgbiedingen ----------
   const V='Volgbod', dr='pas pas pas ';
   for(const o of ['1C','1D','1H','1S']){ const oi='SHDC'.indexOf(o[1]), na=[o,dr+o], een=[S,H,D].filter(i=>i<oi), U=[0,1,2,3].filter(i=>i!==oi), un=U.filter(i=>i>oi);

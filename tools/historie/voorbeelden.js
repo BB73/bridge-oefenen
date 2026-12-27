@@ -220,4 +220,8 @@ module.exports = [
   {v:'v853', c:'1S pas 2C pas 3C pas', hand:'KT3.K5.AJ764.654', goed:['3H','3S','3N','4S'], kaart:'app', t:'11 punten: niet passen op partners steun, hij kan 16+ hebben'},
   {v:'v853', c:'1S pas 2D pas 3D pas', hand:'98.AJT4.K654.K63', goed:['3N'], kaart:'app', t:'11 punten met stops in harten en klaveren: 3SA'},
   {v:'v853', c:'1S pas 2D pas 3D pas', hand:'8.A43.JT876.AK94', goed:['3N'], kaart:'app', t:'12 punten, beide kleuren gestopt: 3SA, niet passen'},
+  // v854 (oude meldingen van de keuring, 27 dec 2026): paste met 8 of 21 punten, terwijl hij met een punt minder en een punt meer wel bood
+  {v:'v854', c:'1N 2H', hand:'75.9.KQJ87642.QT', goed:['3C'], kaart:'app', t:'8 punten en een achtkaart ruiten: transfer, net als met 7'},
+  {v:'v854', c:'1N 2D', hand:'976.AJ965.82.K42', goed:['2H'], kaart:'berryC', t:'8 punten en een vijfkaart: op 2-niveau spelen'},
+  {v:'v854', c:'1D X pas 2C pas', hand:'AKQJ63.K2.J8.AK4', goed:['2S'], kaart:'app', t:'eerst doublet, dan met 21 punten de eigen zeskaart'},
 ];
