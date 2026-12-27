@@ -35,7 +35,7 @@ Het hele draaiboek in gewone taal: https://claude.ai/artifact/VbF9DsEpEUBUjwibxf
 - **Menu's:** elke rubriek heeft 2 tot 5 opties. Op elke pagina kun je één stap terug en direct naar Home.
 - **Telefoon is niet de laptop:** wordt iets te lang op de telefoon, maak dan iets anders (een extra knop, een uitklapper).
 - **Systeemkaart:** afspraken waar een oefening op leunt, moeten op de systeemkaart of in de theorie staan. Varianten kies je expliciet.
-- **Consistent beeld:** groene vierkante tafel, kaarten en biedkaartjes overal even groot, troef links.
+- **Consistent beeld:** groene vierkante tafel, kaarten en biedkaartjes overal even groot, troef links. Uitzondering (Bas, 27 dec 2026): in de speeloefeningen houdt de tafel zijn eigen maat en vorm.
 - **Afwisseling:** vragen binnen een onderdeel afwisselen; een foute soort vraag komt één keer terug, niet vaker.
 - **Kaartkleuren:** rood/zwart is standaard; vier kleuren is een keuze in het profiel.
 
