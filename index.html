@@ -3411,7 +3411,7 @@ if(APP_DICHT){
         <li>Uitnemen tegen hun manche: daar telt de kwetsbaarheid van beide partijen. Zie de wet van de troeven.</li>
         <li>Muiderberg: je kunt instellen dat je kwetsbaar minstens 5-5 nodig hebt en niet kwetsbaar 5-4 genoeg is.</li>
         <li>Voor gewone volgbiedingen maakt kwetsbaarheid in de app geen verschil.</li>
-        <li>Bij opbouwend bieden telt hij alleen voor de manche: kwetsbaar loont die al bij 38% kans. Kom je kwetsbaar één punt tekort voor 4 hoog of 3SA, bied dan toch de manche. Het eerste antwoord en het eerste herbod houden hun eigen punten, en een uitnodiging in SA neem je niet lichter aan.</li>
+        <li>Bij opbouwend bieden telt hij alleen voor de manche: kwetsbaar loont die al bij 38% kans. Kom je kwetsbaar één punt tekort voor 4 hoog of 3SA, bied dan toch de manche. Dat geldt niet voor het eerste antwoord en het eerste herbod, na steun op 2-niveau, en als partner een uitnodiging in SA doet of 1SA herbiedt.</li>
       </ul>
       <h3>NF, 1F en MF: mag partner passen?</h3>
       <ul>
@@ -18684,13 +18684,15 @@ function brGedubbeld(h, calls, dealer, r){
   return l && k && l.b==='X' && l.s%2 && k.s%2===0 && /^(3N|4[HS])$/.test(k.b) ? {bid:'pas', why:'zij doubleren onze manche → pas, niet doorbieden'} : r; }
 // v860 (idem): kwetsbaar loont de manche vanaf 38%, dus is één punt minder genoeg: de manche in een hoge kleur, of 3SA in plaats van een uitnodiging. Alleen zonder tussenbod en vanaf mijn tweede bod:
 // het eerste antwoord, het eerste herbod van de openaar en alles na een SA-opening hebben op de systeemkaart hun eigen punten. Een SA-uitnodiging lichter aannemen verliest, dus dat niet.
-// 160.000 spellen, kwetsbaar: hoge kleur +2,6 ±0,2, 3SA +0,9 ±0,3 IMP
+// Ook niet waar het in 300.000 spellen niets opleverde: 3SA na partners 1SA, 1 hoog – 2 hoog – 3 hoog, en 1x – 1 hoog – 2 hoog (– 3 hoog). Daar blijft het 25.
 function brKwManche(f0, vul, h, calls, dealer, r){
   if(!r || !vul || !vul.we || (dealer+calls.length)%4!==0 || !/^(pas|[12][CDHSN]|3[CDHS])$/.test(r.bid)) return r;
   const o = calls.map((b, i)=>({b, s:(dealer+i)%4})).filter(x=>x.b!=='pas'); if(!o.some(x=>x.s===0) || !o.some(x=>x.s===2) || o.some(x=>x.s%2) || /N$/.test(o[0].b) || o.length===2 && r.bid!=='pas') return r;
   const q = f0(vul, Object.assign(Object.create(Object.getPrototypeOf(h)), h, {hcp:h.hcp+1}), calls, dealer); if(!q) return r;
-  if(/^4[HS]$/.test(q.bid)) return {bid:q.bid, why:'kwetsbaar: samen ±24p is genoeg → manche'};
-  return q.bid==='3N' && /^(2N|3[CDHS])$/.test(r.bid) ? {bid:'3N', why:'kwetsbaar: samen ±24p is genoeg → manche'} : r; }
+  const x = o.map(y=>y.b), k = SI[q.bid[1]], n = x.length, w = {bid:q.bid, why:'kwetsbaar: samen ±24p is genoeg → manche'};
+  if(q.bid==='3N') return r.bid==='2N' && x[n-1]!=='1N' ? w : r;
+  if(!/^4[HS]$/.test(q.bid) || h.len[k]<6 && h.len[k]+brModel(calls, dealer).len[k]<8) return r;
+  return r.bid==='pas' && x[n-1]==='3'+q.bid[1] && x[n-2]==='2'+q.bid[1] || n===3 && x[2]==='2'+x[1][1] && /^1[HS]$/.test(x[1]) ? r : w; }
 { const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ const r0 = f0(vul, h, calls, dealer), t0 = BR_T, r1 = brKwManche(f0, vul, h, calls, dealer, r0), r = brGedubbeld(h, calls, dealer, r1); BR_T = r===r0 ? t0 : {n:r===r1 ? 's' : 'i', bid:r.bid}; return r; }; }
 // v846 (Bas, 27 dec 2026: "bij 1 alert staat het aantal kaarten er niet bij"): elk natuurlijk bod noemt hoeveel kaarten het belooft, ook het gewone volgbod en de steun.
 // Het getal is wat het bod volgens de afspraak minstens belooft, nooit de echte lengte van de hand (tools/keuring/geheim.js toetst allebei). s = "soms": de zeldzame uitzondering.
