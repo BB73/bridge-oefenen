@@ -18360,6 +18360,45 @@ function brCtl(h, c, dealer, calls){
   return stop; }
 // het bod van de robot met zijn herkomst (src)
 { const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ const r0 = f0(vul, h, calls, dealer), r = brNooitPas(h, calls, dealer, r0); if(r && r!==r0) BR_T = {n:'s', bid:r.bid}; return r; }; }
+// v846 (Bas, 27 dec 2026: "bij 1 alert staat het aantal kaarten er niet bij"): elk natuurlijk bod noemt hoeveel kaarten het belooft, ook het gewone volgbod en de steun.
+// Het getal is wat het bod volgens de afspraak minstens belooft, nooit de echte lengte van de hand (tools/keuring/geheim.js toetst allebei). s = "soms": de zeldzame uitzondering.
+// x = {n: niveau, M: hoge kleur, i: kleur (0 = schoppen), eigen: zelf al geboden, mee: partners laatste bod, hun: hun laatste bod, h4: vierkaart hoog}
+const BR_LEN = [
+  [/^volgbod(: 5k)?$|^volgbod: 1 goede|^geen 2-kleurenbod → |hoogste kleur \(Michaels/, ()=>5],
+  [/^regel van 20/, x=>x.h4 && x.M ? 4 : 5],
+  [/^4e hand: p \+ aantal [^<]*≥ 15$/, x=>x.M ? (x.h4 ? 4 : 5) : x.i===3 ? 2 : 3],
+  [/^langste kleur \| \d+p/, ()=>6],
+  [/^langste kleur$|^Benjamin: kleur$/, ()=>[5, 4]],
+  [/^. ?langste → eerst|^.\uFE0E langste → eerst/, ()=>5],
+  [/^2\/1: nieuwe kleur.*3k steun|^steun \+ manchekracht; .*nieuwe kleur|^evenwichtig \| 16\+p → eerst nieuwe kleur|→ langste lage kleur$/, ()=>3],
+  [/^2e kleur|^2\/1: 2e kleur|^2\/1: nieuwe kleur|^na heropenings-X: 2e kleur|^reverse: 16|^na hun X: kleur|^DONT: 2e kleur|^DONT: 2.\uFE0E? = .\uFE0E? \+ hogere/, ()=>4],
+  [/^2\/1: 1SA forcing$/, x=>x.eigen ? 6 : x.M ? 4 : 3],
+  [/^nieuwe kleur: 2-niveau/, x=>x.M ? 5 : 4],
+  [/^antwoord na volgbod$/, x=>x.n>1 || (x.i===0 && x.hun==='1H') ? 5 : 4],
+  [/^kleur herhalen$/, x=>x.M ? 5 : [4, 3]],
+  [/^na X: eigen kleur|^na hun X: lange kleur|^natuurlijk: 3-niveau|^(Rubensohl|Lebensohl|natuurlijk): 2-niveau, om te spelen|^Michaels: lage kleur|^Benjamin: positief, goede kleur|^Lebensohl: direct 3-niveau|^neg\. X: kleur herhalen/, ()=>5],
+  [/^op X: (beste|langste) kleur|^na X – XX – pas – pas: je beste kleur|^partners uitpasdoublet: beste kleur|^partners herhaalde doublet is informatief: langste|^partners cuebid is forcing → beste/, ()=>[4, 3]],
+  [/^op X: beste ongeboden kleur/, ()=>[3, 2]],
+  [/^preëmptief: lange kleur/, ()=>7],
+  [/^DONT: (2.\uFE0E? = )?lange|^Multi: corrigeer$/, ()=>6],
+  [/^hulpkleur: manchepoging/, ()=>3],
+  [/^Gambling: corrigeer/, ()=>6],
+  [/^op X: (sprong|manche)|^duidelijke hoge kleur|^4-4 |^hun 3-niveau: te sterk om te passen, steun|^steun .\uFE0E? \| minimum|^(Puppet )?Stayman: fit ?.?\uFE0E?( \||,|$)|^2\/1: steun$|^fit .\uFE0E? → manche|^fit .\uFE0E?, partner kan zwak|^fit .\uFE0E? \| 17–19/, ()=>4],
+  [/^samen 9 troeven → storende sprong|^steun \| 10–12 steunp/, x=>x.mee ? 4 : 0],
+  [/^steun$/, x=>x.M ? 3 : x.n===3 ? 4 : 5],
+  [/^steun lage kleur|^Inverted minors: steun/, ()=>5],
+  [/^steun nieuwe kleur|^na hun doublet: steun .* minder dan 10p|^na X: partner antwoordde|^steun .\uFE0E? \| (partner heeft extra|13\+)|^te sterk voor 3.*(reverse|sprong|nieuwe kleur)|^Puppet Stayman: fit →|^fit → manche|^3-niveau mancheforcing → steun|^partners bod is 1 ronde forcing → steun|^steun volgbod|^op volgbod: steun|^samen 8 troeven → steun|^steun \| manche|^fit \| (manche|preëmptief)|^na hun X: steun|^na 1SA forcing: steun|^2\/1 fast arrival: steun|^2\/1: fit hoog → steun|^2\/1: 3.\uFE0E? = steun|^nieuwe kleur na hun volgbod, forcing → steun|^sprong nieuwe kleur .*→ steun|^vertraagde steun|^na hun Unusual 2SA: steun/, ()=>3],
+  [/^na transfer: fit$/, x=>x.eigen && !x.mee ? 3 : 2],
+  [/^fit \| 16\+p → manche/, ()=>2]];
+function brMetLen(calls, dealer, r){
+  if(!r || !r.why || !/^[1-7][CDHS]$/.test(r.bid)) return r;
+  const w = String(r.why), i = SI[r.bid[1]]; if(/\d\+k|zeskaart|zevenkaart/.test(w)) return r;
+  const q = BR_LEN.find(a=>a[0].test(w)); if(!q) return r;
+  const hun = [...calls].reverse().find(c=>/^[1-7]/.test(c)), v = q[1]({n:+r.bid[0], M:i<2, i, eigen:calls.some((c, j)=>(dealer+j)%4===0 && c[1]===r.bid[1] && c!=='pas'), mee:String(calls[calls.length-2])[1]===r.bid[1], hun, h4:vierH()});
+  const [n, soms] = Array.isArray(v) ? v : [v]; if(!n) return r;
+  const kop = w.split(' | ')[0].replace(/: 5k$/, '');
+  return Object.assign({}, r, {why:kop+(/:/.test(kop) ? ', ' : ': ')+n+'+k '+SYM[r.bid[1]]+(soms ? ', soms '+soms : '')+w.slice(w.split(' | ')[0].length)}); }
+{ const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ return brMetLen(calls, dealer, f0(vul, h, calls, dealer)); }; }
 function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, calls, dealer); if(!r) return r; return Object.assign({}, r, {src:brSrcOf(r)}); }
 // v790: een oefening spreekt de systeemkaart van de speler nooit tegen. Vraagt een oefening een bod dat op deze kaart iets anders betekent (bijvoorbeeld een sprong naar 3 met vier troeven
 // terwijl Bergen op de kaart staat), dan komt er een andere vraag. Alleen voor conventies die op de kaart staan; wie iets nieuws oefent, krijgt de gewone vragen.
