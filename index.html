@@ -15638,7 +15638,7 @@ function brModel(calls, dealer){
     if(k===1 && lvl===3 && d!=='N' && /^[1-7]/.test(b)){ const u = neg2At(calls.slice(0, x.i)); if(u && u.at===x.i && si===u.o){ set(6, 11); atLeast(si, 5); return; } }      // v822: geen overwaarde, wel lengte in partners kleur
     if(b==='X' && k===1){ const u = neg2At(calls.slice(0, x.i)); if(u && u.at===x.i && (dealer+u.f)%4===0){ set(9, 37); return; } }      // v822: tweede doublet na een negatief doublet
     if(b==='X' && k===0 && theyOpen && !N.length && /^4[CDHS]$/.test(theirOpen) && bidRank(theirOpen)>bidRank(tdlV())){ set(15, 37); return; }      // v822, v858: vanaf 15
-    if(k===1 && !theyOpen && zOpened && x.i===fi+4 && eigenSprong(calls.slice(fi, x.i+1))){ set(10, 21); atLeast(si, 7); return; }      // v861
+    if(k===1 && !theyOpen && zOpened && x.i===fi+4 && eigenSprong(calls.slice(fi, x.i+1))){ set(10, 21); atLeast(si, si<=1 && calls[fi+2]!=='X' ? 6 : 7); return; }      // v861: hoog ook met een sterke zeskaart
     { const u = lesModel(calls, dealer, S, N, x, k, theyOpen, theirOpen); if(u){ if(u.pt) set(...u.pt); if(u.bal) m.bal = true; u.len.forEach(([i, n])=>atLeast(i, n)); return; } }      // v825
     if(b==='X' && k===1){ const u = dbl2At(calls.slice(0, x.i)); if(u && u.at===x.i){ set(DBL2_MIN(u.bod), 37); [0,1,2,3].forEach(i=>{ if(i!==u.x) atLeast(i, 3); }); return; } }      // v820: herhaald informatiedoublet
     { const sp = !zOpened && !theyOpen && k===1 && N.length>=2 && N[1].i===x.i-2 && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X') ? brSprong2(N, S) : null;      // v798: het antwoord op partners sprong naar 2♥/2♠ (brNaSprong)
@@ -18124,8 +18124,8 @@ function brKlein(h, calls, dealer, r){
 }
 // v861 (vraag Bas, echt spel 27 dec 2026: West had negen klaveren en renonce ruiten, bood 1♣ – (1♦) – X – (1♠) – 1SA en paste daarna op 2♦): het tweede bod van de openaar met een zevenkaart of langer telt speelslagen,
 // niet alleen punten. Gemeten op 36.000 handen; bronnen in tools/keuring/bronnen.json. eigenSprong herkent het bod ook voor wie het leest (brModel).
-function eigenSprong(c){      // c vanaf de opening; is het vierde bod van daarna een sprong van de openaar naar de manche in zijn eigen kleur, zonder steun van partner?
-  const o = c[0]||'', b = c[4]||''; return /^1[CDHS]$/.test(o) && b===(/[HS]/.test(o) ? '4' : '5')+o[1] && c[2][1]!==o[1] && +b[0]>+brCheapest(o[1], c.slice(0, 4).filter(x=>/^[1-7]/.test(x)).pop())[0]; }
+function eigenSprong(c){      // c vanaf de opening; is het vierde bod van daarna een sprong van de openaar naar de manche in zijn eigen kleur, zonder steun van partner (ook niet Jacoby 2SA)?
+  const o = c[0]||'', b = c[4]||''; return /^1[CDHS]$/.test(o) && b===(/[HS]/.test(o) ? '4' : '5')+o[1] && c[2][1]!==o[1] && !(/[HS]/.test(o) && c[1]==='pas' && c[2]==='2N') && +b[0]>+brCheapest(o[1], c.slice(0, 4).filter(x=>/^[1-7]/.test(x)).pop())[0]; }
 function brLangOp(h, calls, dealer, r){
   const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if(f<0 || !r || (dealer+f)%4!==0 || n!==f+4 || !/^1[CDHS]$/.test(calls[f])) return r;
   const c = calls.slice(f), [o, li, pa, re] = c, s = o[1], oi = SI[s], L = h.len, p = h.hcp, hoog = oi<=1, laatste = c.filter(b=>/^[1-7]/.test(b)).pop(), S = SYM[s], kl = b => /^[1-7][CDHS]$/.test(b);
@@ -19034,11 +19034,10 @@ const STD_AFSPR = [
     ['Na partners 3 hoog', '{3H} – {4H}: 16+, met één troef 17+.', 'v840'],
     ['Nieuwe kleur', '1 ronde forcing na partners opening, niet als je al paste.', 'v627'] ]],      // v790: 'Na een eigen pas' hierin opgenomen, anders scrolt de lijst
   ['Herbod van de openaar', [
-    ['Reverse', 'hogere tweede kleur op 2-niveau: 16+, eerste kleur langer, 1 ronde forcing.', 'v629'],
-    ['Na de reverse', 'eigen kleur, 2SA of voorkeur 6–8; rest mancheforcing.', 'v629'],
-    ['Na 1SA', '{1C} – {1H} – {1S} – 1SA: {2H} = 3k en een korte kleur.', 'v791'],
-    ['3 over 3', 'na hun uitpasdoublet: kort in hun kleur.', 'v814'],
-    ['Zevenkaart', '8+ speelslagen: manche hoog; laag 9+ als zij bieden.', 'v861'] ]],
+    ['Reverse', '16+, forcing; 6–8: eigen kleur, 2SA, voorkeur.', 'v629'],
+    ['Na 1SA', '{1C} – {1H} – {1S} – 1SA: {2H} = 3k en kort.', 'v791'],
+    ['3 over 3', 'na hun uitpas-X: kort.', 'v814'],
+    ['Zevenkaart', 'hoog 8+ speelslagen: manche.', 'v861'] ]],
   ['Na hun opening', [
     ['Doublet als gepaste hand', 'na {1D} – pas – {1H}: beide ongeboden kleuren (4+), 9–11 punten; 5-4 vanaf 7, kwetsbaar 5-5.', 'v623'],
     ['Volgbieder na partners pas', 'zij bieden 2: met tweede 5k of een 6k nog één keer.', 'v616'],
