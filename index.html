@@ -18632,6 +18632,7 @@ function fSoort(calls, dealer){
         if(O==='1C' && has('twalsh') && !zij.length && /^2[CD]$/.test(c)) return R('r1', 'Een lage kleur op 2-niveau is bij Transfer Walsh sterk genoeg om door te bieden. Partner moet nog een keer bieden.');
         if(!nieuw) return g===a && 'CD'.includes(a) && +c[0]===2 && !zij.length && has('inverted') && !gepast ? R('r1', 'Op de systeemkaart staan inverted minors: de enkele steun is dan juist sterk, de sprong zwak.') : R('nf', 'Steun is begrensd. Met een minimum mag partner passen.');
         if(gepast) return R('nf', 'De bieder paste eerder en heeft dus geen opening. Partner mag passen.');
+        if(i>o+2) return R('nf', 'De bieder paste na hun volgbod en had dus niet genoeg om meteen te bieden. Partner mag passen.');      // v854: antwoorder komt pas in de tweede ronde binnen
         if(O==='1C' && c==='3S' && has('rubensohl') && /^2[DH]$/.test(zij[0] ? zij[0].b : '')) return R('mf', 'Dit bod belooft manchekracht. Niemand past voor de manche geboden is.');
         if(X) return +c[0]===1 ? R('r1', 'Ook na hun doublet blijft een nieuwe kleur op 1-niveau onbegrensd. Partner moet nog een keer bieden.') : R('nf', 'Na hun doublet is een nieuwe kleur op 2-niveau niet sterk: met 10+p was het redoublet.');
         if(zij.some(x=>x.b==='2N') && +c[0]===3) return R('nf', 'Na hun 2SA is een eigen kleur niet sterk: wie meer heeft, biedt een van hun kleuren.');      // na hun Unusual 2SA is hun kleur bieden sterk
@@ -18649,6 +18650,7 @@ function fSoort(calls, dealer){
         const rev = +c[0]===2 && rang(g)>rang(a);
         if(zij[0] && zij[0].b==='X' && zij[0].i===o+1 && b && ant.b[0]==='2') return R('nf', 'Na hun doublet was partners kleur op 2-niveau niet sterk. Partner mag passen.');
         if(r2) return rev || +c[0]>=3 ? (zij.length ? R('r1', 'De openaar toont een tweede kleur op een hoog niveau en dus extra kracht. Partner moet nog een keer bieden.') : R('mf', 'Partner beloofde kracht op 2-niveau en de openaar toont extra. Samen is dat genoeg voor de manche.')) : R('r1', 'Het antwoord op 2-niveau beloofde al extra kracht. Een nieuwe kleur mag partner daarom niet passen.');
+        if(rev && tw && ant.b==='1N') return R('nf', '1'+SYM.S+' was bij Transfer Walsh een begrensd bod zonder hoge kleur. De openaar toont nu twee lage kleuren en belooft niets extra. Partner mag passen.');      // v854: geen reverse
         if(rev) return R('r1', 'Reverse: de tweede kleur is hoger dan de eerste, op 2-niveau. Dat belooft 16+p, dus partner moet nog een keer bieden.');
         return +c[0]>=3 && zij.length && rang(g)>rang(a) ? R('r1', 'Een hogere tweede kleur op 3-niveau belooft extra kracht. Partner moet nog een keer bieden.') : R('nf', 'Een gewone tweede kleur van de openaar gaat tot 17p. Met een minimum mag partner passen.'); }
       if(!ope){      // tweede (of later) bod van de antwoorder
@@ -18787,6 +18789,7 @@ function brFix4(h, calls, dealer, r){
   if(z[0]==='2' && bidRank(z)>bidRank('2'+x[1])){      // v798: partners reverse is forcing, dus ook met een lange vierde kleur niet passen
     const v = SUITS.find(d=>!seen.includes(d));
     return stops(h, v)>=1 || !pref ? {bid:'2N', why:'reverse is forcing → 2SA'+(stops(h, v)>=1 ? ', stop '+SYM[v] : '')+' | zwak (6–8p)'} : {bid:pref, why:'reverse is forcing → terug naar '+SYM[x[1]]+' | zwak (6–8p)'}; }
+  if(h.hcp===11 && h.len[SI[z[1]]]<4 && +z[0]===1 && stops(h, SUITS.find(d=>!seen.includes(d)))>=1) return {bid:'2N', why:'geen vierde kleur (die is forcing), wel stop '+SYM[SUITS.find(d=>!seen.includes(d))]+' → 2SA, uitnodiging | 11–12p'};      // v854: met 10 kwam er 1SA en met 12 de vierde kleur, alleen met 11 paste hij
   return {bid:'pas', why:'vierde kleur is forcing → zwak, pas'};
 }
 // v544 (Bas: tips te weinig tegen de systeemkaart): vangnet. In deze situaties staat een conventie op jullie kaart die de biedrobot nog niet goed kent

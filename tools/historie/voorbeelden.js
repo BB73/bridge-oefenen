@@ -224,4 +224,5 @@ module.exports = [
   {v:'v854', c:'1N 2H', hand:'75.9.KQJ87642.QT', goed:['3C'], kaart:'app', t:'8 punten en een achtkaart ruiten: transfer, net als met 7'},
   {v:'v854', c:'1N 2D', hand:'976.AJ965.82.K42', goed:['2H'], kaart:'berryC', t:'8 punten en een vijfkaart: op 2-niveau spelen'},
   {v:'v854', c:'1D X pas 2C pas', hand:'AKQJ63.K2.J8.AK4', goed:['2S'], kaart:'app', t:'eerst doublet, dan met 21 punten de eigen zeskaart'},
+  {v:'v854', c:'1D pas 1H pas 1S pas', hand:'QJ2.T842..AKJT84', goed:['2N'], kaart:'berryC', t:'11 punten en stop in de vierde kleur: 2SA, met 10 was het 1SA'},
 ];
