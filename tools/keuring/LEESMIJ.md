@@ -7,6 +7,8 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 - `✓` goed, `✗` fout (niet live zetten), `○` niet gedraaid of nog niet gebouwd (telt nooit als goed). "Niets nieuws; N oude meldingen" = de versie die live staat had die ook.
 - Losse punten: `node tools/keuring/keuring.js bieden beeld`. Zelfde willekeurige spellen als een eerdere keuring: `--zaad=<n>` (staat boven de checklist). De volledige uitvoer van een fout punt staat in het genoemde bestand.
 - Bovenaan staat de maatstaf; zet die ook bovenaan in het bericht aan Bas. De keuring schrijft de cijfers van deze versie in `maatstaf.json`: leg dat bestand daarna vast en push het mee (het telt niet mee voor "verandert er iets, dan opnieuw keuren").
+- Onder de maatstaf staan de **top 5 verbeterkansen**, en onderaan het **schuldregister** (zie onder). De keuring schrijft ook `kansen.json` en `schuld.json` zelf: leg ze samen met `maatstaf.json` vast en push ze mee.
+- Zegt Bas ja ondanks een ✗, zet dat dan in `geaccepteerd.json`: `{"v", "datum", "punt", "wat", "akkoord"}`. Het geldt alleen voor die versie; de ✗ blijft een ✗ en het blijft in het register staan.
 - Zet de checklist in gewone taal en met de kleuren uitgeschreven bij de vraag aan Bas.
 
 | Bestand | Toetst |
@@ -21,6 +23,8 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 | `spelen.js` | de reden bij elke gespeelde kaart, de vuistregeltips, de kernvraag, en de uitleg bij een eigen bod dat afwijkt van de systeemkaart |
 | `theorie.js` | de zinnen uit `theorie-zinnen.js` staan nog letterlijk in de theorie en de robot biedt wat er staat; elke voorbeeldhand (dertien kaarten, punten, lengtes, bod); elke theoriepagina op elke standaardkaart; de genoemde kansen. Wijzigt de theorie, pas dan de zin in `theorie-zinnen.js` mee aan |
 | `analyse.js` | robots bieden en spelen hele spellen (met foutjes); bij elk bod blijven de uitleg en de alert van tijdens het bieden bewaard en zijn ze na afloop te zien (v847), ook in de lijst met alle uitleg onder elkaar (v857); daarna worden alle analyseschermen nagerekend: slagen, score, "x gespeeld, y was beter" met open kaarten, punten, troeven, stops, optelsommen, beste contract, Per slag. `TEL=1` toont hoe vaak elke bewering voorkwam |
+| `spel.js` | hoe goed de robot speelt: per spel de slagen en IMP's die de leider en het tegenspel verliezen tegenover perfect spel met open kaarten. Nieuw en live krijgen dezelfde kaarten, bieding en toeval, met een eigen klok, zodat een drukke computer niets uitmaakt. Leider en tegenspel zijn twee losse punten. Toont ook de duurste kaarten. `[spellen] [zaad] [ref]` |
+| `overzicht.js` | de top 5 verbeterkansen en het schuldregister in de checklist |
 | `beeld.js` | tafel, biedkaartjes, kaarten en knoppen in oefeningen en samen spelen naast het hele spel. De tafel in de speeloefeningen is bewust anders dan in heel spel (keuze Bas, 27 dec 2026), met vaste maten in `BEWUST`. `PLAATJES=<map>` bewaart schermafbeeldingen |
 | `scherm.js` | tien schermmaten: `menu`, `spel` (heel spel en samen spelen) of `oefeningen` |
 | `vergelijk.js` | nieuw tegen live op dezelfde nieuwe spellen: wat er misgaat (tabel fit, manche, slem en te hoog, zie hieronder), IMP's per reden van een anders gekozen bod, en hoe vaak de robot biedt wat WBridge5 bood. `[spellen per kaart] [zaad] [ref]` |
@@ -32,16 +36,29 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 - Signaal: "kijk hier" (en ✗) als een rij duidelijk vaker voorkomt en dat geen IMP's wint, met waar het in zit en een voorbeeld; "meer, maar winst" als het wel wint; anders geen. "Het gaat erom dat je een signaal krijgt om verder ergens in te duiken als het er toe doet."
 - Cijfer 2 van de maatstaf telt nog op de oude manier, op punten en troeven, zodat het verloop vergelijkbaar blijft.
 
+## Top 5 verbeterkansen
+Ja van Bas, 27 dec 2026. Uit `vergelijk.js`: per biedsituatie (wie opende, wat deed de ander) de IMP's per 1.000 spellen die blijven liggen, opgeteld over de laatste vijf versies (`kansen.json`), want één keuring geeft nog veel toeval.
+- Per spel telt het contract dat op punten en troeven voor de hand lag, in **al** die spellen, ook als het met open kaarten slechter was. Winst min verlies dus; alleen de gelukte gevallen tellen zou elke situatie mooier maken dan hij is.
+- "Eigen contract gemist": een eigen contract was meer dan 2 IMP beter. "Tegenpartij speelt terecht": zij spelen, en ons bod was hooguit een offer of leverde niets op ("Splits daarom ... ook meteen").
+- Het is een lijst om in te duiken, geen opdracht: een nieuwe afspraak heeft nog steeds een bron, een meting en een ja nodig.
+
+## Schuldregister
+- **Oude meldingen:** fouten die live ook heeft en die een versie dus niet tegenhouden, met de versie waarin ze voor het eerst gezien zijn. Door de nieuwe willekeurige spellen kan een zeldzame melding een versie wegblijven; na tien versies niet gezien verdwijnt hij uit `schuld.json`.
+- **Verdenkingen** bij `lezing.js`, tegenover live.
+- **Bewuste uitzonderingen** in de toetsen, geteld in de code zelf (lijst `UITZ` in `overzicht.js`). Maak je ergens een nieuwe uitzonderingslijst, zet hem daar dan bij.
+- **Geaccepteerde kruisjes** uit `geaccepteerd.json`.
+
 ## De maatstaf
-Drie cijfers bovenaan elke checklist, met het verloop per versie (ja van Bas, 25 dec 2026, op zijn vraag "Hoe kun je een maatstaf geven over hoe goed de app is?"). Het zijn cijfers, geen ✓ of ✗.
+Vijf cijfers bovenaan elke checklist, met het verloop per versie (ja van Bas, 25 dec 2026, op zijn vraag "Hoe kun je een maatstaf geven over hoe goed de app is?"). Het zijn cijfers, geen ✓ of ✗.
 
 1. **Rapportcijfer:** hoe vaak de app hetzelfde biedt als de lessite, op verse voorbeelden. Die maakt de nachtrun (`nacht/JJJJ-MM-DD.json` in `/mnt/project-files/kruistoets/internet50/`, andere map: `REEKSEN=<map>`). De nieuwste reeksen tellen, tot ongeveer 150 voorbeelden.
    - Vers = geen enkele hand uit de reeks staat in de historische set. **Herstel je iets uit een reeks, zet het voorbeeld dan in de historische set**; de hele reeks telt daarna niet meer mee.
    - Weinig voorbeelden geeft veel toeval; de marge staat erbij. Vergelijk nieuw en live alleen op dezelfde regel (dezelfde voorbeelden).
 2. **Echte missers:** het deel van de willekeurige spellen dat op punten en troeven een gemiste of te hoge eindstand heeft, zonder de spellen waar alleen een hoge fit gemist is terwijl zij spelen.
 3. **Tweede mening:** hoe vaak de robot biedt wat WBridge5 bood.
+4. **Afspelen door de leider** en 5. **tegenspel** (sinds v871): verlies per spel in IMP's en slagen tegenover perfect spel, uit `spel.js`. Nul kan niet: een speler ziet twee handen niet. Het gaat om het verloop. De beginstand (v870) is gemeten op ruim 900 spellen; één keuring van 240 spellen heeft een marge van ongeveer 0,5 IMP, dus kijk naar het verschil met live en niet naar het rauwe cijfer bij het punt. Twee losse cijfers, want "een verbetering in de ene rol kan een verslechtering in de andere anders makkelijk maskeren" (Bas).
 
-Cijfer 2 en 3 zijn het cijfer van live plus het verschil dat op dezelfde nieuwe spellen gemeten is; zo lijkt een versie niet beter of slechter door makkelijke of moeilijke spellen. Het rauwe cijfer van deze keuring staat bij de punten eronder.
+Cijfer 2 tot en met 5 zijn het cijfer van live plus het verschil dat op dezelfde nieuwe spellen gemeten is; zo lijkt een versie niet beter of slechter door makkelijke of moeilijke spellen. Het rauwe cijfer van deze keuring staat bij de punten eronder.
 
 De rijen v786 tot en met v830 zijn achteraf gemeten, alle op dezelfde 144.000 spellen en dezelfde 72 voorbeelden.
 
