@@ -206,4 +206,9 @@ module.exports = [
   {v:'v845', c:'1S 1N X pas 2H pas', hand:'32.52.KJ87.AJT94', goed:['2S'], kaart:'app', echt:1, t:'partner loopt weg uit de straf-X: voorkeur voor zijn eerste kleur, geen 2SA (gespeeld spel)'},
   {v:'v845', c:'1C X 1S 1N 2C pas pas', hand:'JT6.K75.Q762.Q64', goed:['pas'], kaart:'us21', t:'punten al verteld: 2 klaveren laten spelen, geen 2SA'},
   {v:'v845', c:'1N pas 2D pas 3H pas 4D pas', hand:'AKJT.K964.KJ.Q98', goed:['4H'], kaart:'us21', t:'troef staat vast na de sprong in de transferkleur: 4 harten, niet 5 ruiten'},
+  {v:'v848', c:'pas pas 1H pas 1S pas 2D pas', hand:'AKQ4.96.QT97.T96', goed:['3D'], kaart:'app', echt:1, t:'11 punten, vier ruiten mee en geen klaverenstop: 3 ruiten, geen 2SA (gespeeld spel Bas 27 dec)'},
+  {v:'v848', c:'pas pas 1H pas 1S pas 2D pas 2N pas 3D pas', hand:'AKQ4.96.QT97.T96', goed:['5D'], kaart:'app', echt:1, t:'partner toont 5-5 en je hebt geen klaverenstop: manche in ruiten, geen 3SA (gespeeld spel Bas 27 dec)'},
+  {v:'v848', c:'pas pas 1H pas 1S pas 2D pas 3D pas', hand:'5.AKQT7.AK653.53', goed:['5D'], kaart:'app', echt:1, t:'partner nodigt uit in ruiten, geen klaverenstop: 5 ruiten, geen 3SA (gespeeld spel Bas 27 dec)'},
+  {v:'v848', c:'1H pas 1S pas 2D pas', hand:'AKQ4.96.Q974.KT6', goed:['2N','3N'], kaart:'app', t:'met een klaverenstop blijft het SA'},
+  {v:'v848', c:'1H pas 1S pas 2D pas', hand:'AQT74.83.K3.T986', goed:['2H'], kaart:'app', t:'geen fit en geen klaverenstop: terug naar partners harten, geen 2SA'},
 ];
