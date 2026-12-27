@@ -15371,7 +15371,7 @@ function brRebid(h, open, resp, last, zk, vijf, voor){      // voor = het laatst
     }
     // 2-niveau-antwoord
     if(L[ri]>=4 && !isMaj) return {bid:'3'+rs, why:'steun', ok: L[oi]>=6 ? ['2'+os] : undefined};      // v539 (tip): een zeskaart herhalen mag ook
-    if(L[oi]>=6) return p>=16 && !BR.t1() ? {bid:'3'+os, why:'6k | 16+p, mancheforcing'} : {bid:'2'+os, why:'6k'};      // v852: met 16+ en partners 10+ is de manche er altijd; bij 2 over 1 is 2 al mancheforcing
+    if(L[oi]>=6) return p>=16 && !BR.t1() ? {bid:'3'+os, why:'6k | 16+p, partner heeft 10+'} : {bid:'2'+os, why:'6k'};      // v852: met 16+ en partners 10+ is de manche er altijd; bij 2 over 1 is 2 al mancheforcing
     const sec = [3,2,1,0].filter(i=>i!==oi && i!==ri && vrijK(i) && L[i]>=4 && bidRank('2'+SUITS[i])>bidRank(resp));
     if(sec.length) return {bid:'2'+SUITS[sec[0]], why:'2e kleur'};
     if(zk && bal && zk.some(k=>L[SI[k]]>=4 && stops(h, k)<1)) return {bid: brCheapest(os, resp), why:'geen 2e kleur en geen stop in hun kleur → eigen kleur'};
@@ -16366,6 +16366,7 @@ function brConv2(h, all, bids, calls, dealer){
       return (L[oi]===4 && L[2]>=3 && L[3]>=3 && L[ti]<=1) ? {bid:'X', why:'hun kleur bekend → informatiedoublet'} : {bid:'pas', why:'hun kleur bekend → pas'}; }
   }
   // --- Texas en lage transfers na 1SA ---
+  if(on('puppet1') && state.pup1==='2c' && p<=14 && /^2:1N 3:pas 0:2C 1:pas 2:2D 3:pas 0:3D 1:pas 2:4[HS] 3:pas$/.test(key)) return {bid:'pas', why:'partner koos onze fit, en die manche is het eindcontract → pas'};      // v852: met een renonce vroeg de robot azen, tegen de systeemkaart in
   if(on('texas')){
     if(key==='2:1N 3:pas'){
       const mj = L[0]>=6 && L[1]<=3 ? 0 : L[1]>=6 && L[0]<=3 ? 1 : -1;
@@ -16375,7 +16376,6 @@ function brConv2(h, all, bids, calls, dealer){
       if(L[2]>=6 && L[0]<=3 && L[1]<=3 && L[3]<=3 && p<=7 && !(on('puppet1') && state.pup1!=='2c')) return {bid:'3C', why:'transfer: 6k ♦︎ | zwak (3♣ → 3♦)'};
       if(BR.bal(h) && L[0]<=3 && L[1]<=3 && p>=16 && p<=17) return {bid:'4N', why:'4SA kwantitatief: evenwichtig | 16–17p'};
     }
-    if(on('puppet1') && state.pup1==='2c' && p<=14 && /^2:1N 3:pas 0:2C 1:pas 2:2D 3:pas 0:3D 1:pas 2:4[HS] 3:pas$/.test(key)) return {bid:'pas', why:'partner koos onze fit, en die manche is het eindcontract → pas'};      // v852: met een renonce vroeg de robot azen, tegen de systeemkaart in
     if((m = /^0:1N 1:pas 2:(4D|4H|2S|3C) 3:pas$/.exec(key)) && !(m[1]==='3C' && on('puppet1') && state.pup1!=='2c')) return {bid:{'4D':'4H','4H':'4S','2S':'3C','3C':'3D'}[m[1]], why:'transfer uitvoeren'};
     if(/^2:1N 3:pas 0:(4D|4H|2S|3C) 1:pas 2:(4H|4S|3C|3D) 3:pas$/.test(key) && !(/ 0:3C /.test(key) && on('puppet1') && state.pup1!=='2c')) return p>=17 && / 0:4[DH] /.test(key) ? {bid:'4N', why:brAskConv()==='rkc' ? 'RKC: sleutelkaartvraag' : 'Blackwood: azenvraag'} : {bid:'pas', why:'eindcontract'};
   }
