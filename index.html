@@ -2309,6 +2309,9 @@ i.rls{font-style:normal;color:var(--s)} i.rls.c1{color:var(--h)} i.rls.c2{color:
 .gatb{width:100%;border-collapse:separate;border-spacing:3px 2px;text-align:center;table-layout:fixed}
 .gatb th{font-size:.78rem;font-weight:800;border-radius:6px;padding:1px 0;color:#fff} .gatb th.us{background:#1F8A4C} .gatb th.th{background:#B23A2E}
 .gatb td{height:1.3rem;font-size:.95rem;font-weight:700;border-radius:6px;background:rgba(127,140,133,.14);position:relative;white-space:nowrap} .gatb td.e{background:transparent} .gatb td.ps{font-weight:400;color:var(--muted, #56655E);font-size:.85rem}
+.gatb td button[data-gaui]{all:unset;box-sizing:border-box;display:block;width:100%;height:100%;cursor:pointer;border-radius:6px;text-align:center} .gatb td button[data-gaui]:focus-visible{outline:2px solid #2F7BEA} :is(#gana,.hsgana,.smgana,#abeval) .gatb td.sel{background:#F4D35E;color:#141414} .gatb td.sel .H,.gatb td.sel .D{color:#B3261E} .gatb td.sel .S,.gatb td.sel .C{color:#141414}
+.gatb td .alc.mini{position:absolute;top:1px;left:3px;right:auto;bottom:auto;width:1.05rem;height:1.05rem;font-size:.68rem;border-radius:50%;background:#C0392B;box-shadow:none;transform:none}
+.gauit{margin:.35rem 0 .15rem;padding:.3rem .5rem;border:1px solid var(--line, #C9D4CD);border-radius:8px;font-size:var(--af, .88rem);line-height:1.35;height:4.7em;overflow:auto;box-sizing:border-box;text-align:left} @media (max-width:899px) and (max-height:700px){ #abeval .gauit{height:2.95em;font-size:.8rem;margin:.1rem 0 0;padding:.1rem .4rem} } #abeval.kl .gauit{display:none} .gauit .alc{position:static!important;display:inline-flex!important;width:1rem;height:1.25rem;font-size:.72rem;margin:0 .15rem;vertical-align:-.15em} .gauit small,.gauz{color:var(--muted, #56655E)}
 .gatb td sup{position:absolute;top:0;right:3px;font-size:.62rem;font-weight:900} .gatb td sup.ok{color:#1F8A4C} .gatb td sup.no{color:#B23A2E} .gatb td.cv{box-shadow:inset 0 0 0 2px #1F8A4C} .gatb td.cv.th{box-shadow:inset 0 0 0 2px #B23A2E} .gatb td.no{box-shadow:inset 0 0 0 2px #B23A2E}
 .gacvr{display:grid!important;grid-template-columns:4.1rem 1fr auto;gap:.5rem;align-items:center;width:100%;margin:0;padding:.16rem 0;border:0;border-bottom:1px solid var(--line, #C9D4CD);background:none;color:inherit;font:inherit;font-size:.86rem;text-align:left;cursor:pointer}
 .gacvr:last-child{border-bottom:0} .gacvr > span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .gacvr small{color:var(--muted, #56655E)} .gawho.cv{background:#56655E}
@@ -19589,6 +19592,22 @@ function abPtsAdd(B, i, w){ if(String(w||'').startsWith(AB_NOAFS)) return w; con
 { const pa0 = abPtsAdd; abPtsAdd = function(B, i, w){ const x = pa0(B, i, w); if(!w || B.calls[i]==='pas') return x; const s = fsVan(B.calls, B.dealer, i); return fsTag(s)+hkTag(hkBid(B, i))+(s ? fsClean(x) : x); }; }
 function hkBid(B, i){ const S = B.src = B.src || {}; if(S[i]!==undefined) return S[i]; if((B.dealer+i)%4!==2 || B.samen || !B.hands || !B.hands[2]) return '';
   try{ const r = brBidS({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls.slice(0, i), (B.dealer+2)%4); return S[i] = r && r.bid===B.calls[i] ? r.src : ''; }catch(e){ return S[i] = ''; } }
+// v847 (Bas, 27 dec 2026: "De alerts kan ik na afloop niet meer zien. Dat moet wel opgeslagen worden, anders kun je geen analyse maken waar de bieding fout is gegaan"):
+// de uitleg die tijdens het bieden bij elk bod stond, wordt bij het spel bewaard: b.w[i] = [tekst, alert, label NF/1F/MF, herkomst], of 0 als er niets bij stond (een gewone pas).
+// Losse tekst zonder opmaak; de punten in een eigen vakje staan tussen ¦ en ¦. Zo blijft bewaard wat het bod toen betekende, ook als de systeemkaart of de robot later verandert.
+const abKaal = h => { const d = new DOMParser().parseFromString(String(h).replace(/<span class="abpt">(.*?)<\/span>/g, '¦$1¦'), 'text/html'); return d.body.textContent.replace(/\uFE0E/g, '').replace(/\s+/g, ' ').trim(); };
+function abUitleg(B){ const met = B.met || (f=>f()), C = Object.assign({}, B, {done:false, pts:B.pts || (B.pts = {}), src:B.src || (B.src = {})});      // done:false = de uitleg zoals tijdens het bieden
+  return met(()=>{ const AL = bidAlerts(C); return C.calls.map((c, i)=>{ const mine = (C.dealer+i)%4===2, a = mine && (C.adv||{})[i]; let w = '';
+    try{ if(c==='pas') w = abWhy(C, i) || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '');
+      else w = abPtsAdd(C, i, abWhy(C, i) || (a && a.why && (a.bid===c || (a.ok||[]).includes(c)) ? suitTxtHTML(a.why) : '') || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '') || abCueTxt(C, i) || (mine ? AB_NOAFS : '')); }catch(e){}
+    const al = AL.has(i) || (C.al && C.al[i]!=null) ? 1 : 0; if(!w && !al) return 0;
+    const fs = c==='pas' ? '' : fsVan(C.calls, C.dealer, i), src = c==='pas' ? '' : hkBid(C, i), t = fsTag(fs), h = hkTag(src); w = String(w);
+    if(t && w.startsWith(t)) w = w.slice(t.length); if(h && w.startsWith(h)) w = w.slice(h.length);
+    return [abKaal(w), al, fs, src || '']; }); }); }
+// de punten die tijdens het bieden nog niet berekend waren, rustig erbij
+async function abUitlegVol(B){ const met = B.met || (f=>f()); B.pts = B.pts || {};
+  for(let i=0; i<B.calls.length; i++){ if(B.calls[i]==='pas' || i in B.pts) continue; await new Promise(z=>setTimeout(z, 15)); let r = null; try{ r = met(()=>abPtsCalc(B, i)); }catch(e){} B.pts[i] = r; }
+  return abUitleg(B); }
 function kbhHTML(B, AL, turn){
   const ord = [3,0,1,2], nm = s => seatNm(s)+' <small>('+'NOZW'[s]+')</small>', vulOf = s => B.vul==='Allen' || (s%2===0 ? B.vul==='NZ' : B.vul==='OW');
   const cells = []; for(let i=0; i<ord.indexOf(B.dealer); i++) cells.push('<span></span>');
@@ -20877,7 +20896,7 @@ $('resbody').addEventListener('click', e=>{      // v503: tabbladen, alle onderd
 });
 $('resbody').addEventListener('click', e=>{
   const b = e.target.closest('button,tr[data-res]');
-  if(!b || b.disabled) return;
+  if(!b || b.disabled || b.closest('.hsgana')) return;      // v847: knoppen in de analyse van een bewaard spel hebben hun eigen afhandeling; anders ging het venster dicht en begon er een oefening
   if(b.dataset.chw){ chSel.what = b.dataset.chw; renderChal(); return; }
   if(b.dataset.chh){ chSel.how = b.dataset.chh; renderChal(); return; }
   if(b.dataset.chstart){ chStart(chSel.what, chSel.how); return; }
@@ -21356,6 +21375,7 @@ function pgSeedTot(k){ const t = pgTot(k); if(t[1]<TR_R) return 0; const pct = t
 // v593: één spel van twee toestellen samenvoegen: per onderdeel het meest complete
 function glMerge1(l, x){ const o = Object.assign({}, l), good = q => q ? (q.nc ? 1 : 2) : 0;
   if(good(x.p)>good(l.p)) o.p = x.p; if(x.b && x.b.f && !(l.b && l.b.f)) o.b = x.b; else if(x.b && !l.b) o.b = x.b;
+  { const w = (l.b && l.b.w) || (x.b && x.b.w); if(w && o.b && !o.b.w) o.b = Object.assign({}, o.b, {w}); }      // v847: de uitleg bij de biedingen niet kwijtraken
   ['sy','sk','v','club','os'].forEach(k=>{ if(x[k]!=null && l[k]==null) o[k] = x[k]; }); return o; }
 function pgMerge(Rm){ const p = pg(), me = pgDev();
   if(Rm.skv && typeof Rm.skv==='object'){ if(!p.skv || typeof p.skv!=='object') p.skv = {}; Object.keys(Rm.skv).forEach(k=>{ if(!p.skv[k]) p.skv[k] = Rm.skv[k]; }); }
@@ -21384,7 +21404,8 @@ async function pgSync(){ try{ if(pgBusy || !state.acct || !FB_CONFIG || SAMEN_TE
   const base = {d:p.d, dk:p.dk||{}, k:p.k, tr:p.tr||{}, chr:p.chr||{}, ms:p.ms||{}, best:p.best, bestDays:p.bestDays, dv:p.dv, t:Date.now()};
   // v593: ook de hele spellen en de versies van de systeemkaart (stonden alleen op het toestel); de nieuwste spellen eerst, zo veel als er passen
   let out = JSON.stringify(base); const room = 290000 - out.length, G2 = [], L = Array.isArray(p.gl) ? p.gl : []; let used = 0;
-  for(let i=L.length-1; i>=0; i--){ const j = JSON.stringify(L[i]); if(used + j.length + 1 > room - 20000) break; used += j.length + 1; G2.unshift(L[i]); }
+  const GL_W = 60;      // v847: de uitleg bij de biedingen gaat met de nieuwste 60 spellen mee naar je andere toestellen, zodat er evenveel spellen in passen; op dit toestel en in het archief staat hij bij allemaal
+  for(let i=L.length-1; i>=0; i--){ const g = L[i], x = i<L.length-GL_W && g.b && g.b.w ? Object.assign({}, g, {b:Object.assign({}, g.b, {w:undefined})}) : g, j = JSON.stringify(x); if(used + j.length + 1 > room - 20000) break; used += j.length + 1; G2.unshift(x); }
   if(G2.length){ const sk = {}, sv = p.skv || {}; G2.forEach(x=>{ if(x.sk && sv[x.sk]) sk[x.sk] = sv[x.sk]; }); const o2 = JSON.stringify(Object.assign({}, base, {gl:G2, skv:sk})); if(o2.length<300000) out = o2; }
   if(out.length<300000) await ref.set(out).catch(()=>{});
   await glArch(u);
@@ -21439,8 +21460,10 @@ async function glBid(B){ try{
   Object.entries(B.adv||{}).forEach(([i, a])=>{ if(!a || !a.bid) return; n++; if(a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ok++; else dev.push([+i, a.bid, String(a.no && String(a.why||'').length<40 ? a.no.replace(/<[^>]+>/g, '') : a.why||'').slice(0, 140)].concat(a.src ? [a.src] : [])); });
   const dbl = ct ? glDbl(B.calls) : 0;
   const b = {c:B.calls.join(' '), dl:B.dealer, vul:B.vul, n, ok, dev, ct: ct ? [ct.level, ct.trump, ct.decl, dbl] : null};
+  try{ b.w = abUitleg(B); }catch(e){}      // v847: de uitleg en alerts bij elk bod
   GL_PEND = {id, sig:glSig(H), t:Date.now()};
   glPut({id, t:Date.now(), v:GL_V, sk:glSk() || undefined, H:glHEnc(H), b, club:B.clubNr || undefined});
+  abUitlegVol(B).then(w=>{ b.w = w; const cur = gl().find(x=>x.id===id); if(cur && cur.b){ cur.b.w = w; glPut(cur); } }).catch(()=>{});
   await ddsLoad(); if(!window.DDS || !window.DDS.ok()) return;
   const dd = await glDD(H);
   const par = clubPar({dd, vul:B.vul, dealer:B.dealer}), pv = par.pass ? 0 : par.v;      // par.v: voor Noord-Zuid, dat zijn jullie
@@ -22144,6 +22167,7 @@ document.addEventListener('click', ev=>{ const x = ev.target.closest && ev.targe
 function hsGameBid(){ const e = gl().find(x=>x.id===hsG); if(!e || !e.b) return hsGame();
   const b = e.b, C = b.c.split(' ');
   let h = hsCrumb([['Hele spellen','hs'],[hsWhen(e.t),'hsG'],['Bieden','hsGb']]);
+  h += '<div class="hsgana hsgui">'+gaAuc(e)+gaUiBox(e)+'</div>';      // v847
   h += '<div class="hslist">'+C.map((c, i)=>[c, i]).filter(([c, i])=>(b.dl+i)%4===2).map(([c, i])=>{ const d = b.dev.find(x=>x[0]===i);
     return '<div class="hsbid'+(d ? ' dev' : '')+'"><b>'+(c==='pas' ? 'pas' : c==='X' ? 'doublet' : c==='XX' ? 'redoublet' : bidHTML(c))+'</b><span>'+(d ? advTxt(d[3], d[2])+' <b>'+(d[1]==='pas' ? 'pas' : bidHTML(d[1]))+'</b>'+(d[2] ? ' · '+d[2] : '') : 'zoals het advies')+'</span></div>'; }).join('')+'</div>';
   if(b.f){ const f = b.f, t = [];
@@ -23849,6 +23873,39 @@ function gaCallCv(e){ const b = e && e.b; if(!b || !b.c) return {}; const ck = (
       const k = (HSCV.find(([, re])=>re.test(why)) || [])[0]; if(k){ M[i] = k; if(AL.get(i)) (M.t = M.t || {})[i] = AL.get(i); } });
   }catch(err){}
   GA_CVI.set(ck, M); return M; }
+// v847: de uitleg bij elk bod na afloop. Bij een spel van vóór v847 is hij niet bewaard; dan rekent de robot hem na met de systeemkaart van dat spel (oud = true)
+const GA_UW = new Map(); let GA_UI = {id:null, i:null};
+function gaUitleg(e){ const b = e && e.b; if(!b || !b.c) return {w:[], oud:false}; if(Array.isArray(b.w)) return {w:b.w, oud:false};
+  const k = (e.id||'')+'|'+b.c; if(GA_UW.has(k)) return GA_UW.get(k);
+  let w = []; try{ const calls = b.c.split(' '), H = glHDec(e.H), own = gaSkv(e, 0) || (e.sk && e.sk!==glSk() ? (pg().skv && pg().skv[e.sk] || {}).s : null), opp = gaSkv(e, 1), adv = {}, dev = {}, src = {}; (b.dev||[]).forEach(d=>{ dev[d[0]] = d; });
+    const met = (z, f) => { const sv = z ? opp : own; return sv ? withSysObj(sv, f, true) : withSys(!!z, f); };
+    const why = calls.map((c, i)=>{ if(c==='pas') return ''; const s = (b.dl+i)%4, z = s%2; let r = null; try{ r = met(z, ()=>brBidS({we:sideVul(b.vul, z), they:sideVul(b.vul, 1-z)}, makeHand(H[s]), calls.slice(0, i), (b.dl-s+4)%4)); }catch(x){}
+      if(r && r.bid===c){ if(r.src) src[i] = r.src; return r.why || ''; } return s===2 ? met(0, ()=>abOwnWhy({calls, dealer:b.dl, vul:b.vul, hands:H, why:[]}, i, c, dev[i] ? {bid:dev[i][1], ok:[]} : null)) : ''; });
+    const pts = {}; calls.forEach((c, i)=>{ pts[i] = null; });
+    w = abUitleg({calls, dealer:b.dl, vul:b.vul, hands:H, why, adv, pts, src, met:own ? f=>met(0, f) : null}); }catch(x){}
+  const U = {w, oud:true}; GA_UW.set(k, U); return U; }
+// het bod dat openstaat: wat je aantikte, anders je eerste bod dat van het advies afweek, anders de laatste alert, anders het laatste bod
+function gaUiAt(e, W){ const b = e.b, C = b.c.split(' '); if(GA_UI.id===e.id && GA_UI.i!=null && GA_UI.i<C.length) return GA_UI.i;
+  const d = (b.dev||[]).map(x=>x[0]).sort((x, y)=>x-y)[0]; if(d!=null) return d;
+  for(let i=C.length-1; i>=0; i--) if(W[i] && W[i][1]) return i;
+  for(let i=C.length-1; i>=0; i--) if(C[i]!=='pas') return i; return C.length-1; }
+function gaUiTxt(x){ if(!x) return ''; return fsTag(x[2])+hkTag(x[3])+suitTxtHTML(trEsc(x[0]).replace(/¦(.*?)¦/g, '<span class="abpt">$1</span>')); }
+function gaUiBox(e){ const U = gaUitleg(e), i = gaUiAt(e, U.w), c = e.b.c.split(' ')[i], x = U.w[i];
+  return '<div class="gauit" data-gauibox="'+i+'"><b>'+'NOZW'[(e.b.dl+i)%4]+' '+hsCallTxt(c)+'</b>'+(x && x[1] ? ' <i class="alc vast">A</i>' : '')+' '+(gaUiTxt(x) || '<span class="gauz">'+(c==='pas' ? 'gewone pas' : 'geen uitleg bij dit bod')+'</span>')+(U.oud && x ? ' <small>(achteraf bepaald)</small>' : '')+'</div>'; }
+// het biedschema: W N O Z, ✓/✗ bij jouw biedingen, A bij een alert; tik op een bod voor de uitleg
+function gaAuc(e){ const b = e.b, calls = b.c.split(' '), dl = b.dl, dev = {}, CV = gaCallCv(e), W = gaUitleg(e).w, sel = gaUiAt(e, W); (b.dev||[]).forEach(d=>{ dev[d[0]] = d; });
+  const ord = [3,0,1,2], cells = [];      // W N O Z, zoals het biedschema elders
+  for(let i=0; i<ord.indexOf(dl); i++) cells.push('<td class="e"></td>');
+  calls.forEach((c, i)=>{ const s = (dl+i)%4, mine = s===2, d = dev[i], k = CV[i], t = c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c);
+    const cls = [c==='pas' ? 'ps' : '', k ? 'cv'+(s%2 ? ' th' : '') : '', mine && d ? 'no' : '', i===sel ? 'sel' : ''].filter(Boolean).join(' ');
+    cells.push('<td class="'+cls+'"'+(k ? ' title="'+esc(k+(CV.t && CV.t[i] ? ': '+CV.t[i].replace(/^[^:]*:\s*/, '') : ''))+'"' : '')+'><button type="button" data-gaui="'+i+'" aria-pressed="'+(i===sel)+'">'+t+'</button>'+(W[i] && W[i][1] ? '<i class="alc vast mini" aria-label="Alert">A</i>' : '')+(mine ? (d ? '<sup class="no">✗</sup>' : '<sup class="ok">✓</sup>') : '')+'</td>'); });
+  while(cells.length%4) cells.push('<td class="e"></td>');
+  let rows = ''; for(let i=0; i<cells.length; i+=4) rows += '<tr>'+cells.slice(i, i+4).join('')+'</tr>';
+  return '<table class="gatb"><tr><th class="th">W</th><th class="us">N</th><th class="th">O</th><th class="us">Z · jij</th></tr>'+rows+'</table>'; }
+document.addEventListener('click', ev=>{ const x = ev.target.closest && ev.target.closest('[data-gaui]'); if(!x) return; ev.stopPropagation(); const i = +x.dataset.gaui;
+  if(x.closest('#abeval')){ const B = BIDS; if(B){ GA_UI = {id:B.glId, i}; abEvalDraw(B); } return; }
+  const e = x.closest('.smgana') ? smAnaEntry() : x.closest('.hsgana') ? gl().find(y=>y.id===hsG) : gaEntry(); if(!e) return; GA_UI = {id:e.id, i};
+  if(x.closest('#gana')){ gAnaDraw(); setTimeout(dealRender, 30); } else if(x.closest('.smgana')) smAnaDraw(); else { try{ renderResults(); }catch(err){} } });
 function gaScore(o, X, head){ const {e, p, b, V} = o, f = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0';
   const RI = V.bid ? rlImps(e, p) : null, hasR = !!(V.bid && b && b.c && RI);      // v617: tabblad Realistisch
   const hasB = V.bid && b && b.c, hasD = !!(b && b.dd && b.dd.length===20), ov = hasD ? gaOver(b) : '', TB = [hasR ? 'r' : ov ? 'o' : '', hasB ? 'b' : '', hasD ? 'd' : ''].filter(Boolean), tab = TB.includes(GA_STAB) ? GA_STAB : TB.includes('b') ? 'b' : TB[0];
@@ -23858,16 +23915,9 @@ function gaScore(o, X, head){ const {e, p, b, V} = o, f = v => v>0 ? '+'+v : v<0
   const bodyOf = tab => { let body = '';      // v655 (wens Bas): alle tabbladen staan klaar, gestapeld; het vak is zo hoog als het hoogste, dus de tafel erboven verspringt niet
   if(tab==='o') body = ov;
   else if(tab==='r') body = rlBody(e, b, RI);
-  else if(tab==='b'){ const calls = b.c.split(' '), dl = b.dl, dev = {}, CV = gaCallCv(e), cv = gaConv(e, V);
+  else if(tab==='b'){ const calls = b.c.split(' '), dl = b.dl, dev = {}, cv = gaConv(e, V);
     (b.dev||[]).forEach(d=>{ dev[d[0]] = d; });
-    const ord = [3,0,1,2], cells = [];      // W N O Z, zoals het biedschema elders
-    for(let i=0; i<ord.indexOf(dl); i++) cells.push('<td class="e"></td>');
-    calls.forEach((c, i)=>{ const s = (dl+i)%4, mine = s===2, d = dev[i], k = CV[i];
-      const cls = [c==='pas' ? 'ps' : '', k ? 'cv'+(s%2 ? ' th' : '') : '', mine && d ? 'no' : ''].filter(Boolean).join(' ');
-      cells.push('<td class="'+cls+'"'+(k ? ' title="'+esc(k+(CV.t && CV.t[i] ? ': '+CV.t[i].replace(/^[^:]*:\s*/, '') : ''))+'"' : '')+'>'+(c==='pas' ? 'pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(mine ? (d ? '<sup class="no">✗</sup>' : '<sup class="ok">✓</sup>') : '')+'</td>'); });
-    while(cells.length%4) cells.push('<td class="e"></td>');
-    let rows = ''; for(let i=0; i<cells.length; i+=4) rows += '<tr>'+cells.slice(i, i+4).join('')+'</tr>';
-    const auc = '<table class="gatb"><tr><th class="th">W</th><th class="us">N</th><th class="th">O</th><th class="us">Z · jij</th></tr>'+rows+'</table>';
+    const auc = gaAuc(e)+gaUiBox(e);
     const nM = calls.filter((c, i)=>(dl+i)%4===2).length, nD = Object.keys(dev).length, d0 = b.dev && b.dev[0];
     const me = '<button class="gacvr" data-gav="tips"><span class="gawho us">Jij</span><span>'+(nD ? (nD===1 ? hsCallTxt(calls[d0[0]]||'pas')+' <small>'+advTxt(d0[3], d0[2])+' '+hsCallTxt(d0[1])+'</small>' : nD+' van '+nM+' biedingen <small>anders dan het advies</small>')
       : nM+' bieding'+(nM===1 ? '' : 'en')+' <small>zoals het advies</small>')+'</span>'+gaB(nD ? 'r' : 'g', nD ? '✗ '+nD : '✓ '+nM)+'</button>';
@@ -27160,7 +27210,8 @@ async function smEntry(g){
     const vul = rb%2 ? ({NZ:'OW', OW:'NZ'})[g.vul] || g.vul : g.vul, adv = {};
     g.calls.forEach((c, i)=>{ const s = (g.dealer+i)%4; if(s!==me) return;
       try{ const r = smWith(g, me%2, ()=>brBidS({we:smVul(g, me), they:smVul(g, me+1)}, makeHand(g.orig[me]), g.calls.slice(0, i), (g.dealer-me+4)%4)); if(r && r.bid) adv[i] = {bid:r.bid, why:r.why||'', ok:r.ok||[], no:r.no, src:r.src}; }catch(e){} });
-    const B = {done:true, calls:g.calls.slice(), dealer:(g.dealer+rb)%4, vul, hands:[0,1,2,3].map(i=>g.orig[(i-rb+4)%4].slice()), adv};
+    const B = {done:true, calls:g.calls.slice(), dealer:(g.dealer+rb)%4, vul, hands:[0,1,2,3].map(i=>g.orig[(i-rb+4)%4].slice()), adv,
+      why:g.calls.map((c, i)=>(g.al && g.al[i]) || (g.why && g.why[i]) || ''), al:g.al || {}, samen:true, met:f=>smWith(g, me%2, f)}; smSrc(B, g);      // v847: de uitleg en alerts van aan tafel gaan mee
     await glBid(B); id = SM_OV[g.id] = B.glId; try{ progBids(B); }catch(e){}      // v703: je biedingen tellen mee in Mijn voortgang
     try{ const x = gl().find(y=>y.id===id), k = [me%2, 1-me%2].map(sd=>smSkKey(g, sd)); if(x && k[0]){ x.smk = k; x.sk = k[0]; glPut(x); } }catch(e){}      // v703: de afgestemde kaarten bij het spel bewaren
     const cards = (g.st && g.st.played) || [];
