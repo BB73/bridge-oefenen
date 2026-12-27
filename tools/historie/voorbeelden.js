@@ -253,4 +253,9 @@ module.exports = [
   {v:'v858', c:'1D X pas 1H pas 1N pas', hand:'K83.QJ742.T93.84', goed:['3H'], kaart:'us21', t:'partner heeft 18-20: met 6 punten naar de manche, geen 4SA'},
   {v:'v858', c:'1N pas 2D pas 2H pas', hand:'K85.AQ873.A52.Q3', goed:['3N'], kaart:'us21', t:'15 punten na een transfer: 3SA, 4SA vraagt 16'},
   {v:'v858', c:'1H pas 3H pas', hand:'A85.AQ873.Q8652.', goed:['4H'], kaart:'app', t:'uitnodigende steun met een renonce en zes verliezers: manche'},
+  {v:'v860', c:'3D', hand:'K2.AQT85.A32.Q72', goed:['3H'], kaart:'us21', t:'vijfkaart harten en 15 punten na hun 3 ruiten: bieden, niet passen'},
+  {v:'v860', c:'2S', hand:'T7.KJT84.AKT7.A4', goed:['3H'], kaart:'app', t:'vijfkaart harten met openingskracht na hun zwakke twee: bieden'},
+  {v:'v860', c:'2S pas pas', hand:'72.K874.AQ5.K874', goed:['X'], kaart:'us21', t:'uitpas na hun zwakke twee: doublet'},
+  {v:'v860', c:'1C pas 1D pas 1H pas', hand:'J5.A98.KT75.KJ75', goed:['1S'], kaart:'us21', t:'geen schoppenstop: vierde kleur, geen SA'},
+  {v:'v860', c:'1S pas 2C pas 2D pas', hand:'72.872.KQ94.AK72', goed:['2S'], kaart:'app', t:'geen hartenstop: terug naar partners schoppen, geen 3SA'},
 ];
