@@ -7477,6 +7477,9 @@ const NTAL = ['geen','één','twee','drie','vier','vijf','zes','zeven','acht'];
 const TRW = n => ['geen','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien'][n];      // v699: aantal troeven samen in woorden
 const pts = p => p===1 ? '1 punt' : p+' punten';
 // SA na partners volgbod: evenwichtig, of 4-4-4-1 met de singleton in partners kleur (v746, tip: met 10 punten passen mist de manche)
+// Na partners volgbod, geen steun en geen goede eigen kleur: met kracht en een stop ook SA met een half-evenwichtige hand (5-4-2-2) of een singleton in partners kleur; 2-niveau: 11–12 2SA, 13+ 3SA | 1-niveau: 12–13 1SA, 14+ 3SA
+const saNaVolgbod = (h, os, yi, lvl, last) => { const p = h.hcp, L = h.len; if(![1,2].includes(lvl) || p<(lvl===2 ? 11 : 12) || stops(h, os)<1 || !L.every((n, i)=>n>=2 || (i===yi && n===1)) || L.some((n, i)=>n>5 && SUITS[i]!==os)) return null;
+  const b = p>=(lvl===2 ? 13 : 14) ? '3N' : brCheapest('N', last); return b && +b[0]<=3 ? {bid:b, why:'stop in hun kleur, geen steun'+(L[yi]===1 ? ' (singleton in partners kleur mag)' : '')+' | '+(b==='3N' ? 'genoeg voor de manche' : lvl===2 ? '11–12p' : '12–13p')} : null; };
 const vsaShape = (L, pi) => Math.max(...L)<=4 && L.every((n, i)=>n>=2 || (i===pi && n===1));
 const stopIn = (h, si) => { const r = h.suits[si], n = r.length; return r.includes(14) || (r.includes(13) && n>=2) || (r.includes(12) && n>=3); };
 function handFrom(hold){ const c = []; hold.forEach((rs,si)=>rs.forEach(r=>c.push(si*13+r-2))); return makeHand(c); }
@@ -19613,8 +19616,10 @@ function brBid(h, calls, dealer){
         if(nw!==undefined && (p>=10 || (!nwF && p>=8 && h.len[nw]>=6))){      // v615 (vraag Bas): nieuwe kleur na partners volgbod is niet forcing: vijfkaart 10+ of zeskaart 8+      // v543 (tip): een nieuwe kleur hoger dan het 2-niveau vraagt een goede kleur; op 4-niveau niet
           const b = brCheapest(SUITS[nw], last), top3 = h.suits[nw].filter(r=>r>=12).length;
           if(b && (+b[0]<=2 || (+b[0]===3 && top3>=2 && p>=11))) return legal({bid:b, why:(+b[0]<=2 && h.len[nw]>=6 && p<10 ? 'eigen 6k' : 'eigen 5k')+(+b[0]<=2 ? (nwF ? ' | forcing' : ' | niet forcing') : '')+(+b[0]===3 ? ', 2 van AHV' : '')});
+          { const z = saNaVolgbod(h, os, yi, +sb[0], last); if(z) return legal(z); }
           if(b && +b[0]>=3) return {bid:'pas', why:'nieuwe kleur op '+b[0]+'-niveau: kleur te zwak (2 van AHV nodig'+(+b[0]>=4 ? ', meer kracht' : '')+')'};
         }
+        { const z = saNaVolgbod(h, os, yi, +sb[0], last); if(z) return legal(z); }
         return {bid:'pas', why:'geen steun | te weinig p'};
       }
       return legal(brPlace(h, calls, dealer, last));
