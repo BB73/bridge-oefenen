@@ -3313,6 +3313,7 @@ if(APP_DICHT){
       <ul>
         <li>De openaar neemt een uitnodiging aan met 16–17 punten en past (of biedt zo laag mogelijk) met 15.</li>
         <li>Na een transfer met vier troeven mee (negen samen) is je hand meer waard: tel 1 punt voor de vierde troef en 1 voor een doubleton. Met 15 punten, vier troeven en een doubleton kom je zo op 17 en neem je de uitnodiging aan.</li>
+        <li>Sprong je na de transfer naar 3 in partners hoge kleur, dan is die kleur troef. Een nieuwe kleur van partner zoekt daarna slem. Heb je niets extra, dan bied je 4 in de troefkleur.</li>
       </ul>
       <p>Handen met een vijfkaart én een vierkaart hoog komen alleen in de zwakke Stayman-variant voor. Bij Stayman en Jacoby past de tegenpartij altijd.</p>
       <h3>Responsief doublet</h3>
@@ -3400,7 +3401,8 @@ if(APP_DICHT){
         <li>NF: steun, je eigen kleur herhalen, SA, een lagere tweede kleur van de openaar, en elk bod vanaf de manche. Een uitnodiging is dus ook NF.</li>
         <li>1F: een nieuwe kleur van de antwoorder op 1-niveau, en op 2-niveau zonder 2 over 1. Ook een reverse van de openaar na een antwoord op 1-niveau, een transfer, Stayman, een azenvraag en een bod in hun kleur.</li>
         <li>MF: een nieuwe kleur op 2-niveau met 2 over 1 op de kaart, een nieuwe kleur van de antwoorder op 3-niveau, een sprong in een nieuwe kleur, de vierde kleur (of 1F, als dat zo op je kaart staat) en een reverse na een antwoord op 2-niveau.</li>
-        <li>Na 1SA van partner is een lagere nieuwe kleur van de antwoorder NF, een hogere MF. Na partners 2SA met 18–19 punten is elke kleur op 3-niveau MF.</li>
+        <li>Na 1SA van partner is een lagere nieuwe kleur van de antwoorder NF, een hogere MF. Na partners 2SA met 18–19 punten is elke kleur op 3-niveau MF. Was je antwoord 1SA op 1<span class="H">♥︎</span> of 1<span class="S">♠︎</span>, dan bied je na die 2SA de manche vanaf 6 punten.</li>
+        <li>Steunt de openaar je hoge kleur op 2-niveau, dan is hij minimaal. Met een vierkaart, hooguit 9 punten en geen singleton of renonce pas je; een uitnodiging begint daar bij 10.</li>
         <li>Een gepaste hand biedt met een nieuwe kleur nooit forcing. Na hun informatiedoublet is een nieuwe kleur op 1-niveau 1F, op 2-niveau NF.</li>
         <li>Een nieuwe kleur na partners volgbod is NF of 1F, naar de keuze op de systeemkaart. Volgde partner op hun zwakke twee of preëmpt, dan is de nieuwe kleur 1F.</li>
       </ul>
@@ -3494,6 +3496,7 @@ if(APP_DICHT){
         <li>Met kracht pas je niet, ook als geen bod precies past. Hebben partner en de tegenpartij samen beide hoge kleuren geboden, dan vraagt je doublet om de lage kleuren of toont het gewoon kracht: 11 of meer punten, geen steun en geen stop. Voorbeeld: 1<span class="S">♠︎</span> – (2<span class="H">♥︎</span>) – doublet met beide lage kleuren. Daarna bied je alleen 3SA als partner een stop toont; met 13 of meer vraag je daarom met hun kleur.</li>
         <li>Een nieuwe kleur op 3-niveau na hun volgbod belooft een zeskaart en 12 of meer punten (een zevenkaart mag vanaf 10) en is 1 ronde forcing. Met een vijfkaart mag het vanaf 13 punten, als je geen stop in hun kleur hebt.</li>
         <li>Heb je 13 of meer punten, geen stop in hun kleur, geen ongeboden vierkaart hoog en geen eigen vijfkaart, dan pas je niet: bied hun kleur (cuebid), ook op 3-niveau. Dat doe je met vier kaarten steun voor partners lage kleur, en vanaf 14 punten ook zonder die steun. Voorbeeld: 1<span class="D">♦︎</span> – (2<span class="S">♠︎</span>) – 3<span class="S">♠︎</span>. Partner biedt SA met een stop en anders zijn eigen kleur zo laag mogelijk; daarna is samen genoeg voor de manche nodig om door te gaan. Alleen met een vijfkaart in hun kleur pas je.</li>
+        <li>Met een zevenkaart in een hoge kleur en 8–10 punten bied je na hun volgbod meteen 4 in die kleur, om te spelen. Met 6–7 punten doe je dat alleen met twee van de drie tophonneurs. Dat is de manche als het zit en een offer als het niet zit. Voorbeeld: 1<span class="D">♦︎</span> – (1<span class="S">♠︎</span>) – 4<span class="H">♥︎</span>.</li>
         <li>Volgen zij op 3-niveau, bijvoorbeeld 1<span class="D">♦︎</span> – (3<span class="S">♠︎</span>), dan pas je niet vanaf 11 punten. In deze volgorde: een eigen vijfkaart in een hoge kleur, 3SA met een stop in hun kleur, en met 11–12 punten steun voor partner. Heb je niets daarvan, dan doubleer je met 13 of meer: samen hebben jullie de meeste punten. Partner laat het staan, of biedt door met een lange kleur.</li>
         <li>1SA: 6–10 punten, een stop in hun kleur en geen vierkaart in een ongeboden hoge kleur.</li>
         <li>Met 0–5 punten pas je.</li>
@@ -17976,6 +17979,28 @@ function saNaDrie(h, calls, dealer, r){
   return r;
 }
 // v834 (keuze Bas, 25 dec 2026, "Alleen de vijf fouten"; analyse gemiste fit, manche en slem, bronnen in tools/keuring/bronnen.json)
+// v845 (keuze Bas, 27 dec 2026): vier fouten uit de nachtcontrole
+function brVier(h, calls, dealer, r){
+  const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if((dealer+n)%4!==0 || f<0 || !r) return r;
+  const L = h.len, p = h.hcp, w = String(r.why||''), krap = r.bid==='2N' && p>=8 && p<=10 && /geen 8k fit/.test(w) && /deelcontract/.test(w);
+  // 3a. partner doubleerde hun opening, ik heb mijn punten al verteld en zij spelen: laat ze spelen
+  if((dealer+f)%2!==0) return krap && n>=7 && calls[n-1]==='pas' && calls[n-2]==='pas' && /^[12]/.test(calls[n-3]) && calls.findIndex((x, i)=>(dealer+i)%2===0 && x!=='pas')===calls.findIndex((x, i)=>(dealer+i)%4===2 && x==='X') && calls.find((x, i)=>(dealer+i)%4===0 && x!=='pas')==='1N' ? {bid:'pas', why:'mijn punten zijn al verteld, samen geen manche → pas, laat ze spelen'} : r;
+  const c = calls.slice(f), k = c.length, stil = c.every((x, i)=>i%2===0 || x==='pas'), ik = (dealer+f)%4===0;
+  // 5. partner opende en zij volgden: met een zevenkaart hoog en 8–10 punten meteen naar de manche, met 6–7 alleen met twee van de drie tophonneurs (gemeten op 5 kaarten: ongeveer +3,5 IMP; met 6–7 en een mager kleurtje niets, na een hoge opening verlies)
+  if(!ik && k===2 && /^1[CDHS]$/.test(c[0]) && /^[123][CDHS]$/.test(c[1]) && p>=6 && p<=10){ const M = [0,1].find(i=>L[i]>=7 && SUITS[i]!==c[0][1] && SUITS[i]!==c[1][1] && (p>=8 || h.suits[i].filter(x=>x>=12).length>=2));
+    if(M!==undefined) return {bid:'4'+SUITS[M], why:'na hun volgbod meteen naar de manche: 7+k '+SYM[SUITS[M]]+' | 8–10p, met een goede kleur vanaf 6'}; }
+  // 1. partners 2SA na mijn 1SA op zijn hoge kleur is 18–19: vanaf 6 punten is dat de manche
+  if(!ik && stil && k===6 && /^1[HS]$/.test(c[0]) && c[2]==='1N' && c[4]==='2N' && r.bid==='pas' && p>=6) return {bid:'3N', why:'partners 2SA is 18–19 → manche | 6+p'};
+  // 2. partner steunt mijn hoge kleur met een minimum: met een vierkaart, geen korte kleur en hooguit 9 punten geen uitnodiging (gemeten +1,6 ±0,3; met een singleton 0, met een renonce -6)
+  if(!ik && stil && k===6 && /^1[CD]$/.test(c[0]) && /^1[HS]$/.test(c[2]) && c[4]==='2'+c[2][1] && r.bid==='3'+c[2][1] && p<=9 && L[SI[c[2][1]]]===4 && Math.min(...L)>=2) return {bid:'pas', why:'4k '+SYM[c[2][1]]+' en te weinig voor een uitnodiging → pas | tot 9p'};
+  // 3b. partner loopt weg uit mijn straf-X op hun 1SA: terug naar zijn eerste kleur, of laten spelen
+  if(krap){
+    if(!ik && k===6 && /^1[HS]$/.test(c[0]) && c[1]==='1N' && c[2]==='X' && c[3]==='pas' && /^2[CDH]$/.test(c[4]) && c[5]==='pas' && c[4][1]!==c[0][1]){ const M = SI[c[0][1]], z = SI[c[4][1]];
+      return L[M]>=2 && L[z]<=3 && L[z]-L[M]<2 ? {bid:'2'+c[0][1], why:'partner loopt weg uit mijn straf-X: voorkeur voor zijn eerste kleur '+SYM[c[0][1]]} : {bid:'pas', why:'partner loopt weg uit mijn straf-X → pas, zijn kleur spelen'}; } }
+  // 4. na de sprong in mijn transferkleur (super-accept) staat de troef vast: een nieuwe kleur van partner zoekt slem, zonder extra terug naar de troef
+  if(ik && stil && k===8 && c[0]==='1N' && /^2[DH]$/.test(c[2]) && c[4]===(c[2]==='2D' ? '3H' : '3S') && (/^4[CDH]$/.test(c[6]) && c[6][1]!==c[4][1] && /^5[CD]$|^pas$/.test(r.bid) || c[4]==='3H' && c[6]==='3S' && /^4S$|^pas$/.test(r.bid))) return {bid:'4'+c[4][1], why:'troef '+SYM[c[4][1]]+' staat vast na mijn sprong: partner zoekt slem, ik heb niets extra'};
+  return r;
+}
 function brFit(h, calls, dealer, r){
   const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if((dealer+n)%4!==0 || f<0 || !r) return r;
   const L = h.len, p = h.hcp, w = String(r.why||''), bod = x=>/^[1-7]/.test(x||''), li = calls.map(bod).lastIndexOf(true), last = calls[li], hun = calls.some((x, i)=>(dealer+i)%2===1 && x!=='pas'), partner = li===n-2 && calls[n-1]==='pas';
@@ -18020,7 +18045,7 @@ function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c
   // v842: bij Transfer Walsh is het antwoord op 1♣ kunstmatig. Na hun doublet daarop biedt de openaar verder alsof er gepast is, en steunt hij nooit de geboden kleur
   { const n = calls.length, o = calls.findIndex(b=>b!=='pas'); if((dealer+n)%4===0 && o>=0 && n===o+4 && /^1C pas 1[DHS] X$/.test(calls.slice(o).join(' ')) && onCardK('twalsh')) return brBidV(vul, h, [...calls.slice(0, n-1), 'pas'], dealer); }
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
-  const o = BRV; BRV = vul; try{ return brFit(h, calls, dealer, brStoor(h, calls, dealer, saNaDrie(h, calls, dealer, saLang(h, calls, dealer, brReeks2(h, calls, dealer, brLes(h, calls, dealer, brNet(h, calls, dealer, brDbl2(h, calls, dealer, brSprongSteun(h, calls, dealer, brUp3(h, calls, dealer, brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))))))))))))))); } finally{ BRV = o; } }
+  const o = BRV; BRV = vul; try{ return brFit(h, calls, dealer, brVier(h, calls, dealer, brStoor(h, calls, dealer, saNaDrie(h, calls, dealer, saLang(h, calls, dealer, brReeks2(h, calls, dealer, brLes(h, calls, dealer, brNet(h, calls, dealer, brDbl2(h, calls, dealer, brSprongSteun(h, calls, dealer, brUp3(h, calls, dealer, brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer)))))))))))))))); } finally{ BRV = o; } }
 const stopKu = ku => (h, i) => ku ? true : stopIn(h, i);      // v823: is hun volgbod kunstmatig, dan is er geen kleur van hen om te stoppen
 // v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
 // die om hulp in die kleur vraagt. De openaar doet hem met een uitnodigende hand (die anders 3M bood) en een bijkleur van drie of meer kaarten met twee of drie verliezers.
@@ -18032,7 +18057,7 @@ const brMerk = (f, n) => function(){ const x = f.apply(this, arguments); if(x &&
 brPlace = brMerk(brPlace, 'i');
 brOpen = brMerk(brOpen, 'k'); brConv = brMerk(brConv, 'k'); brConv2 = brMerk(brConv2, 'k'); brResp1 = brMerk(brResp1, 'k'); brRespond = brMerk(brRespond, 'k'); brExcl = brMerk(brExcl, 'k');
 brU4 = brMerk(brU4, 'k'); brU2Open = brMerk(brU2Open, 'k'); brAnswer4N = brMerk(brAnswer4N, 'k'); brAfterAnswer = brMerk(brAfterAnswer, 'k'); brOverOpen = brMerk(brOverOpen, 'k');
-const HK_STD = /partner heeft een 7k|sterk na hun|beide hoge kleuren|koos de hoge kleur|nieuwe kleur na hun sprong|nieuwe kleur is forcing|doorbieden: steun|dichte \d|evenwichtig, stop|gaat voor een doublet|tegenover 2SA|partners informatiedoublet: |doublet met kracht|cuebid: genoeg voor|vraagt een stop|nieuwe kleur op 3-niveau|partners voorkeur|voorkeur: partner|na 1SA \| zwak|sprongsteun van partner|partner heeft een 8k|driekaart ♥︎ alsnog|licht antwoord|herhaalde? doublet|tweede doublet|laten staan voor straf|partners doublet is|te sterk om te passen|op hun 4-niveau|partner paste|partner heeft een stop|overwaarde is al verteld|vrij bod na|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /offer boven|wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
+const HK_STD = /partner heeft een 7k|sterk na hun|beide hoge kleuren|koos de hoge kleur|nieuwe kleur na hun sprong|nieuwe kleur is forcing|doorbieden: steun|meteen naar de manche|dichte \d|evenwichtig, stop|gaat voor een doublet|tegenover 2SA|partners informatiedoublet: |doublet met kracht|cuebid: genoeg voor|vraagt een stop|nieuwe kleur op 3-niveau|partners voorkeur|voorkeur: partner|na 1SA \| zwak|sprongsteun van partner|partner heeft een 8k|driekaart ♥︎ alsnog|licht antwoord|herhaalde? doublet|tweede doublet|laten staan voor straf|partners doublet is|te sterk om te passen|op hun 4-niveau|partner paste|partner heeft een stop|overwaarde is al verteld|vrij bod na|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /offer boven|wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
 function brSrcOf(r){ const t = BR_T, w = String(r && r.why || ''); if(!r) return ''; if(t && t.n==='i' && t.bid===r.bid) return 'i'; if(HK_STD.test(w)) return 's'; return HK_KAART.test(w) || (t && t.n==='k' && t.bid===r.bid) ? 'k' : 's'; }
 // v787 (Bas, 25 dec: "alles wat op de systeemkaart staat moet je uitvoeren"): 2 over 1 is mancheforcing, dus zonder tussenbod past niemand onder de manche
 function brGFDoor(h, calls, dealer, r){
@@ -18649,11 +18674,10 @@ const STD_AFSPR = [
     ['Uitpaspositie', 'na {1H} – pas – pas 3p lichter; sprong 12–14.', 'v710'],
     ['Hun 3-opening', '{4H}/{4S}: 6k 18+ of 7k 16+. X na twee passen: 10+.', 'v840'] ]],
   ['Na volgbod en in competitie', [
-    ['Steun eerst', 'belooft partner een vijfkaart, dan verhoog je al met drie.', 'v794'],
-    ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'],
+    ['Steun', 'met 3k, als partner een 5k belooft.', 'v794'],
+    ['Zevenkaart hoog', '{1D} – {1S} – {4H}: 8–10p, 6–7 goede kleur.', 'v845'],
     ['Na hun sprong', '{1S} – {3D} – {4C}: 6k, 11+, forcing.', 'v840'],
-    ['Steun na hun doublet', 'sprong in partners kleur zwak (Wet).', 'v738'],
-    ['Sprongsteun na je volgbod', '{1D} – {1S} – pas – {3S}: zwak; {4S} vanaf 16 steunpunten.', 'v804'] ]],
+    ['Sprongsteun', 'na X of volgbod zwak; {4S} ook 16+.', 'v804'] ]],
   ['Biedstrijd en doubletten', [      // v738 (keuze Bas): meebieden en doubleren; Forcing pas (v681) zit in Hun manche
     ['Uitpas op 2-niveau', '{1H} – {2H}: X of 5k. {1D} – {1S} – {2S}: X met 4-4, 8+ (kwetsbaar 10+).', 'v760'],
     ['Uitpas op 3-niveau', '{1D} – {3D} zwak: 6k, 5–11p; naar 4 met 3k, 11+.', 'v792'],
@@ -18666,7 +18690,7 @@ const STD_AFSPR = [
     ['Partners X', 'na je pas: sprong 7–10p. Straf: 5k (3-opening 4k).', 'v844'],
     ['Vrij bod', '{1D} – X – {1S} – {2H}: 5k, 5–8p.', 'v825'],
     ['Zij op 4', '17+: goede 6k of X. Partners X: weg met renonce of 6-5.', 'v822'] ]] ];
-const STD_NIEUW = 'v844';
+const STD_NIEUW = 'v845';
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
   return '<p class="hint sdlh">Wat de app altijd speelt, ook zonder kaart.</p><div class="sdl">'

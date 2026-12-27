@@ -200,4 +200,10 @@ module.exports = [
   {v:'v844', c:'1D 3C pas pas X pas 3H pas', hand:'AT2.AKJ8.Q8763.A', goed:['4H'], kaart:'sayc', t:'18 punten en vier harten mee na het heropeningsdoublet: manche'},
   {v:'v844', c:'1H 1S pas pas', hand:'5.AQ872.KJ74.A93', goed:['X'], kaart:'sayc', t:'met het negatief doublet kan partners pas een strafpas zijn: kort in schoppen en 14 punten doubleert de openaar'},
   {v:'v844', c:'1C 2S pas pas X pas 3D pas', hand:'2.AK63.J85.KQ973', goed:['pas'], kaart:'sayc', t:'partners antwoord op het doublet van de openaar was gedwongen, dus niet mancheforcing: passen, geen 3SA'},
+  {v:'v845', c:'1D 1S', hand:'8.AT86543.K874.Q', goed:['4H'], kaart:'app', echt:1, t:'zevenkaart harten na hun volgbod: meteen 4 harten (gespeeld spel)'},
+  {v:'v845', c:'1H pas 1N pas 2N pas', hand:'987.J.KT76.QJ984', goed:['3N'], kaart:'us21', t:'partners 2SA is 18-19: met 7 punten 3SA, niet passen'},
+  {v:'v845', c:'1C pas 1S pas 2S pas', hand:'J642.KT7.AT87.JT', goed:['pas'], kaart:'us21', t:'9 punten en een vierkaart na steun: passen, geen uitnodiging'},
+  {v:'v845', c:'1S 1N X pas 2H pas', hand:'32.52.KJ87.AJT94', goed:['2S'], kaart:'app', echt:1, t:'partner loopt weg uit de straf-X: voorkeur voor zijn eerste kleur, geen 2SA (gespeeld spel)'},
+  {v:'v845', c:'1C X 1S 1N 2C pas pas', hand:'JT6.K75.Q762.Q64', goed:['pas'], kaart:'us21', t:'punten al verteld: 2 klaveren laten spelen, geen 2SA'},
+  {v:'v845', c:'1N pas 2D pas 3H pas 4D pas', hand:'AKJT.K964.KJ.Q98', goed:['4H'], kaart:'us21', t:'troef staat vast na de sprong in de transferkleur: 4 harten, niet 5 ruiten'},
 ];
