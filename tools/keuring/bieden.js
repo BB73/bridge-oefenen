@@ -17,6 +17,6 @@ const PUNT = [['forcing', 'Forcing blijft forcing'], ['uitleg', 'Uitleg klopt me
   await b.close(); let fout = 0; const uit = [];
   console.log(kaarten.length+' kaarten, '+beurten+' beurten nagekeken');
   for(const [s, naam] of PUNT){ const l = Object.entries(A[s]||{}).sort((a, b)=>b[1].n-a[1].n), nw = l.filter(x=>x[1].nieuw); fout += nw.length;
-    uit.push({punt:naam, goed:!nw.length, tekst:nw.length ? nw.length+' nieuwe fouten' : l.length ? 'niets nieuws; '+l.length+' oude meldingen staan nog open' : 'geen enkele melding'});
+    uit.push({punt:naam, goed:!nw.length, tekst:nw.length ? nw.length+' nieuwe fouten' : l.length ? 'niets nieuws; '+l.length+' oude meldingen staan nog open' : 'geen enkele melding', oud:l.filter(x=>!x[1].nieuw).map(([t, q])=>(t || q.x.t).slice(0, 200))});
     console.log('\n'+naam+': '+uit[uit.length-1].tekst); for(const [t, q] of (process.env.ALLES ? l : nw).slice(0, +(process.env.MAX||25))) console.log((q.nieuw ? 'FOUT ' : 'open ')+q.n+'x '+(t || q.x.t).slice(0, 200)+'\n     '+q.x.str+' na ['+q.x.calls.join(' ')+'] kaart '+q.wie.slice(0, 5).join(', ')+(q.wie.length>5 ? ' …' : '')); }
   console.log('\nUITSLAG '+JSON.stringify(uit)); process.exit(fout ? 1 : 0); })();
