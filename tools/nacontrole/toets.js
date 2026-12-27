@@ -129,22 +129,5 @@ const T = [
 (async()=>{ const {b, p} = await require('./open')(+(process.argv[2]||8765));
   const r = await p.evaluate(T=>{ return T.map(x=>{ CT.apply('app'); const k = x.k || {}; if(k.ntx){ state.card.push('ntx'); state.ntxv = k.ntx; } if(k.t1){ state.card = state.card.filter(y=>!['bijbod','bergen','drury'].includes(y)).concat(['twee1','jac2n']); state.t1r = 'wet'; state.t1n = 'forcing'; delete state.jacv; } if(k.inv!==undefined) state.card = state.card.filter(y=>y!=='inverted').concat(k.inv ? ['inverted'] : []); if(k.sd===0) state.card = state.card.filter(y=>y!=='steundbl'); if(k.vierde) state.card = state.card.filter(y=>y!=='vierde').concat(['vierde']); if(k.dont===0) state.card = state.card.filter(y=>y!=='dont'); sysGlobals(); const h = CK.parse(x.hand.replace(/10/g, 'T')), s = (x.dl+x.c.length)%4, H = []; H[s] = h; const hs = []; hs[s] = makeHand(h); return {n:h.length, bod:CK.bidAt(H, hs, x.dl, x.vul, x.c)}; }); }, T);
   let fout = 0; T.forEach((x, i)=>{ const ok = r[i].n===13 && x.goed.includes(r[i].bod); if(!ok) fout++; console.log(ok ? 'goed' : 'FOUT', x.v, x.t, '→', r[i].bod); });
-  // afspelen: vanaf een echt spel tot en met de gegeven kaarten; de robotleider mag de foute kaart in acht pogingen nooit kiezen
-  const S = [{v:'v782', dl:3, vul:'OW', c:'pas 1H 2C 2H 3H pas 4C pas pas pas'.split(' '), H:['KQ4.AKT942.J.854', 'T32.7.AK3.AQT972', '9875.J86.98652.K', 'AJ6.Q53.QT74.J63'],
-    L:'HJ H3 H9 H7 H6 H5 HK C2 DK D2 D4 DJ'.split(' '), fout:'DA', t:'plaatje onder de heer = singleton: ruitenaas niet laten introeven (echt spel 24 dec)'}];
-  const q = await p.evaluate(S=>S.map(x=>{ CT.apply('app'); sysGlobals(); const id = t=>'SHDC'.indexOf(t[0])*13+'23456789TJQKA'.indexOf(t[1]);
-    const ct = brContract(x.c, x.dl), k = (2-ct.decl+4)%4, H = []; x.H.forEach((h, s)=>{ H[(s+k)%4] = h.split('.').flatMap((g, i)=>[...g].map(r=>id('SHDC'[i]+r))); });
-    const st = {hands:H, trump:ct.trump, turn:3, trick:[], played:[], voids:[{},{},{},{}], defSuit:null, ns:0, ew:0, over:false, contract:ct.bid, need:6+ct.level, dbl:ct.dbl, auc:{calls:x.c, dealer:x.dl, k, vul:x.vul, sys:(d, f)=>f()}};
-    const stuk = x.L.some(c=>!gPlay(st, st.turn, id(c))); let n = 0; for(let i=0;i<8;i++) if(gDeclAI(st, st.turn)===id(x.fout)) n++;
-    return {stuk, n, ok:!stuk && !n && st.turn%2===0 && gLegal(st, st.turn).includes(id(x.fout))}; }), S);
-  S.forEach((x, i)=>{ if(!q[i].ok) fout++; console.log(q[i].ok ? 'goed' : 'FOUT', x.v, x.t, '→ fout gekozen', q[i].n, 'van 8'); });
-  // tegenspelen in SA (v854): partners kleur terugspelen. Terugspelen kost in deze spellen niets; de robot (Sterk) mag er in zestien pogingen hooguit vier keer van afwijken (gemeten: ongeveer 1 op 30, in v853 de helft)
-  const R = [
-    {dl:1, vul:'Allen', c:'pas pas 1S pas 1N pas pas pas', H:['932.KT63.AK542.9', 'JT.AJ7.T93.QT763', 'Q75.952.J7.AK842', 'AK864.Q84.Q86.J5'], L:'CA C5 C9 C3 CK CJ D2 C6 H2 H4 HT HJ CT C2 S4 S2 D9 D7 D6 DK', su:'H', t:'partner wisselde naar harten: harten terug'},
-    {dl:2, vul:'OW', c:'pas pas pas 1C pas 1N pas pas pas', H:['J953.K82.9842.A2', 'K84.AQ95.A7.8543', 'QT2.JT7.QJT3.KJ7', 'A76.643.K65.QT96'], L:'S3 S4 SQ S6', su:'S', t:'partners uitkomst schoppen terug'}];
-  const w = await p.evaluate(R=>R.map(x=>{ CT.apply('app'); sysGlobals(); const c = x.c.split(' '), id = t=>'SHDC'.indexOf(t[0])*13+'23456789TJQKA'.indexOf(t[1]), ct = brContract(c, x.dl), k = (2-ct.decl+4)%4, H = []; x.H.forEach((h, s)=>{ H[(s+k)%4] = h.split('.').flatMap((g, i)=>[...g].map(r=>id('SHDC'[i]+r))); });
-    const st = {hands:H, trump:ct.trump, turn:3, trick:[], played:[], voids:[{},{},{},{}], defSuit:null, ns:0, ew:0, over:false, contract:ct.bid, need:6+ct.level, dbl:ct.dbl, auc:{calls:c, dealer:x.dl, k, vul:x.vul, sys:(d, f)=>f()}};
-    const stuk = x.L.split(' ').some(q=>!gPlay(st, st.turn, id(q))), su = 'SHDC'.indexOf(x.su); let n = 0; if(!stuk) for(let i=0;i<16;i++) if(gSuit(gAIStrong(st, st.turn))!==su) n++;
-    return {n, ok:!stuk && st.turn%2===1 && !st.trick.length && n<=4}; }), R);
-  R.forEach((x, i)=>{ if(!w[i].ok) fout++; console.log(w[i].ok ? 'goed' : 'FOUT', 'v854', x.t, '→ andere kleur', w[i].n, 'van 16'); });
+  // afspelen en tegenspelen staan sinds v871 in ../historie/spelen.js
   await b.close(); process.exit(fout ? 1 : 0); })();
