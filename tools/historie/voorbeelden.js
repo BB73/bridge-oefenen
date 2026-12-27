@@ -258,4 +258,6 @@ module.exports = [
   {v:'v860', c:'2S pas pas', hand:'72.K874.AQ5.K874', goed:['X'], kaart:'us21', t:'uitpas na hun zwakke twee: doublet'},
   {v:'v860', c:'1C pas 1D pas 1H pas', hand:'J5.A98.KT75.KJ75', goed:['1S'], kaart:'us21', t:'geen schoppenstop: vierde kleur, geen SA'},
   {v:'v860', c:'1S pas 2C pas 2D pas', hand:'72.872.KQ94.AK72', goed:['2S'], kaart:'app', t:'geen hartenstop: terug naar partners schoppen, geen 3SA'},
+  {v:'v860', c:'2S 3D pas', hand:'QT98.K93.QJ93.J2', goed:['pas'], kaart:'app', t:'partner volgde al op 3-niveau: met 9 punten niet naar 4 ruiten'},
+  {v:'v860', c:'3D 3S pas', hand:'Q2.KQ7542..AKQ62', goed:['4S'], kaart:'app', t:'openingskracht en twee schoppen op partners volgbod: manche, niet passen'},
 ];

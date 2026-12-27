@@ -149,5 +149,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('bied je een vijfkaart hoog op 2- of 3-niveau vanaf 12 punten', '3D', h=>h.len[H]===5 && h.len[S]<4 && h.len[D]>=2 && h.len[C]<5 && tus(h.hcp, 12, 15), ['3H', 'X']);
   r('Een vijfkaart in een lage kleur bied je op 3-niveau vanaf 13.', '2S', h=>h.len[D]===5 && h.len[H]<4 && h.len[S]===3 && h.len[C]<5 && h.hcp===13, ['3D', 'X']);
   r('Doubleer dan al vanaf 12 punten met hooguit vier kaarten in hun kleur', '2S pas pas', h=>h.len[H]===4 && h.len[S]===3 && h.len[D]===3 && tus(h.hcp, 12, 14), ['X']);
+  r('dan steun je pas naar 4 vanaf 11 punten', '2S 3D pas', h=>h.len[D]===4 && h.len[S]===3 && h.len[H]===3 && h.hcp<=8, ['pas']);
+  r('dan bied je met twee kaarten mee de manche vanaf 11 punten', '3D 3S pas', h=>h.len[S]===2 && h.len[H]<5 && h.len[D]>=3 && !h.suits[D].some(x=>x>=12) && tus(h.hcp, 12, 15), ['4S', '3N']);
   // de losse beweringen die geen bod zijn: kansen, nagerekend in theorie.js
   return {R}; })();
