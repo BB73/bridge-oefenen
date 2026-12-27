@@ -4435,6 +4435,7 @@ if(APP_DICHT){
       <h3>Tegenspel: terugspelen</h3>
       <ul>
         <li>Speel je partners kleur terug: met twee overgebleven kaarten de hoogste, met drie of meer de laagste.</li>
+        <li>Dat geldt vooral tegen SA: samen spelen jullie de kleur vrij. Tegen een troefcontract is een andere kleur vaker beter, bijvoorbeeld als de leider partners kleur kan introeven.</li>
       </ul>
       <h3>Tegenspel: lengtesignaal</h3>
       <ul>
@@ -7920,6 +7921,12 @@ const hkN = x => x.toFixed(1).replace('.', ',');
 function hkCardHTML(c){ return '<span class="'+SUITS[gSuit(c)]+'">'+SYM[SUITS[gSuit(c)]]+'</span>'+(gRank(c)===10 ? '10' : RANK[gRank(c)] || gRank(c)); }
 function hkLine(nm, x){ return '<p class="hkl"><b>'+nm+' '+hkCardHTML(x.card)+'</b> '+(x.k==='v' ? '<span class="hk">Vuistregel</span> '+(x.why || '') : '<span class="hk hk-i">Berekening</span> '
   + (x.r==null ? 'verwacht '+hkN(x.a)+' slagen, elke kaart is even goed.' : 'verwacht '+hkN(x.a)+' slagen, '+(x.k==='w' ? 'volgens de vuistregel ' : '')+'met '+hkCardHTML(x.o)+' '+hkN(x.r)+'.'))+'</p>'; }
+// v854: welke kleur speelt deze tegenspeler terug als hij aan slag is? Partners wissel gaat voor, anders partners uitkomst. null = geen (niet aan slag, of partner koos nog geen kleur).
+function gPartnerTerug(st, seat){
+  if(seat%2===0 || st.trick.length || !st.played.length) return null;
+  const pa = (seat+2)%4, sw = st.pSw && st.pSw[pa];
+  return sw!=null ? sw : pa===3 ? st.defSuit : null;
+}
 // Sterk tegenspel: de vuistregelkaart blijft staan als die volgens de berekening niets kost; anders de beste kaart (de laagste van de gelijkwaardige).
 function gAIStrong(st, seat){
   const rule = gAI(st, seat), legal = gLegal(st, seat);
@@ -7929,6 +7936,14 @@ function gAIStrong(st, seat){
   if(!ev) return rule;
   let best = -1; legal.forEach(c=>{ if(ev[c]>best) best = ev[c]; });
   if(ev[rule]>=best-0.25) return rule;
+  // v854 (Bas, 27 dec: "daarna ook de punten 3 t/m 5"; robot speelde partners kleur niet altijd terug): in SA zijn twaalf verdelingen te weinig om daarvoor van partners kleur af te stappen.
+  // Reken dan nog achttien verdelingen erbij en wijk alleen af als dat samen minstens een halve slag scheelt.
+  // Alleen in SA: tegen een troefcontract kostte dezelfde regel 0,04 slag per keer (1.397 keer gemeten), daar is een andere kleur vaak echt beter.
+  if((st.trump===undefined || st.trump===4) && gPartnerTerug(st, seat)===gSuit(rule)){
+    let e2 = null; try{ e2 = gEvalDDS(st, seat, 2, (seat+2)%4, 18, 250); }catch(e){}
+    if(e2){ const n = ev.n+e2.n, z = {n}; legal.forEach(c=>{ z[c] = (ev[c]*ev.n+e2[c]*e2.n)/n; }); ev = z; best = Math.max(...legal.map(c=>ev[c])); }
+    if(ev[rule]>=best-0.5) return rule;
+  }
   const top = legal.filter(c=>ev[c]>=best-1e-9);
   return hkPlay(top.reduce((a,b)=>gRank(b)<gRank(a) ? b : a), 'w', ev, rule);
 }
@@ -15600,10 +15615,10 @@ function brModel(calls, dealer){
   const fi = calls.findIndex(c=>c!=='pas'), theyOpen = fi>=0 && ((dealer+fi)%4===1 || (dealer+fi)%4===3), theirOpen = theyOpen ? calls[fi] : null;
   S.forEach((x, k)=>{
     const b = x.b, d = b[1], lvl = +b[0], si = SI[d];
-    if(k===1 && S[0].b==='X' && si!==undefined){ const u = dbl2At(calls.slice(0, x.i)); if(u && u.at===x.i && si!==u.x){ set(12, 37); atLeast(si, calls[fi+1]==='X' ? 5 : 6); return; } }      // v854: direct ook een vijfkaart; eigen zeskaart in plaats van het tweede doublet
+    if(k===1 && S[0].b==='X' && si!==undefined){ const u = dbl2At(calls.slice(0, x.i)); if(u && u.at===x.i && si!==u.x){ set(12, 37); atLeast(si, calls[fi+1]==='X' ? 5 : 6); return; } }      // v855: direct ook een vijfkaart; eigen zeskaart in plaats van het tweede doublet
     if(k===1 && lvl===3 && d!=='N' && /^[1-7]/.test(b)){ const u = neg2At(calls.slice(0, x.i)); if(u && u.at===x.i && si===u.o){ set(6, 11); atLeast(si, 5); return; } }      // v822: geen overwaarde, wel lengte in partners kleur
     if(b==='X' && k===1){ const u = neg2At(calls.slice(0, x.i)); if(u && u.at===x.i && (dealer+u.f)%4===0){ set(9, 37); return; } }      // v822: tweede doublet na een negatief doublet
-    if(b==='X' && k===0 && theyOpen && !N.length && /^4[CDHS]$/.test(theirOpen) && bidRank(theirOpen)>bidRank(tdlV())){ set(15, 37); return; }      // v822, v854: vanaf 15
+    if(b==='X' && k===0 && theyOpen && !N.length && /^4[CDHS]$/.test(theirOpen) && bidRank(theirOpen)>bidRank(tdlV())){ set(15, 37); return; }      // v822, v855: vanaf 15
     { const u = lesModel(calls, dealer, S, N, x, k, theyOpen, theirOpen); if(u){ if(u.pt) set(...u.pt); if(u.bal) m.bal = true; u.len.forEach(([i, n])=>atLeast(i, n)); return; } }      // v825
     if(b==='X' && k===1){ const u = dbl2At(calls.slice(0, x.i)); if(u && u.at===x.i){ set(DBL2_MIN(u.bod), 37); [0,1,2,3].forEach(i=>{ if(i!==u.x) atLeast(i, 3); }); return; } }      // v820: herhaald informatiedoublet
     { const sp = !zOpened && !theyOpen && k===1 && N.length>=2 && N[1].i===x.i-2 && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X') ? brSprong2(N, S) : null;      // v798: het antwoord op partners sprong naar 2♥/2♠ (brNaSprong)
@@ -18043,7 +18058,7 @@ function brVier(h, calls, dealer, r){
   if(ik && stil && k===8 && c[0]==='1N' && /^2[DH]$/.test(c[2]) && c[4]===(c[2]==='2D' ? '3H' : '3S') && (/^4[CDH]$/.test(c[6]) && c[6][1]!==c[4][1] && /^5[CD]$|^pas$/.test(r.bid) || c[4]==='3H' && c[6]==='3S' && /^4S$|^pas$/.test(r.bid))) return {bid:'4'+c[4][1], why:'troef '+SYM[c[4][1]]+' staat vast na mijn sprong: partner zoekt slem, ik heb niets extra'};
   return r;
 }
-// v854 (ja Bas, 27 dec 2026): tussenbieden hersteld per soort situatie in plaats van per hand. Breed gemeten (400.000 spellen op vijf kaarten); bronnen in tools/keuring/bronnen.json
+// v855 (ja Bas, 27 dec 2026): tussenbieden hersteld per soort situatie in plaats van per hand. Breed gemeten (400.000 spellen op vijf kaarten); bronnen in tools/keuring/bronnen.json
 // Responsief doublet, ook als zij naar 3 steunen en na partners volgbod: hun kleur (y), partners bod (a) en de kleuren die het doublet belooft (un)
 function respX(c){
   if(!onCardK('responsive') || !/^[12][CDHS]$/.test(c[0]||'') || c[0]==='2C' || hunMulti(c[0]) || !/^[23][CDHS]$/.test(c[2]||'') || c[2][1]!==c[0][1] || !c[1] || c[1]===c[0]) return null;
@@ -18054,6 +18069,10 @@ function brTussen(h, calls, dealer, r){
   const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if((dealer+n)%4!==0 || f<0 || !r) return r;
   const c = calls.slice(f), k = c.length, L = h.len, p = h.hcp, o = c[0], oi = SI[o[1]], zij = (dealer+f)%2===1, ik = (dealer+f)%4===0, sp = p+distPts(h), kl = b=>/^[1-7][CDHS]$/.test(b||'');
   const top = (i, v)=>h.suits[i].filter(x=>x>=v).length, S = i=>SYM[SUITS[i]], li = c.map(b=>/^[1-7]/.test(b)).lastIndexOf(true), laatste = c[li], naar = i=>brCheapest(SUITS[i], laatste);
+  // Z1. mijn eindbod is gedoubleerd en partner past: niet alsnog azen vragen of naar slem
+  if(li>=0 && (dealer+f+li)%4===0 && /^(3N|[4-7][CDHSN])$/.test(laatste) && c.slice(li+1).join(' ')==='X pas pas' && (r.bid==='4N' || r.bid[1]===laatste[1])) return {bid:'pas', why:'mijn eindbod is gedoubleerd en partner past → laten staan'};
+  // Z2. partners 2SA na hun tussenbod is een deelcontract of uitnodiging, geen slemkans
+  if(r.bid==='4N' && ik && laatste==='2N' && (dealer+f+li)%4===2 && c.slice(li+1).join(' ')==='pas' && p<18 && c.slice(1).some((b, i)=>(dealer+f+i+1)%2===1 && b!=='pas' && /^4SA kwantitatief/.test(r.why||''))) return p>=14 ? {bid:'3N', why:'partners 2SA na hun tussenbod is geen slemkans | 14–17p → manche'} : {bid:'pas', why:'partners 2SA na hun tussenbod is geen slemkans | tot 13p → pas'};
   if(!zij && !ik && k===2 && /^1[CDHS]$/.test(o) && kl(c[1]) && c[1][1]!==o[1] && onCardK('negatief') && bidRank(c[1])<=bidRank(ndlV())){
     const y = SI[c[1][1]], lv = +c[1][0], vrij = [0,1].filter(i=>i!==oi && i!==y), M = vrij.filter(i=>L[i]===4);
     // A. hun sprong naar 3: een vierkaart in de ongeboden hoge kleur gaat voor steun in een lage kleur
@@ -18121,7 +18140,7 @@ function brTussen(h, calls, dealer, r){
     if(/^[12][CDHS]$/.test(ov||'') && (dealer+f+at)%4===0 && /^1/.test(o) && at<li && c.every((b, i)=>i===at || (dealer+f+i)%2===1 || b==='pas') && ov===brCheapest(ov[1], voor)){
       const own = SI[ov[1]], hun = c.filter((b, i)=>(dealer+f+i)%2===1 && kl(b)).map(b=>SI[b[1]]), uit = k-1-li===2, sa = laatste[1]==='N';
       const s2 = [0,1,2,3].filter(i=>i!==own && !hun.includes(i) && L[i]>=5).sort((a,b)=>L[b]-L[a] || a-b)[0];
-      if(s2!==undefined && +laatste[0]<=2 && !(sa && laatste[0]==='2') && +naar(s2)[0]<=3) return {bid:naar(s2), why:'na mijn volgbod een tweede vijfkaart: 5+k '+S(s2)+' | niet forcing'};
+      if(s2!==undefined && +laatste[0]<=2 && !(sa && laatste[0]==='2') && +naar(s2)[0]<=3) return {bid:naar(s2), why:'na mijn volgbod (5+k '+S(own)+') een tweede vijfkaart: 5+k '+S(s2)+' | niet forcing'};
       const b = naar(own); if(L[own]>=7 && !(sa && laatste[0]==='2') && (b[0]==='2' || b[0]==='3' && p>=10)) return {bid:b, why:'na mijn volgbod: 7+k '+S(own)+' herhalen | niet forcing'}; } }
   // K. Cappelletti: ook een zevenkaart, of een zeskaart met een vierkaart ernaast
   if(zij && k===1 && o==='1N' && r.bid==='pas' && onCardK('cappelletti') && !onCardK('dont') && p>=9 && p<=14){ const len = Math.max(...L), i = L.indexOf(len);
