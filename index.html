@@ -7133,9 +7133,9 @@ function withSysObj(SY, fn, extra){
   // v572 (Bas: de tegenstanders kunnen een andere kaart spelen): de hele systeemkaart wisselen, ook de keuzes (2♦, 2SA-range, RKC, antwoorden op 2SA, ...) en wat daaruit volgt
   const keys = Array.from(new Set(Object.keys(STDSYS).concat(WZ_OKEYS, extra ? SHARE_KEYS : []))), save = {}; keys.forEach(k=>{ save[k] = state[k]; });
   const g = {LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI};
-  const so = SYS_OTHER, sm = SYS_OTHER_MULTI, st = SYS_OTHER_T1R;
-  try{ SYS_OTHER = save.card || []; SYS_OTHER_MULTI = !!g.MULTI; SYS_OTHER_T1R = save.t1r || ''; keys.forEach(k=>{ if(SY[k]===undefined) delete state[k]; else state[k] = SY[k]; }); sysGlobals(); LEAD_SA = SY.leadLen; LEAD_SUIT = SY.leadSuit; LEAD_AK = SY.leadAK; SIG = SY.sig; ATT = SY.att; MULTI = SY._multi!==undefined ? !!SY._multi : isMultiV(D2); return fn(); }
-  finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; SYS_OTHER_T1R = st; keys.forEach(k=>{ if(save[k]===undefined) delete state[k]; else state[k] = save[k]; }); sysGlobals(); ({LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI} = g); }
+  const so = SYS_OTHER, sm = SYS_OTHER_MULTI, st = SYS_OTHER_T1R, sd = SYS_OTHER_D2;
+  try{ SYS_OTHER = save.card || []; SYS_OTHER_MULTI = !!g.MULTI; SYS_OTHER_T1R = save.t1r || ''; SYS_OTHER_D2 = save.d2 || ''; keys.forEach(k=>{ if(SY[k]===undefined) delete state[k]; else state[k] = SY[k]; }); sysGlobals(); LEAD_SA = SY.leadLen; LEAD_SUIT = SY.leadSuit; LEAD_AK = SY.leadAK; SIG = SY.sig; ATT = SY.att; MULTI = SY._multi!==undefined ? !!SY._multi : isMultiV(D2); return fn(); }
+  finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; SYS_OTHER_T1R = st; SYS_OTHER_D2 = sd; keys.forEach(k=>{ if(save[k]===undefined) delete state[k]; else state[k] = save[k]; }); sysGlobals(); ({LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI} = g); }
 }
 // v572: de afgeleide instellingen opnieuw uit state halen (zoals bij het opstarten)
 function sysGlobals(){
@@ -7146,7 +7146,7 @@ function sysGlobals(){
   W2 = ['ogust','feature','kort'].includes(state.w2) ? state.w2 : 'ogust'; MUID = state.muid==='lengte' ? 'lengte' : 'minmax'; n2Set();
   const c = state.card || []; SYS.muiderberg = c.includes('muiderberg'); SYS.inverted = c.includes('inverted'); SYS.z2h = c.includes('zwak2h'); SYS.acol = c.includes('acol2');
 }
-let SYS_OTHER = null, SYS_OTHER_MULTI = false, SYS_OTHER_T1R = null;
+let SYS_OTHER = null, SYS_OTHER_MULTI = false, SYS_OTHER_T1R = null, SYS_OTHER_D2 = '';
 function oppMulti(){ if(SYS_OTHER) return SYS_OTHER_MULTI; const S = typeof oppSysOf==='function' ? oppSysOf() : null; return S ? (S._multi!==undefined ? !!S._multi : isMultiV(S.d2)) : !!MULTI; }
 // v571: speelt de andere partij deze conventie? (de robot moet weten wat hun volgbod betekent)
 // v792: is hun directe sprong naar 3 in de openingskleur zwak? Dat staat op hun systeemkaart: Inverted minors (laag), de storende sprong bij 2 over 1 of Bergen (hoog)
@@ -15650,7 +15650,7 @@ function brModel(calls, dealer){
     brLengte(calls, S, N, x, k).forEach(([i, n])=>atLeast(i, n));      // v824
     { const e = brExtraLen(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst) return; } }      // v795
     { const e = brBetekenis(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst){ if(b==='3N' || b==='6N' || (b==='2N' && N[0].b==='1N')) m.bal = true; return; } } }      // v800
-    if(theyOpen && k===0 && /^(2[DHS]|3[CDHS])$/.test(theirOpen) && !hunMulti(theirOpen) && calls.slice(fi+1, x.i).every(c=>c==='pas')){      // v860: volgbod of uitpasdoublet na hun storende opening
+    if(theyOpen && k===0 && /^(2[DHS]|3[CDHS])$/.test(theirOpen) && !hunMulti(theirOpen) && hunD2zwak(theirOpen) && calls.slice(fi+1, x.i).every(c=>c==='pas')){      // v860: volgbod of uitpasdoublet na hun storende opening
       const uit = x.i===fi+3, oi = SI[theirOpen[1]];
       if(d && d!=='N' && d!==theirOpen[1] && lvl<=3 && b===brCheapest(d, theirOpen)){ set(uit ? 10 : 11, 17); atLeast(si, 5); return; }
       if(uit && b==='X' && theirOpen[0]==='2'){ set(10, 37); [0,1].forEach(i=>{ if(i!==oi) atLeast(i, 3); }); return; } }
@@ -17801,6 +17801,7 @@ function brNet(h, calls, dealer, r){
 }
 // v825 (keuze Bas, 25 dec 2026, "Ja, herstel alle negen"; 50 gangbare voorbeelden van lessites, bronnen in tools/keuring/bronnen.json). Situaties waarin de robot paste of te grof bood:
 // hun zwakke opening (eigen vijfkaart hoog, 2SA 15–18, 3SA op een dichte lage kleur), strafpas op 1-niveau, vrij bod over hun nieuwe kleur, doublet met kracht na hun volgbod, voorkeur na 1SA.
+const hunD2zwak = o => { if(o!=='2D') return true; let d = ''; try{ d = SYS_OTHER ? SYS_OTHER_D2 : (oppSysOf() || state).d2; }catch(e){} return !d || d==='zwak'; };      // v860: is hun 2♦ een gewone zwakke twee (niet sterk, Multi of Flannery)?
 const hunMulti = o => o==='2D' && (brOppMulti() || (onCardK('tegenmulti') && oppMulti()));
 function na2SA(calls){ const f = calls.findIndex(c=>c!=='pas'); if(f<0) return null; const o = calls[f], u = calls[f+1]==='pas' && calls[f+2]==='pas' && calls[f+3]==='2N' ? 2 : 0, c = [o].concat(calls.slice(f+1+u));      // u: 2SA in de uitpas, na twee passen
   if(!/^2[DHS]$/.test(o) || c[1]!=='2N' || c.some((x, i)=>i>0 && i%2===0 && x!=='pas')) return null; return {f, u, c, o:SI[o[1]], M:[0,1].filter(i=>i!==SI[o[1]])}; }
@@ -18140,9 +18141,9 @@ function brTussen(h, calls, dealer, r){
     // D. hun zwakke twee met de ideale verdeling: 10 punten is genoeg
     if(k===1 && r.bid==='pas' && o[0]==='2' && L[oi]<=1 && [0,1].every(i=>i===oi || L[i]>=4) && [0,1,2,3].every(i=>i===oi || L[i]>=3) && p>=11) return {bid:'X', why:'doublet op hun zwakke twee: hooguit één '+S(oi)+', 4+k hoog en 3+k in de rest | dan al vanaf 11p'};
     // D2 (v860). volgbod met een eigen vijfkaart, ook zonder twee tophonneurs; in de uitpas met een zeskaart hoog, of een doublet na hun zwakke twee
-    if(r.bid==='pas' && p<=17){ const uit = k===3 && c[1]==='pas' && c[2]==='pas', o3 = i=>i!==oi && +naar(i)[0]<=3, H5 = [0,1].filter(i=>o3(i) && L[i]>=5).sort((a, b)=>L[b]-L[a])[0], l5 = [2,3].filter(i=>o3(i) && L[i]>=5).sort((a, b)=>L[b]-L[a])[0];
-      if(k===1 && H5!==undefined && p>=(L[H5]>=6 ? 11 : 12)) return {bid:naar(H5), why:'volgbod op hun storende opening: 5+k '+S(H5)+' | 12–17p, met een zeskaart vanaf 11'};
-      if(k===1 && l5!==undefined && p>=(L[l5]>=6 ? 12 : 13)) return {bid:naar(l5), why:'volgbod op hun storende opening: 5+k '+S(l5)+' | 13–17p, met een zeskaart vanaf 12'};
+    if(r.bid==='pas' && p<=17 && hunD2zwak(o) && (k===1 || k===3 && c[1]==='pas' && c[2]==='pas')){ const uit = k===3, o3 = i=>i!==oi && +naar(i)[0]<=3, H5 = [0,1].filter(i=>o3(i) && L[i]>=5).sort((a, b)=>L[b]-L[a])[0], l5 = [2,3].filter(i=>o3(i) && L[i]>=5).sort((a, b)=>L[b]-L[a])[0];
+      if(k===1 && H5!==undefined && p>=(L[H5]>=6 ? 11 : 12)) return {bid:naar(H5), why:'volgbod op hun storende opening: 5+k '+S(H5)+' | 11–17p, onder de 12 alleen met een zeskaart'};
+      if(k===1 && l5!==undefined && p>=(L[l5]>=6 ? 12 : 13)) return {bid:naar(l5), why:'volgbod op hun storende opening: 5+k '+S(l5)+' | 12–17p, onder de 13 alleen met een zeskaart'};
       if(uit && H5!==undefined && (L[H5]>=6 ? p>=10 : p>=12 && L[oi]<=2)) return {bid:naar(H5), why:'uitpas: '+(L[H5]>=6 ? '6+k '+S(H5)+' | 10+p' : '5+k '+S(H5)+', kort in '+S(oi)+' | 12+p')};
       if(uit && o[0]==='2' && [0,1].every(i=>i===oi || L[i]>=3) && (p>=12 && L[oi]<=4 || p>=10 && L[oi]<=2 && [0,1].every(i=>i===oi || L[i]>=4))) return {bid:'X', why:'uitpas na hun zwakke twee: doublet, '+(p>=12 ? 'steun voor de hoge kleur | 12+p' : 'vierkaart hoog en kort in '+S(oi)+' | 10–11p')}; }
     // E. op partners doublet met 5-5 in de hoge kleuren: hun kleur, partner kiest
@@ -27343,8 +27344,8 @@ function smPairSys(g, side){ const S = g && g.sys && g.sys[side]; if(!S || !S.j)
   return SMSYC[S.j] || (SMSYC[S.j] = (()=>{ try{ return JSON.parse(S.j); }catch(e){ return null; } })()); }
 // v703: de kaart van dit paar, en de kaart van het andere paar als 'hun kaart' (zoals bij Heel spel: wat betekenen hun biedingen)
 function smWith(g, side, fn){ const o = smPairSys(g, side); if(!o) return fn(); const ot = smPairSys(g, 1-side);
-  return withSysObj(o, ()=>{ if(!ot) return fn(); const so = SYS_OTHER, sm = SYS_OTHER_MULTI, st = SYS_OTHER_T1R; SYS_OTHER = ot.card || []; SYS_OTHER_T1R = ot.t1r || ''; SYS_OTHER_MULTI = ot._multi!==undefined ? !!ot._multi : isMultiV(ot.d2);
-    try{ return fn(); } finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; SYS_OTHER_T1R = st; } }, true); }
+  return withSysObj(o, ()=>{ if(!ot) return fn(); const so = SYS_OTHER, sm = SYS_OTHER_MULTI, st = SYS_OTHER_T1R, sd = SYS_OTHER_D2; SYS_OTHER_D2 = ot.d2 || ''; SYS_OTHER = ot.card || []; SYS_OTHER_T1R = ot.t1r || ''; SYS_OTHER_MULTI = ot._multi!==undefined ? !!ot._multi : isMultiV(ot.d2);
+    try{ return fn(); } finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; SYS_OTHER_T1R = st; SYS_OTHER_D2 = sd; } }, true); }
 // v703: bewaar een afgestemde kaart bij het spel (zelfde opslag als glSk), zodat de analyse later met die kaart rekent
 function smSkKey(g, side){ try{ const o = smPairSys(g, side); if(!o) return null; const k = 'sm'+glHash(JSON.stringify(o)), p = pg(); if(!p.skv || typeof p.skv!=='object') p.skv = {}; if(!p.skv[k]) p.skv[k] = {t:Date.now(), s:o}; return k; }catch(e){ return null; } }
 // v703: tijdens samen spelen rekenen tips, "Weet je het zeker?", de kernvraag en de uitleg met de kaarten die aan tafel zijn afgesproken
