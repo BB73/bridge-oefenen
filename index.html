@@ -3496,7 +3496,7 @@ if(APP_DICHT){
         <li>Met kracht pas je niet, ook als geen bod precies past. Hebben partner en de tegenpartij samen beide hoge kleuren geboden, dan vraagt je doublet om de lage kleuren of toont het gewoon kracht: 11 of meer punten, geen steun en geen stop. Voorbeeld: 1<span class="S">♠︎</span> – (2<span class="H">♥︎</span>) – doublet met beide lage kleuren. Daarna bied je alleen 3SA als partner een stop toont; met 13 of meer vraag je daarom met hun kleur.</li>
         <li>Een nieuwe kleur op 3-niveau na hun volgbod belooft een zeskaart en 12 of meer punten (een zevenkaart mag vanaf 10) en is 1 ronde forcing. Met een vijfkaart mag het vanaf 13 punten, als je geen stop in hun kleur hebt.</li>
         <li>Heb je 13 of meer punten, geen stop in hun kleur, geen ongeboden vierkaart hoog en geen eigen vijfkaart, dan pas je niet: bied hun kleur (cuebid), ook op 3-niveau. Dat doe je met vier kaarten steun voor partners lage kleur, en vanaf 14 punten ook zonder die steun. Voorbeeld: 1<span class="D">♦︎</span> – (2<span class="S">♠︎</span>) – 3<span class="S">♠︎</span>. Partner biedt SA met een stop en anders zijn eigen kleur zo laag mogelijk; daarna is samen genoeg voor de manche nodig om door te gaan. Alleen met een vijfkaart in hun kleur pas je.</li>
-        <li>Met een zevenkaart in een hoge kleur en 6–10 punten bied je na hun volgbod meteen 4 in die kleur, om te spelen. Dat is de manche als het zit en een offer als het niet zit. Voorbeeld: 1<span class="D">♦︎</span> – (1<span class="S">♠︎</span>) – 4<span class="H">♥︎</span>.</li>
+        <li>Met een zevenkaart in een hoge kleur en 8–10 punten bied je na hun volgbod meteen 4 in die kleur, om te spelen. Met 6–7 punten doe je dat alleen met twee van de drie tophonneurs. Dat is de manche als het zit en een offer als het niet zit. Voorbeeld: 1<span class="D">♦︎</span> – (1<span class="S">♠︎</span>) – 4<span class="H">♥︎</span>.</li>
         <li>Volgen zij op 3-niveau, bijvoorbeeld 1<span class="D">♦︎</span> – (3<span class="S">♠︎</span>), dan pas je niet vanaf 11 punten. In deze volgorde: een eigen vijfkaart in een hoge kleur, 3SA met een stop in hun kleur, en met 11–12 punten steun voor partner. Heb je niets daarvan, dan doubleer je met 13 of meer: samen hebben jullie de meeste punten. Partner laat het staan, of biedt door met een lange kleur.</li>
         <li>1SA: 6–10 punten, een stop in hun kleur en geen vierkaart in een ongeboden hoge kleur.</li>
         <li>Met 0–5 punten pas je.</li>
@@ -17986,9 +17986,9 @@ function brVier(h, calls, dealer, r){
   // 3a. partner doubleerde hun opening, ik heb mijn punten al verteld en zij spelen: laat ze spelen
   if((dealer+f)%2!==0) return krap && n>=7 && calls[n-1]==='pas' && calls[n-2]==='pas' && /^[12]/.test(calls[n-3]) && calls.findIndex((x, i)=>(dealer+i)%2===0 && x!=='pas')===calls.findIndex((x, i)=>(dealer+i)%4===2 && x==='X') && calls.find((x, i)=>(dealer+i)%4===0 && x!=='pas')==='1N' ? {bid:'pas', why:'mijn punten zijn al verteld, samen geen manche → pas, laat ze spelen'} : r;
   const c = calls.slice(f), k = c.length, stil = c.every((x, i)=>i%2===0 || x==='pas'), ik = (dealer+f)%4===0;
-  // 5. partner opende en zij volgden: met een zevenkaart hoog en 6–10 punten meteen naar de manche (gemeten op drie kaarten: ongeveer +2 IMP, ook als het gedoubleerd down gaat)
-  if(!ik && k===2 && /^1[CDHS]$/.test(c[0]) && /^[123][CDHS]$/.test(c[1]) && p>=6 && p<=10){ const M = [0,1].find(i=>L[i]>=7 && SUITS[i]!==c[0][1] && SUITS[i]!==c[1][1]);
-    if(M!==undefined) return {bid:'4'+SUITS[M], why:'na hun volgbod meteen naar de manche: 7+k '+SYM[SUITS[M]]+' | 6–10p'}; }
+  // 5. partner opende en zij volgden: met een zevenkaart hoog en 8–10 punten meteen naar de manche, met 6–7 alleen met twee van de drie tophonneurs (gemeten op 5 kaarten: ongeveer +3,5 IMP; met 6–7 en een mager kleurtje niets, na een hoge opening verlies)
+  if(!ik && k===2 && /^1[CDHS]$/.test(c[0]) && /^[123][CDHS]$/.test(c[1]) && p>=6 && p<=10){ const M = [0,1].find(i=>L[i]>=7 && SUITS[i]!==c[0][1] && SUITS[i]!==c[1][1] && (p>=8 || h.suits[i].filter(x=>x>=12).length>=2));
+    if(M!==undefined) return {bid:'4'+SUITS[M], why:'na hun volgbod meteen naar de manche: 7+k '+SYM[SUITS[M]]+' | 8–10p, met een goede kleur vanaf 6'}; }
   // 1. partners 2SA na mijn 1SA op zijn hoge kleur is 18–19: vanaf 6 punten is dat de manche
   if(!ik && stil && k===6 && /^1[HS]$/.test(c[0]) && c[2]==='1N' && c[4]==='2N' && r.bid==='pas' && p>=6) return {bid:'3N', why:'partners 2SA is 18–19 → manche | 6+p'};
   // 2. partner steunt mijn hoge kleur met een minimum: met een vierkaart, geen korte kleur en hooguit 9 punten geen uitnodiging (gemeten +1,6 ±0,3; met een singleton 0, met een renonce -6)
@@ -18635,11 +18635,10 @@ const STD_AFSPR = [
     ['Uitpaspositie', 'na {1H} – pas – pas 3p lichter; sprong 12–14.', 'v710'],
     ['Hun 3-opening', '{4H}/{4S}: 6k 18+ of 7k 16+. X na twee passen: 10+.', 'v840'] ]],
   ['Na volgbod en in competitie', [
-    ['Steun eerst', 'belooft partner een vijfkaart, dan verhoog je al met drie.', 'v794'],
-    ['Gepaste hand', 'een nieuwe kleur is nooit forcing.', 'v626'],
-    ['Nieuwe kleur na volgbod', '{1S} – {3D} – {4C}: 6k, 11+, forcing. 7k hoog, 6–10p: meteen 4.', 'v845'],
-    ['Steun na hun doublet', 'sprong in partners kleur zwak (Wet).', 'v738'],
-    ['Sprongsteun na je volgbod', '{1D} – {1S} – pas – {3S}: zwak; {4S} vanaf 16 steunpunten.', 'v804'] ]],
+    ['Steun', 'met 3k, als partner een 5k belooft.', 'v794'],
+    ['Zevenkaart hoog', '{1D} – {1S} – {4H}: 8–10p, 6–7 goede kleur.', 'v845'],
+    ['Na hun sprong', '{1S} – {3D} – {4C}: 6k, 11+, forcing.', 'v840'],
+    ['Sprongsteun', 'na X of volgbod zwak; {4S} ook 16+.', 'v804'] ]],
   ['Biedstrijd en doubletten', [      // v738 (keuze Bas): meebieden en doubleren; Forcing pas (v681) zit in Hun manche
     ['Uitpas op 2-niveau', '{1H} – {2H}: X of 5k. {1D} – {1S} – {2S}: X met 4-4, 8+ (kwetsbaar 10+).', 'v760'],
     ['Uitpas op 3-niveau', '{1D} – {3D} zwak: 6k, 5–11p; naar 4 met 3k, 11+.', 'v792'],

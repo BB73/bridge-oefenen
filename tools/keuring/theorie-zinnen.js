@@ -118,7 +118,8 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Redoublet: 10 of meer punten, doorgaans zonder fit.', '1H X', h=>tus(h.hcp, 10, 13) && h.len[H]<3 && mx(h)<5, ['XX']);
   r('Met vier kaarten mee en 10 of meer punten bied je 2SA (Truscott)', '1H X', h=>h.len[H]===4 && tus(h.hcp, 10, 12) && h.len.every(n=>n>=2), ['2N'], {kaart:['nadbl']});
   // v845
-  r('Met een zevenkaart in een hoge kleur en 6–10 punten bied je na hun volgbod meteen 4 in die kleur, om te spelen.', '1D 1S', h=>h.len[H]===7 && tus(h.hcp, 6, 10), ['4H']);
+  r('Met een zevenkaart in een hoge kleur en 8–10 punten bied je na hun volgbod meteen 4 in die kleur, om te spelen.', '1D 1S', h=>h.len[H]===7 && tus(h.hcp, 8, 10), ['4H']);
+  r('Met 6–7 punten doe je dat alleen met twee van de drie tophonneurs.', '1D 1S', h=>h.len[H]===7 && tus(h.hcp, 6, 7) && hon(h, H, 12)===2, ['4H']);
   r('dan bied je na die 2SA de manche vanaf 6 punten.', '1H pas 1N pas 2N pas', h=>bal(h) && h.len[S]<4 && h.len[H]===2 && tus(h.hcp, 6, 9), ['3N']);
   r('Met een vierkaart, hooguit 9 punten en geen singleton of renonce pas je; een uitnodiging begint daar bij 10.', '1C pas 1S pas 2S pas', h=>h.len[S]===4 && mx(h)===4 && Math.min(...h.len)>=2 && tus(h.hcp, 6, 9), ['pas']);
   r('Heb je niets extra, dan bied je 4 in de troefkleur.', '1N pas 2D pas 3H pas 4D pas', h=>bal(h) && geen5(h) && h.len[H]===4 && tus(h.hcp, 15, 17) && azen(h)<=2, ['4H'], {eigen:0});
