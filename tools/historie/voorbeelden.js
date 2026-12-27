@@ -264,4 +264,6 @@ module.exports = [
   {v:'v861', c:'1H 1S pas 2S', hand:'4.AKQ9652.AK3.74', goed:['4H'], kaart:'app', t:'negen speelslagen, partner past: zelf de manche'},
   {v:'v861', c:'1D 1S pas 2S', hand:'4.A3.AKJ9652.Q74', goed:['3D'], kaart:'app', t:'zevenkaart, partner past: nog een keer bieden'},
   {v:'v861', c:'1C 1D X 1S', hand:'A4.QJ5.73.AK8652', goed:['2C'], kaart:'app', t:'geen stop in hun eerste kleur: geen 1SA'},
+  {v:'v865', c:'pas pas 1D X XX pas pas 1H', hand:'A42.53.T4.AQT972', goed:['2C'], kaart:'app', t:'10 punten zonder hartenstop na mijn redoublet: eigen kleur, geen 3SA (echt spel 27 dec)'},
+  {v:'v865', c:'1D X XX pas pas 1H', hand:'A42.9853.T4.AQT9', goed:['X'], kaart:'app', t:'vier kaarten in hun kleur na mijn redoublet: doublet voor straf'},
 ];
