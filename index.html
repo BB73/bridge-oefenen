@@ -3410,7 +3410,8 @@ if(APP_DICHT){
         <li>Tweekleurenspelen (Upper cuebid en Unusual 2SA): in elke kleur twee van de vijf hoogste honneurs, en genoeg punten in die twee kleuren: niet kwetsbaar tegen wel 6–11, gelijk 8–12, kwetsbaar tegen niet 10–13. Heb je er te weinig, dan doe je een gewoon volgbod of pas je.</li>
         <li>Uitnemen tegen hun manche: daar telt de kwetsbaarheid van beide partijen. Zie de wet van de troeven.</li>
         <li>Muiderberg: je kunt instellen dat je kwetsbaar minstens 5-5 nodig hebt en niet kwetsbaar 5-4 genoeg is.</li>
-        <li>Voor gewone volgbiedingen en voor al het opbouwende bieden maakt kwetsbaarheid in de app geen verschil.</li>
+        <li>Voor gewone volgbiedingen maakt kwetsbaarheid in de app geen verschil.</li>
+        <li>Bij opbouwend bieden telt hij alleen voor de manche: kwetsbaar loont die al bij 38% kans. Kom je kwetsbaar één punt tekort voor 4 hoog of 3SA, bied dan toch de manche. Het eerste antwoord en het eerste herbod houden hun eigen punten, en een uitnodiging in SA neem je niet lichter aan.</li>
       </ul>
       <h3>NF, 1F en MF: mag partner passen?</h3>
       <ul>
@@ -18659,7 +18660,7 @@ function brSlem33(h, calls, dealer, r){
     const b = p+m.lo>=37 ? '7' : '6', t = fit!==undefined && (fit<2 || !BR.bal(h)) ? SUITS[fit] : 'N';
     return ok(b+t) ? {bid:b+t, why:w+(b==='7' ? 'groot' : 'klein')+' slem'+(t==='N' ? '' : ' in '+SYM[t])} : r; }
   if(m.wijd || tt!=null || /^4/.test(r.bid) && L[SI[r.bid[1]]]<=5 || last.s!==2 || !/^[123]N$/.test(last.b) || !ok('4N') || !q4N(calls.concat('4N'), dealer, calls.length)) return r;
-  if(last.b==='1N' && o.length===1 && !(state.n4q!==false)) return r;
+  if(o.length===1 && (!BR.bal(h) || last.b==='1N' && state.n4q===false)) return r;      // op de opening belooft 4SA een evenwichtige hand (systeemkaart)
   return {bid:'4N', why:'4SA kwantitatief: samen 33+p als partner maximaal heeft → dan slem'}; }
 // v859: 1M – 2SA – 3 in de korte kleur: heer, vrouw en boer tegenover partners korte kleur zijn verspild (zoals na een splinter)
 function brJacKort(h, calls, dealer, r){
@@ -18671,6 +18672,21 @@ function brJacKort(h, calls, dealer, r){
   return r; }
 const JAC_KORT = 15;
 { const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ const r0 = f0(vul, h, calls, dealer), r = brSlem33(h, calls, dealer, brJacKort(h, calls, dealer, r0)); if(r && r!==r0) BR_T = {n:'s', bid:r.bid}; return r; }; }
+// v859 ("Pak ze alle 4 op", Bas, 27 dec 2026): dubbelen zij onze manche, dan niet doorlopen naar 4SA of een kleur op 5-niveau of hoger (520.000 spellen: passen +4 ±0,7 IMP; in een andere manche op 4-niveau blijft het gewone bod)
+function brGedubbeld(h, calls, dealer, r){
+  if(!r || (dealer+calls.length)%4!==0 || !/^(4N|[5-7][CDHSN])$/.test(r.bid)) return r;
+  const o = calls.map((b, i)=>({b, s:(dealer+i)%4})).filter(x=>x.b!=='pas'), l = o[o.length-1], k = o[o.length-2];
+  return l && k && l.b==='X' && l.s%2 && k.s%2===0 && /^(3N|4[HS])$/.test(k.b) ? {bid:'pas', why:'zij doubleren onze manche → pas, niet doorbieden'} : r; }
+// v859 (idem): kwetsbaar loont de manche vanaf 38%, dus is één punt minder genoeg: de manche in een hoge kleur, of 3SA in plaats van een uitnodiging. Alleen zonder tussenbod en vanaf mijn tweede bod:
+// het eerste antwoord, het eerste herbod van de openaar en alles na een SA-opening hebben op de systeemkaart hun eigen punten. Een SA-uitnodiging lichter aannemen verliest, dus dat niet.
+// 160.000 spellen, kwetsbaar: hoge kleur +2,6 ±0,2, 3SA +0,9 ±0,3 IMP
+function brKwManche(f0, vul, h, calls, dealer, r){
+  if(!r || !vul || !vul.we || (dealer+calls.length)%4!==0 || !/^(pas|[12][CDHSN]|3[CDHS])$/.test(r.bid)) return r;
+  const o = calls.map((b, i)=>({b, s:(dealer+i)%4})).filter(x=>x.b!=='pas'); if(!o.some(x=>x.s===0) || !o.some(x=>x.s===2) || o.some(x=>x.s%2) || /N$/.test(o[0].b) || o.length===2 && r.bid!=='pas') return r;
+  const q = f0(vul, Object.assign(Object.create(Object.getPrototypeOf(h)), h, {hcp:h.hcp+1}), calls, dealer); if(!q) return r;
+  if(/^4[HS]$/.test(q.bid)) return {bid:q.bid, why:'kwetsbaar: samen ±24p is genoeg → manche'};
+  return q.bid==='3N' && /^(2N|3[CDHS])$/.test(r.bid) ? {bid:'3N', why:'kwetsbaar: samen ±24p is genoeg → manche'} : r; }
+{ const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ const r0 = f0(vul, h, calls, dealer), t0 = BR_T, r1 = brKwManche(f0, vul, h, calls, dealer, r0), r = brGedubbeld(h, calls, dealer, r1); BR_T = r===r0 ? t0 : {n:r===r1 ? 's' : 'i', bid:r.bid}; return r; }; }
 // v846 (Bas, 27 dec 2026: "bij 1 alert staat het aantal kaarten er niet bij"): elk natuurlijk bod noemt hoeveel kaarten het belooft, ook het gewone volgbod en de steun.
 // Het getal is wat het bod volgens de afspraak minstens belooft, nooit de echte lengte van de hand (tools/keuring/geheim.js toetst allebei). s = "soms": de zeldzame uitzondering.
 // x = {n: niveau, M: hoge kleur, i: kleur (0 = schoppen), eigen: zelf al geboden, mee: partners laatste bod, hun: hun laatste bod, h4: vierkaart hoog}
@@ -19018,6 +19034,7 @@ const STD_AFSPR = [
     ['Steunpunten', 'bij steun: renonce +3, singleton +2, doubleton +1.', 'v566'],
     ['Regel van 20', 'punten plus twee langste kleuren 20+: open.', 'v575'],
     ['Slem', 'samen 33+: slem; alleen met partners maximum {4N}.', 'v859'],
+    ['Kwetsbare manche', 'samen 24 in plaats van 25.', 'v859'],
     ['SA na 3 kleuren', 'stop in de vierde.', 'v850'],
     ['Zwak en lang', 'na hun opening: 8k op 4-niveau, 9k laag op 5.', 'v836'] ]],      // v630 (keuze Bas): Wet van de troeven staat op de systeemkaart, dus niet in deze lijst
   ['Openen en antwoorden', [
