@@ -15,6 +15,12 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('met twee even lange kleuren de hoogste.', '', h=>tus(h.hcp, 12, 19) && h.len[S]===5 && h.len[H]===5, ['1S']);
   r('Is de som 20 of meer, dan open je op 1-niveau; anders pas je.', '', h=>tus(h.hcp, 10, 11) && top2(h)+h.hcp>=20 && mx(h)<7, ['1C', '1D', '1H', '1S']);
   r('2♣: sterk en kunstmatig, vanaf 23 punten', '', h=>h.hcp>=23, ['2C']);
+  r('Met een zeskaart of langer in een ongeboden kleur en 12 of meer punten bied je die kleur gewoon, ook na 1SA of steun van de tweede tegenstander.', '1D pas 1H', h=>h.len[S]===6 && h.len[C]<5 && tus(h.hcp, 12, 14), ['1S']);      // v862
+  r('Met een zeskaart of langer in een ongeboden kleur en 12 of meer punten bied je die kleur gewoon, ook na 1SA of steun van de tweede tegenstander.', '1H pas 1N', h=>h.len[S]===6 && tus(h.hcp, 12, 17) && mx(h)===6, ['2S']);
+  r('Na twee kleuren op 1-niveau toont een sprong 15 of meer punten.', '1C pas 1H', h=>h.len[S]===6 && tus(h.hcp, 15, 18) && mx(h)===6, ['2S']);
+  r('bied je na 1♦ – pas – 1♥ een volgbod van 1♠', '1D pas 1H', 'AHV1065 H6 432 V5', ['1S']);
+  r('na hun opening van 1 in een kleur met 10–19 punten, na partners opening van 1 in een andere kleur met 5–14 punten.', '1D', h=>h.len[H]===8 && tus(h.hcp, 10, 19), ['4H']);
+  r('na hun opening van 1 in een kleur met 10–19 punten, na partners opening van 1 in een andere kleur met 5–14 punten.', '1C pas', h=>h.len[S]===8 && tus(h.hcp, 5, 9), ['4S']);
   r('bied je na 4♣ de manche 5♣', '4C pas', 'AB74 B82 AV95 H3', ['5C']);
   r('Partner opent 4♣ of 4♦: verhoog naar 5 met 15 of meer punten en minstens twee troeven', '4D pas', h=>tus(h.hcp, 15, 17) && h.len[D]>=2 && h.len[S]<6 && h.len[H]<6, ['5D']);
   // na 1SA
@@ -42,6 +48,13 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('heb je precies 5 punten, hooguit één klaveren en een vierkaart of langer in harten of schoppen, dan antwoord je wel.', '1C pas', h=>h.hcp===5 && h.len[C]<=1 && !geen4(h), ['1D', '1H', '1S', '2H', '2S', '3H', '3S', '3D']);
   r('Voor 2♥ na 1♠ heb je een vijfkaart nodig.', '1S pas', h=>h.len[H]===4 && h.len[S]<3 && tus(h.hcp, 11, 15), ['1N', '2C', '2D', '2N', '3N']);
   r('herhaalt', '1C pas 1S pas', h=>h.len[S]===4 && tus(h.hcp, 12, 13) && bal(h), ['2S'], {z:'(bijvoorbeeld 1♣ – 1♠ – 2♠: vier troeven en 12–14 punten)'});
+  { const ps = h=>h.len.reduce((t, n, i)=>{ const s = h.suits[i], A = s.includes(14), K = s.includes(13), Q = s.includes(12); return t+Math.min(n, (A ? 1 : 0)+(K && n>=2 ? (A || Q || n>=3 ? 1 : .5) : 0)+(Q && n>=3 ? (A || K ? 1 : .5) : 0)+Math.max(0, n-3)); }, 0), een = (h, i)=>h.len[i]>=7 && h.len.every((n, j)=>j===i || n<=3);      // v861
+    r('Met een hoge kleur en acht of meer speelslagen biedt hij meteen de manche.', '1H pas 1S pas', h=>een(h, H) && tus(h.hcp, 11, 17) && ps(h)>=8, ['4H']);
+    r('Steunt partner die hoge kleur op 2-niveau, dan zijn zeven speelslagen genoeg.', '1S pas 2S pas', h=>een(h, S) && tus(h.hcp, 11, 17) && ps(h)>=7, ['4S']);
+    r('biedt hij 5 in die kleur als de tegenpartij meebiedt.', '1C 1D X 1S', h=>een(h, C) && tus(h.hcp, 11, 17) && ps(h)>=9, ['5C']);
+    r('Past de tegenpartij, dan doet hij dat alleen met een negenkaart.', '1D pas 1S pas', h=>een(h, D) && h.len[D]===9 && tus(h.hcp, 11, 17) && ps(h)>=8, ['5D']);
+    r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1D 1S pas 2S', h=>een(h, D) && tus(h.hcp, 12, 15) && ps(h)>=8 && ps(h)<10, ['3D']);
+    r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1H 1S pas 2S', h=>een(h, H) && tus(h.hcp, 12, 17) && ps(h)>=9, ['4H']); }
   // doublet en volgbod
   r('0–8 punten: je langste ongeboden kleur zo laag mogelijk. Je moet bieden, ook met 0 punten.', '1D X pas', h=>h.hcp<=6 && h.len[S]>=5 && h.len[S]>Math.max(h.len[H], h.len[C]) && h.len[D]<5, ['1S']);
   r('1SA: 8–10 punten, verdeeld, met een stop in hun kleur.', '1H X pas', h=>tus(h.hcp, 8, 10) && bal(h) && hon(h, H, 13)>=1 && h.len[H]>=3 && h.len[S]<4 && mx(h)<5, ['1N']);
