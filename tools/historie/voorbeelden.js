@@ -264,6 +264,13 @@ module.exports = [
   {v:'v861', c:'1H 1S pas 2S', hand:'4.AKQ9652.AK3.74', goed:['4H'], kaart:'app', t:'negen speelslagen, partner past: zelf de manche'},
   {v:'v861', c:'1D 1S pas 2S', hand:'4.A3.AKJ9652.Q74', goed:['3D'], kaart:'app', t:'zevenkaart, partner past: nog een keer bieden'},
   {v:'v861', c:'1C 1D X 1S', hand:'A4.QJ5.73.AK8652', goed:['2C'], kaart:'app', t:'geen stop in hun eerste kleur: geen 1SA'},
+  {v:'v864', c:'3D', hand:'K2.AQT85.A32.Q72', goed:['3H'], kaart:'us21', t:'vijfkaart harten en 15 punten na hun 3 ruiten: bieden, niet passen'},
+  {v:'v864', c:'2S', hand:'T7.KJT84.AKT7.A4', goed:['3H'], kaart:'app', t:'vijfkaart harten met openingskracht na hun zwakke twee: bieden'},
+  {v:'v864', c:'2S pas pas', hand:'72.K874.AQ5.K874', goed:['X'], kaart:'us21', t:'uitpas na hun zwakke twee: doublet'},
+  {v:'v864', c:'1C pas 1D pas 1H pas', hand:'J5.A98.KT75.KJ75', goed:['1S'], kaart:'us21', t:'geen schoppenstop: vierde kleur, geen SA'},
+  {v:'v864', c:'1S pas 2C pas 2D pas', hand:'72.872.KQ94.AK72', goed:['2S'], kaart:'app', t:'geen hartenstop: terug naar partners schoppen, geen 3SA'},
+  {v:'v864', c:'2S 3D pas', hand:'QT98.K93.QJ93.J2', goed:['pas'], kaart:'app', t:'partner volgde al op 3-niveau: met 9 punten niet naar 4 ruiten'},
+  {v:'v864', c:'3D 3S pas', hand:'Q2.KQ7542..AKQ62', goed:['4S'], kaart:'app', t:'openingskracht en twee schoppen op partners volgbod: manche, niet passen'},
   {v:'v865', c:'pas pas 1D X XX pas pas 1H', hand:'A42.53.T4.AQT972', goed:['2C'], kaart:'app', t:'10 punten zonder hartenstop na mijn redoublet: eigen kleur, geen 3SA (echt spel 27 dec)'},
   {v:'v865', c:'1D X XX pas pas 1H', hand:'A42.9853.T4.AQT9', goed:['X'], kaart:'app', t:'vier kaarten in hun kleur na mijn redoublet: doublet voor straf'},
 ];
