@@ -24,14 +24,21 @@ const fs = require('fs'), path = require('path'), L = require('./lib');
           for(const kies of [c, legal[(t+st.played.length)%legal.length]]){ let alt = '', w = ''; try{ alt = kaal(gAltWhy(st, s, kies)); w = kaal(gWhy(st, s, kies)); }catch(e){ fout('reden loopt vast: '+e.message, '', ''); }
             const su = gSuit(kies), rk = gRank(kies), tr = st.trump, h = st.hands[s], ex = 'contract '+st.contract+', '+'NOZW'[s]+' speelt '+kn(kies)+', slag '+st.trick.map(q=>kn(q.card)).join(' ')+', hand '+h.map(kn).join(' '), win = st.trick.length ? gWinner(st.trick, tr) : null, na = win ? gWinner(st.trick.concat({seat:s, card:kies}), tr).seat===s : null;
             const test = (re, ok, naam) => { for(const q of [alt, w]) if(re.test(q)){ uit.beweringen++; if(!ok()) fout(naam, q, ex); } };
+            // v873: de oneliner als kop boven de tip
+            for(const q of [alt, w]) if(q){ const m = /^<span class="tk">([^<]+)<\/span> (.*?)(?: <span class="tl"><b>Behalve<\/b> ([^<]+)<\/span>)?$/.exec(tipKop('<b>Tip:</b> Speel X. '+q)); if(m){ uit.beweringen++; uit.koppen = (uit.koppen||0)+1; if(kapot(m[0]) || !/^Speel X\. [A-Z]/.test(m[2]) || /Tip:|: *$/.test(m[2]) || m[3] && !/^als .*\.$/.test(m[3])) fout('kop boven de tip: tekst loopt niet', kaal(m[0]), ''); }
+              else if(/^(Dek |Tweede hand|Derde hand|Zo hoog|Als laatste speler|Speel de kleur van partner|Deblokkeren|Ophouden|Snijden|Troef trekken)/.test(q)) fout('kop boven de tip ontbreekt', q, ''); }
             if(kapot(alt+w)) fout('reden: kapotte tekst', alt+' '+w, ex);
             test(/hoogste kaart die nog in de kleur zit/, ()=>!st.hands.some((z, i)=>i!==s && z.some(y=>gSuit(y)===su && gRank(y)>rk)), 'niet de hoogste kaart');
             test(/^Singleton/, ()=>h.filter(y=>gSuit(y)===su).length===1, 'geen singleton');
             test(/Speel je lange kleur/, ()=>h.filter(y=>gSuit(y)===su).length>=4, 'geen lange kleur');
+            // v872: plaatje op plaatje en zo hoog als nodig: de genoemde kaarten liggen echt in de dummy en in de hand
+            test(/Dek pas het laatste plaatje van een serie/, ()=>st.trick.length===1 && !na && gRank(st.trick[0].card)>=10 && st.hands[0].includes(st.trick[0].card-1), 'geen serie in de dummy');
+            test(/^Dek een (plaatje|honneur)/, ()=>st.trick.length===1 && na && gRank(st.trick[0].card)>=11 && rk>gRank(st.trick[0].card), 'geen plaatje op een plaatje');
+            test(/^Zo hoog als nodig/, ()=>st.trick.length===2 && na && st.hands[0].includes(kies+1) && h.includes(kies+2), 'dummy of hand heeft de genoemde kaart niet');
             if(win){ test(/introeven en de slag nemen|win je (de slag|zo goedkoop)|Hiermee win je/, ()=>na, 'wint de slag niet'); test(/Partner heeft de slag al|partner heeft de slag/, ()=>win.seat===(s+2)%4, 'partner heeft de slag niet'); test(/Je wint de slag toch niet/, ()=>!na, 'wint de slag wel'); test(/Je kunt niet bekennen/, ()=>!h.some(y=>gSuit(y)===gSuit(st.trick[0].card)), 'kan wel bekennen');
               test(/zo goedkoop mogelijk/, ()=>{ const zij = z => st.hands.some((q, i)=>i%2!==s%2 && q.includes(su*13+z-2)); return !h.some(y=>{ if(gSuit(y)!==su || gRank(y)>=rk || gWinner(st.trick.concat({seat:s, card:y}), tr).seat!==s) return false; for(let z=gRank(y)+1;z<rk;z++) if(zij(z)) return true; return false; }); }, 'kan goedkoper'); } }
           if(s%2===0){ let T = null; try{ T = gTipRule(st, s, legal[(t*7+st.played.length)%legal.length]); }catch(e){ fout('vuistregeltip loopt vast: '+e.message, '', ''); } if(T){ uit.beweringen++; const w = kaal(T.text); if(kapot(w)) fout('vuistregeltip: kapotte tekst', w, ''); if(T.best!=null && !legal.includes(T.best)) fout('vuistregeltip: kaart mag niet', w, ''); } } }
         gPlay(st, s, c); } }
     return Object.assign(uit, {F:Object.entries(F)}); }, [N, zaad]);
   await b.close(); for(const [k, o] of r.F) console.log('FOUT '+o.n+'x '+k+': "'+o.w+'" ['+o.ex+']');
-  console.log(r.F.length ? '\nNIET GOED: '+r.F.length+' keer' : '\nAlles goed: '+r.spellen+' spellen, '+r.beweringen+' redenen nagerekend, '+r.vragen+' kernvragen, '+r.eigen+' eigen biedingen'); process.exit(r.F.length ? 1 : 0); })();
+  console.log(r.F.length ? '\nNIET GOED: '+r.F.length+' keer' : '\nAlles goed: '+r.spellen+' spellen, '+r.beweringen+' redenen nagerekend, '+(r.koppen||0)+' koppen boven een tip, '+r.vragen+' kernvragen, '+r.eigen+' eigen biedingen'); process.exit(r.F.length ? 1 : 0); })();

@@ -317,6 +317,7 @@ table.clubsum.wzt td.none{text-align:left !important;font-weight:400 !important;
 #game .handlabel{text-align:center}
 .gtip{flex:none;margin-top:.4rem;padding:.5rem .65rem;border-radius:10px;border:1px solid var(--bad);background:var(--bad-bg)}
 .gtip p{margin:0 0 .45rem;font-size:.9rem;line-height:1.3}
+.gtip .tk{display:block;font-weight:800;font-size:1.12em;margin:0 0 .15rem} .gtip .tl{display:block;margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--line);font-size:.94em}
 .gtipbtns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
 .gtipbtns button{font:inherit;font-weight:700;font-size:.95rem;height:2.5rem;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .gtipbtns #gtipback{background:var(--ink);color:var(--bg)}
@@ -4361,6 +4362,8 @@ if(APP_DICHT){
       <ul>
         <li>Speelt de dummy een honneur voor en heeft hij er maar één, dek die dan met jouw hogere honneur.</li>
         <li>Heeft de dummy twee of meer aansluitende honneurs, dek dan pas de laatste.</li>
+        <li>Speelt de leider een honneur uit zijn dichte hand, dan zie je niet of hij de kaart eronder heeft. Dek dan ook, behalve als de dummy die kaart heeft.</li>
+        <li>Dat geldt tegen SA en tegen een troefcontract. Dek niet als de speler na je de kleur niet meer heeft en kan troeven. In de troefkleur zelf dek je niet zomaar: dan vang je soms een honneur van partner.</li>
       </ul>
       <h3>Tegenspel: troefpromotie</h3>
       <ul>
@@ -4503,7 +4506,7 @@ if(APP_DICHT){
       <h3>Tegenspel: tweede hand laag, derde hand hoog</h3>
       <ul>
         <li>Tweede hand laag: speelt de leider een kleintje voor en ben jij als tweede aan de beurt, leg dan laag. Na jou komt partner nog, en de leider moet zelf een hoge kaart gebruiken.</li>
-        <li>Uitzondering: speelt de leider een plaatje voor en heb jij het plaatje erboven, dan dek je. Honneur op honneur.</li>
+        <li>Uitzondering: speelt de leider een plaatje voor en heb jij een hoger plaatje, dan dek je. Honneur op honneur. Ligt er in de dummy een serie, dek dan pas de laatste.</li>
         <li>Derde hand hoog: komt partner uit en legt de dummy klein, leg dan je hoogste kaart. Je wint de slag of dwingt een hoge kaart van de leider af.</li>
         <li>Met twee hoge kaarten naast elkaar leg je als derde hand de laagste van de twee: de vrouw van H V.</li>
         <li>Zo hoog als nodig: heeft de dummy nog een plaatje en legt hij klein, dan is de kaart net onder je hoogste vaak genoeg, zoals de boer van H B als de dummy de vrouw heeft.</li>
@@ -7307,14 +7310,33 @@ function gAI(st, seat){
   if(pos===2){
     // v603 (Bas): derde hand hoog als partner klein uitkwam; signaleren alleen als je de slag niet kunt winnen of partners honneur hem al heeft
     if(!beat.length || (partnerWins && (isMaster(win.card) || gRank(win.card)>=11))) return low();
+    const nd = gZoHoog(st, seat); if(nd!=null) return nd;
     return lowOfRun(mine);
   }
-  // v676: tweede hand in SA: dek een honneur met een honneur, tenzij de dummy de kaart eronder heeft (dan dek je de laatste van de reeks)
-  if(tr===4 && pos===1 && gRank(st.trick[0].card)>=10 && beat.length){
-    const lc = st.trick[0].card, dum = st.hands[0] || [];
-    if(!dum.includes(lc-1)) return beat[beat.length-1];
-  }
+  // v676: tweede hand: dek een honneur met een honneur, tenzij de dummy de kaart eronder heeft (dan dek je de laatste van de reeks). v872: ook tegen een troefcontract
+  if(pos===1 && gDekken(st, seat)==='dek') return beat[beat.length-1];
   return lowest(mine);
+}
+// v872 (Bas 27 dec: "Plaatje op plaatje wordt hier door de tegenstander niet gespeeld"; de regel gold alleen in SA). Voor de robot en voor de uitleg.
+// 'dek' = plaatje (of tien) op plaatje; 'wacht' = de dummy heeft de kaart eronder nog, dek pas de laatste van de serie; '' = de regel speelt niet.
+// Niet in de troefkleur zelf (daar noemen de bronnen te veel uitzonderingen), en niet als een speler na je de kleur niet meer heeft en kan troeven.
+function gDekken(st, seat){
+  if(st.trick.length!==1 || seat%2===0) return '';
+  const tr = st.trump===undefined ? 4 : st.trump, lc = st.trick[0].card, led = gSuit(lc), dum = st.hands[0] || [];
+  if(gRank(lc)<10 || led===tr || !st.hands[seat].some(c=>gSuit(c)===led && gRank(c)>gRank(lc))) return '';
+  if(dum.includes(lc-1)) return 'wacht';
+  if(tr!==4 && (seat===3 ? !dum.some(c=>gSuit(c)===led) && dum.some(c=>gSuit(c)===tr) : !!st.voids[2][led])) return '';
+  return 'dek';
+}
+// v872: derde hand, zo hoog als nodig: partner kwam klein uit, de dummy legde klein en heeft nog de kaart net onder jouw hoogste.
+// Dan is je volgende kaart (de boer van H B als de dummy de vrouw heeft) genoeg en bewaar je de hoogste. Stond al in de theorie. Geeft die kaart, anders null.
+function gZoHoog(st, seat){
+  if(seat!==1 || st.trick.length!==2 || st.trick[0].seat!==3) return null;      // alleen Oost ziet de dummy al vóór hem spelen
+  const led = gSuit(st.trick[0].card), hi = Math.max(gRank(st.trick[0].card), gSuit(st.trick[1].card)===led ? gRank(st.trick[1].card) : 15);
+  if(hi>=11) return null;
+  const m = st.hands[1].filter(c=>gSuit(c)===led).sort((a,b)=>gRank(b)-gRank(a)); if(m.length<2) return null;
+  const t = gRank(m[0]), q = gRank(m[1]);
+  return led!==st.trump && q===t-2 && q>=9 && q>hi && (st.hands[0]||[]).includes(m[0]-1) ? m[1] : null;
 }
 // v676: tegenspel in SA, aan slag na de eerste slag. Geeft een kaart als je beter van kleur wisselt, anders null.
 // Vuistregels: derde hand speelt de laagste van een reeks (dus de kaart eronder zit niet bij partner); speel je kleur alleen door als hij nog kan lopen of je een ingang hebt;
@@ -8139,6 +8161,8 @@ function gTipRule(st, seat, card){
   }
   return null;
 }
+const DEK_WACHT = 'Dek pas het laatste plaatje van een serie: de dummy heeft de kaart eronder nog.';
+function gZoHoogTxt(st, c){ const s = gSuit(c), k = r => cardHTML(SUITS[s]+r), r = gRank(c); return 'Zo hoog als nodig: de dummy heeft '+k(r+1)+', dus '+k(r)+' is genoeg en je bewaart '+k(r+2)+'.'; }
 // De reden achter een kaart, kort: de afspraak of de spelregel die erbij hoort (voor de lamp en de tips achteraf).
 function gWhy(st, seat, c){
   try{
@@ -8176,8 +8200,10 @@ function gWhy(st, seat, c){
       const goedkoper = cs.some(x=>{ const k = gRank(x); if(k>=r || (su===gSuit(win.card) && k<=gRank(win.card))) return false; for(let z=k+1; z<r; z++) if(vrij(z)) return true; return false; });
       return goedkoper ? 'Hiermee win je de slag, maar het kan goedkoper.' : 'Als laatste speler win je zo goedkoop mogelijk.'; }
     if(beats && pos===2 && gRank(win.card)>=11) return 'Dek een plaatje met een plaatje: zo maak je een lagere kaart hoog.';
+    if(beats && pos===3 && gZoHoog(st, seat)===c) return gZoHoogTxt(st, c);
     if(beats && pos===3) return 'Derde hand hoog: neem de slag of dwing een hoge kaart van de leider af.';
     if(beats) return 'Hiermee win je de slag.';
+    if(pos===2 && def && r===R[n-1] && gDekken(st, seat)==='wacht') return DEK_WACHT;
     if(pos===2) return 'Tweede hand laag: wacht af wat partner of de vierde hand doet.';
     if(def && st.trick[0].seat===(seat+2)%4 && n>=2 && r!==R[n-1]) return 'Een signaal aan partner volgens jullie afspraak (aanmoedigen of afwijzen).';
     return 'Je wint de slag toch niet: bewaar je hogere kaarten.';
@@ -8261,7 +8287,9 @@ function gAltWhy2(st, seat, c){
     if(!winners.length && lowest) return 'Je wint de slag toch niet: speel je laagste kaart en bewaar de hogere.';
     if(pos===4 && beats(c) && winners[0]===c) return 'Als laatste speler win je zo goedkoop mogelijk.';
     if(pos===2 && beats(c) && winners[0]===c && wr>=11 && win.seat%2!==seat%2) return 'Dek een honneur met een honneur: zo maak je een lagere kaart hoog.';
+    if(pos===2 && lowest && !beats(c) && gDekken(st, seat)==='wacht') return DEK_WACHT;
     if(pos===2 && lowest && !beats(c)) return 'Tweede hand laag: wacht af wat partner of de vierde hand doet.';
+    if(pos===3 && beats(c) && gZoHoog(st, seat)===c) return gZoHoogTxt(st, c);
     if(pos===3 && trick[0].seat===pa && !pw && beats(c) && (winners[0]===c || r===own[0])) return 'Derde hand hoog: speel zo hoog als nodig om de slag te nemen of een hoge kaart van de leider af te dwingen.';
   }catch(e){}
   return '';
@@ -10574,7 +10602,7 @@ function cbAnswer(o, M){
   return '2D';
 }
 function cbV(){ return state.cbv==='twee' ? 'twee' : 'een'; }
-// v872 (ja Bas, 27 dec 2026): na Checkback (2♣) is 3♣ of 3♦ van de vrager een echte kleur en mancheforcing. Geeft de hoge kleur M, de lage kleur m en het antwoord van de openaar.
+// v878 (ja Bas, 27 dec 2026): na Checkback (2♣) is 3♣ of 3♦ van de vrager een echte kleur en mancheforcing. Geeft de hoge kleur M, de lage kleur m en het antwoord van de openaar.
 // zelf 3 in partners lage kleur na Checkback: 13+, geen fit in de hoge kleur, vierkaart mee en een korte kleur zonder stop. Geeft die korte kleur, of -1.
 function cbKort(h, M, op, ans){
   const mi = SI[M], oi = SI[op], L = h.len; if(h.hcp<13 || ans==='2'+M || (ans==='2H' && L[1]>=4) || L[mi]>5 || L[oi]<4) return -1;
@@ -10637,7 +10665,7 @@ function newCBQ(stepKey, mode){
       answer = (inv ? '3' : '4')+fitSuit;
       why = (ans==='2'+M ? 'Partner toont met '+B(ans)+' een driekaart '+suit+': samen acht troeven.' : 'Partner toont met '+B('2H')+' een vierkaart harten, en die heb jij ook: fit.')+' Met '+pts(p)+' '+(inv ? 'nodig je uit met '+B(answer)+'; partner biedt de manche met een maximum.' : 'bied je de manche: '+B(answer)+'.');
     }else{
-      const kort = nmf ? -1 : cbKort(R, M, open[1], ans);      // v872: eerst partners lage kleur steunen als 3SA gevaarlijk is
+      const kort = nmf ? -1 : cbKort(R, M, open[1], ans);      // v878: eerst partners lage kleur steunen als 3SA gevaarlijk is
       answer = kort>=0 ? '3'+open[1] : inv ? (ans==='2N' ? 'pas' : '2N') : '3N';
       why = (ans===none ? 'Partner ontkent met '+B(none)+' een driekaart '+suit+(M==='S' ? ' en een vierkaart harten' : '')+'.' : 'Partner toont met '+B('2H')+' een vierkaart harten en ontkent drie schoppen; jij hebt geen vier harten.')+(kort>=0 ? ' Geen fit in een hoge kleur, maar wel vier '+SNAME[open[1]]+' mee en een korte '+SNAME[SUITS[kort]]+' zonder stop. Met '+pts(p)+' bied je '+B(answer)+': een echte kleur en mancheforcing. Partner biedt 3SA als hij de andere kleuren gestopt heeft.' : ' Geen fit, dus SA. Met '+pts(p)+' ')+(kort>=0 ? '' : inv ? (answer==='pas' ? 'is 2SA hoog genoeg: pas.' : 'nodig je uit met 2SA.') : 'bied je 3SA.');
     }
@@ -15551,9 +15579,9 @@ function brBetekenis(calls, S, N, x, k){
       if(op==='1D' && d!==op[1] && d!=='N' && (state.base==='5h2' || vierH())) return {len:[[oi, 4]], pt:b==='4'+a[1] ? [17, 20] : null}; }
     return null; }
   // --- ik opende, partner antwoordde en biedt nu nog eens ---
-  if(ikOpen && k===1 && stil && x.i===o+6 && N.length>2 && b==='2C' && calls[o+4]==='1N' && cbLaag(calls.slice(0, o+7).concat('pas', '2D', 'pas', '3C'), o)) return vol([[SI[S[0].b[1]], 5]], [11, 17]);      // v872: de vraag 2♣ zegt niets over klaveren
-  if(ikOpen && k===2 && stil && x.i===o+10 && si!==undefined && cbLaag(calls.slice(0, x.i+1), o)) return vol([[SI[S[0].b[1]], 5], [si, 4]], [13, 20]);      // v872: Checkback en dan 3 in een lage kleur
-  if(zijOpen && k===3 && stil && x.i===o+12 && si!==undefined){ const t = cbLaag(calls.slice(0, x.i-1), o);      // v872: het antwoord daarop: steun, een tweekaart in de hoge kleur of alleen een stop
+  if(ikOpen && k===1 && stil && x.i===o+6 && N.length>2 && b==='2C' && calls[o+4]==='1N' && cbLaag(calls.slice(0, o+7).concat('pas', '2D', 'pas', '3C'), o)) return vol([[SI[S[0].b[1]], 5]], [11, 17]);      // v878: de vraag 2♣ zegt niets over klaveren
+  if(ikOpen && k===2 && stil && x.i===o+10 && si!==undefined && cbLaag(calls.slice(0, x.i+1), o)) return vol([[SI[S[0].b[1]], 5], [si, 4]], [13, 20]);      // v878: Checkback en dan 3 in een lage kleur
+  if(zijOpen && k===3 && stil && x.i===o+12 && si!==undefined){ const t = cbLaag(calls.slice(0, x.i-1), o);      // v878: het antwoord daarop: steun, een tweekaart in de hoge kleur of alleen een stop
     if(t){ const vijf = t.op==='D' && t.ans==='2D' && state.base==='5h2' && state.m44!=='ruiten' ? [[2, 5]] : []; return vol((d===t.m ? [[si, 3]] : d===t.M ? [[si, t.ans==='2'+t.M ? 3 : 2]] : []).concat(vijf)); } }
   if(ikOpen && k===1 && stil && S[0].i===o+2 && x.i===o+6 && N.length===2 && een){
     const a = S[0].b, r = N[1].b;
@@ -18697,7 +18725,7 @@ function brNooitPas(h, calls, dealer, r){
   return C[0] || r;
 }
 // v823: niemand past op een bod dat forcing is. Laatste stap, dus alleen als alle regels hiervoor 'pas' of een verkeerd gelezen bod gaven.
-// v872: het vervolg na 1♣/1♦ – 1♥/1♠ – 1SA – 2♣ (Checkback) – antwoord – 3♣/3♦ (mancheforcing): eerst zoeken of alles gestopt is voor 3SA, anders de manche in de lage kleur
+// v878: het vervolg na 1♣/1♦ – 1♥/1♠ – 1SA – 2♣ (Checkback) – antwoord – 3♣/3♦ (mancheforcing): eerst zoeken of alles gestopt is voor 3SA, anders de manche in de lage kleur
 function cbVervolg(h, calls, dealer, r){
   const o = calls.findIndex(c=>c!=='pas'), k = calls.length-o, L = h.len, p = h.hcp; if(o<0 || k<10 || k>18 || calls.slice(o).some((c, i)=>i%2===1 && c!=='pas')) return null;
   const vast = i => { const x = h.suits[i]; return x[0]===14 || (x[0]===13 && x.length>=2) || (x[0]===12 && x.length>=3 && x[1]>=10); };      // een losse vrouw is hier geen stop: partner is er vaak kort
@@ -25798,7 +25826,7 @@ function gStart(){ GCL = null; demoClear(); if(GAUC && GAUC.fresh) GAUC.fresh = 
     gPending = {seat, card, tip};
     gBusy = true; gRender();
     G.tips = (G.tips||0)+1; G.tipL = (G.tipL||[]).concat({at:G.played.length, card, txt:tip.text, best:tip.best!=null ? tip.best : -1});      // v590: de tips bewaren voor het overzicht na het spel
-    $('gtiptext').innerHTML = tip.text; gTipMode(false);
+    $('gtiptext').innerHTML = tipKop(tip.text); gTipMode(false);
     $('gtip').hidden = false;
   });
 });
@@ -25840,6 +25868,30 @@ setTimeout(()=>{ try{ gDefRender(); }catch(e){} }, 0);
 $('gtipsc').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.gtips = b.dataset.gtips; save(); gDefRender(); });
 // Het lampje: een tip vooraf, als jij aan de beurt bent (bieden of spelen). Telt niet als fout.
 function gTipMode(vooraf){ $('gtip').classList.remove('dok'); $('gtipback').hidden = vooraf; $('gtipgo').hidden = vooraf; $('gtipok').hidden = !vooraf; }
+// v873 (Bas 27 dec, mock-up goedgekeurd: "Als kopje / kernregel bij de feedback", "Met een vinkje voor de uitzondering"): de oneliner als kop boven de speeltip, met de uitzondering eronder.
+// [herkenning in de tip, kop, wat er van die tekst overblijft (undefined = alles laten staan), uitzondering]. Geen vuistregel herkend: de tip blijft zoals hij was.
+const TIP_KOP = [
+  [/Dek een (?:plaatje met een plaatje|honneur met een honneur): zo maak je een lagere kaart hoog\./, 'Plaatje op plaatje', 'Zo maak je een lagere kaart hoog bij jou of je partner.', 'als er een serie in de dummy ligt: dek dan pas de laatste.'],
+  [/Dek pas het laatste plaatje van een serie: de dummy/, 'Plaatje op plaatje, maar pas op het laatste', 'De dummy'],
+  [/Tweede hand laag: wacht/, 'Tweede man houdt zich koest', 'Wacht', 'als er een plaatje wordt voorgespeeld en jij een hoger plaatje hebt: dan dek je.'],
+  [/Zo hoog als nodig: de/, 'Derde man doet wat hij kan, zo hoog als nodig', 'De'],
+  [/Derde hand hoog: (?=(.))./, 'Derde man doet wat hij kan', (m, c)=>c.toUpperCase(), 'als je een serie hebt: speel daar de laagste van.'],
+  [/Als laatste speler win je zo goedkoop mogelijk\./, 'Win de slag zo goedkoop mogelijk', 'Je speelt als laatste, dus deze kaart is genoeg.'],
+  [/Je speelt als laatste, dus je kunt de slag zo goedkoop mogelijk winnen\./, 'Win de slag zo goedkoop mogelijk'],
+  [/Speel de kleur van partner terug: (?=(.))./, 'Speel partners kleur terug', (m, c)=>c.toUpperCase(), 'als de leider die kleur kan troeven: dan is een andere kleur vaak beter.'],
+  [/Tegen SA kom je uit in je langste kleur|Singleton: straks kun je introeven/, 'Kort tegen troef, lang tegen SA'],
+  [/Deblokkeren: speel/, 'Houd je verbindingen open', 'Deblokkeer: speel'],
+  [/Ophouden: neem/, 'Ophouden om te breken', 'Neem', 'als jullie samen zeven kaarten in die kleur hebben: neem de aas dan meteen.'],
+  [/Snijden: speel/, 'Snijden naar de kracht, niet er vandaan', 'Snijd: speel', 'als alleen de vrouw ontbreekt en jullie samen negen kaarten hebben: sla dan aas en heer.'],
+  [/Je speelt [^.]* weg van je |Speel klein naar de hoge kaarten toe/, 'Snijden naar de kracht, niet er vandaan'],
+  [/Troef trekken: haal/, 'Eerst troef trekken', 'Haal', 'als je nog in de dummy wilt introeven: wacht dan nog even.'],
+  [/Meestal trek je eerst troef\. Alleen als de dummy nog moet introeven, wacht je daarmee\./, 'Eerst troef trekken', '', 'als de dummy nog moet introeven: wacht dan nog even.'],
+];
+function tipKop(html){
+  for(const [re, kop, nieuw, beh] of TIP_KOP){ if(!re.test(html)) continue;
+    const t = (nieuw===undefined ? html : html.replace(re, nieuw)).replace(/^<b>Tip:<\/b> /, '').trim();
+    return '<span class="tk">'+kop+'</span> '+t+(beh ? ' <span class="tl"><b>Behalve</b> '+beh+'</span>' : ''); }
+  return html; }
 function gLampText(){
   if(dailyQuiet()) return 'Bij het probleem van de dag krijg je geen tip: probeer het eerst zelf.';
   const B = BIDS;
@@ -25870,7 +25922,7 @@ function gLampText(){
 }
 $('glamp').addEventListener('click', ()=>{ if(gTipSwOn()){ gTipToggle(); return; } if(!$('gtip').hidden && $('gtipok').hidden) return; gTipShow(); });
 function gTipShow(){
-  $('gtiptext').innerHTML = '<b>Tip:</b> '+gLampText(); gTipMode(true); $('gtip').hidden = false;
+  { const t = '<b>Tip:</b> '+gLampText(); $('gtiptext').innerHTML = BIDS && !BIDS.done ? t : tipKop(t); } gTipMode(true); $('gtip').hidden = false;
   if(G) G.asked = (G.asked||0)+1; }
 $('gtipok').addEventListener('click', ()=>{ $('gtip').hidden = true; gTipMode(false); });
 $('gbidc').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.gbid = b.dataset.gbid; state.gonlybid = false; save(); gDefRender(); });
