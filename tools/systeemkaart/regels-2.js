@@ -30,6 +30,7 @@
       r(HB,'na partners 2-niveau (10+): evenwichtig 15+ is 3SA ('+na+')',{bij:nt21, na, als:h=>bal(h)&&h.len[M]===5&&h.len[na[7]==='C'?C:D]<4&&h.len[S]<(M===S?6:4)&&tus(h.hcp,15,19)&&[C,D,H].every(i=>i===M||h.len[i]<4), moet:['3N'], belooft:{'3N':h=>h.hcp>=15,'2N':h=>h.hcp<=14}});
       r(HB,'na partners 2-niveau (10+): zeskaart met 16+ is 3 in de kleur ('+na+')',{bij:nt21, na, als:h=>h.len[M]===6&&h.len.every((n,i)=>i===M||n<=3)&&tus(h.hcp,16,20), moet:['3'+K[M]], belooft:{['3'+K[M]]:h=>h.hcp>=16&&h.len[M]>=6,['2'+K[M]]:h=>h.len[M]<6||h.hcp<=15}}); } }
   r(HB,'Jacoby 2SA is mancheforcing: niet passen',{bij:()=>on('jac2n'), na:['1H pas 2N pas','1S pas 2N pas'], als:h=>true, moet:['*niet pas']});
+  for(const [na, T] of [['1C pas 1D 1S',H],['1C pas 1H 2D',S]]) r(HB,'Transfer Walsh: ook na hun tussenbod steun voor de kleur die de transfer beloofde ('+na+')',{bij:()=>on('twalsh'), na, als:h=>h.len[T]===4&&h.len[C]>=4&&h.len[1-T]<=3&&h.len[D]<=3&&tus(h.hcp,12,14), moet:['2'+K[T]]});      // v855
   r(HB,'Inverted minors: 2 in de kleur is forcing',{bij:()=>on('inverted')&&!on('twalsh'), na:['1C pas 2C pas','1D pas 2D pas'], als:h=>true, moet:['*niet pas']});
   r(HB,'1 ruiten – 2 klaveren is mancheforcing: niet passen',{bij:()=>t21()&&state.t1d!=='tien', na:'1D pas 2C pas', als:h=>true, moet:['*niet pas']});
   r(HB,'sprong in een nieuwe kleur (18+) is mancheforcing: antwoorder past niet',{bij:()=>!on('gazzilli'), na:['1S pas 1N pas 3D pas','1H pas 1S pas 3C pas','1D pas 1S pas 3C pas','1D pas 1H pas 2S pas'], als:h=>true, moet:['*niet pas']});
@@ -119,7 +120,8 @@
     r(T,'Rubensohl na '+v+': kleur op 2-niveau is spelen, transfers vanaf 2SA, naar hun kleur = Stayman',{opp:'std', bij:()=>on('rubensohl'), na:pp('1N '+v), als:h=>h.hcp>=10&&h.hcp<=14&&M.some(i=>h.len[i]===4)&&M.every(i=>h.len[i]<=4)&&mx(h)<=4&&h.len[nu]<=3, moet:[st],
       belooft:Object.assign({'2H':h=>h.len[H]>=5&&h.hcp<=9,'2S':h=>h.len[S]>=5&&h.hcp<=9,'2N':h=>h.len[C]>=5},v==='2D'?{'3C':h=>h.hcp>=8&&(h.len[S]===4||h.len[H]===4),'3D':h=>h.len[H]>=5,'3H':h=>h.len[S]>=5}:v==='2H'?{'3C':h=>h.len[D]>=5,'3D':h=>h.hcp>=8&&h.len[S]===4,'3H':h=>h.len[S]>=5}:{'3C':h=>h.len[D]>=5,'3D':h=>h.len[H]>=5,'3H':h=>h.hcp>=8&&h.len[H]===4})}); }
   r(T,'Rubensohl: transfer met vijfkaart hoog en manchekracht',{opp:'std', bij:()=>on('rubensohl'), na:pp('1N 2S'), als:h=>h.len[H]===5&&tus(h.hcp,10,14)&&mx(h)===5&&h.len[S]<=3, moet:['3D']});
-  r(T,'Rubensohl: zwak met een vijfkaart op 2-niveau spelen',{opp:'std', bij:()=>on('rubensohl')&&state.rubm!=='inv', na:pp('1N 2D'), als:h=>tus(h.hcp,3,7)&&(h.len[H]===5)!==(h.len[S]===5)&&Math.min(h.len[H],h.len[S])<=3&&mx(h)===5, moet:h=>[h.len[H]===5?'2H':'2S']});
+  r(T,'Rubensohl: zwak met een vijfkaart op 2-niveau spelen',{opp:'std', bij:()=>on('rubensohl')&&state.rubm!=='inv', na:pp('1N 2D'), als:h=>tus(h.hcp,3,8)&&(h.len[H]===5)!==(h.len[S]===5)&&Math.min(h.len[H],h.len[S])<=3&&mx(h)===5, moet:h=>[h.len[H]===5?'2H':'2S']});
+  r(T,'Rubensohl: 8 punten met een zeskaart, net als zwak: transfer',{opp:'std', bij:()=>on('rubensohl')&&state.rubm!=='inv', na:pp('1N 2H'), als:h=>h.hcp===8&&h.len[D]===6&&mx(h)===6&&h.len[S]<=3&&h.len[C]<=3, moet:['3C']});      // v855
   // ---------- Volgbiedingen ----------
   const V='Volgbod', dr='pas pas pas ';
   for(const o of ['1C','1D','1H','1S']){ const oi='SHDC'.indexOf(o[1]), na=[o,dr+o], een=[S,H,D].filter(i=>i<oi), U=[0,1,2,3].filter(i=>i!==oi), un=U.filter(i=>i>oi);

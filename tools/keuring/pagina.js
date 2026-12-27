@@ -13,18 +13,21 @@ window.K = {
   bod(h, calls, dealer, vul){ const s = (dealer+calls.length)%4; let r = null, e = ''; try{ r = withSys(s%2===1, ()=>brBidV({we:sideVul(vul, s%2), they:sideVul(vul, 1-s%2)}, h, calls, (dealer-s+4)%4)); }catch(x){ e = x.message||'fout'; }
     if(e) return {bid:'pas', why:'', fout:'vastloper: '+e}; const b = r && r.bid || 'pas'; if(b!=='pas' && !bidLegal({calls, dealer}, b)) return {bid:'pas', why:'', fout:'ongeldig bod '+b}; return {bid:b, why:r && r.why || ''}; },
   manche(c){ return !!c && (c==='X' || c==='XX' || +c[0]>=5 || (+c[0]===4 && 'HS'.includes(c[1])) || (+c[0]===3 && c[1]==='N')); },
-  // kijkt één beurt na; W = uitleg per eerder bod
+  // had de speler met deze hand al zijn eerdere beurten hetzelfde geboden? Anders is de vergelijking een punt lager of hoger niets waard (een hand van 14 opent geen 1SA)
+  zelfde(h, calls, dealer, vul){ for(let i=calls.length-4;i>=0;i-=4) if(K.bod(h, calls.slice(0, i), dealer, vul).bid!==calls[i]) return false; return true; },
+  // kijkt één beurt na; W = uitleg per eerder bod. 4SA telt als manche gehaald: 3SA is dan voorbij (een azenvraag staat in de uitleg en wordt daarop getoetst)
   kijk(h, calls, W, dealer, vul, diep){ const i = calls.length, r = K.bod(h, calls, dealer, vul), uit = [], p = calls[i-2], opp = calls[i-1], lb = [...calls].reverse().find(c=>/^[1-7]/.test(c));
     if(r.fout) uit.push(['vastloper', r.fout]);
     if(r.bid==='pas' && !r.fout && opp==='pas' && p && p!=='pas' && p!=='X' && p!=='XX'){ let al = ''; try{ al = withSys((dealer+i)%2===1, ()=>alertSet(calls, '')).get(i-2)||''; }catch(e){}
       const f = Math.max(K.fTekst(W[i-2]), K.aT(al), K.natuur(calls, i-2)), eind = K.manche(p); if(f && !eind) uit.push(['forcing', 'past op '+p+' ('+(K.natuur(calls, i-2) && !K.fTekst(W[i-2]) && !K.aT(al) ? 'nieuwe kleur antwoorder' : K.fTekst(W[i-2]) ? 'uitleg: '+W[i-2] : 'alert: '+al)+')']);
-      else if(!eind && lb===p) for(let k=i-2;k>=0;k-=2) if(K.fTekst(W[k])===2){ uit.push(['forcing', 'past op '+p+' onder de manche na mancheforcing '+calls[k]]); break; } }
+      else if(!eind && lb===p) for(let k=i-2;k>=0;k-=2) if(K.fTekst(W[k])===2 && p!=='4N'){ uit.push(['forcing', 'past op '+p+' onder de manche na mancheforcing '+calls[k]]); break; } }
     if(r.why){ const v = CT.claims(K.eigen(r.why), h); if(v.length && r.bid!=='pas') uit.push(['uitleg', r.bid+' "'+r.why.replace(/\uFE0E/g, '').replace(/\d+p\b/g, '#p').slice(0, 80)+'" → '+v.map(x=>x.replace(/hcp \d+/, 'hcp')).join(',')]); }
     if(r.bid!=='pas'){ if(!r.why) uit.push(['geen uitleg', r.bid]); let al = ''; try{ al = withSys((dealer+i)%2===1, ()=>alertSet(calls.concat(r.bid), '')).get(i)||''; }catch(e){ uit.push(['vastloper', 'alertSet: '+e.message]); } if(al){ const v = CT.claims(K.eigen(al), h); if(v.length) uit.push(['alert', r.bid+' "'+al.replace(/\uFE0E/g, '').slice(0, 90)+'" → '+v.map(x=>x.replace(/hcp \d+/, 'hcp')).join(',')]); } }
     // gat: met een punt minder biedt hij, met een punt meer ook, precies hiertussen past hij
-    else if(diep && calls.some(c=>c!=='pas')){ const d = h.__k, wissel = (van, naar) => { for(let su=0;su<4;su++) for(const [a, b] of van.map((x, q)=>[x, naar[q]])){ const ca = d.find(c=>gSuit(c)===su && gRank(c)===a), cb = [...Array(52).keys()].find(c=>gSuit(c)===su && gRank(c)===b); if(ca!==undefined && !d.includes(cb)) return makeHand(d.filter(c=>c!==ca).concat(cb)); } return null; };
+    // bewust zo, en gemeten (v855): 10 punten en een vijfkaart waarvoor 2 op 2-niveau 11 vraagt. 2SA kostte 1,2 IMP (64 spellen), met 9 punten ook passen leverde niets op (1258 spellen)
+    else if(diep && calls.some(c=>c!=='pas') && !/^nieuwe kleur op 2-niveau vraagt 5k en 11/.test(r.why)){ const d = h.__k, wissel = (van, naar) => { for(let su=0;su<4;su++) for(const [a, b] of van.map((x, q)=>[x, naar[q]])){ const ca = d.find(c=>gSuit(c)===su && gRank(c)===a), cb = [...Array(52).keys()].find(c=>gSuit(c)===su && gRank(c)===b); if(ca!==undefined && !d.includes(cb)) return makeHand(d.filter(c=>c!==ca).concat(cb)); } return null; };
       const min = wissel([11, 12, 13, 14], [5, 11, 12, 13]), plus = wissel([4, 5, 6, 7, 8, 9, 11, 12, 13], [11, 11, 11, 11, 11, 11, 12, 13, 14]);
-      if(min && plus && plus.hcp===h.hcp+1 && min.hcp===h.hcp-1){ const a = K.bod(min, calls, dealer, vul), b = K.bod(plus, calls, dealer, vul); if(a.bid!=='pas' && b.bid!=='pas') uit.push(['gat', h.hcp+'p past; '+(h.hcp-1)+'p '+a.bid+', '+(h.hcp+1)+'p '+b.bid]); } }
+      if(min && plus && plus.hcp===h.hcp+1 && min.hcp===h.hcp-1){ const a = K.bod(min, calls, dealer, vul), b = K.bod(plus, calls, dealer, vul); if(a.bid!=='pas' && b.bid!=='pas' && K.zelfde(min, calls, dealer, vul) && K.zelfde(plus, calls, dealer, vul)) uit.push(['gat', h.hcp+'p past; '+(h.hcp-1)+'p '+a.bid+', '+(h.hcp+1)+'p '+b.bid]); } }
     return {r, uit}; },
   run(N, zaad){ let z = zaad>>>0; const rnd = ()=>{ z = (z+0x6D2B79F5)>>>0; let t = z; t = Math.imul(t^(t>>>15), t|1); t ^= t+Math.imul(t^(t>>>7), t|61); return ((t^(t>>>14))>>>0)/4294967296; };
     const M = {}, deck = [...Array(52).keys()]; let beurten = 0;
