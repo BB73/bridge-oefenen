@@ -143,6 +143,12 @@
   for(const o of [C,D]) for(const M of [S,H]) r(V,'partners informatiedoublet: 9-11 met een vierkaart hoog springt (1'+K[o]+')',{bij:()=>on('doublet'), na:'1'+K[o]+' X pas', als:h=>h.len[M]===4&&h.len[1-M]<=3&&mx(h)===4&&tus(h.hcp,9,11), moet:['2'+K[M]], belooft:{['2'+K[M]]:h=>h.len[M]>=4&&tus(h.hcp,9,11)}});
   r(V,'vrij bod over hun nieuwe kleur na partners doublet',{bij:()=>on('doublet'), na:'1D X 1S', als:h=>h.len[H]===5&&tus(h.hcp,5,8)&&mx(h)===5&&h.len.filter(n=>n>=5).length===1, moet:['2H'], belooft:{'2H':h=>h.len[H]>=(h.hcp>=9?4:5)}});
   r(V,'hun volgbod: met kracht niet passen',{bij:()=>on('negatief'), na:'1S 2H', als:h=>h.hcp>=12&&h.len[S]<=2, moet:['*niet pas']});
+  for(const [o,y] of [[D,S],[C,S],[D,H],[C,H]]){ const M=1-y; r(V,'partner heropent met een doublet: niet passen (1'+K[o]+' 1'+K[y]+')',{bij:()=>true, na:'1'+K[o]+' 1'+K[y]+' pas pas X pas', als:h=>h.len[y]<=3&&h.hcp<=8, moet:['*niet pas']});
+    r(V,'partner heropent met een doublet: vierkaart in de andere hoge kleur (1'+K[o]+' 1'+K[y]+')',{bij:()=>true, na:'1'+K[o]+' 1'+K[y]+' pas pas X pas', als:h=>h.len[M]===4&&h.len[y]<=3&&h.hcp<=6, moet:[(M===S?'1':'2')+K[M]]}); }
+  // v844: het doublet van de openaar hangt af van het negatief doublet en de grens op de kaart
+  for(const [o,y,b] of [[H,S,'1S'],[D,S,'1S'],[D,H,'1H'],[S,C,'2C'],[H,D,'2D'],[D,S,'3S']]){ const na='1'+K[o]+' '+b+' pas pas', neg=()=>on('negatief')&&bidRank(b)<=bidRank(ndlV()), past=h=>h.len[y]===1&&[S,H,D,C].every(i=>i===o||i===y||h.len[i]>=3)&&h.len[o]===5&&mx(h)===5;
+    r(V,'openaar doubleert kort in hun kleur al met een gewone opening ('+na+')',{bij:neg, na, als:h=>past(h)&&tus(h.hcp,12,15), moet:['X']});
+    r(V,'zonder negatief doublet of boven de grens: geen doublet met een gewone opening ('+na+')',{bij:()=>!neg(), na, als:h=>past(h)&&tus(h.hcp,12,14), moet:['pas']}); }
   // v827: met 13+ niet passen op hun volgbod
   for(const [o,y] of [[D,S],[D,H],[C,S],[C,H]]) for(const n of (y===S||y===H)?[1,2]:[1]) r(V,'hun volgbod: met 13+ en vier kaarten steun niet passen (1'+K[o]+' '+n+K[y]+')',{bij:()=>on('negatief'), na:'1'+K[o]+' '+n+K[y], als:h=>h.hcp>=13&&h.len[o]>=4&&h.len[y]<=4, moet:['*niet pas']});
   r(V,'hun volgbod: 13+ met een eigen vijfkaart klaveren',{bij:()=>on('negatief')&&!on('rubensohl'), na:'1D 2S', als:h=>h.len[C]===5&&h.len[D]<=4&&mx(h)===5&&h.len[H]<=3&&h.len[S]<=3&&tus(h.hcp,13,15)&&stops(h,'S')===0, moet:['3C'], belooft:{'3C':h=>h.len[C]>=5&&h.hcp>=10}});

@@ -63,6 +63,9 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Na een volgbod van 1♠: doublet met vier harten.', '1C 1S', h=>h.len[H]===4 && tus(h.hcp, 6, 10) && h.len[C]<5 && h.len[D]<6, ['X']);
   r('2♠ met 12–14 punten, 3♠ met 15–17 en 4♠ met 18 of meer.', '1C 1H 1S pas', h=>h.len[S]===3 && tus(h.hcp, 12, 14) && h.len.every(n=>n>=2), ['2S'], {zonder:['steundbl']});
   r('Voorbeeld: 1♦ – (2♠) – 3♠.', '1D 2S', h=>h.len[D]===4 && tus(h.hcp, 14, 15) && h.len[H]<4 && h.len[C]<5 && tus(h.len[S], 2, 4) && !stop(h, S) && hon(h, S, 11)===0, ['3S']);
+  r('12 of meer punten met een singleton', '1H 1S pas pas', h=>h.len[H]===5 && mx(h)===5 && h.len[S]===1 && h.len[C]>=3 && h.len[D]>=3 && tus(h.hcp, 12, 15), ['X']);
+  r('op 1-niveau 13 of meer met een tweekaart', '1H 1S pas pas', h=>h.len[H]===5 && h.len[S]===2 && h.len[C]===3 && h.len[D]===3 && tus(h.hcp, 13, 14), ['X']);
+  r('Jouw doublet vraagt dan 16 of meer punten.', '1H 1S pas pas', h=>h.len[H]===5 && mx(h)===5 && h.len[S]===1 && h.len[C]>=3 && h.len[D]>=3 && tus(h.hcp, 12, 14), ['pas'], {zonder:['negatief']});
   // steunen, 2 over 1, steunconventies
   r('De openaar na 2 in zijn kleur: pas met een minimum (tot 15 punten)', '1H pas 2H pas', h=>h.len[H]===5 && bal(h) && tus(h.hcp, 12, 14), ['pas']);
   r('De openaar na 2 in zijn kleur: pas met een minimum (tot 15 punten), 3 in de kleur als uitnodiging met 16–18, de manche met 19 of meer.', '1S pas 2S pas', h=>h.len[S]===5 && h.hcp===19, ['4S', '3N']);
@@ -117,7 +120,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   // v845
   r('Met een zevenkaart in een hoge kleur en 6–10 punten bied je na hun volgbod meteen 4 in die kleur, om te spelen.', '1D 1S', h=>h.len[H]===7 && tus(h.hcp, 6, 10), ['4H']);
   r('dan bied je na die 2SA de manche vanaf 6 punten.', '1H pas 1N pas 2N pas', h=>bal(h) && h.len[S]<4 && h.len[H]===2 && tus(h.hcp, 6, 9), ['3N']);
-  r('Met een vierkaart en hooguit 9 punten pas je; een uitnodiging begint daar bij 10.', '1C pas 1S pas 2S pas', h=>h.len[S]===4 && mx(h)===4 && tus(h.hcp, 6, 9), ['pas']);
-  r('Heb je niets extra, dan bied je 4 in de troefkleur.', '1N pas 2D pas 3H pas 4D pas', h=>bal(h) && geen5(h) && h.len[H]===4 && tus(h.hcp, 15, 17) && azen(h)<=2, ['4H']);
+  r('Met een vierkaart, hooguit 9 punten en geen singleton of renonce pas je; een uitnodiging begint daar bij 10.', '1C pas 1S pas 2S pas', h=>h.len[S]===4 && mx(h)===4 && Math.min(...h.len)>=2 && tus(h.hcp, 6, 9), ['pas']);
+  r('Heb je niets extra, dan bied je 4 in de troefkleur.', '1N pas 2D pas 3H pas 4D pas', h=>bal(h) && geen5(h) && h.len[H]===4 && tus(h.hcp, 15, 17) && azen(h)<=2, ['4H'], {eigen:0});
   // de losse beweringen die geen bod zijn: kansen, nagerekend in theorie.js
   return {R}; })();
