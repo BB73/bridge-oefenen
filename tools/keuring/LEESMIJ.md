@@ -21,10 +21,14 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 | `analyse.js` | robots bieden en spelen hele spellen (met foutjes), daarna worden alle analyseschermen nagerekend: slagen, score, "x gespeeld, y was beter" met open kaarten, punten, troeven, stops, optelsommen, beste contract, Per slag. `TEL=1` toont hoe vaak elke bewering voorkwam |
 | `beeld.js` | tafel, biedkaartjes, kaarten en knoppen in oefeningen en samen spelen naast het hele spel. `PLAATJES=<map>` bewaart schermafbeeldingen |
 | `scherm.js` | tien schermmaten: `menu`, `spel` (heel spel en samen spelen) of `oefeningen` |
-| `vergelijk.js` | nieuw tegen live op dezelfde nieuwe spellen: gezond verstand (gemiste fit, manche, slem; met het totaal dat nu nog niet goed gaat, zet dat ook in de checklist aan Bas), IMP's per reden van een anders gekozen bod, en hoe vaak de robot biedt wat WBridge5 bood. `[spellen per kaart] [zaad] [ref]` |
+| `vergelijk.js` | nieuw tegen live op dezelfde nieuwe spellen: wat er misgaat (tabel fit, manche, slem en te hoog, zie hieronder), IMP's per reden van een anders gekozen bod, en hoe vaak de robot biedt wat WBridge5 bood. `[spellen per kaart] [zaad] [ref]` |
 | `bronnen.json` | gangbaar: per versie `{"v", "afspraak", "bron": ["https://…"], "staat": "wat de bron zegt"}`, of `"afspraak": "geen nieuwe biedafspraak: …"` |
 
-Gezond verstand telt eerlijk (Bas, 27 dec 2026: "Een manche gemist, maar tegenstander down spelen en doubleren kan even interessant zijn"): of een versie slechter is, hangt alleen nog af van gemiste fits, manches en slems die met open kaarten meer dan 2 IMP hadden opgeleverd boven de eindstand, met de echte kwetsbaarheid, hun contract down (al dan niet gedoubleerd) en een eigen offer dat gedoubleerd down gaat. De telling staat in drie punten (Bas, 27 dec 2026: "Kun je de telling in drie delen opsplitsen voortaan?"): fit, manche en slem, elk met erbij, opgelost en de stand tegen live. De oude telling op punten en troeven staat er nog naast, zodat het verloop vergelijkbaar blijft; ook cijfer 2 van de maatstaf telt nog op de oude manier.
+**Bieden: wat gaat er mis** (ja van Bas op dit overzicht, 27 dec 2026; vervangt "gezond verstand"). Eén tabel per 1.000 spellen: fit gemist (of in een verkeerde kleur), manche gemist, slem gemist en te hoog geboden. Neem de tabel zo over in de checklist aan Bas.
+- Alleen echte missers: een ander contract was met open kaarten meer dan 2 IMP beter dan de eindstand, met de echte kwetsbaarheid. Hen (gedoubleerd) down spelen telt mee, een eigen offer dat twee of meer down gaat ook, gedoubleerd ("Een manche gemist, maar tegenstander down spelen en doubleren kan even interessant zijn").
+- Live is een steekproef van 1.000 spellen per kaart; nieuw is live plus het verschil over alle spellen. IMP is nieuw tegen live, gemiddeld over de spellen die in die rij veranderden.
+- Signaal: "kijk hier" (en ✗) als een rij duidelijk vaker voorkomt en dat geen IMP's wint, met waar het in zit en een voorbeeld; "meer, maar winst" als het wel wint; anders geen. "Het gaat erom dat je een signaal krijgt om verder ergens in te duiken als het er toe doet."
+- Cijfer 2 van de maatstaf telt nog op de oude manier, op punten en troeven, zodat het verloop vergelijkbaar blijft.
 
 ## De maatstaf
 Drie cijfers bovenaan elke checklist, met het verloop per versie (ja van Bas, 25 dec 2026, op zijn vraag "Hoe kun je een maatstaf geven over hoe goed de app is?"). Het zijn cijfers, geen ✓ of ✗.
@@ -32,7 +36,7 @@ Drie cijfers bovenaan elke checklist, met het verloop per versie (ja van Bas, 25
 1. **Rapportcijfer:** hoe vaak de app hetzelfde biedt als de lessite, op verse voorbeelden. Die maakt de nachtrun (`nacht/JJJJ-MM-DD.json` in `/mnt/project-files/kruistoets/internet50/`, andere map: `REEKSEN=<map>`). De nieuwste reeksen tellen, tot ongeveer 150 voorbeelden.
    - Vers = geen enkele hand uit de reeks staat in de historische set. **Herstel je iets uit een reeks, zet het voorbeeld dan in de historische set**; de hele reeks telt daarna niet meer mee.
    - Weinig voorbeelden geeft veel toeval; de marge staat erbij. Vergelijk nieuw en live alleen op dezelfde regel (dezelfde voorbeelden).
-2. **Echte missers:** het deel van de willekeurige spellen dat "gezond verstand" meldt, zonder de spellen waar alleen een hoge fit gemist is terwijl zij spelen. Het punt "gezond verstand" zelf telt die wel mee (keuze Bas).
+2. **Echte missers:** het deel van de willekeurige spellen dat op punten en troeven een gemiste of te hoge eindstand heeft, zonder de spellen waar alleen een hoge fit gemist is terwijl zij spelen.
 3. **Tweede mening:** hoe vaak de robot biedt wat WBridge5 bood.
 
 Cijfer 2 en 3 zijn het cijfer van live plus het verschil dat op dezelfde nieuwe spellen gemeten is; zo lijkt een versie niet beter of slechter door makkelijke of moeilijke spellen. Het rauwe cijfer van deze keuring staat bij de punten eronder.
