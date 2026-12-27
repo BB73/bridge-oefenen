@@ -283,4 +283,6 @@ module.exports = [
   {v:'v869', c:'1H X pas 1S pas', hand:'AQT4.K7.AT3.AKQ5', goed:['4S'], kaart:'app', t:'23 steunpunten na mijn doublet: manche'},
   {v:'v869', c:'1S X pas 2C pas', hand:'AT84.AKT8.AT3.A7', goed:['2N'], kaart:'app', t:'19 punten en een stop na mijn doublet: SA, niet passen'},
   {v:'v869', c:'1H X pas 1S pas 2S pas 3S pas', hand:'A842.A9.AKJT3.94', goed:['4S'], kaart:'app', t:'verhoogd na mijn doublet en partner nodigt uit: aannemen'},
+  {v:'v870', c:'pas pas 1D X XX pas pas 1H', hand:'A42.53.T4.AQT972', goed:['2C'], kaart:'app', t:'10 punten zonder hartenstop na mijn redoublet: eigen kleur, geen 3SA (echt spel 27 dec)'},
+  {v:'v870', c:'1D X XX pas pas 1H', hand:'A42.9853.T4.AQT9', goed:['X'], kaart:'app', t:'vier kaarten in hun kleur na mijn redoublet: doublet voor straf'},
 ];
