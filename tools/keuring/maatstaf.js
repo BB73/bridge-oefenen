@@ -1,5 +1,5 @@
 // Maatstaf, cijfer 1: hoe vaak biedt de app hetzelfde als de lessite, op verse voorbeelden van internet. node tools/keuring/maatstaf.js [map met reeksen]
-// Bas, 25 dec 2026: drie cijfers bovenaan elke checklist, met het verloop per versie. Cijfer 2 en 3 (echte missers, WBridge5) komen uit vergelijk.js; het verloop staat in maatstaf.json.
+// Bas, 25 dec 2026: cijfers bovenaan elke checklist; dit is de vergelijking met de lessite. De andere cijfers komen uit vergelijk.js; het verloop staat in maatstaf.json.
 // Een reeks is vers zolang geen enkele hand eruit in de historische set staat. Wordt er iets uit een reeks hersteld, dan telt de hele reeks niet meer mee: anders meet je alleen of de reparatie gelukt is.
 // De reeksen maakt de nachtrun, in de gedeelde map van het project (velden: zie LEESMIJ.md daar). Nieuw en live krijgen dezelfde voorbeelden.
 const fs = require('fs'), path = require('path'), L = require('./lib'), MAP = process.argv[2] || process.env.REEKSEN || '/mnt/project-files/kruistoets/internet50', GENOEG = 150;
