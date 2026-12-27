@@ -171,5 +171,9 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('en bied je met twee kaarten mee de manche vanaf 11 punten', '3D 3S pas', h=>h.len[S]===2 && h.len[H]<5 && h.len[D]>=3 && !h.suits[D].some(x=>x>=12) && tus(h.hcp, 12, 15), ['4S', '3N']);
   // v867
   r('Heb je 15 of meer nuttige punten, zoek dan slem.', '1S pas 2N pas 3D pas', h=>h.len[S]===4 && h.len[D]>=2 && h.suits[D][0]<11 && tus(h.hcp, 15, 16) && Math.min(...h.len)>=2, ['4N', '4C', '4H'], {kaart:['jac2n']});
+  // v872
+  r('Bied je na 2♣ in de volgende ronde 3♣ of 3♦, dan is dat een echte kleur (vier of meer kaarten), 13 of meer punten en mancheforcing.', '1C pas 1S pas 1N pas 2C pas 2D pas 3C pas', h=>h.len[S]<3 && bal(h) && tus(h.hcp, 12, 14), ['niet pas'], {kaart:['checkback'], st:{cbv:'een'}});
+  r('Bied je na 2♣ in de volgende ronde 3♣ of 3♦, dan is dat een echte kleur (vier of meer kaarten), 13 of meer punten en mancheforcing.', '1C pas 1S pas 1N pas 2C pas 2D pas', h=>h.len[S]===5 && h.len[C]===5 && h.suits[D][0]!==14 && h.suits[H][0]!==14 && tus(h.hcp, 13, 16), ['3C'], {kaart:['checkback'], st:{cbv:'een'}});
+  r('De openaar biedt 3SA met stops in de andere kleuren; anders toont hij de stop die hij wel heeft.', '1C pas 1S pas 1N pas 2C pas 2D pas 3C pas', h=>h.len[S]===2 && h.suits[H][0]===14 && h.suits[D][0]===14 && tus(h.hcp, 12, 14), ['3N'], {kaart:['checkback'], st:{cbv:'een'}});
   // de losse beweringen die geen bod zijn: kansen, nagerekend in theorie.js
   return {R}; })();
