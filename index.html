@@ -19942,14 +19942,19 @@ function* abPtsGen(B, i){
   { const j0 = mine.find(j=>B.calls[j]!=='pas'), c = B.calls[j0]||'', v = B.calls.slice(0, j0||0).filter(x=>x!=='pas'), O = v[0]||'';
     if(!v.length && /^[34][CDHS]$/.test(c)) eis.push([j0, SI[c[1]], 6]); else if(!v.length && /^2[HS]$/.test(c)) eis.push([j0, SI[c[1]], 5]);
     else if(v.length===1 && /^1[CDHS]$/.test(O) && B.calls[j0-1]===O){ if(/^[2-4][CDHS]$/.test(c) && c[1]!==O[1] && +c[0]>+brCheapest(c[1], O)[0]) eis.push([j0, SI[c[1]], 5]); else if(c==='2N' && withSys(opp, ()=>onCardK('unusual'))) 'CDHS'.replace(O[1], '').slice(0, 2).split('').forEach(k=>eis.push([j0, SI[k], 5])); } }
-  const run = function*(only){ const W = new Array(41).fill(0), E = eis.filter(e=>only.includes(e[0])), OP = only.includes(op); let n = 0, ok = 0, q = 0;
+  // v862: meteen 4 hoog na een opening van 1 (zeven- of achtkaart) is te zeldzaam om bij toeval te trekken: trek die kleur dan eerst, met de lengtes 6 tot 13 zo vaak als ze echt voorkomen
+  let lang = null; { const j0 = mine.find(j=>B.calls[j]!=='pas'), c = B.calls[j0]||'', v = B.calls.slice(0, j0||0), mt = v.filter((x, j)=>(B.dealer+j)%4===(s+2)%4 && x!=='pas');
+    if(/^4[HS]$/.test(c) && /^1[CDHS]$/.test(v.find(x=>x!=='pas')||'') && mt.every(x=>/^[1-7][CDHS]$/.test(x) && x[1]!==c[1])){ const a = deck.filter(x=>gSuit(x)===SI[c[1]]), b = deck.filter(x=>gSuit(x)!==SI[c[1]]), P = [];
+      for(let k=6; k<=Math.min(13, a.length); k++) P.push([k, Math.exp(lc(a.length, k)+lc(b.length, 13-k))]); const T = P.reduce((x, y)=>x+y[1], 0);
+      if(P.length) lang = {j0, trek:()=>{ let u = rand()*T; const z = P.find(y=>(u -= y[1])<=0) || P[0]; return pick(a, z[0]).concat(pick(b, 13-z[0])); }}; } }
+  const run = function*(only){ const LG = lang && only.includes(lang.j0) ? lang : null, W = new Array(41).fill(0), E = eis.filter(e=>only.includes(e[0])), OP = only.includes(op); let n = 0, ok = 0, q = 0;
     while(ok<160 && n<30000 && q<2500){ n++; if(n%50===0 || q%10===9) yield;
-      const d = n%2 ? pick(deck, 13) : (()=>{ const nh = Math.floor(rand()*(mH+1)); return LO.length>=13-nh ? pick(HI, nh).concat(pick(LO, 13-nh)) : null; })();
+      const d = LG ? LG.trek() : n%2 ? pick(deck, 13) : (()=>{ const nh = Math.floor(rand()*(mH+1)); return LO.length>=13-nh ? pick(HI, nh).concat(pick(LO, 13-nh)) : null; })();
       if(!d) continue;
       if(E.length){ const l = [0,0,0,0]; let p = 0; for(const c of d){ l[gSuit(c)]++; if(c%13>8) p += c%13-8; } if((OP && (p<10 || p>21)) || E.some(e=>l[e[1]]<e[2])) continue; }
       q++; const h = makeHand(d); if(!only.every(j=>rob(h, j)===B.calls[j])) continue;
       const nh = d.filter(c=>c%13>=9).length, lB = LO.length>=13-nh ? -Math.log(mH+1) - lc(HI.length, nh) - lc(LO.length, 13-nh) : -Infinity;
-      W[h.hcp] += 1/(.5 + .5*Math.exp(lB - lU)); ok++; }
+      W[h.hcp] += LG ? 1 : 1/(.5 + .5*Math.exp(lB - lU)); ok++; }
     if(ok<12) return null;
     const tot = W.reduce((a, b)=>a+b, 0); let lo = 0, hi = 40, c = 0;
     while(lo<40 && (c += W[lo])<=tot*.0025) lo++;
