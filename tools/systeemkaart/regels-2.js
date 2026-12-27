@@ -22,6 +22,13 @@
   }
   for(const na of ['1S pas 2D pas','1S pas 2C pas','1H pas 2C pas','1S pas 2H pas','1H pas 2D pas'])
     r(HB,'2 over 1: nieuwe kleur op 3-niveau belooft een vierkaart, niemand past ('+na+')',{bij:t21, na, als:h=>true, moet:['*niet pas'], belooft:Object.fromEntries([0,1,2,3].filter(i=>'SHDC'[i]!==na[1]&&'SHDC'[i]!==na[8]).map(i=>['3'+K[i],h=>h.len[i]>=4]))});
+  { const nat=()=>!on('twalsh')&&!on('montreal'), vier=h=>h.len[D]===4&&h.len[C]===5&&h.len[S]<4&&h.len[H]<4&&!bal(h), nt21=()=>!t21()&&vijf();      // v852
+    r(HB,'steun voor partners ruiten: 12–15 naar 2',{bij:nat, na:'1C pas 1D pas', als:h=>vier(h)&&tus(h.hcp,12,15), moet:['2D'], belooft:{'2D':h=>h.hcp<=15&&h.len[D]>=4}});
+    r(HB,'steun voor partners ruiten: 16–18 naar 3, uitnodigend',{bij:nat, na:'1C pas 1D pas', als:h=>vier(h)&&tus(h.hcp,16,18), moet:['3D'], belooft:{'3D':h=>tus(h.hcp,16,18)&&h.len[D]>=4}});
+    r(HB,'steun voor partners ruiten: 19+ de manche',{bij:nat, na:'1C pas 1D pas', als:h=>vier(h)&&tus(h.hcp,19,21), moet:['3N','5D']});
+    for(const na of ['1S pas 2C pas','1S pas 2D pas','1H pas 2C pas','1H pas 2D pas']){ const M=na[1]==='S'?S:H;
+      r(HB,'na partners 2-niveau (10+): evenwichtig 15+ is 3SA ('+na+')',{bij:nt21, na, als:h=>bal(h)&&h.len[M]===5&&h.len[na[7]==='C'?C:D]<4&&h.len[S]<(M===S?6:4)&&tus(h.hcp,15,19)&&[C,D,H].every(i=>i===M||h.len[i]<4), moet:['3N'], belooft:{'3N':h=>h.hcp>=15,'2N':h=>h.hcp<=14}});
+      r(HB,'na partners 2-niveau (10+): zeskaart met 16+ is 3 in de kleur ('+na+')',{bij:nt21, na, als:h=>h.len[M]===6&&h.len.every((n,i)=>i===M||n<=3)&&tus(h.hcp,16,20), moet:['3'+K[M]], belooft:{['3'+K[M]]:h=>h.hcp>=16&&h.len[M]>=6,['2'+K[M]]:h=>h.len[M]<6||h.hcp<=15}}); } }
   r(HB,'Jacoby 2SA is mancheforcing: niet passen',{bij:()=>on('jac2n'), na:['1H pas 2N pas','1S pas 2N pas'], als:h=>true, moet:['*niet pas']});
   r(HB,'Inverted minors: 2 in de kleur is forcing',{bij:()=>on('inverted')&&!on('twalsh'), na:['1C pas 2C pas','1D pas 2D pas'], als:h=>true, moet:['*niet pas']});
   r(HB,'1 ruiten – 2 klaveren is mancheforcing: niet passen',{bij:()=>t21()&&state.t1d!=='tien', na:'1D pas 2C pas', als:h=>true, moet:['*niet pas']});

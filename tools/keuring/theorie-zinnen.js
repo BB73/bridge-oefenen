@@ -126,5 +126,12 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   // v850
   r('Zonder stop en met 10–12 punten steun je zijn tweede lage kleur met vier kaarten naar 3 (uitnodigend).', '1H pas 1S pas 2D pas', h=>h.len[S]===4 && h.len[D]===4 && h.len[H]===2 && !h.suits[C].some(x=>x>=11) && tus(h.hcp, 10, 12), ['3D']);
   r('3SA alleen met een stop in de vierde kleur. Zonder stop biedt hij 5 in de lage kleur met 17 of meer punten, korte kleuren meegeteld, en anders past hij.', '1H pas 1S pas 2D pas 3D pas', h=>h.len[H]===5 && h.len[D]>=4 && h.len[S]<3 && !h.suits[C].some(x=>x>=11) && tus(h.hcp, 15, 17), ['5D']);
+  // v852
+  { const zv = h=>h.len[S]<4 && h.len[H]<4 && h.len[D]===4 && h.len[C]===5 && !bal(h), hs = h=>[S, H].every(i=>h.suits[i].some(x=>x===14)); 
+  r('2♦ met 12–15 punten, 3♦ met 16–18 (uitnodigend).', '1C pas 1D pas', h=>zv(h) && tus(h.hcp, 12, 15), ['2D'], {zonder:['twalsh', 'montreal']});
+  r('2♦ met 12–15 punten, 3♦ met 16–18 (uitnodigend).', '1C pas 1D pas', h=>zv(h) && tus(h.hcp, 16, 18), ['3D'], {zonder:['twalsh', 'montreal']});
+  r('3SA met een stop in beide hoge kleuren, anders 5♦.', '1C pas 1D pas', h=>zv(h) && hs(h) && tus(h.hcp, 19, 20), ['3N'], {zonder:['twalsh', 'montreal']}); }
+  r('Met 15 of meer evenwichtig bied je dan 3SA (2SA is 12–14)', '1S pas 2C pas', h=>bal(h) && h.len[S]===5 && h.len[C]<4 && tus(h.hcp, 15, 18), ['3N'], {zonder:['twee1']});
+  r('met een zeskaart en 16 of meer spring je naar 3 in je kleur', '1S pas 2D pas', h=>h.len[S]===6 && [H, D, C].every(i=>h.len[i]<4) && tus(h.hcp, 16, 18), ['3S'], {zonder:['twee1']});
   // de losse beweringen die geen bod zijn: kansen, nagerekend in theorie.js
   return {R}; })();

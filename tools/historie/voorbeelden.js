@@ -212,4 +212,9 @@ module.exports = [
   {v:'v850', c:'1H pas 1S pas 2D pas', hand:'AKQ4.96.Q974.KT6', goed:['2N','3N'], kaart:'app', t:'met een klaverenstop blijft het SA'},
   {v:'v850', c:'1H pas 1S pas 2D pas', hand:'AQT74.83.K3.T986', goed:['2H'], kaart:'app', t:'geen fit en geen klaverenstop: terug naar partners harten, geen 2SA'},
   {v:'v850', c:'pas 1D pas 1S pas 2C pas', hand:'QT753.T42.AT9.Q7', goed:['2D'], kaart:'app', t:'8 punten zonder hartenstop: terug naar 2 ruiten, niet uitnodigen met 3'},
+  {v:'v852', c:'1C pas 1D pas', hand:'6.AKT.AJ64.AKQT3', goed:['3N','5D'], kaart:'app', t:'21 punten en vier ruiten mee: de manche, geen 2 klaveren'},
+  {v:'v852', c:'1C pas 1D pas', hand:'K93.A.KJT9.AQT87', goed:['3D'], kaart:'app', t:'17 punten en vier ruiten mee: 3 ruiten, uitnodigend'},
+  {v:'v852', c:'1C pas 1D pas', hand:'KJ5.6.AJ74.A9843', goed:['2D'], kaart:'app', t:'minimum met vier ruiten mee: 2 ruiten'},
+  {v:'v852', c:'1S pas 2C pas', hand:'AQJ43.QJ9.KQT.J3', goed:['3N'], kaart:'app', t:'16 evenwichtig na partners 10+: 3SA, geen 2SA'},
+  {v:'v852', c:'1S pas 2D pas', hand:'AKJ652.QT.QJT.A7', goed:['3S'], kaart:'app', t:'zeskaart en 17 punten na partners 10+: 3 schoppen'},
 ];

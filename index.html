@@ -4089,6 +4089,8 @@ if(APP_DICHT){
         <li>Bood de tegenpartij een kleur, dan is dat nooit jouw tweede kleur, ook niet met een vierkaart. Bied dan SA met een stop in hun kleur, en anders je eigen kleur.</li>
         <li>Een vierkaart hoog sla je niet over: na 1<span class="C">♣︎</span> – 1<span class="D">♦︎</span> bied je met vier harten 1<span class="H">♥︎</span> en met vier schoppen 1<span class="S">♠︎</span>, ook met een evenwichtige hand. Met allebei begin je met 1<span class="H">♥︎</span>. Dat geldt ook met 18–19 punten evenwichtig: partner past bijna nooit op dit bod. 1SA ontkent dan een vierkaart hoog. Alleen bij Walsh sla je hem met een evenwichtige hand over, omdat partners 1<span class="D">♦︎</span> daar al een vierkaart hoog ontkent.</li>
         <li>Met vier kaarten bij partners hoge kleur steun je liever. Met een evenwichtige hand zonder zeskaart herbied je 1SA.</li>
+        <li>Na 1<span class="C">♣︎</span> – 1<span class="D">♦︎</span> zonder vierkaart hoog steun je partners ruiten met vier kaarten: 2<span class="D">♦︎</span> met 12–15 punten, 3<span class="D">♦︎</span> met 16–18 (uitnodigend). Met 19 of meer bied je de manche: 3SA met een stop in beide hoge kleuren, anders 5<span class="D">♦︎</span>. Je klaveren herhalen doe je dan niet.</li>
+        <li>Antwoordt partner met een nieuwe kleur op 2-niveau, dan heeft hij minstens 10 punten. Met 15 of meer evenwichtig bied je dan 3SA (2SA is 12–14), en met een zeskaart en 16 of meer spring je naar 3 in je kleur: samen is dat genoeg voor de manche. Bij 2 over 1 hoeft dat niet, want daar is elk bod al mancheforcing.</li>
         <li>Een tweede kleur bied je zo laag mogelijk met 12–17 punten. Met 18 of meer spring je in die kleur (bijvoorbeeld 1<span class="S">♠︎</span> – 1SA – 3<span class="C">♣︎</span>): dat is mancheforcing. Dat geldt ook als je tweede kleur nog op 1-niveau kan: na 1<span class="D">♦︎</span> – 1<span class="H">♥︎</span> bied je met vier schoppen en een onevenwichtige hand 1<span class="S">♠︎</span> met 12–17 punten en 2<span class="S">♠︎</span> met 18 of meer.</li>        <li>Opende je 1 in een lage kleur en antwoordt partner 1SA, dan heeft hij geen vierkaart hoog en dus minstens zeven kaarten in de lage kleuren. Heb je een singleton en vier of meer kaarten in je openingskleur (bijvoorbeeld 4-4-1-4 na 1<span class="C">♣︎</span>), dan bied je 2 in die kleur: dat speelt beter dan 1SA. Partner past.</li>
         <li>Na 1<span class="C">♣︎</span> of 1<span class="D">♦︎</span> – 1<span class="H">♥︎</span> – 1<span class="S">♠︎</span> – 1SA pas je niet met een singleton of renonce in de ongeboden kleur en drie harten (bijvoorbeeld 4-3-1-5). Je biedt dan 2<span class="H">♥︎</span> met 11–15 punten en 3<span class="H">♥︎</span> met 16 of meer. Partner weet dat je er precies drie hebt, want met vier had je meteen gesteund. Na 2<span class="H">♥︎</span> past hij met een vierkaart of een minimum; met een vijfkaart en 9–10 punten biedt hij 3<span class="H">♥︎</span>, en met 14 of meer maak jij er 4<span class="H">♥︎</span> van. Na 3<span class="H">♥︎</span> biedt hij de manche: 4<span class="H">♥︎</span> met een vijfkaart, 3SA met een vierkaart en 8–10 punten. Dit is een standaardafspraak in de app; sommige paren beloven met 2<span class="H">♥︎</span> extra kracht.</li>
         <li>Biedt partner zijn hoge kleur nog een keer, dan is die kleur langer. Na 1SA (1<span class="C">♣︎</span> – 1<span class="S">♠︎</span> – 1SA – 2<span class="S">♠︎</span>) heeft hij er vijf en is hij zwak, tot 9 punten: pas. Na een tweede kleur van jou (1<span class="C">♣︎</span> – 1<span class="H">♥︎</span> – 1<span class="S">♠︎</span> – 2<span class="H">♥︎</span>) heeft hij er zes, dus twee kaarten mee is al een fit.</li>
@@ -15354,6 +15356,12 @@ function brRebid(h, open, resp, last, zk, vijf, voor){      // voor = het laatst
       if(os==='C' && rs==='D' && L[1]>=4 && L[1]>=L[0] && !wal && !onCardK('twalsh') && (!last || bidRank('1H')>bidRank(last))) return {bid:'1H', why:'4k ♥︎ op 1-niveau'+(L[0]===4 && L[1]===4 ? ' (twee 4k hoog → laagste)' : '')};
       if(os!=='S' && rs!=='S' && L[0]>=4 && !wal && bidRank('1S')>bidRank(resp)) return {bid:'1S', why:'4k ♠︎ op 1-niveau'};
       if(bal) return {bid: p<=14 ? '1N' : p>=18 ? '2N' : (L[oi]>=5 ? '2'+os : '1N'), why: p<=14 ? 'evenwichtig | 12–14p' : p>=18 ? 'evenwichtig | 18–'+Math.max(19, N2LO-1)+'p' : 'kleur herhalen'};
+      // v852 (vraag Bas, 27 dec 2026: de openaar herhaalde met 16+ punten zijn klaveren op 2-niveau, met vier ruiten mee): steun voor partners ruiten
+      if(os==='C' && rs==='D' && L[2]>=4 && !onCardK('twalsh') && !onCardK('montreal')){
+        const lo = brCheapest('D', last || resp), sp = lo && (+lo[0]+1)+'D', nt = [0,1].every(i=>stops(h, SUITS[i])>=1) && L[3]<6;
+        if(p<=15 && lo && +lo[0]===2) return {bid:lo, why:'4+k steun '+SYM.D+' | 12–15p'};
+        if(p>=16 && p<=18 && sp && +sp[0]===3) return {bid:sp, why:'4+k steun '+SYM.D+' | 16–18p, uitnodigend'};
+        if(p>=19) return nt ? {bid:'3N', why:'4+k steun '+SYM.D+', beide hoge kleuren gestopt | 19+p → manche'} : {bid:'5D', why:'4+k steun '+SYM.D+' | 19+p → manche'}; }
       if(L[oi]>=6) return {bid: p>=16 ? '3'+os : '2'+os, why:'6k'};
       const sec = [3,2,1,0].filter(i=>i!==oi && i!==ri && vrijK(i) && L[i]>=4 && (bidRank('2'+SUITS[i])<bidRank('2'+os) || p>=16));
       if(sec.length) return {bid: brCheapest(SUITS[sec[0]], resp), why:'2e kleur'};
@@ -15363,11 +15371,11 @@ function brRebid(h, open, resp, last, zk, vijf, voor){      // voor = het laatst
     }
     // 2-niveau-antwoord
     if(L[ri]>=4 && !isMaj) return {bid:'3'+rs, why:'steun', ok: L[oi]>=6 ? ['2'+os] : undefined};      // v539 (tip): een zeskaart herhalen mag ook
-    if(L[oi]>=6) return {bid:'2'+os, why:'6k'};
+    if(L[oi]>=6) return p>=16 && !BR.t1() ? {bid:'3'+os, why:'6k | 16+p, mancheforcing'} : {bid:'2'+os, why:'6k'};      // v852: met 16+ en partners 10+ is de manche er altijd; bij 2 over 1 is 2 al mancheforcing
     const sec = [3,2,1,0].filter(i=>i!==oi && i!==ri && vrijK(i) && L[i]>=4 && bidRank('2'+SUITS[i])>bidRank(resp));
     if(sec.length) return {bid:'2'+SUITS[sec[0]], why:'2e kleur'};
     if(zk && bal && zk.some(k=>L[SI[k]]>=4 && stops(h, k)<1)) return {bid: brCheapest(os, resp), why:'geen 2e kleur en geen stop in hun kleur → eigen kleur'};
-    if(bal) return {bid: BR.t1() || p>=15 ? '2N' : '2N', why:'evenwichtig'};
+    if(bal) return p>=15 && !BR.t1() ? {bid:'3N', why:'evenwichtig | 15+p en partner heeft 10+ → manche'} : {bid:'2N', why:'evenwichtig'+(BR.t1() ? '' : ' | 12–14p')};      // v852: 2SA was hier 12–19 en partner paste met 10
     return {bid: brCheapest(os, resp), why:'kleur herhalen'};
   }
   if(resp==='2N') return p>=14 ? {bid:'3N', why:'manche'} : {bid:'pas', why:'min'};
@@ -15724,6 +15732,10 @@ function brModel(calls, dealer){
     if(zOpened && k===1 && (b==='X' || b==='XX') && N.length===1 && steunX(calls, x.i)){ atLeast(SI[N[0].b[1]], 3); return; }      // v794: steundoublet
     if(zOpened && k===1 && N.length && lvl){
       const prev = S[0].b, nb = N[0].b, jump = lvl > +(brCheapest(d, calls.slice(0, x.i).reverse().find(c=>c!=='pas' && c!=='X' && c!=='XX')) || '8')[0];
+      const st1 = prev==='1C' && nb==='1D' && !onCardK('twalsh') && !onCardK('montreal');      // v852: steun voor partners ruiten
+      if(st1 && d==='D'){ lvl===2 ? set(12,15) : lvl===3 ? set(16,18) : set(19,21); atLeast(2, 4); return; }
+      if(st1 && b==='3N'){ set(19,21); atLeast(2, 4); return; }
+      if(nb[0]==='2' && jump && prev[0]==='1' && !BR.t1()){ if(b==='3N'){ m.bal = true; set(15,19); return; } if(d===prev[1] && lvl===3){ set(16,21); atLeast(si, 6); return; } }
       if(d==='N'){ m.bal = true; if(jump) set(18,19); else if(lvl===1) set(12,14); else if(lvl===2 && nb[0]!=='1') set(12,14); }
       else if(d===nb[1]){ jump ? set(15,17) : set(12,14); atLeast(si, vijfNaVolg(calls, N[0].i) && !steunX(calls, x.i) ? 3 : 4); }
       else if(d===prev[1]){ jump ? set(16,18) : set(12,15); atLeast(si, vierH() ? 5 : 6); }      // v699: bij vierkaart hoog toont herhalen een vijfkaart
