@@ -47,6 +47,9 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('1SA: 8–10 punten, verdeeld, met een stop in hun kleur.', '1H X pas', h=>tus(h.hcp, 8, 10) && bal(h) && hon(h, H, 13)>=1 && h.len[H]>=3 && h.len[S]<4 && mx(h)<5, ['1N']);
   r('Sprong in een hoge kleur: 9–11 punten met een vierkaart of langer, aanmoedigend.', '1D X pas', h=>tus(h.hcp, 9, 11) && h.len[S]>=4 && !(h.len[S]>=5 && [0,1,2,3].reduce((a, i)=>a+Math.max(0, 3-h.len[i]), h.hcp)>=(h.len[S]===5 ? 12 : 11)) && h.len[H]<4 && h.len[D]<4 && h.len[C]<7, ['2S']);
   r('Met een vijfkaart hoog telt de verdeling mee: vanaf 12 steunpunten (punten plus 3 voor een renonce, 2 voor een singleton, 1 voor een doubleton) bied je meteen de manche.', '1C X pas', h=>tus(h.hcp, 9, 11) && h.len[S]===5 && h.len[H]<5 && h.len[C]<4 && mx(h)===5 && [0,1,2,3].reduce((a, i)=>a+Math.max(0, 3-h.len[i]), h.hcp)>=12, ['4S']);
+  r('1SA toont 18–20 punten, een sprong naar 2SA 21–22.', '1D X pas 1H pas', h=>bal(h) && geen5(h) && h.len[H]<4 && stop(h, D) && tus(h.hcp, 18, 20), ['1N']);
+  r('1SA toont 18–20 punten, een sprong naar 2SA 21–22.', '1D X pas 1H pas', h=>bal(h) && geen5(h) && h.len[H]<4 && stop(h, D) && tus(h.hcp, 21, 22), ['2N']);
+  r('Met 15 bied je 3SA.', '1N pas 2D pas 2H pas', h=>h.len[H]===5 && bal(h) && h.hcp===15 && h.len[S]<4 && h.len[D]<4 && h.len[C]<4, ['3N']);
   r('Een doublet mag al met 15 punten als je minstens twee kaarten in hun kleur hebt', '4H', h=>tus(h.hcp, 15, 16) && h.len[H]>=2 && mx(h)<6, ['X']);
   r('is dan 11 punten genoeg, en na een zwakke twee ook.', '1D', h=>h.hcp===11 && h.len[S]===4 && h.len[H]===4 && h.len[D]<=1 && mx(h)===4, ['X']);
   r('Met drie kaarten in hun kleur en steun voor alle andere kleuren (4-3-3-3) doubleer je vanaf 14 punten.', '1D', h=>h.hcp===14 && h.len[D]===3 && mx(h)===4 && Math.min(...h.len)===3, ['X']);

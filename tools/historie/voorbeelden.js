@@ -240,4 +240,8 @@ module.exports = [
   {v:'v855', c:'1S 2N 3S 4C 4S X pas pas', hand:'AKQ9543.A.K75.QJ', goed:['pas'], kaart:'nor', t:'mijn 4 schoppen is gedoubleerd en partner past: niet alsnog azen vragen'},
   {v:'v855', c:'1H 2D 2S pas 4S X pas pas', hand:'KJ6.AKQJ42..QT63', goed:['pas'], kaart:'us21', t:'mijn eindbod is gedoubleerd: laten staan, geen slem'},
   {v:'v855', c:'1C pas 1D 1H 1N 2H 2N pas', hand:'A32.K4.A53.KT653', goed:['3N'], kaart:'berryB', t:'partners 2SA is een deelcontract: hooguit 3SA, geen 4SA'},
+  {v:'v855', c:'1D X pas 1H pas', hand:'AQ5.K82.AQ7.KQ53', goed:['1N'], kaart:'us21', t:'doublet en daarna 1SA = 18-20, geen sprong'},
+  {v:'v855', c:'1D X pas 1H pas 1N pas', hand:'K83.QJ742.T93.84', goed:['3H'], kaart:'us21', t:'partner heeft 18-20: met 6 punten naar de manche, geen 4SA'},
+  {v:'v855', c:'1N pas 2D pas 2H pas', hand:'K85.AQ873.A52.Q3', goed:['3N'], kaart:'us21', t:'15 punten na een transfer: 3SA, 4SA vraagt 16'},
+  {v:'v855', c:'1H pas 3H pas', hand:'A85.AQ873.Q8652.', goed:['4H'], kaart:'app', t:'uitnodigende steun met een renonce en zes verliezers: manche'},
 ];
