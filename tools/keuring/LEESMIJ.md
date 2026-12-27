@@ -5,6 +5,7 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 
 - Eerst `git fetch origin main`, samenvoegen en het definitieve versienummer in `sw.js`. Verandert er daarna iets, dan telt de uitslag niet meer en begint de keuring opnieuw. Onderbroken? Nog een keer starten gaat verder waar hij was.
 - `✓` goed, `✗` fout (niet live zetten), `○` niet gedraaid of nog niet gebouwd (telt nooit als goed). "Niets nieuws; N oude meldingen" = de versie die live staat had die ook.
+- Sinds v872 staan toetsen die bij elkaar horen op één regel (lijst `SAMEN` in `keuring.js`): forcing met het label, uitleg met alerts, vastlopers met "elk bod heeft uitleg", en de drie groepen schermen. Ze draaien allemaal nog; één fout deel maakt de regel ✗.
 - Losse punten: `node tools/keuring/keuring.js bieden beeld`. Zelfde willekeurige spellen als een eerdere keuring: `--zaad=<n>` (staat boven de checklist). De volledige uitvoer van een fout punt staat in het genoemde bestand.
 - Bovenaan staat de maatstaf; zet die ook bovenaan in het bericht aan Bas. De keuring schrijft de cijfers van deze versie in `maatstaf.json`: leg dat bestand daarna vast en push het mee (het telt niet mee voor "verandert er iets, dan opnieuw keuren").
 - Onder de maatstaf staan de **top 5 verbeterkansen**, en onderaan het **schuldregister** (zie onder). De keuring schrijft ook `kansen.json` en `schuld.json` zelf: leg ze samen met `maatstaf.json` vast en push ze mee.
@@ -55,7 +56,7 @@ Vijf cijfers bovenaan elke checklist, met het verloop per versie (ja van Bas, 25
    - Vers = geen enkele hand uit de reeks staat in de historische set. **Herstel je iets uit een reeks, zet het voorbeeld dan in de historische set**; de hele reeks telt daarna niet meer mee.
    - Weinig voorbeelden geeft veel toeval; de marge staat erbij. Vergelijk nieuw en live alleen op dezelfde regel (dezelfde voorbeelden).
 2. **Echte missers:** het deel van de willekeurige spellen dat op punten en troeven een gemiste of te hoge eindstand heeft, zonder de spellen waar alleen een hoge fit gemist is terwijl zij spelen.
-3. **Tweede mening:** hoe vaak de robot biedt wat WBridge5 bood.
+3. **Tweede mening:** hoe vaak de robot biedt wat WBridge5 bood. Sinds v872 alleen dit cijfer, geen kruisje meer (keuze Bas). Daalt het duidelijk, zoek dan wel uit waarom.
 4. **Afspelen door de leider** en 5. **tegenspel** (sinds v871): verlies per spel in IMP's en slagen tegenover perfect spel, uit `spel.js`. Nul kan niet: een speler ziet twee handen niet. Het gaat om het verloop. De beginstand (v870) is gemeten op ruim 900 spellen; één keuring van 240 spellen heeft een marge van ongeveer 0,5 IMP, dus kijk naar het verschil met live en niet naar het rauwe cijfer bij het punt. Twee losse cijfers, want "een verbetering in de ene rol kan een verslechtering in de andere anders makkelijk maskeren" (Bas).
 
 Cijfer 2 tot en met 5 zijn het cijfer van live plus het verschil dat op dezelfde nieuwe spellen gemeten is; zo lijkt een versie niet beter of slechter door makkelijke of moeilijke spellen. Het rauwe cijfer van deze keuring staat bij de punten eronder.
