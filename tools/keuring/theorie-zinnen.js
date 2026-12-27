@@ -15,9 +15,10 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('met twee even lange kleuren de hoogste.', '', h=>tus(h.hcp, 12, 19) && h.len[S]===5 && h.len[H]===5, ['1S']);
   r('Is de som 20 of meer, dan open je op 1-niveau; anders pas je.', '', h=>tus(h.hcp, 10, 11) && top2(h)+h.hcp>=20 && mx(h)<7, ['1C', '1D', '1H', '1S']);
   r('2♣: sterk en kunstmatig, vanaf 23 punten', '', h=>h.hcp>=23, ['2C']);
-  r('Met een zeskaart of langer in een ongeboden kleur en 12 of meer punten bied je die kleur gewoon, ook na 1SA of steun van de tweede tegenstander.', '1D pas 1H', h=>h.len[S]===6 && h.len[C]<5 && tus(h.hcp, 12, 14), ['1S']);      // v862
+  r('Met een zeskaart of langer in een ongeboden kleur en 12 of meer punten bied je die kleur gewoon, ook na 1SA of steun van de tweede tegenstander.', '1D pas 1H', h=>h.len[S]===6 && h.len[C]<4 && tus(h.hcp, 12, 14), ['1S']);      // v862
   r('Met een zeskaart of langer in een ongeboden kleur en 12 of meer punten bied je die kleur gewoon, ook na 1SA of steun van de tweede tegenstander.', '1H pas 1N', h=>h.len[S]===6 && tus(h.hcp, 12, 17) && mx(h)===6, ['2S']);
-  r('Na twee kleuren op 1-niveau toont een sprong 15 of meer punten.', '1C pas 1H', h=>h.len[S]===6 && tus(h.hcp, 15, 18) && mx(h)===6, ['2S']);
+  r('Na twee kleuren op 1-niveau toont een sprong 15 of meer punten.', '1C pas 1H', h=>h.len[S]===6 && h.len[D]<4 && tus(h.hcp, 15, 18) && mx(h)===6, ['2S']);
+  r('Heb je ook vier kaarten in de andere ongeboden kleur en 12–16 punten, dan gaat het doublet voor.', '1D pas 1H', h=>h.len[S]===6 && h.len[C]===4 && h.len[H]<=2 && tus(h.hcp, 12, 16), ['X']);
   r('bied je na 1♦ – pas – 1♥ een volgbod van 1♠', '1D pas 1H', 'AHV1065 H6 432 V5', ['1S']);
   r('na hun opening van 1 in een kleur met 10–19 punten, na partners opening van 1 in een andere kleur met 5–14 punten.', '1D', h=>h.len[H]===8 && tus(h.hcp, 10, 19), ['4H']);
   r('na hun opening van 1 in een kleur met 10–19 punten, na partners opening van 1 in een andere kleur met 5–14 punten.', '1C pas', h=>h.len[S]===8 && tus(h.hcp, 5, 9), ['4S']);
