@@ -1,0 +1,23 @@
+// Historische set 1c: de uitleg bij een bod, de tips tijdens het spelen en de analyse na afloop. Elke herstelde fout in een tekst krijgt hier een voorbeeld (Bas, 27 dec 2026: ja op "historische set ook voor spelen en uitleg").
+// moet = stukjes tekst die er moeten staan, niet = stukjes die er niet mogen staan (reguliere expressies, zonder kleursymbool-varianten). oud = de laatste commit waarin het nog fout ging (nagemeten). echt = uit een gespeeld spel of tip.
+// soort 'bod': c = bieding tot nu toe (Noord begint), hand = van wie aan de beurt is, bod = wat hij biedt; 'eigen': je eigen bod dat de robot niet zou doen; 'alert': het alertkaartje bij het bod;
+// 'tip': dl, H, L zoals in spelen.js, kaart = de kaart die de leider wil spelen, rule = de tip die er wel ('') of niet (niet:[…]) mag komen; 'analyse': een heel spel met H, dl, vul, c, L; scherm = welk scherm.
+module.exports = [
+  {v:'v826', soort:'bod', c:'1D', hand:'AJ.AQT8765.K4.52', bod:'1H', moet:['5\\+k ♥'], niet:['(?<!\\+)\\b[5-9]k', 'zevenkaart'], oud:'46e9fbe^', echt:1, t:'volgbod belooft vijf harten, niet de echte zevenkaart'},
+  {v:'v843', soort:'eigen', c:'pas 1S 2H pas pas 2S', bod:'3C', moet:['5\\+k ♥', '5\\+k ♣'], niet:['6\\+k'], oud:'9666240^', echt:1, t:'3 klaveren na 2 harten past bij het eerdere bod'},
+  {v:'v846', soort:'bod', c:'1C', hand:'KQJ84.A73.K42.73', bod:'1S', moet:['5\\+k ♠'], niet:[], oud:'dad9434^', t:'volgbod noemt het aantal kaarten'},
+  {v:'v846', soort:'bod', c:'1C 1S pas', hand:'Q84.K73.J9842.62', bod:'2S', moet:['3\\+k ♠', '6–9p'], niet:[], oud:'dad9434^', t:'steun na een volgbod noemt het aantal kaarten'},
+  {v:'v739', soort:'eigen', c:'pas pas 1N pas 2H', bod:'X', moet:['uitkomstdoublet', '♥'], niet:[], oud:'e470424^', echt:1, t:'eigen doublet op een transfer vraagt een uitkomst'},
+  {v:'v740', soort:'eigen', c:'1H pas 2H pas', bod:'3C', moet:['hulpkleur', '♣'], niet:['geen afspraak', 'fast arrival'], oud:'3e93add^', echt:1, t:'3 klaveren na steun is een hulpkleur'},
+  {v:'v749', soort:'bod', c:'1H X pas', hand:'AQ84.7.KQ742.A73', bod:'2H', moet:['cuebid op partners doublet', 'geen Michaels'], niet:[], oud:'fbbb80c^', echt:1, t:'cuebid op partners doublet is geen Michaels'},
+  {v:'v726', soort:'alert', c:'1C', bod:'2D', moet:['[Zz]wak sprongvolgbod', 'zeskaart'], niet:[], oud:'761902d^', echt:1, t:'zwak sprongvolgbod krijgt een alert'},
+  {v:'v847', soort:'bod', c:'', hand:'AQ84.73.K42.KJ73', bod:'1C', moet:['3\\+k ♣'], niet:['geen 5'], oud:'624a700^', t:'opening noemt alleen aantal en punten'},
+  {v:'v675', soort:'bod', c:'1C 1S pas 2C pas', hand:'AQ865.743.K84.J3', bod:'2S', moet:['cuebid', 'minimum'], niet:[], oud:'830bf5d^', echt:1, t:'na partners cuebid: uitleg over het minimum'},
+  {v:'v601', soort:'bod', c:'2N pas 3C pas', hand:'AQ4.KJ73.AK3.KQ7', bod:'3H', moet:['geen Puppet'], niet:[], oud:'cebc06a^', echt:1, t:'antwoord op gewone Stayman na 2SA noemt het verschil met Puppet'},
+  {v:'v590', soort:'tip', dl:3, c:'pas 1S 2H 2S 3H 4S pas pas pas', H:'KT97532.A2.A2.54 AQ.Q8763.KT83.73 864.KT.Q654.A862 J.J954.J97.KQJT9', L:'H6 HT HJ HA SK SQ S4 SJ', kaart:'DA', niet:['troef'], oud:'20e7d85^', t:'geen troeftrekken-tip als hun laatste troef hoger is dan de jouwe'},
+  {v:'v600', soort:'tip', dl:3, c:'1N pas pas pas', H:'9643.KT52.J87.AQ T72.A964.53.T952 A5.J73.K9642.J63 KQJ8.Q8.AQT.K874', L:'H2 H4 HJ HQ', kaart:'S8', niet:['wegspelen'], oud:'6270163^', t:'geen wegspelen-tip met een reeks: dan speel je de kleur vrij'},
+  {v:'v575', soort:'tip', dl:3, c:'pas pas 1C 1N X pas pas pas', H:'987.KT83.T75.832 KQ5.QJ74.KJ.T976 A42.962.Q9.AKQJ5 JT63.A5.A86432.4', L:'C4 C2 C9', kaart:'CA', niet:['goedkoop'], oud:'6470012^', t:'geen goedkoop-tip als de kaarten ertussen van jezelf zijn'},
+  {v:'v586', soort:'tip', dl:2, c:'1C pas 3C pas pas pas', H:'Q.AK7.K84.Q98654 A953.QT9653.75.J KJ84.2.AQJ.AT732 T762.J84.T9632.K', L:'D3 D4 D7', kaart:'DA', niet:['goedkoop'], oud:'6470012', t:'geen goedkoop-tip als de kaart ertussen bij partner zit'},
+  {v:'v780', soort:'tip', dl:2, c:'1S pas 2S pas 4S pas pas pas', H:'8743.A85.Q62.K94 2.QJT94.J974.Q83 AKQ96.K2.AK83.T5 JT5.763.T5.AJ762', L:'H7 H5 H9 HK SA S5 S3 S2 SK ST S4 H4', kaart:'DA', rule:'troef', t:'hoge bijkleur terwijl er nog een troef uit is: de troeftip blijft bestaan'},
+  {v:'v870', soort:'analyse', dl:3, vul:'OW', c:'pas pas 1D X XX pas pas 1H 3N pas pas pas', H:'8763.KQ984.97.J8 KT5.T6.AJ8653.K4 QJ9.AJ72.KQ2.653 A42.53.T4.AQT972', L:'H8 H6 H2 H3 H4 HT HJ H5 HA C2 H9 D3 H7 S2 HQ D5 HK S5 C6 S4 S3 ST SJ SA D4 D7 DA D2 SK S9 DT S6 C4 C3 C9 CJ S8 CK SQ C7 DK CT D9 D6 DQ CQ C8 D8 C5 CA S7 DJ', scherm:'realistisch', moet:['Doublet 3SA .*was logisch: zij 21p'], niet:['niet logisch'], echt:1, t:'doublet op 3SA met samen 21 punten was logisch'},
+];
