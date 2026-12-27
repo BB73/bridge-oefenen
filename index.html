@@ -2119,7 +2119,9 @@ html.kimg #game .rc.dbad .kf, html.kimg #game .tc.dbad .kf{box-shadow:inset 0 0 
 .gdemo .rvov td.r{width:2.9rem;font-size:.72rem;color:#1F7A45;font-weight:600} .gdemo .rvov td.r.z{color:#999;font-weight:400}
 .gdemo .rvovl{font-size:.72rem;color:var(--muted, #5E6B65);margin:.1rem 0 .3rem} .gdemo .rvovl i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;vertical-align:-1px;margin:0 .15rem 0 .4rem;background:#FBE3E1}
 /* v842: NF, 1F of MF bij elk bod */
-.fsl{display:inline-block;box-sizing:border-box;min-width:2.2em;text-align:center;border:1.5px solid;border-radius:5px;padding:0 .3em;font-size:.76em;font-weight:800;line-height:1.35;vertical-align:.08em;white-space:nowrap;cursor:pointer;font-style:normal} .fsl.open{white-space:normal;text-align:left}
+.fsl{display:inline-block;box-sizing:border-box;min-width:2.2em;text-align:center;border:1.5px solid;border-radius:5px;padding:0 .3em;font-size:.76em;font-weight:800;line-height:1.35;vertical-align:.08em;white-space:nowrap;cursor:pointer;font-style:normal} .fsl.open,.hk.open{outline:2px solid #e08a00;outline-offset:1px}
+/* v849: het kaartje met de reden, na een tik op een label */
+#lbwhy{position:fixed;z-index:9999;box-sizing:border-box;max-height:60vh;overflow:auto;padding:.55rem .75rem;border:1.5px solid #8a96a3;border-radius:10px;background:var(--surface, #fff);color:var(--ink, #15191e);box-shadow:0 6px 18px rgba(0,0,0,.25);font:400 .92rem/1.4 var(--body, system-ui, sans-serif);text-align:left} #lbwhy.lbw-r1{border-color:#d9a520} #lbwhy.lbw-mf{border-color:#1f4e8c}
 .fsl-nf{color:#46525f;border-color:#8a96a3;background:#fff} .fsl-r1{color:#6b4700;border-color:#d9a520;background:#fff0c2} .fsl-mf{color:#fff;border-color:#1f4e8c;background:#1f4e8c}
 :root[data-theme="dark"] .fsl-nf{color:#d5dde5;border-color:#7f8b98;background:#2a323a} :root[data-theme="dark"] .fsl-r1{color:#ffe08a;border-color:#c99a1e;background:#463608} :root[data-theme="dark"] .fsl-mf{color:#fff;border-color:#5f9be6;background:#2a5fa8}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .fsl-nf{color:#d5dde5;border-color:#7f8b98;background:#2a323a} :root:not([data-theme="light"]) .fsl-r1{color:#ffe08a;border-color:#c99a1e;background:#463608} :root:not([data-theme="light"]) .fsl-mf{color:#fff;border-color:#5f9be6;background:#2a5fa8} }
@@ -3400,7 +3402,7 @@ if(APP_DICHT){
       <h3>NF, 1F en MF: mag partner passen?</h3>
       <ul>
         <li>Rechts bij elk bod in de uitleg staat een label. <span class="fsl fsl-nf">NF</span> is niet forcing: partner mag passen. <span class="fsl fsl-r1">1F</span> is 1 ronde forcing: partner moet nog één keer bieden. <span class="fsl fsl-mf">MF</span> is mancheforcing: niemand past voordat de manche geboden is.</li>
-        <li>Daarnaast staat waar het bod vandaan komt: <span class="hk hk-k">SK</span> is de systeemkaart, <span class="hk hk-s">ST</span> is een standaardafspraak en <span class="hk hk-i">IN</span> is een inschatting zonder vaste afspraak.</li>
+        <li>Daarnaast staat waar het bod vandaan komt: <span class="hk hk-k">SK</span> is de systeemkaart, <span class="hk hk-s">ST</span> is een standaardafspraak en <span class="hk hk-i">IN</span> is een inschatting zonder vaste afspraak. Tik op een label en je ziet waarom.</li>
         <li>Het label volgt de systeemkaart van wie het bod doet. Waar de kaart niets zegt, geldt de gangbare standaard hieronder.</li>
         <li>NF: steun, je eigen kleur herhalen, SA, een lagere tweede kleur van de openaar, en elk bod vanaf de manche. Een uitnodiging is dus ook NF.</li>
         <li>1F: een nieuwe kleur van de antwoorder op 1-niveau, en op 2-niveau zonder 2 over 1. Ook een reverse van de openaar na een antwoord op 1-niveau, een transfer, Stayman, een azenvraag en een bod in hun kleur.</li>
@@ -18457,114 +18459,118 @@ const FS_ALERT = [[/^Speel 4/, 'nf'], [/mancheforcing|manchekracht|mancheforcing
 const FS_KUNST = /transfer|Stayman|kunstmatig|Multi|Drury|Gazzilli|wachtbod|Landy|Lebensohl|Rubensohl|Bergen|Gerber|Checkback|Cappelletti: (één|beide)|DONT|Benjamin|geen vierkaart hoog/i;      // hun kunstmatige kleur is niet echt hun kleur
 function fsAlert(t){ if(!t) return ''; for(const [r, s] of FS_ALERT) if(r.test(t)) return s; return ''; }
 let FS_CONV = '';      // in een oefening: de conventie van de vraag, ook als die niet op de kaart staat
+// v849: de reden bij een kunstmatig bod: wat het bod betekent, en wat partner dus moet
+function fsAlW(A, s){ const a = fsClean(A).replace(/\.$/, ''); if(/^Forcing:/.test(A)) return 'Op de systeemkaart staat dat 1SA hier 1 ronde forcing is. Partner moet dus nog een keer bieden.'; return s==='nf' ? 'Dit vraagt alleen om in de goede kleur te spelen. Is dat deze kleur, dan past partner.'
+  : a+(s==='mf' ? '. Dat is genoeg voor de manche: niemand past voor die geboden is.' : /transfer|moet 2|vraagt (partner )?3/i.test(A) ? '. Deze kleur is dus niet echt: partner moet het gevraagde bod doen.' : /vraagt/i.test(A) ? '. Partner moet antwoorden.' : '. Dit bod is niet om in te spelen, dus partner mag niet passen.'); }
 function fSoort(calls, dealer){
-  { const v = volgSA(calls); if(v>0) return fSoort(calls.slice(0, v), dealer).concat(fSoort(calls.slice(v), dealer+v)); }      // na ons 1SA-volgbod gaat het verder als na een opening
-  const uit = calls.map(()=>''), n = calls.length, o = calls.findIndex(c=>c!=='pas'); if(o<0) return uit;
+  { const v = volgSA(calls); if(v>0){ const A = fSoort(calls.slice(0, v), dealer), Z = fSoort(calls.slice(v), dealer+v), U = A.concat(Z); U.w = U.map((x, j)=>j<v ? A.w[j] : Z.w[j-v]); return U; } }      // na ons 1SA-volgbod gaat het verder als na een opening
+  const uit = calls.map(()=>''), n = calls.length, o = calls.findIndex(c=>c!=='pas'); uit.w = []; if(o<0) return uit;      // uit.w: de reden bij elk label (v849), op dezelfde plek vastgesteld als het label zelf
   let al = new Map(); try{ al = alertSet(calls, FS_CONV); }catch(e){}
   const has = k => FS_CONV===k || onCardK(k), d2 = FS_CONV==='benji' ? 'benji' : D2, mu = FS_CONV==='multi' || (MULTI && d2===D2), bod = c => /^[1-7]/.test(c||''), kl = c => /^[1-7][CDHS]$/.test(c||''), RK = 'CDHSN', rang = s => RK.indexOf(s), O = calls[o];
   const tw = O==='1C' && has('twalsh') && (calls[o+1]===undefined || calls[o+1]==='pas'), ech = i => tw && i===o+2 ? {'1D':'1H', '1H':'1S', '1S':'1N'}[calls[i]] || calls[i] : calls[i];      // bij Transfer Walsh telt de kleur die beloofd is
-  const vast = [false, false];
+  const vast = [false, false], vastDoor = ['', ''], nb = c => c[0]+(c[1]==='N' ? 'SA' : SYM[c[1]]);
   for(let i=o; i<n; i++){ const c = calls[i]; if(!bod(c)) continue; const k = i%2;
-    let s = fsBod(i); if(s==='mf' || s==='mf0') vast[k] = s==='mf';
+    let s = fsBod(i); if(s==='mf' && !vast[k]) vastDoor[k] = c; if(s==='mf' || s==='mf0') vast[k] = s==='mf';
     uit[i] = s==='mf0' ? 'nf' : s; }
   return uit;
   function fsBod(i){
+    const R = (s, t) => { uit.w[i] = t; return s; }, vraag = 'Hun kleur bieden (een cuebid) is nooit om in te spelen: het toont kracht of steun. Partner moet bieden.';
     const c = calls[i], k = i%2, wij = calls.map((x, j)=>({b:ech(j), r:x, i:j})).filter(x=>x.i<i && x.i%2===k && x.b!=='pas' && x.i>=0), W = wij.filter(x=>bod(x.b)), mijn = W.filter(x=>(i-x.i)%4===0), zijn = W.filter(x=>(i-x.i)%4===2);
     const zij = calls.map((x, j)=>({b:x, i:j})).filter(x=>x.i<i && x.i>=o && x.i%2!==k && x.b!=='pas'), open = o%2===k, stil = open && !zij.length, ZK = zij.filter(x=>kl(x.b) && !FS_KUNST.test(al.get(x.i)||'')).map(x=>x.b[1]);
     const gepast = calls.slice(0, i).some((x, j)=>x==='pas' && (i-j)%4===0 && !W.some(y=>y.i<j)), vorig = [...calls.slice(0, i)].reverse().find(bod), A = al.get(i)||'', eigenK = W.filter(x=>kl(x.b)).map(x=>x.b[1]);
     const goed = kl(c), g = c[1], laagst = goed ? brCheapest(g, vorig) : '', sprong = goed && +c[0]>+laagst[0], nieuw = goed && !eigenK.includes(g) && !ZK.includes(g), hun = goed && ZK.includes(g) && !eigenK.includes(g);
     const E = W[0] ? W[0].b : '', eerst = !W.length, dbl = wij.filter(x=>x.b==='X');
     // azen vragen en andere vragen vanaf 4SA
-    if(c==='4N'){ if(u4At(calls, i, has('unusual'))) return 'r1'; let kw = false; try{ kw = q4N(calls, i%2, i); }catch(e){} return kw || eerst || (/^[123]N$/.test(W[W.length-1].b) && (i-W[W.length-1].i)%4===2 && !fsAlert(al.get(W[W.length-1].i)) && new Set(eigenK).size===eigenK.length) || (W[0].b==='1N' && W.length===3 && /^2[DH]$/.test(W[1].b)) ? 'nf' : fsKw(W) ? 'nf' : 'r1'; }
-    if(c==='5N' && W.length>1 && !W.some(x=>x.b==='4N') && onsTroef()) return 'r1';
-    if(/^Exclusion|^Texas|^Gerber|^Splinter/.test(A)) return /^Splinter/.test(A) ? 'mf' : 'r1';
-    if(/^4[DH]$/.test(c) && W.length===1 && (E==='1N' || E==='2N') && has('texas') && W[0].i===o && i===o+2 && calls[i-1]==='pas') return 'r1';
-    if(fsManche(c)) return 'nf';
-    if(open && i>=o+6 && goed && !hun && heropX(calls.slice(o, o+5))) return 'nf';      // partners gedwongen antwoord op het doublet van de openaar, en wat daarna komt
-    if(vast[k]){ return c==='2N' && mijn.length===1 && mijn[0].i===o && O==='2C' && d2!=='benji' ? 'mf0' : 'mf'; }
+    if(c==='4N'){ if(u4At(calls, i, has('unusual'))) return R('r1', '4SA toont hier de twee lage kleuren. Partner moet er een kiezen.'); let kw = false; try{ kw = q4N(calls, i%2, i); }catch(e){} return kw || eerst || (/^[123]N$/.test(W[W.length-1].b) && (i-W[W.length-1].i)%4===2 && !fsAlert(al.get(W[W.length-1].i)) && new Set(eigenK).size===eigenK.length) || (W[0].b==='1N' && W.length===3 && /^2[DH]$/.test(W[1].b)) || fsKw(W) ? R('nf', '4SA is hier een uitnodiging voor 6SA, geen azenvraag. Met een minimum mag partner passen.') : R('r1', '4SA vraagt naar azen. Partner moet antwoorden.'); }
+    if(c==='5N' && W.length>1 && !W.some(x=>x.b==='4N') && onsTroef()) return R('r1', '5SA vraagt naar heren. Partner moet antwoorden.');
+    if(/^Exclusion|^Texas|^Gerber|^Splinter/.test(A)) return /^Splinter/.test(A) ? R('mf', 'Een splinter toont steun en manchekracht. Partner mag pas stoppen als de manche geboden is.') : R('r1', /^Texas/.test(A) ? 'Texas is een transfer. Partner moet de kleur erboven bieden.' : A+'. Partner moet antwoorden.');
+    if(/^4[DH]$/.test(c) && W.length===1 && (E==='1N' || E==='2N') && has('texas') && W[0].i===o && i===o+2 && calls[i-1]==='pas') return R('r1', 'Texas is een transfer. Partner moet de kleur erboven bieden.');
+    if(fsManche(c)) return R('nf', W.length && W[W.length-1].b==='4N' && (i-W[W.length-1].i)%4===2 ? 'Dit is het antwoord op 4SA. Wie de vraag stelde, beslist wat het contract wordt en mag passen.' : 'Dit is de manche of hoger. Partner mag dus passen.');
+    if(open && i>=o+6 && goed && !hun && heropX(calls.slice(o, o+5))) return R('nf', 'Na het doublet van de openaar in de uitpas is een kleur gewoon natuurlijk. Het belooft geen extra kracht, dus partner mag passen.');      // partners gedwongen antwoord op het doublet van de openaar, en wat daarna komt
+    if(vast[k]){ return c==='2N' && mijn.length===1 && mijn[0].i===o && O==='2C' && d2!=='benji' ? R('mf0', 'Na de sterke 2'+SYM.C+' is dit het enige bod waarop partner mag passen, met bijna niets.') : R('mf', vastDoor[k] ? 'Het bod '+nb(vastDoor[k])+' was al mancheforcing. Dat blijft zo tot de manche geboden is.' : 'De manche is al afgesproken. Niemand past voor die geboden is.'); }
     // de opening
     if(i===o){
-      if(c==='2C') return d2==='benji' ? (BENR ? 'mf' : 'r1') : C2==='ruiten' ? 'r1' : 'mf';
-      if(c==='2D' && d2==='benji') return BENR ? 'r1' : 'mf';
-      if(c==='2D' && d2==='drie') return 'r1';
-      if(/^2[DHS]$/.test(c) && has('acol2') && (c!=='2D' || ACOLD) && !(c==='2D' && d2!=='zwak')) return 'r1';
-      return 'nf'; }
-    { const a = fsAlert(A); if(a) return a==='mf' && gepast ? 'r1' : a; }
-    if(/^2N$/.test(E) && !open && O[0]==='1' && W[0].i===o+1 && c!=='4N') return 'nf';      // na partners Unusual 2SA kies ik zijn kleur
+      if(c==='2C') return d2==='benji' ? (BENR ? R('mf', '2'+SYM.C+' is hier de sterkste opening. Niemand past voor de manche geboden is.') : R('r1', '2'+SYM.C+' is kunstmatig en sterk. Partner moet antwoorden.')) : C2==='ruiten' ? R('r1', '2'+SYM.C+' is kunstmatig: sterk, of zwak met ruiten. Partner weet nog niet welke van de twee en moet bieden.') : R('mf', '2'+SYM.C+' is de sterkste opening en zegt niets over klaveren. Niemand past voor de manche geboden is; alleen na een herbod van 2SA mag dat wel.');
+      if(c==='2D' && d2==='benji') return BENR ? R('r1', '2'+SYM.D+' is kunstmatig en sterk. Partner moet antwoorden.') : R('mf', '2'+SYM.D+' is hier de sterkste opening. Niemand past voor de manche geboden is.');
+      if(c==='2D' && d2==='drie') return R('r1', '2'+SYM.D+' toont een sterke hand met drie kleuren. Partner moet antwoorden.');
+      if(/^2[DHS]$/.test(c) && has('acol2') && (c!=='2D' || ACOLD) && !(c==='2D' && d2!=='zwak')) return R('r1', 'Een Acol-twee is sterk. Partner moet een keer antwoorden, ook met weinig.');
+      return R('nf', /^1[CDHS]/.test(c) ? 'Een opening van 1 in een kleur is begrensd tot 21p. Met 0–5p mag partner passen.' : /N$/.test(c) ? nb(c)+' heeft een vast aantal punten. Partner weet dus genoeg en mag passen.' : c==='2D' && (mu || d2==='majors') ? 'Dit bod is meestal zwak. Met een zwakke hand en lange ruiten mag partner passen.' : c==='2D' && d2==='flan' ? 'Dit bod is begrensd: niet meer dan een gewone opening. Met lange ruiten mag partner passen.' : 'Een zwakke opening zegt alles in één keer: lange kleur, weinig punten. Partner mag passen.'); }
+    { const a = fsAlert(A); if(a) return R(a==='mf' && gepast ? 'r1' : a, fsAlW(A, a==='mf' && gepast ? 'r1' : a)); }
+    if(/^2N$/.test(E) && !open && O[0]==='1' && W[0].i===o+1 && c!=='4N') return R('nf', 'Na de tweekleurenbieding van 2SA kiest dit bod waar het contract komt. Partner mag passen.');      // na partners Unusual 2SA kies ik zijn kleur
     // na onze SA-opening (of 2SA na de sterke opening, of een 2SA-volgbod op hun zwakke twee)
     const sa = W.findIndex(x=>/^[12]N$/.test(x.b) && (x===W[0] || (/^2[CD]$/.test(W[0].b) && uit[o]!=='nf' && x.b==='2N' && (x.i-W[0].i)%4===0)));
     if((open || (E==='2N' && /^2/.test(O))) && sa>=0 && (sa===0 || W[sa].b==='2N')){ const na = W.slice(sa+1), S = W[sa].b, lv = +S[0], ik = (i-W[sa].i)%4===2;
       const zijNa = zij.some(x=>x.i>W[sa].i);
-      if(ik && zijNa && na.some(x=>(i-x.i)%4===0 && x.b[1]===g && !/transfer/i.test(al.get(x.i)||''))) return 'nf';
-      if(!goed) return 'nf';
+      if(ik && zijNa && na.some(x=>(i-x.i)%4===0 && x.b[1]===g && !/transfer/i.test(al.get(x.i)||''))) return R('nf', 'Dezelfde kleur nog eens noemen na hun tussenbod is om te spelen. Partner mag passen.');
+      if(!goed) return R('nf', nb(c)+' is hier natuurlijk en begrensd. Partner kiest tussen passen en verder gaan.');
       if(ik){
-        if(!na.length){ if(lv===1 && +c[0]===3) return 'mf'; if(hun) return 'r1'; return lv===2 ? 'mf' : 'nf'; }
-        if(+c[0]===4) return 'mf';
+        if(!na.length){ if(lv===1 && +c[0]===3) return R('mf', 'Een kleur op 3-niveau na 1SA toont een lange kleur en manchekracht.'); if(hun) return R('r1', vraag); return lv===2 ? R('mf', 'Met een eigen kleur tegenover 2SA is er genoeg voor de manche.') : R('nf', '2 in een kleur na 1SA is om te spelen. Partner mag passen.'); }
+        if(+c[0]===4) return R('mf', 'Een kleur voorbij 3SA zoekt de beste manche of slem. Partner mag nog niet stoppen.');
         const mk = na.filter(x=>(i-x.i)%4===0)[0], tf = mk && {'2D':'H', '2H':'S', '3D':'H', '3H':'S'}[mk.b], y = na.filter(x=>(i-x.i)%4===2).pop();
-        if(tf && +mk.b[0]===lv+1){ if(g===tf) return lv===2 ? 'nf' : 'nf'; return +c[0]>=3 || lv===2 ? 'mf' : 'r1'; }
-        if(mk && mk.b[1]==='C' && +mk.b[0]===lv+1){ if(+c[0]===2) return 'nf'; return zijNa ? 'nf' : y && y.b[1]===g && y.b[1]!=='D' ? 'nf' : lv===2 ? 'mf' : 'CD'.includes(g) ? 'mf' : y && y.b==='2D' ? 'nf' : 'mf'; }
-        return 'nf'; }
-      return 'nf'; }
+        if(tf && +mk.b[0]===lv+1){ if(g===tf) return R('nf', 'De kleur van de transfer nog eens noemen is een uitnodiging. Met een minimum mag partner passen.'); return +c[0]>=3 || lv===2 ? R('mf', 'Een tweede kleur na een transfer belooft manchekracht. Partner kiest de manche.') : R('r1', 'Een tweede kleur na een transfer laat partner kiezen. Partner moet nog een keer bieden.'); }
+        if(mk && mk.b[1]==='C' && +mk.b[0]===lv+1){ if(+c[0]===2) return R('nf', 'Een kleur op 2-niveau na Stayman is begrensd. Partner mag passen.'); return zijNa ? R('nf', 'Na hun tussenbod is een kleur natuurlijk. Partner mag passen.') : y && y.b[1]===g && y.b[1]!=='D' ? R('nf', 'Er is een fit gevonden en dit is een uitnodiging voor de manche. Met een minimum mag partner passen.') : lv!==2 && !'CD'.includes(g) && y && y.b==='2D' ? R('nf', 'Na het antwoord 2'+SYM.D+' op Stayman is dit een uitnodiging voor de manche. Met een minimum mag partner passen.') : R('mf', 'Een nieuwe kleur na Stayman belooft manchekracht. Partner kiest de manche.'); }
+        return R('nf', 'Dit bod is natuurlijk en begrensd. Partner mag passen.'); }
+      return R('nf', 'De SA-bieder heeft punten en verdeling al verteld en belooft hier niets extra. Partner mag passen.'); }
     // na onze zwakke opening of preëmpt
     if(open && (/^[34]/.test(O) || (/^2/.test(O) && O!=='2C' && !(O==='2D' && d2==='benji')))){
       const ac = /^2/.test(O) && uit[o]==='r1';
-      if(W.length===1){ if(ac) return 'r1'; if(O==='2D' && (mu || d2==='majors')) return 'nf'; if(/^2[HS]$/.test(O) && has('muiderberg') && (c==='3C' || c==='2S')) return 'nf'; return nieuw && !gepast ? 'r1' : 'nf'; }
-      return ac && nieuw ? 'r1' : 'nf'; }
-    if(open && (O==='2C' || O==='2D')) return nieuw && (i-o)%4===2 ? 'r1' : 'nf';      // na de opening voor één ronde
+      if(W.length===1){ if(ac) return R('r1', 'De opening was sterk, dus na het eerste antwoord gaat het bieden nog een ronde door.'); if(O==='2D' && (mu || d2==='majors')) return R('nf', 'Dit is pas of corrigeer: is dit de kleur van de openaar, dan past die.'); if(/^2[HS]$/.test(O) && has('muiderberg') && (c==='3C' || c==='2S')) return R('nf', c==='3C' ? 'Dit zoekt de lage kleur van de openaar: met klaveren past die, met ruiten volgt 3'+SYM.D+'.' : 'Een eigen lange kleur na Muiderberg is om te spelen.'); return nieuw && !gepast ? R('r1', 'Een nieuwe kleur na een zwakke opening is sterk en zoekt een fit. Partner moet nog een keer bieden.') : R('nf', gepast && nieuw ? 'De bieder paste eerder en heeft dus geen opening. Partner mag passen.' : 'Na een zwakke opening is dit om te spelen, of om het hen moeilijk te maken. Partner past.'); }
+      return ac && nieuw ? R('r1', 'De opening was sterk en dit is een nieuwe kleur. Partner moet nog een keer bieden.') : R('nf', 'De zwakke opening heeft alles al verteld. Dit bod belooft niets extra, partner mag passen.'); }
+    if(open && (O==='2C' || O==='2D')) return nieuw && (i-o)%4===2 ? R('r1', 'De opening is kunstmatig en kan heel sterk zijn. Op een nieuwe kleur moet partner nog een keer bieden.') : R('nf', 'De opening was maar één ronde forcing, en dit bod belooft niets extra. Partner mag passen.');      // na de opening voor één ronde
     if(open) return fsKleur();
     // wij kwamen erbij: volgbod of doublet
-    if(hun) return eerst && dbl.length===1 && (i-dbl[0].i)%4===2 && zij.filter(x=>x.b[1]===g).every(x=>(x.i-o)%4===2) ? 'nf' : 'r1';      // na partners doublet is de kleur die de antwoorder noemde gewoon echt
-    if(eerst && !dbl.length) return /^3/.test(O) && i===o+1 && /^4[CD]$/.test(c) && has('leaping') ? 'mf' : 'nf';      // wereldconventie: twee kleuren en sterk
-    if(!nieuw) return c==='2N' ? 'nf' : 'nf';
+    if(hun) return eerst && dbl.length===1 && (i-dbl[0].i)%4===2 && zij.filter(x=>x.b[1]===g).every(x=>(x.i-o)%4===2) ? R('nf', 'Na partners doublet is de kleur die hun antwoorder noemde gewoon natuurlijk. Partner mag passen.') : R('r1', vraag);      // na partners doublet is de kleur die de antwoorder noemde gewoon echt
+    if(eerst && !dbl.length) return /^3/.test(O) && i===o+1 && /^4[CD]$/.test(c) && has('leaping') ? R('mf', 'De Wereldconventie toont twee vijfkaarten en een sterke hand. Niemand past voor de manche geboden is.') : R('nf', c[1]==='N' ? 'Een SA-volgbod heeft een vast aantal punten. Partner mag passen.' : 'Een volgbod is begrensd: met een heel sterke hand begint de bieder met een doublet. Partner mag passen.');      // wereldconventie: twee kleuren en sterk
+    if(!nieuw) return R('nf', c[1]==='N' ? 'SA is hier natuurlijk en begrensd. Partner mag passen.' : mijn.some(x=>x.b[1]===g) ? 'De eigen kleur nog eens noemen toont lengte, geen extra vraag. Partner mag passen.' : 'Steun is begrensd. Wie meer heeft, biedt eerst hun kleur.');
     if(zijn.length===1 && !mijn.length && !dbl.length){      // partners volgbod, ik noem een nieuwe kleur
-      if(gepast) return 'nf'; if(/^[23]/.test(O)) return calls[i-1]==='pas' ? 'r1' : 'nf';
-      return /^[12]/.test(c) && !sprong && /^1[CDHS]$/.test(O) && nkvForcing(c[0], gepast, calls[i-1]) ? 'r1' : 'nf'; }
-    return 'nf';
+      if(gepast) return R('nf', 'De bieder paste eerder en heeft dus geen opening. Partner mag passen.'); if(/^[23]/.test(O)) return calls[i-1]==='pas' ? R('r1', 'Partners volgbod op hun zwakke opening is sterk genoeg om door te gaan. Een nieuwe kleur vraagt nog één bod.') : R('nf', 'Hun antwoorder bood ook. Een nieuwe kleur is dan natuurlijk en partner mag passen.');
+      return /^[12]/.test(c) && !sprong && /^1[CDHS]$/.test(O) && nkvForcing(c[0], gepast, calls[i-1]) ? R('r1', 'Op de systeemkaart staat dat een nieuwe kleur na partners volgbod 1 ronde forcing is.') : R('nf', sprong ? 'Een sprong in een nieuwe kleur na partners volgbod toont een goede lange kleur. Partner mag passen.' : nkvV()==='nf' ? 'Op de systeemkaart staat dat een nieuwe kleur na partners volgbod niet forcing is.' : 'De afspraak dat een nieuwe kleur na partners volgbod forcing is, geldt niet voor dit bod.'); }
+    return R('nf', dbl.some(x=>(i-x.i)%4===2) && !mijn.length ? 'Partners doublet vroeg om een kleur. Dit antwoord belooft geen extra kracht, dus partner mag passen.' : dbl.some(x=>(i-x.i)%4===0) ? 'Eerst doubleren en dan een kleur noemen toont meestal extra kracht, maar is niet forcing. Partner mag met niets passen.' : 'Deze kleur is natuurlijk en begrensd. Wie meer heeft, biedt hun kleur.');
 
     function fsKleur(){      // wij openden 1 in een kleur
       const ant = W[1], ope = (i-o)%4===0, a = O[1], b = ant && kl(ant.b) ? ant.b[1] : '';
-      if(hun) return 'r1';
+      if(hun) return R('r1', vraag);
       if(W.length===1){      // eerste antwoord
-        if(!goed || dbl.some(x=>(i-x.i)%4===0)) return 'nf';
-        const X = zij.length===1 && zij[0].b==='X'; if(ope) return 'nf';      // partner paste of doubleerde alleen
-        if(O==='1C' && has('twalsh') && !zij.length && /^2[CD]$/.test(c)) return 'r1';
-        if(!nieuw) return g===a && 'CD'.includes(a) && +c[0]===2 && !zij.length && has('inverted') && !gepast ? 'r1' : 'nf';
-        if(gepast) return 'nf';
-        if(O==='1C' && c==='3S' && has('rubensohl') && /^2[DH]$/.test(zij[0] ? zij[0].b : '')) return 'mf';
-        if(X) return +c[0]===1 ? 'r1' : 'nf';
-        if(zij.some(x=>x.b==='2N') && +c[0]===3) return 'nf';      // na hun Unusual 2SA is hun kleur bieden sterk
-        if(sprong){ if(zij.length) return +c[0]===4 ? 'mf' : 'nf'; return state.jsr==='zwak' || state.jsr==='zwak7' ? (+c[0]<=3 ? 'nf' : 'mf') : 'mf'; }
-        if(+c[0]>=3) return 'mf';
-        return !zij.length && +c[0]===2 && has('twee1') && !(O==='1D' && c==='2C' && state.t1d==='tien') ? 'mf' : 'r1'; }
+        if(!goed) return R('nf', 'Een SA-bod heeft een vast aantal punten. Partner mag passen.'); if(dbl.some(x=>(i-x.i)%4===0)) return R('nf', 'De bieder doubleerde eerder. Wie eerst doubleert en dan een kleur noemt, was te zwak om die meteen te bieden.');
+        const X = zij.length===1 && zij[0].b==='X'; if(ope) return R('nf', 'Partner heeft nog niets beloofd. De openaar zoekt een beter contract en partner mag passen.');      // partner paste of doubleerde alleen
+        if(O==='1C' && has('twalsh') && !zij.length && /^2[CD]$/.test(c)) return R('r1', 'Een lage kleur op 2-niveau is bij Transfer Walsh sterk genoeg om door te bieden. Partner moet nog een keer bieden.');
+        if(!nieuw) return g===a && 'CD'.includes(a) && +c[0]===2 && !zij.length && has('inverted') && !gepast ? R('r1', 'Op de systeemkaart staan inverted minors: de enkele steun is dan juist sterk, de sprong zwak.') : R('nf', 'Steun is begrensd. Met een minimum mag partner passen.');
+        if(gepast) return R('nf', 'De bieder paste eerder en heeft dus geen opening. Partner mag passen.');
+        if(O==='1C' && c==='3S' && has('rubensohl') && /^2[DH]$/.test(zij[0] ? zij[0].b : '')) return R('mf', 'Dit bod belooft manchekracht. Niemand past voor de manche geboden is.');
+        if(X) return +c[0]===1 ? R('r1', 'Ook na hun doublet blijft een nieuwe kleur op 1-niveau onbegrensd. Partner moet nog een keer bieden.') : R('nf', 'Na hun doublet is een nieuwe kleur op 2-niveau niet sterk: met 10+p was het redoublet.');
+        if(zij.some(x=>x.b==='2N') && +c[0]===3) return R('nf', 'Na hun 2SA is een eigen kleur niet sterk: wie meer heeft, biedt een van hun kleuren.');      // na hun Unusual 2SA is hun kleur bieden sterk
+        if(sprong){ if(zij.length) return +c[0]===4 ? R('mf', 'Een sprong naar 4-niveau in een nieuwe kleur belooft manchekracht.') : R('nf', 'Na hun volgbod is een sprong in een nieuwe kleur zwak met een lange kleur. Partner mag passen.'); return state.jsr==='zwak' || state.jsr==='zwak7' ? (+c[0]<=3 ? R('nf', 'Op de systeemkaart staat dat een sprong in een nieuwe kleur zwak is. Partner past meestal.') : R('mf', 'Zo hoog een nieuwe kleur noemen belooft manchekracht.')) : R('mf', 'Op de systeemkaart staat dat een sprong in een nieuwe kleur sterk is. Er is dan genoeg voor de manche.'); }
+        if(+c[0]>=3) return R('mf', 'Een nieuwe kleur op 3-niveau vraagt zoveel kracht dat er genoeg is voor de manche.');
+        return !zij.length && +c[0]===2 && has('twee1') && !(O==='1D' && c==='2C' && state.t1d==='tien') ? R('mf', 'Op de systeemkaart staat 2 over 1: een nieuwe kleur op 2-niveau is dan mancheforcing.') : R('r1', +c[0]===1 ? 'Een nieuwe kleur van de antwoorder heeft geen bovengrens: het kunnen 6 punten zijn, of 16. Partner moet nog een keer bieden.' : 'Een nieuwe kleur op 2-niveau belooft 11+p'+(zij.length ? '' : ' of net iets minder met een lange kleur')+' en heeft geen bovengrens. Partner moet nog een keer bieden.'); }
       const nt1 = W.some(x=>x.b==='1N'), fit = W.some((x, j)=>kl(x.b) && W.some((y, q)=>q>j && y.b[1]===x.b[1] && (y.i-x.i)%4===2)), r2 = b && b!==a && ant.b[0]==='2' && (ant.i-o)%4===2;
       if(ope && mijn.length===1){      // tweede bod van de openaar
         const na = ant ? ant.b : '';
-        if(!nieuw){ if(r2 && stil && !gepast && !fsGep(ant.i)){ if(c==='2'+a) return 'r1'; if(c==='3'+a) return 'mf'; } return 'nf'; }
-        if(ant && dbl.some(x=>x.i===o+2) && 'HS'.includes(g)) return 'nf';      // partners negatieve doublet noemde die hoge kleur al: steun, geen nieuwe kleur
-        if((na==='2N' && ant.i===o+2) || (b===a && +ant.b[0]>=2)) return 'r1';      // hulpkleur na steun, nieuwe kleur na 2SA
-        if(sprong) return ant ? 'mf' : 'nf';
-        if(!ant) return 'nf';
+        if(!nieuw){ if(r2 && stil && !gepast && !fsGep(ant.i)){ if(c==='2'+a) return R('r1', 'Het antwoord op 2-niveau beloofde al extra kracht. Daarom gaat het bieden na dit herbod nog een ronde door.'); if(c==='3'+a) return R('mf', 'Partner beloofde al kracht op 2-niveau en deze sprong toont extra. Samen is dat genoeg voor de manche.'); } return R('nf', c[1]==='N' ? 'Een SA-herbod heeft een vast aantal punten. Partner weet genoeg en mag passen.' : g===a ? 'De eigen kleur herhalen is begrensd. Partner mag passen.' : 'Steun is begrensd. Partner mag passen.'); }
+        if(ant && dbl.some(x=>x.i===o+2) && 'HS'.includes(g)) return R('nf', 'Partners negatieve doublet beloofde die hoge kleur al. Dit is dus steun, en die is begrensd.');      // partners negatieve doublet noemde die hoge kleur al: steun, geen nieuwe kleur
+        if((na==='2N' && ant.i===o+2) || (b===a && +ant.b[0]>=2)) return R('r1', b===a ? 'De troefkleur staat al vast. Een nieuwe kleur vraagt dan hulp voor de manche en is niet om in te spelen.' : 'Na 2SA is een nieuwe kleur een vraag welk contract het beste is. Partner moet nog een keer bieden.');      // hulpkleur na steun, nieuwe kleur na 2SA
+        if(sprong) return ant ? R('mf', 'De openaar springt in een nieuwe kleur: dat belooft 18+p en is genoeg voor de manche.') : R('nf', 'Partner heeft nog niets beloofd en mag dus passen.');
+        if(!ant) return R('nf', 'Partner heeft nog niets beloofd en mag dus passen.');
         const rev = +c[0]===2 && rang(g)>rang(a);
-        if(zij[0] && zij[0].b==='X' && zij[0].i===o+1 && b && ant.b[0]==='2') return 'nf';
-        if(r2) return rev || +c[0]>=3 ? (zij.length ? 'r1' : 'mf') : 'r1';
-        if(rev) return 'r1';
-        return +c[0]>=3 && zij.length && rang(g)>rang(a) ? 'r1' : 'nf'; }
+        if(zij[0] && zij[0].b==='X' && zij[0].i===o+1 && b && ant.b[0]==='2') return R('nf', 'Na hun doublet was partners kleur op 2-niveau niet sterk. Partner mag passen.');
+        if(r2) return rev || +c[0]>=3 ? (zij.length ? R('r1', 'De openaar toont een tweede kleur op een hoog niveau en dus extra kracht. Partner moet nog een keer bieden.') : R('mf', 'Partner beloofde kracht op 2-niveau en de openaar toont extra. Samen is dat genoeg voor de manche.')) : R('r1', 'Het antwoord op 2-niveau beloofde al extra kracht. Een nieuwe kleur mag partner daarom niet passen.');
+        if(rev) return R('r1', 'Reverse: de tweede kleur is hoger dan de eerste, op 2-niveau. Dat belooft 16+p, dus partner moet nog een keer bieden.');
+        return +c[0]>=3 && zij.length && rang(g)>rang(a) ? R('r1', 'Een hogere tweede kleur op 3-niveau belooft extra kracht. Partner moet nog een keer bieden.') : R('nf', 'Een gewone tweede kleur van de openaar gaat tot 17p. Met een minimum mag partner passen.'); }
       if(!ope){      // tweede (of later) bod van de antwoorder
         const oh = zijn[zijn.length-1], ob = oh.b, sprH = zijn.length===2 && stil && mijn.length===1;
-        if(mijn.length===0) return 'nf';      // eerder gedoubleerd of gepast
-        if(sprH && goed && /^1[DHS]$/.test(ant.b) && (ob==='2N' || (ob==='3'+a))) return 'mf';
+        if(mijn.length===0) return R('nf', 'De bieder paste of doubleerde eerst en heeft de kracht dus al begrensd. Partner mag passen.');      // eerder gedoubleerd of gepast
+        if(sprH && goed && /^1[DHS]$/.test(ant.b) && (ob==='2N' || (ob==='3'+a))) return R('mf', 'De openaar toonde een sterke hand. Nu nog een kleur noemen is een zoektocht naar de beste manche.');
         if(!nieuw){
-          if(sprH && b && zijn[1].b==='2'+zijn[1].b[1] && kl(ob) && ob[1]!==a && ob[1]!==b && rang(ob[1])>rang(a) && +ant.b[0]===1){ if(c==='2'+b) return 'r1'; if(goed && g===b && sprong) return 'mf'; }      // na de reverse
-          return 'nf'; }
+          if(sprH && b && zijn[1].b==='2'+zijn[1].b[1] && kl(ob) && ob[1]!==a && ob[1]!==b && rang(ob[1])>rang(a) && +ant.b[0]===1){ if(c==='2'+b) return R('r1', 'Na een reverse (16+p) toont dit een vijfkaart. De openaar biedt nog één keer.'); if(goed && g===b && sprong) return R('mf', 'De openaar toonde met de reverse 16+p. Deze sprong toont extra, dus er is genoeg voor de manche.'); }      // na de reverse
+          return R('nf', c[1]==='N' ? 'SA is hier begrensd. Partner mag passen of verder gaan.' : eigenK.includes(g) && mijn.some(x=>x.b[1]===g) ? 'De eigen kleur herhalen is begrensd. Partner mag passen.' : 'Terug naar partners kleur is steun of voorkeur, en die is begrensd. Partner mag passen.'); }
         const drie = new Set(W.filter(x=>kl(x.b)).map(x=>x.b[1])).size===3, rv = kl(ob) && ob[0]==='2' && rang(ob[1])>rang(a) && ob[1]!==b;
-        if(gepast) return drie && stil && rv ? 'mf' : 'nf';
-        if(E && ant.b==='1N') return 'nf';
-        if(zij[0] && zij[0].b==='X' && zij[0].i===o+1) return 'nf';      // met 10+ was het redoublet
-        if(oh.b==='1N' && stil) return sprong || (b && rang(g)>rang(b)) ? 'mf' : 'nf';
-        if(fit) return 'r1';
-        if(drie && +c[0]>=2 && stil) return has('vierde') && FKF==='inv' && +c[0]===2 && !sprong ? 'r1' : 'mf';
-        return sprong || +c[0]>=3 ? (stil ? 'mf' : 'r1') : 'r1'; }
-      return nieuw && fit ? 'r1' : 'nf'; }
+        if(gepast) return drie && stil && rv ? R('mf', 'De openaar toonde met de reverse een sterke hand. De vierde kleur zoekt nu de beste manche.') : R('nf', 'De bieder paste eerder en heeft dus geen opening. Partner mag passen.');
+        if(E && ant.b==='1N') return R('nf', 'Na het begrensde 1SA is een eigen kleur om te spelen. Partner past meestal.');
+        if(zij[0] && zij[0].b==='X' && zij[0].i===o+1) return R('nf', 'Na hun doublet was het met 10+p redoublet geweest. Dit is dus zwakker en partner mag passen.');      // met 10+ was het redoublet
+        if(oh.b==='1N' && stil) return sprong || (b && rang(g)>rang(b)) ? R('mf', sprong ? 'Een sprong in een nieuwe kleur na 1SA belooft manchekracht.' : 'Een hogere tweede kleur na 1SA (een reverse van de antwoorder) belooft manchekracht.') : R('nf', 'Een lagere tweede kleur na 1SA is zwak en laat kiezen. Partner mag passen.');
+        if(fit) return R('r1', 'De troefkleur staat al vast. Een nieuwe kleur is dan niet om in te spelen: partner moet nog een keer bieden.');
+        if(drie && +c[0]>=2 && stil) return has('vierde') && FKF==='inv' && +c[0]===2 && !sprong ? R('r1', 'De vierde kleur is een vraag naar meer informatie. Op de systeemkaart staat dat die 1 ronde forcing is.') : R('mf', 'De vierde kleur is een vraag naar het beste contract en belooft manchekracht.');
+        return sprong || +c[0]>=3 ? (stil ? R('mf', 'Een tweede kleur van de antwoorder op deze hoogte belooft manchekracht.') : R('r1', 'Een tweede kleur van de antwoorder heeft geen bovengrens. Partner moet nog een keer bieden.')) : R('r1', 'Een nieuwe kleur van de antwoorder heeft geen bovengrens. Partner moet nog een keer bieden.'); }
+      return nieuw && fit ? R('r1', 'De troefkleur staat al vast. Een nieuwe kleur is dan niet om in te spelen: partner moet nog een keer bieden.') : R('nf', 'De openaar heeft kracht en verdeling al verteld en belooft hier niets extra. Partner mag passen.'); }
     function fsGep(j){ return calls.slice(0, o).some((x, q)=>(j-q)%4===0); }
   }
   function onsTroef(){ return false; }
@@ -18575,21 +18581,81 @@ function fSoort(calls, dealer){
 function fSoortStap(calls, dealer){ return calls.map((c, i)=>/^[1-7]/.test(c) ? fSoort(calls.slice(0, i+1), dealer)[i] : ''); }
 function fSoortDeal(calls, dealer){ const a = fSoortStap(calls, dealer); if(SYS_OTHER || !oppSysOf()) return a;
   const z = withSys(true, ()=>fSoortStap(calls, dealer)); return a.map((x, i)=>(dealer+i)%2 ? z[i] : x); }
-function fsTag(s){ return FS_NM[s] ? '<span class="fsl fsl-'+s+'" title="'+FS_LANG[s]+'">'+FS_NM[s]+'</span> ' : ''; }
+function fsTag(s, x){ return FS_NM[s] ? '<span class="fsl fsl-'+s+'"'+lbData(x)+' title="'+FS_LANG[s]+'">'+FS_NM[s]+'</span> ' : ''; }
 // het woord forcing staat voortaan in het label, niet nog eens los in de uitleg
 function fsClean(w){ return String(w||'').replace(/ ?\((niet |manche|semi-)?forcing\)/gi, '').replace(/(\s*[|,·:]|\s+en|\s+is)\s*(niet |manche)?forcing( voor één ronde)?(?=\s*(<|[|,.:;)→(]|$))/gi, '').replace(/^(1SA|\S*2SA) (niet )?forcing(?=:)/i, '$1').replace(/^(manche)?forcing( voor één ronde)?\s*[:|,]\s*/i, '').replace(/^mancheforcing steun/i, 'Steun met manchekracht').replace(/\| (?=$)/, ''); }
 function fsVan(calls, dealer, i){ const k = dealer%2+'|'+FS_CONV+'|'+calls.join(' ')+'|'+(typeof state!=='undefined' ? (state.card||[]).length+':'+(state.preset||'') : ''); if(fsVan.k!==k){ fsVan.k = k; try{ fsVan.a = fSoortDeal(calls, dealer); }catch(e){ fsVan.a = []; } } return fsVan.a[i] || ''; }
-function fsTxt(calls, dealer, i, w){ const s = fsVan(calls, dealer, i); return s ? fsClean(w)+lbR(fsTag(s)) : w; }
-document.addEventListener('click', e=>{ const l = e.target.closest && e.target.closest('.fsl'); if(!l) return; e.stopPropagation(); e.preventDefault(); const s = Object.keys(FS_NM).find(k=>l.classList.contains('fsl-'+k)), op = l.classList.toggle('open'); l.textContent = op ? FS_NM[s]+' = '+FS_LANG[s] : FS_NM[s]; }, true);      // tik op het label: wat de afkorting betekent
+function fsTxt(calls, dealer, i, w){ const s = fsVan(calls, dealer, i); return s ? fsClean(w)+lbR(fsTag(s, {c:calls, dl:dealer, i, w})) : w; }
 // in een oefening: het label bij een bod van een ander, en bij je eigen antwoord
 function fsQs(q, calls, i){ const k = FS_CONV; FS_CONV = q.conv||''; try{ return fsVan(calls, q.auction.start+1, i); }catch(e){ return ''; } finally{ FS_CONV = k; } }
-function fsQ(q, i, w){ const s = q.auction ? fsQs(q, q.auction.calls, i) : ''; return s ? fsClean(w)+lbR(fsTag(s)) : w; }
-function fsQTag(q){ return q && q.auction && /^[1-7][CDHSN]$/.test(q.answer||'') ? lbR(fsTag(fsQs(q, q.auction.calls.concat(q.answer), q.auction.calls.length))) : ''; }
+function fsQ(q, i, w){ const s = q.auction ? fsQs(q, q.auction.calls, i) : ''; return s ? fsClean(w)+lbR(fsTag(s, {c:q.auction.calls, dl:q.auction.start+1, i, w, cv:q.conv})) : w; }
+function fsQTag(q){ return q && q.auction && /^[1-7][CDHSN]$/.test(q.answer||'') ? lbR(fsTag(fsQs(q, q.auction.calls.concat(q.answer), q.auction.calls.length), {c:q.auction.calls.concat(q.answer), dl:q.auction.start+1, i:q.auction.calls.length, cv:q.conv})) : ''; }
 const HK_BID = {k:'Systeemkaart', s:'Standaard', i:'Inschatting'};
-// v848 (Bas): de labels staan rechts achteraan de regel, en kort: SK, ST of IN. Tik erop voor de betekenis
+// v848 (Bas): de labels staan rechts achteraan de regel, en kort: SK, ST of IN. Tik erop voor de reden
 const HK_KORT = {k:'SK', s:'ST', i:'IN'}, HK_INS = 'geen vaste afspraak, gekozen op punten en bieding: ';
-function hkTag(k){ return HK_BID[k] ? '<span class="hk hk-'+k+'" title="'+HK_BID[k]+'">'+HK_KORT[k]+'</span>' : ''; }
-document.addEventListener('click', e=>{ const l = e.target.closest && e.target.closest('.hk'), k = l && Object.keys(HK_KORT).find(x=>l.classList.contains('hk-'+x)); if(!k) return; e.stopPropagation(); e.preventDefault(); l.textContent = l.classList.toggle('open') ? HK_KORT[k]+' = '+HK_BID[k] : HK_KORT[k]; }, true);
+function hkTag(k, x){ return HK_BID[k] ? '<span class="hk hk-'+k+'"'+lbData(x)+' title="'+HK_BID[k]+'">'+HK_KORT[k]+'</span>' : ''; }
+// v849 (Bas, 27 dec 2026: "Ik wil dat je NF of SK kunt aanklikken en dan te zien krijgt waarom"): tik op een label en er komt een kaartje met de reden voor dit bod.
+// LB onthoudt per label om welke bieding het gaat; de reden wordt pas bij de tik bepaald, met de systeemkaart van wie het bod deed. Bij NF, 1F en MF is dat de tak van fSoort die het label gaf.
+const LB = new Map(), LB_ID = new Map(); let LB_N = 0;
+function lbData(x){ if(!x || !x.c || x.i==null) return ''; const k = [x.dl, x.i, x.cv||'', x.van||'', x.w||'', x.c.slice(0, x.i+1).join(' ')].join('|'); let id = LB_ID.get(k); if(!id){ if(LB.size>4000){ LB.clear(); LB_ID.clear(); } id = 'l'+(++LB_N); LB_ID.set(k, id); } LB.set(id, x); return ' data-lb="'+id+'"'; }
+// alles met de systeemkaart van de bieder: x.met bij samen spelen en bij een bewaard spel, anders jullie kaart of die van de tegenpartij
+function lbMet(x, f){ const k = FS_CONV; FS_CONV = x.cv||''; try{ return x.met ? x.met(f) : (x.dl+x.i)%2 && !SYS_OTHER && oppSysOf() ? withSys(true, f) : f(); } finally{ FS_CONV = k; } }
+function fsReden(x, s){ try{ return lbMet(x, ()=>{ const u = fSoort(x.c.slice(0, x.i+1), x.dl); return u[x.i]===s ? u.w[x.i] || '' : ''; }); }catch(e){ return ''; } }
+// de regels van de systeemkaart (uitgebreid), vanaf de openingen
+function skRijen(kort){ const d = new DOMParser().parseFromString(cardSheetHTML0(false, !!kort), 'text/html'), uit = []; let sect = ''; const kaal = h => h.replace(/<[^>]+>/g, '').replace(/\uFE0E|&nbsp;/g, '').replace(/&amp;/g, '&').trim();
+  d.querySelectorAll('h4,tr').forEach(e=>{ if(e.tagName==='H4'){ sect = e.textContent; return; } if(/Uitkom|Signaler/.test(sect) || e.children.length<2) return; const [l, q] = [e.children[0].innerHTML, e.children[1].innerHTML];
+    uit.push({sect, l, lt:kaal(l), seg:q.split(/<br>| \| /).filter(kaal).map(h=>({h, t:kaal(h)}))}); }); return uit; }
+// afspraken met een naam: [wat er in de alert of de uitleg staat, de rij op de kaart, het stuk van die rij]
+const SK_NAAM = [[/troefvrouw/i, /^Troefvrouw/], [/herenvraag|heren vragen|5SA|\bhe(er|ren)\b.*slem/i, /heren vragen/i], [/RKC|Blackwood|sleutelkaart|alle azen|azenvraag/i, /azen vragen/], [/kwantitatief/i, /^2SA/, /kwantitatief/], [/Unusual/, /^Unusual/], [/Michaels/i, /^Michaels/], [/Upper cuebid/i, /^Upper/], [/Wereldconventie|Leaping/i, /^Wereldconventie/],
+  [/DONT|Landy|Cappelletti/, /^Tegen hun 1SA/], [/DONT/, /^Na 1SA – \(X\)/], [/Rubensohl/, /./, /Rubensohl/], [/Lebensohl/, /./, /Lebensohl/], [/Good-Bad/, /./, /Good-Bad/], [/steundoublet|steunredoublet/i, /^Steundoublet/], [/neg\. X|negatief doublet/i, /^Negatief/], [/responsief/i, /^Responsief/], [/X na pas/, /^Doublet na 1x/], [/informatiedoublet: kort|^\s*informatiedoublet|\| informatiedoublet/i, /^Informatiedoublet/],
+  [/Ogust|2SA-vraag/i, /^2/, /2SA vraagt/], [/Muiderberg/, /./, /Muiderberg/], [/Multi/, /^2♦/], [/Flannery/, /^2♦/], [/Benjamin/, /./, /Benjamin/], [/Gambling/, /^3SA/], [/preëmptief/i, /in een kleur$/], [/Jacoby 2SA|Berry/, /^1♥/, /Jacoby/], [/splinter/i, /^1♥/, /splinter/i], [/Bergen/, /^1♥/, /Bergen|[34][♣♦♥♠]/], [/Gazzilli/, /^1♥/, /Gazzilli/], [/\bBart\b/, /^1♥/, /Bart/],
+  [/Transfer Walsh/, /^1♣/, /Transfer Walsh|=/], [/\bWalsh/, /^1♣/, /Walsh/], [/Montreal/, /^1♣/, /Montreal/], [/inverted/i, /^1♣/, /Inverted/], [/Smolen/, /^1SA/, /Smolen/], [/Puppet|Niemeijer/, /^[12]SA/, /Puppet|Niemeijer/], [/Texas/, /^1SA/, /Texas/]];
+// welke regel van de kaart hoort bij dit bod? Geeft [waar op de kaart, wat er staat] of null
+function skRegel(x){ const c = x.c.slice(0, x.i+1), b = c[x.i], i = x.i, o = c.findIndex(y=>y!=='pas'), R = skRijen(), bod = y => /^[1-7]/.test(y||''), g = b[1], O = c[o];
+  let A = ''; try{ A = alertSet(c, FS_CONV).get(i)||''; }catch(e){} const t = (A+' | '+(x.w||'')).replace(/<[^>]+>/g, '').replace(/\uFE0E/g, ''), wij = i%2===o%2, W = c.map((y, j)=>({b:y, i:j})).filter(y=>y.i<i && y.i%2===i%2 && y.b!=='pas'), zij = c.map((y, j)=>({b:y, i:j})).filter(y=>y.i<i && y.i>=o && y.i%2!==i%2 && y.b!=='pas');
+  { const q = R.findIndex(y=>/^Tegen hun 1SA/.test(y.lt)), z = q>=0 && skRijen(true).find(y=>/^Tegen hun 1SA/.test(y.lt)); if(z) R[q] = z; }      // op de korte kaart staat bij het verweer tegen 1SA wat elk bod betekent
+  const geef = (l, re, naam, max) => { for(const q of R.filter(y=>l.test(y.lt))){ const S = re ? q.seg.filter(y=>re.test(y.t)) : q.seg; if(S.length) return [naam || (/^Openingen/.test(q.sect) && /:/.test(q.lt) ? 'Na '+q.l.split(':')[0] : q.l), S.slice(0, max||4).map(y=>y.h).join(' | ')]; if(re && re.test(q.lt)) return [q.l, q.seg.slice(0, 2).map(y=>y.h).join(' | ')]; } return null; };
+  const vorig = c.slice(0, i).filter(bod).pop(), sprong = /^[1-7][CDHS]$/.test(b) && +b[0]>+brCheapest(g, vorig)[0];
+  // de rij van een opening: "1♥/♠: 12–21, 5k" geldt voor 1♥ en 1♠
+  const rijO = k => R.find(q=>{ if(/^Volg|^Slem/.test(q.sect)) return false; const m = /^([1-3])([^:]*)(?=:|$)/.exec(q.lt); if(!m) return /^[34] (en 4 )?in een kleur/.test(q.lt) && /^[34][CDHS]$/.test(k) && q.lt.includes(k[0]); return m[1]===k[0] && (k[1]==='N' ? /^SA/.test(m[2]) : m[2].includes(SYM[k[1]].replace(/\uFE0E/g, ''))) || /in een kleur$/.test(q.lt) && /^[34][CDHS]$/.test(k) && q.lt.includes(k[0]); });
+  if(i===o){ const q = rijO(b); if(!q) return null; const licht = /^1[CDHS]$/.test(b) ? R.find(y=>/^Lichte/.test(y.lt)) : null; return [null, q.l.replace(/<br>/g, ', ')+(/^1/.test(b) ? '' : (/:/.test(q.lt) ? ' | ' : ': ')+q.seg.filter(y=>!/^Zelfde|vraagt|afwachtend|Stayman|Jacoby|kwantitatief|Positief|^Na X|pas of corrigeer/.test(y.t)).slice(0, 2).map(y=>y.h).join(' | ')).replace(/ \| $/, '')+(licht ? '<br>'+licht.l+': '+licht.seg.map(y=>y.h).join(' | ') : '')]; }
+  const sa = W.map(y=>y.b).find(y=>/^[12]N$/.test(y));
+  for(const [w, l, re] of SK_NAAM) if(w.test(t) && !(re && /kwant/.test(re.source) && sa!=='2N')){ const q = geef(l, re); if(q) return q; }
+  const na = y => 'Na '+bidHTML(y);
+  if(sa && /Stayman/.test(t)){ const q = geef(sa==='2N' ? /^2SA/ : /^1SA/, /Stayman/); if(q) return q; }
+  if(/transfer|Jacoby/i.test(t) && (sa || O==='1C')){ const q = sa ? geef(sa==='2N' ? /^2SA/ : /^1SA/, /Jacoby|transfer/i) : geef(/^1♣/, /Transfer Walsh|=/); if(q) return q; }
+  if(/wet van de troeven|\bwet\b/i.test(t)){ const q = geef(/^Verhogen/) || geef(/^1♥/, /Wet van/, 'Afspraak'); if(q) return q; }
+  if(wij){ const na1 = /^1[CDHS]$/.test(O), eerst = W.length===1 && (i-o)%4===2, rij = rijO(O), rij1 = O==='1D' ? R.find(q=>/^1♣/.test(q.lt)) : rij, uit = re => { const S = [...(rij ? rij.seg : []), ...(O==='1D' && rij1 ? rij1.seg : [])].filter(y=>re.test(y.t)); return S.length ? [na(O), S.slice(0, 4).map(y=>y.h).join(' | ')] : null; };
+    if(eerst && zij.length){ if(na1 && zij[0].b==='X'){ const q = geef(/^Na hun doublet/); if(q && (g===O[1] || b==='XX' || sprong || b==='2N')) return q; }
+      if(na1 && bod(b) && g===O[1]) return geef(/^Steun na hun volgbod/, sprong ? /Sprong/ : /hun kleur/) && sprong ? geef(/^Steun na hun volgbod/, /Sprong/) : geef(/^Verhogen/) || uit(/^Steun/);
+      if(zij.some(y=>y.b[1]===g) && bod(b)) return geef(/^Steun na hun volgbod/, /hun kleur/);
+      if(na1 && /^[2-4][CDHS]$/.test(b) && !sprong) return geef(/^Nieuwe kleur na hun volgbod/); return null; }
+    if(eerst){ if(na1){ if(g===O[1]) return uit(/^Steun|\bnaar [234]|^4:|^Sprong naar 3|^Inverted|^3, 4k|^4, 5k/); if(b==='1N') return uit(/^1SA|semi-forcing|ronde forcing/); if(g==='N') return null; if(sprong) return uit(/^Sprong nieuwe kleur/); if(b[0]==='2') return uit(O==='1D' && b==='2C' ? /1♦ – 2♣/ : /Nieuwe kleur op 2-niveau|^2\/1/) || uit(/Nieuwe kleur op 2-niveau|^2\/1/); return null; }
+      if(O[0]==='2' && O[1]!=='N') return b==='2N' ? uit(/2SA/) : g===O[1] ? uit(/^Verhogen/) : O==='2C' ? uit(b==='2D' ? /^2♦/ : /^Positief/) : uit(/corrigeer/); return null; }
+    if(na1 && (i-o)%4===0 && W.filter(y=>(i-y.i)%4===0).length===1 && !zij.length && !W.some(y=>(i-y.i)%4===2 && y.b[1]===O[1])){ const q = R.find(y=>/^Herbod/.test(y.lt)); if(q && g!=='N' && (g===O[1] || !W.some(y=>y.b[1]===g))) return [q.l, q.seg.slice(g===O[1] ? 0 : 2, g===O[1] ? 2 : 4).map(y=>y.h).join(' | ')]; }
+    return null; }
+  // wij kwamen erbij
+  if(!W.length){ if(b==='X') return O[1]==='N' ? geef(/^Tegen hun 1SA/) : geef(/^Informatiedoublet/); if(b==='1N') return geef(/^1SA$/); if(g==='N') return null; if(O==='1N') return geef(/^Tegen hun 1SA/);
+    return /^1/.test(O) && sprong ? geef(+b[0]>2 && +b[0]-+brCheapest(g, vorig)[0]>1 ? /^Storend/ : /^Sprongbod/) : geef(/^Zonder sprong/); }
+  if(W.length===1 && (i-W[0].i)%4===2 && /^[1-3][CDHS]$/.test(W[0].b)){ if(g===W[0].b[1]) return geef(/^Verhogen/); if(/^[1-7][CDHS]$/.test(b) && !zij.some(y=>y.b[1]===g)) return geef(/^Nieuwe kleur na volgbod/); }
+  return null; }
+const LB_ST = 'Voor dit bod staat er geen regel op de systeemkaart van de bieder. De app biedt hier zoals het gangbaar is.', LB_SK = 'Dit bod heeft geen eigen regel op de kaart. Het volgt uit de rest van de kaart: wat de eerdere biedingen beloven en wat er nodig is voor manche of slem.',
+  LB_IN = 'Hier is geen afspraak voor, niet op de systeemkaart en niet als standaard. De bieder telde op wat partner beloofde en wat in de eigen hand zit, en koos wat daar het best bij past.';
+function hkReden(x, k){ if(k==='s') return LB_ST; if(k==='i') return LB_IN; let q = null; try{ q = lbMet(x, ()=>skRegel(x)); }catch(e){} return q ? 'Op de kaart staat: '+(q[0] ? '<b>'+q[0].replace(/:$/, '')+'</b>: ' : '')+q[1] : LB_SK; }
+const HK_LANG = {k:'systeemkaart', s:'standaardafspraak', i:'inschatting'}, FS_KORT = {nf:'niet forcing', r1:'1 ronde forcing', mf:'mancheforcing'};
+// wat er in het kaartje staat; soort = nf, r1, mf, k, s of i
+function lbTxt(soort, x){ if(FS_NM[soort]) return '<b>'+FS_NM[soort]+', '+FS_KORT[soort]+'.</b> '+suitTxtHTML(x && fsReden(x, soort) || FS_LANG[soort].replace(/^[^:]*: (.)/, (m, a)=>a.toUpperCase())+'.');
+  return '<b>'+HK_KORT[soort]+', '+HK_LANG[soort]+'.</b> '+(soort==='k' ? x ? hkReden(x, 'k') : 'Dit bod staat op de systeemkaart van de bieder.' : hkReden(x, soort)); }
+let LB_OP = null;
+function lbSluit(){ const w = $('lbwhy'); if(w) w.remove(); if(LB_OP) LB_OP.classList.remove('open'); LB_OP = null; }
+function lbToon(l, soort){ const x = LB.get(l.dataset.lb), d = document.createElement('div'), vak = l.closest('.lbr') && l.closest('.lbr').parentElement || l.parentElement; lbSluit();
+  d.id = 'lbwhy'; d.className = 'lbw-'+soort; d.setAttribute('role', 'status'); d.innerHTML = lbTxt(soort, x); (l.closest('dialog') || document.body).appendChild(d);
+  const r = l.getBoundingClientRect(), v = vak.getBoundingClientRect(), W = innerWidth, H = innerHeight, br = Math.min(W-24, Math.max(300, Math.min(440, v.width+12))); d.style.width = br+'px';      // onder de regel, of erboven als het daar niet past
+  d.style.left = Math.max(12, Math.min(W-12-br, r.right+6-br))+'px'; const h = d.offsetHeight, onder = r.bottom+7; d.style.top = (onder+h<=H-6 ? onder : r.top-7-h>=6 ? r.top-7-h : Math.max(6, H-6-h))+'px';
+  l.classList.add('open'); LB_OP = l; }
+document.addEventListener('click', e=>{ const l = e.target.closest && e.target.closest('.fsl,.hk'), soort = l && ['nf', 'r1', 'mf'].find(k=>l.classList.contains('fsl-'+k)) || l && l.textContent.length===2 && ['k', 's', 'i'].find(k=>l.classList.contains('hk-'+k));
+  if(!soort){ if(LB_OP) lbSluit(); return; } e.stopPropagation(); e.preventDefault(); if(LB_OP===l) lbSluit(); else lbToon(l, soort); }, true);
+['scroll', 'resize'].forEach(n=>addEventListener(n, ()=>{ if(LB_OP) lbSluit(); }, true)); document.addEventListener('keydown', e=>{ if(LB_OP && e.key==='Escape'){ lbSluit(); e.preventDefault(); e.stopPropagation(); } }, true);
 function lbR(t){ return t ? '<span class="lbr">'+t.trim()+'</span>' : ''; }
 function brHelpLos(h, i){ const r = (h.suits[i]||[]).slice().sort((a,b)=>b-a).slice(0, 3); let l = 0; ['A','H','V'].slice(0, r.length).forEach((x, k)=>{ const want = 14-k; if(!r.includes(want)) l++; }); return l; }
 function brTry(h, calls, dealer, r){
@@ -19601,7 +19667,7 @@ function abPtsAdd(B, i, w){ if(String(w||'').startsWith(AB_NOAFS)) return w; con
     if(k>=0) return String(w).slice(0, k)+'<b class="abptx">'+abPtsTxt(r)+'</b>'+String(w).slice(k+m[0].replace(/^[^\d]/, '').length); }
   return w ? w+' '+p : p; }
 // v784: het label Systeemkaart / Standaard / Inschatting vóór de uitleg (alleen biedingen, en alleen als er uitleg staat). Je eigen bod krijgt het als het past bij je systeemkaart.
-{ const pa0 = abPtsAdd; abPtsAdd = function(B, i, w){ const x = pa0(B, i, w); if(!w || B.calls[i]==='pas') return x; const s = fsVan(B.calls, B.dealer, i); const k = abOpen(B, i) ? 'k' : hkBid(B, i); return (k==='i' ? HK_INS : '')+(s ? fsClean(x) : x)+lbR(fsTag(s)+hkTag(k)); }; }
+{ const pa0 = abPtsAdd; abPtsAdd = function(B, i, w){ const x = pa0(B, i, w); if(!w || B.calls[i]==='pas') return x; const s = fsVan(B.calls, B.dealer, i); const k = abOpen(B, i) ? 'k' : hkBid(B, i), X = {c:B.calls, dl:B.dealer, i, w:B.why && B.why[i] || w, van:B.samen ? 's'+(B.smId||'') : '', met:B.samen && !B.met ? f=>SM.game ? smWith(SM.game, (SM_SEAT[SM.seat]+B.dealer+i)%2, f) : f() : null}; return (k==='i' ? HK_INS : '')+(s ? fsClean(x) : x)+lbR(fsTag(s, X)+hkTag(k, X)); }; }
 function hkBid(B, i){ const S = B.src = B.src || {}; if(S[i]!==undefined) return S[i]; if((B.dealer+i)%4!==2 || B.samen || !B.hands || !B.hands[2]) return '';
   try{ const r = brBidS({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls.slice(0, i), (B.dealer+2)%4); return S[i] = r && r.bid===B.calls[i] ? r.src : ''; }catch(e){ return S[i] = ''; } }
 // v847 (Bas, 27 dec 2026: "De alerts kan ik na afloop niet meer zien. Dat moet wel opgeslagen worden, anders kun je geen analyse maken waar de bieding fout is gegaan"):
@@ -23900,9 +23966,10 @@ function gaUiAt(e, W){ const b = e.b, C = b.c.split(' '); if(GA_UI.id===e.id && 
   const d = (b.dev||[]).map(x=>x[0]).sort((x, y)=>x-y)[0]; if(d!=null) return d;
   for(let i=C.length-1; i>=0; i--) if(W[i] && W[i][1]) return i;
   for(let i=C.length-1; i>=0; i--) if(C[i]!=='pas') return i; return C.length-1; }
-function gaUiTxt(x){ if(!x) return ''; return lbR(fsTag(x[2])+hkTag(x[3]))+suitTxtHTML(trEsc(x[0]).replace(/¦(.*?)¦/g, '<span class="abpt">$1</span>')); }
+function gaUiTxt(x, e, i){ if(!x) return ''; const b = e && e.b, z = b ? (b.dl+i)%2 : 0, own = e && (gaSkv(e, 0) || (e.sk && e.sk!==glSk() ? (pg().skv && pg().skv[e.sk] || {}).s : null)), sv = e && (z ? gaSkv(e, 1) : own), X = b ? {c:b.c.split(' '), dl:b.dl, i, w:x[0], van:e.id, met:sv ? f=>withSysObj(sv, f, true) : null} : null;      // v849: de reden met de kaart van dat spel
+  return lbR(fsTag(x[2], X)+hkTag(x[3], X))+suitTxtHTML(trEsc(x[0]).replace(/¦(.*?)¦/g, '<span class="abpt">$1</span>')); }
 function gaUiBox(e){ const U = gaUitleg(e), i = gaUiAt(e, U.w), c = e.b.c.split(' ')[i], x = U.w[i];
-  return '<div class="gauit" data-gauibox="'+i+'"><b>'+'NOZW'[(e.b.dl+i)%4]+' '+hsCallTxt(c)+'</b>'+(x && x[1] ? ' <i class="alc vast">A</i>' : '')+(U.oud && x ? ' <small>(achteraf bepaald)</small>' : '')+' '+(gaUiTxt(x) || '<span class="gauz">'+(c==='pas' ? 'gewone pas' : 'geen uitleg bij dit bod')+'</span>')+'</div>'; }
+  return '<div class="gauit" data-gauibox="'+i+'"><b>'+'NOZW'[(e.b.dl+i)%4]+' '+hsCallTxt(c)+'</b>'+(x && x[1] ? ' <i class="alc vast">A</i>' : '')+(U.oud && x ? ' <small>(achteraf bepaald)</small>' : '')+' '+(gaUiTxt(x, e, i) || '<span class="gauz">'+(c==='pas' ? 'gewone pas' : 'geen uitleg bij dit bod')+'</span>')+'</div>'; }
 // het biedschema: W N O Z, ✓/✗ bij jouw biedingen, A bij een alert; tik op een bod voor de uitleg
 function gaAuc(e){ const b = e.b, calls = b.c.split(' '), dl = b.dl, dev = {}, CV = gaCallCv(e), W = gaUitleg(e).w, sel = gaUiAt(e, W); (b.dev||[]).forEach(d=>{ dev[d[0]] = d; });
   const ord = [3,0,1,2], cells = [];      // W N O Z, zoals het biedschema elders
@@ -27142,7 +27209,7 @@ function smGameHTML(g){
 }
 // Direct feedback tijdens het bieden (alleen in de oefenstand, en alleen op je eigen telefoon)
 function smSuggest(g, me){ let r = smWith(g, me%2, ()=>brBidV({we:smVul(g, me), they:smVul(g, me+1)}, makeHand(g.hands[me]), g.calls, (g.dealer-me+4)%4)) || {bid:'pas', why:''}; if(!bidLegal({dealer:g.dealer, calls:g.calls}, r.bid)) r = {bid:'pas', why:''}; return r; }
-const smFs = (g, i, w) => { let a = []; try{ a = smWith(g, (g.dealer+i)%2, ()=>fSoortStap(g.calls, g.dealer)); }catch(e){} return a[i] ? fsClean(w)+lbR(fsTag(a[i])) : w; };
+const smFs = (g, i, w) => { let a = []; try{ a = smWith(g, (g.dealer+i)%2, ()=>fSoortStap(g.calls, g.dealer)); }catch(e){} return a[i] ? fsClean(w)+lbR(fsTag(a[i], {c:g.calls, dl:g.dealer, i, w, van:'s'+(g.id||''), met:f=>smWith(g, (g.dealer+i)%2, f)})) : w; };
 function smBidFeedback(g, me, ptn, nm, hu){
   const out = [], bh = b => b==='pas' ? 'pas' : bidHTML(b);
   const alV = i => g.al && g.al[i]!=null && ((g.dealer+i)%4===me || ((g.dealer+i)%4)%2!==me%2);
