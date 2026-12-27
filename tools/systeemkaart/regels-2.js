@@ -10,6 +10,8 @@
     r(HB,'eigen kleur herhalen: 12–15 ('+na+')',{bij:()=>!(M===C&&on('twalsh')), na, als:h=>vrij(h)&&tus(h.hcp,12,15), moet:['2'+K[M]], belooft:{['2'+K[M]]:h=>h.hcp<=15&&h.len[M]>=5}});
     r(HB,'eigen kleur met sprong: goede zeskaart, 16–18 ('+na+')',{bij:()=>!(M===C&&on('twalsh'))&&!(on('gazzilli')&&/1N/.test(na)), na, als:h=>vrij(h)&&tus(h.hcp,16,18)&&goed(h,M), moet:['3'+K[M]], belooft:{['3'+K[M]]:h=>h.len[M]>=6&&tus(h.hcp,16,18)}});
   }
+  for(const [M,na] of [[H,'1H pas 1S pas'],[S,'1S pas 1N pas'],[S,'1S 2C X pas']])      // v861: standaardafspraak Zevenkaart
+    r(HB,'zevenkaart hoog en acht of meer speelslagen: manche ('+na+')',{bij:()=>!(on('gazzilli')&&/1N/.test(na)), na, als:h=>h.len[M]===7&&h.len.every((n,i)=>i===M||n<=3)&&tus(h.hcp,12,16)&&hon(h,M,12)===3&&h.len.some((n,i)=>i!==M&&n>=2&&h.suits[i][0]===14), moet:['4'+K[M]]});
   for(const [M,T,na] of [[S,D,'1S pas 1N pas'],[S,C,'1S pas 1N pas'],[S,H,'1S pas 1N pas'],[H,D,'1H pas 1S pas'],[H,C,'1H pas 1S pas'],[H,C,'1H pas 1N pas'],[D,C,'1D pas 1S pas'],[D,C,'1D pas 1H pas']]){
     const vrij=h=>h.len[M]===5&&h.len[T]===4&&h.len.every((n,i)=>i===M||i===T||n<=3);
     r(HB,'nieuwe kleur: 12–17 ('+na+', '+NM[T]+')',{bij:()=>!(on('gazzilli')&&/1N/.test(na)), na, als:h=>vrij(h)&&tus(h.hcp,12,17)&&!(bal(h)&&(h.hcp>=15||/1N/.test(na))), moet:['2'+K[T]], belooft:{['2'+K[T]]:h=>h.hcp<=17&&h.len[T]>=((/1N/.test(na)&&t21())||(!NT5&&bal(h)&&h.hcp>=16)?3:4)}});
