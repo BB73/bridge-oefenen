@@ -15246,7 +15246,7 @@ function brRespond(h, open){
     const fit = L[oi], n0 = o[0]==='3' ? 7 : 8;
     if(o[0]==='3' && fit>=2 && p>=16 && (os==='H' || os==='S')) return {bid:'4'+os, why:'fit | 16+p → manche'};
     if(o[0]==='4' && (os==='C' || os==='D') && fit>=2 && p>=15) return {bid:'5'+os, why:'partner heeft een 8k | 15+p en minstens twee troeven → manche'};      // v817 (keuze Bas, 25 dec 2026, standaardafspraak; echt spel): 15+ met twee troeven: +2,7 tot +5,3 IMP tegen pas
-    if(stoV()==='agr' && fit>=3 && p<=15){ const lv = Math.min(n0 + fit - 6, 5); if(lv>+o[0]) return {bid:lv+os, why:'wet van de troeven: partner '+n0+'k + '+fit+' = '+(n0+fit)+' troeven → '+lv+'-niveau (storend)'}; }
+    if(stoV()==='agr' && fit>=3 && (p<=15 || p===16 && (os==='C' || os==='D'))){ const lv = Math.min(n0 + fit - 6, 5); if(lv>+o[0]) return {bid:lv+os, why:'wet van de troeven: partner '+n0+'k + '+fit+' = '+(n0+fit)+' troeven → '+lv+'-niveau (storend)'}; }
     return {bid:'pas', why: fit>=3 && stoV()!=='agr' ? 'preëmpt van partner, geen manche → pas (Degelijk: niet verder storen)' : 'preëmpt van partner, geen manche → pas'};
   }
   if(o[0]!=='1') return {bid:'pas', why:'pas'};
@@ -16229,7 +16229,7 @@ function brAns2(h, thS, last, os){
   if(p>=12){ if(best<=1 && L>=4) return {bid:'4'+su, why:'samen manche | 4+k '+SYM[su]};
     if(st && BR.bal(h) && bidRank('3N')>bidRank(last)) return {bid:'3N', why:'samen manche | stop in hun kleuren'};
     const cue = brCheapest(os, last); if(cue && +cue[0]<=3) return {bid:cue, why:'cuebid op partners doublet: manchekracht, forcing'}; }
-  if(L<4 && p>=6 && p<=10 && BR.bal(h) && st && bidRank('1N')>bidRank(last)) return {bid:'1N', why:'op X: geen vierkaart in een ongeboden kleur, stop in hun kleuren | 6–10p'};
+  if(L<4 && p>=6 && p<=11 && BR.bal(h) && st && bidRank('1N')>bidRank(last)) return {bid:'1N', why:'op X: geen vierkaart in een ongeboden kleur, stop in hun kleuren | 6–11p'};      // v859: ook met 11 (gemeten: gelijk; 2SA met 11 kost 1,6 IMP)
   const jp = (+ch[0]+1)+su;
   if(p>=9 && L>=4 && +jp[0]<=3) return {bid:jp, why:'op X: sprong met 4+k '+SYM[su]+' | 9–11p'};
   if(p<9 && +ch[0]>=4) return {bid:'pas', why:'te zwak → doublet laten staan'};
@@ -16873,7 +16873,7 @@ function brConv2(h, all, bids, calls, dealer){
     if((m = /^0:1([HS]) 1:pas 2:3\1 3:pas$/.exec(key)) && limitOK && !on('controle') && L[SI[m[1]]]===5 && flat && p<=17) return p<=13 ? {bid:'pas', why:'min → afslaan'} : {bid:'4'+m[1], why:'max → aannemen'};
     if((m = /^0:1([HS]) 1:([12])([CDHS]) 2:(\d)([CDHS]) 3:pas$/.exec(key)) && m[5]===m[3] && +m[4]===+m[2]+1 && L[SI[m[1]]]===5 && flat && p<=17) return p<=13 ? {bid:brCheapest(m[1], m[4]+m[5]), why:'cuebid = steun; min → laag'} : {bid:'4'+m[1], why:'cuebid = steun; max → manche'};
     if((m = /^0:1([HS]) 1:[12][CDHS] 2:3\1 3:pas$/.exec(key)) && L[SI[m[1]]]===5 && flat && p<=16) return {bid:'pas', why:'sprong storend → pas'};
-    if((m = /^2:1([HS]) 3:pas 0:2\1 1:pas 2:3\1 3:pas$/.exec(key)) && L[SI[m[1]]]>=3 && p+distPts(h)>=6 && p+distPts(h)<=9) return p+distPts(h)>=8 ? {bid:'4'+m[1], why:'uitnodiging + max (8–9p) → manche'} : {bid:'pas', why:'uitnodiging + min (6–7p) → pas'};
+    if((m = /^2:1([HS]) 3:pas 0:2\1 1:pas 2:3\1 3:pas$/.exec(key)) && L[SI[m[1]]]>=3 && p+distPts(h)>=6 && (p+distPts(h)<=9 || p<=7)) return p+distPts(h)>=8 ? {bid:'4'+m[1], why:'uitnodiging + max (8+ steunp) → manche'} : {bid:'pas', why:'uitnodiging + min (6–7p) → pas'};
   }
   // --- Responsief doublet (zoals de oefening) ---
   if(on('responsive')){
@@ -17084,7 +17084,7 @@ function brConv2(h, all, bids, calls, dealer){
       if(sup<=2 && p>=9 && p<=12 && stopIn(oi) && vsaShape(L, mi)) return {bid:'1N', why:'op volgbod: geen steun, stop'+(sup===1 ? ' (singleton in partners kleur mag)' : '')};      // v746 (tip): ook 4-4-4-1 met de singleton in partners kleur
       if(p<=5) return {bid:'pas', why:'te weinig p'}; } }
   // --- 2 over 1: de openaar na 1SA (forcing) en na het mancheforcing 2-niveaubod (zoals de oefening 2 over 1) ---
-  if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:1N 3:pas$/.exec(key))){ let r = null; try{ r = open21rebid(h, m[1]); }catch(e){} if(r) return {bid:r.bid, why:'2/1: 1SA forcing'}; }
+  if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:1N 3:pas$/.exec(key))){ let r = null; try{ r = open21rebid(h, m[1]); }catch(e){} if(r) return {bid:r.bid, why:r.bid==='pas' ? '1SA is semi-forcing: evenwichtig en minimum → pas' : '2/1: 1SA forcing'}; }
   if(on('twee1') && (m = /^0:1([HS]) 1:pas 2:(2[CDH]) 3:pas$/.exec(key)) && m[2][1]!==m[1] && p>=12 && p<=15 && !all.slice(0, bids[0].i).some(x=>x.seat===2)){      // v573: niet als partner al gepast heeft (dan is het geen 2 over 1, bv. Drury)
   const M = m[1], mi = SI[M], pb = m[2], ps = pb[1], psi = SI[ps];
     const bal = Math.min(...L)>=2 && L.filter(x=>x===2).length<=1 && L[mi]===5;
@@ -17158,7 +17158,7 @@ function brConv2(h, all, bids, calls, dealer){
       if(L[0]<4 && L[1]<4 && L[oi]>=5 && Math.max(...L)<=6 && p>=4 && p<=15) return p>=10 ? {bid:'2'+os, why:'Inverted minors: steun | 10+p, forcing'} : {bid:'3'+os, why:'Inverted minors: steun | 4–9p'}; }
     if((m = /^0:1([CD]) 1:pas 2:2\1 3:pas$/.exec(key))){ const os = m[1], oi = SI[os], pb = '2'+os;
       if(bal && p<=14) return {bid:'2N', why:'sterke verhoging: evenwichtig | min'};
-      if(bal && p>=18) return {bid:'3N', why:'sterke verhoging: evenwichtig | 18–19p'};
+      if(bal && p>=18) return {bid:'3N', why:'sterke verhoging: evenwichtig | 18+p'};
       if(!bal && p>=14 && Math.min(...L)>=1){ const side = [0,1,2,3].filter(i=>i!==oi).map(i=>({i, bid:(bidRank('2'+SUITS[i])>bidRank(pb) ? '2' : '3')+SUITS[i]})).sort((a,b)=>bidRank(a.bid)-bidRank(b.bid)), f = side.find(x=>stopIn(x.i));
         if(f) return {bid:f.bid, why:'sterke verhoging: laagste stop | extra'}; }
       if(!bal) return {bid:'3'+os, why:'sterke verhoging: onevenwichtig | min'}; }
@@ -17295,7 +17295,7 @@ function brConv(h, all, bids, calls, dealer){
       const L = h.len, oi = SI[m[1]], kort = Math.min(...L)<=1;
       if(m[5]==='2') return p>=14 || (p===13 && L[oi]>=5) || L[oi]>=6 ? {bid:'3N', why:'partner heeft 11–12p en geen fit | geen minimum → manche'} : {bid:'pas', why:'partner nodigt uit (11–12p), minimum → pas'};
       if(p>=18) return {bid:'3N', why:'partner 6–10p, geen fit | 18+p → manche'};
-      if(p>=16) return {bid:'2N', why:'partner 6–10p, geen fit | 16–17p, uitnodigend'};
+      if(p>=16) return {bid:'2N', why:'geen fit | 16–17p, uitnodigend (partner 6–10p)'};
       return L[oi]>=6 || (L[oi]>=5 && kort) ? {bid:'2'+m[1], why:'5+k '+SYM[m[1]]+', geen fit | 12–15p → laag'} : {bid:'pas', why:'partner 6–10p, geen fit, geen extra kracht → pas'}; }
     // de antwoorder na 1SA – 2SA
     if((m = /^2:1([CDH]) 3:(?:pas|X|1[DH]) 0:1([HS]) 1:(X|1[CDHS]) 2:(X|XX) 3:pas 0:1N 1:pas 2:2N 3:pas$/.exec(key)) && m[1]!==m[2] && (m[3]==='X') === (m[4]==='XX'))
@@ -17905,7 +17905,7 @@ function brReeks2(h, calls, dealer, r){
   if(f<0) return r;
   // 1. hun opening van 1 in een kleur: een zwakke hand met een acht- of negenkaart (zelf openen gaat volgens de systeemkaart)
   const c = calls.slice(f), o = c[0], k = c.length, zij = (dealer+f)%2===1, lang = [0,1,2,3].find(i=>L[i]>=8);
-  if(lang!==undefined && p<=9 && zij && k===1 && /^1[CDHS]$/.test(o) && SI[o[1]]!==lang && (r.bid==='pas' || L[lang]>=9 && (r.bid==='3'+SUITS[lang] || r.bid==='4'+SUITS[lang]))){
+  if(lang!==undefined && p<=10 && zij && k===1 && /^1[CDHS]$/.test(o) && SI[o[1]]!==lang && (r.bid==='pas' || L[lang]>=9 && (r.bid==='3'+SUITS[lang] || r.bid==='4'+SUITS[lang]))){
     const lv = lang<=1 || L[lang]===8 ? 4 : 5; if(top(lang, 10)>=2) return {bid:lv+SUITS[lang], why:'storend: '+(L[lang]===8 ? 8 : 9)+'+k '+SYM[SUITS[lang]]+' → '+lv+'-niveau | weinig p'}; }
   // 2. DONT: een eigen lange hoge kleur noemen in plaats van naar partners kleur te vragen
   if(zij && o==='1N' && onCardK('dont') && !onCardK('cappelletti')){
@@ -18057,9 +18057,14 @@ function brGat(h, calls, dealer, r){
   const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if((dealer+n)%4!==0 || f<0 || !r) return r;
   const c = calls.slice(f), k = c.length, p = h.hcp, L = h.len, w = String(r.why||''), last = c.filter(x=>/^[1-7]/.test(x)).pop();
   // 1. partner opende 1SA, zij volgden op 2-niveau: met 8 punten en een lange kleur bied je net zo mee als met 7 (+3,0 IMP met een zeskaart, +1,5 met een vijfkaart)
-  if(k===2 && c[0]==='1N' && /^2[CDHS]$/.test(c[1]) && r.bid==='pas' && p===8 && Math.max(...L)>=5){ const q = brBid(Object.assign({}, h, {hcp:7}), calls, dealer); if(q && /^(2[CDHSN]|3[CDHS])$/.test(q.bid)) return {bid:q.bid, why:String(q.why||'').replace('0–7p', '0–8p')}; }
-  // 2. eerst gedoubleerd, partner antwoordde zwak: een sterke hand met een eigen kleur die nog op 2-niveau kan, laat die horen (+3,0 IMP)
-  if(r.bid==='pas' && p>=17 && /maar een nieuwe kleur op 3-niveau is forcing/.test(w) && c.includes('X') && (dealer+f+c.indexOf('X'))%4===0){ const m = [0,1].find(i=>L[i]>=5 && brCheapest(SUITS[i], last)==='2'+SUITS[i]) ?? [2,3].find(i=>L[i]>=6 && brCheapest(SUITS[i], last)==='2'+SUITS[i] && !c.some((x, j)=>x[1]===SUITS[i] && (dealer+f+j)%2!==0)); if(m!==undefined) return {bid:'2'+SUITS[m], why:'na X: eigen kleur + kracht'}; }
+  if(k===2 && c[0]==='1N' && /^2[CDHS]$/.test(c[1]) && r.bid==='pas' && p===8 && Math.max(...L)>=5){ const q = brBid(Object.assign({}, h, {hcp:7}), calls, dealer); if(q && (/^(2[CDHSN]|3[CDHS])$/.test(q.bid) || q.bid==='X' && /neg\. X/.test(q.why||''))) return {bid:q.bid, why:String(q.why||'').replace('0–7p', '0–8p')}; }
+  // 2. eerst gedoubleerd, partner antwoordde zwak: een sterke hand met een eigen kleur die nog op 1- of 2-niveau kan, laat die horen (+3,0 IMP)
+  { const ons = calls.map((b, i)=>({b, s:(dealer+i)%4})).filter(x=>x.s%2===0 && x.b!=='pas'), zwak = ons.length===2 && ons[0].s===0 && ons[0].b==='X' && ons[1].s===2 && /^[12][CDHS]$/.test(ons[1].b);
+    if(r.bid==='pas' && (p>=17 || p>=15 && c[1]==='pas' && c[2]==='pas' && c[3]==='X') && /^1[CDHS]$/.test(c[0]) && zwak && c[k-1]==='pas' && last===ons[1].b){ const kan = i=>+brCheapest(SUITS[i], last)[0]<=2 && !c.some((x, j)=>x[1]===SUITS[i] && (dealer+f+j)%2!==0), m = [0,1].find(i=>L[i]>=5 && kan(i)) ?? [2,3].find(i=>L[i]>=6 && kan(i)); if(m!==undefined) return {bid:brCheapest(SUITS[m], last), why:'na X: eigen kleur + kracht'}; } }
+  // 3. partner opende 1 hoog, ik bood een nieuwe kleur op 2-niveau (geen 2 over 1) en hij 2SA of steun: met drie troeven en 13+ steunpunten de manche: na 2SA 3SA (4 hoog scoort gelijk), na steun voor mijn harten 4 harten
+  if(k===6 && /^1[HS]$/.test(c[0]) && c[1]==='pas' && /^2[CDH]$/.test(c[2]) && c[3]==='pas' && c[5]==='pas' && L[SI[c[0][1]]]===3 && p+distPts(h)>=13 && p<=15 && !BR.t1()){
+    if(c[4]==='2N' && r.bid==='pas') return {bid:'3N', why:'3k '+SYM[c[0][1]]+', 13+ steunp tegenover 12–14p → manche'};
+    if(c[2]==='2H' && c[4]==='3H' && r.bid==='pas') return {bid:'4H', why:'fit ♥\uFE0E | 13+ steunp → manche'}; }
   // een gepaste hand biedt nooit forcing: dan staat dat ook niet in de uitleg
   if(k===2 && f>=2 && /^1[HS]$/.test(c[0]) && c[1]==='pas' && calls[n-4]==='pas' && /\(forcing\)|1SA forcing/.test(w)) return Object.assign({}, r, {why:w.replace(' (forcing)', ' (gepaste hand: niet verplichtend)').replace('1SA forcing met steun', '1SA met steun')});
   return r;
@@ -18166,7 +18171,7 @@ function brTussen(h, calls, dealer, r){
     // D. hun zwakke twee met de ideale verdeling: 10 punten is genoeg
     if(k===1 && r.bid==='pas' && o[0]==='2' && L[oi]<=1 && [0,1].every(i=>i===oi || L[i]>=4) && [0,1,2,3].every(i=>i===oi || L[i]>=3) && p>=11) return {bid:'X', why:'doublet op hun zwakke twee: hooguit één '+S(oi)+', 4+k hoog en 3+k in de rest | dan al vanaf 11p'};
     // E. op partners doublet met 5-5 in de hoge kleuren: hun kleur, partner kiest
-    if(k===3 && c[1]==='X' && c[2]==='pas' && oi>=2 && L[0]>=5 && L[1]>=5 && o[0]==='3' && /^3[HS]$/.test(r.bid)) return {bid:'4'+o[1], why:'hun kleur = beide hoge kleuren (4+k), kies maar | 10+p'}; }
+    if(k===3 && c[1]==='X' && c[2]==='pas' && oi>=2 && L[0]>=5 && L[1]>=5 && o[0]==='3' && /^3[HS]$/.test(r.bid)) return {bid:'4'+o[1], why:'hun kleur = beide hoge kleuren (5+k), kies maar | ook met minder dan 10p'}; }
   // F. partner doubleerde en zij springen naar de manche: een goede zeskaart gaat voor verdedigen
   if(zij && k===3 && /^[12][CDHS]$/.test(o) && c[1]==='X' && c[2]==='4'+o[1] && r.bid==='pas' && L[oi]<=1){
     const l = [0,1,2,3].filter(i=>i!==oi && L[i]>=6 && top(i, 10)>=2).sort((a,b)=>L[b]-L[a])[0], b = l!==undefined ? naar(l) : null;
@@ -18239,7 +18244,7 @@ function brFit(h, calls, dealer, r){
       if(M!==undefined) return {bid:'2'+SUITS[M], why:v+'voorkeur: partner heeft vijf '+SYM[SUITS[M]]+', twee kaarten mee'};
       if(L[z]>=3 || q>=5 && L[z]>=2 || q>=6 && L[z]>=1 && !hun) return {bid:'pas', why:v+'pas, partners '+SYM[last[1]]+' is goed genoeg'}; }
     else if(partner && last==='1N'){      // zoals met een punt minder: een eigen vijfkaart hoog of een fit in partners lage kleur op 2-niveau, anders pas
-      const M = [0,1].find(i=>L[i]>=5 && ons.some(x=>x.s===0 && x.b==='1'+SUITS[i])), z = [2,3].find(i=>L[i]>=4 && L[i]+m.len[i]>=8 && m.len[i]>=3 && !(onCardK('checkback') && (i===3 || cbV()==='twee')));      // Checkback maakt 2♣ (en soms 2♦) kunstmatig
+      const M = [0,1].find(i=>L[i]>=5 && ons.some(x=>x.s===0 && x.b==='1'+SUITS[i])), z = [2,3].find(i=>L[i]>=4 && L[i]+m.len[i]>=8 && m.len[i]>=3 && !(onCardK('checkback') && (i===3 || cbV()==='twee') && (!hun && ons.some(x=>x.s===0 && /^1[HS]$/.test(x.b)))));      // Checkback maakt 2♣ (en soms 2♦) kunstmatig
       return M!==undefined ? {bid:'2'+SUITS[M], why:v+'eigen 5+k '+SYM[SUITS[M]]+', om te spelen'} : z!==undefined ? {bid:'2'+SUITS[z], why:v+'fit '+SYM[SUITS[z]]+', om te spelen'} : {bid:'pas', why:v+'1SA laten spelen'}; }
     else if((dealer+li)%2===1 && calls.slice(li+1).every(x=>x==='pas')) return {bid:'pas', why:v+'laat ze spelen'}; }
   // v841: na mijn 1SA (12–14) is partners 2 in mijn lage kleur zwak: ook met een vijfkaart niet uitnodigen
@@ -18374,7 +18379,7 @@ function brKaart(h, calls, dealer, r){
       if(i!==undefined && !(os==='C' && i===2 && on('montreal')) && !(os==='C' && on('twalsh'))){ const c = +brCheapest(SUITS[i], '1'+os)[0], spl = on('splinter') && hoog && os==='H' && i===0, b = (z7 && !spl ? Math.max(3, c+1) : c+1)+SUITS[i];
         const z = zet(b, 'sprong: '+(z7 ? '7+' : '6')+'k '+SYM[SUITS[i]]+' | zwak, 3–6p'); if(z) return z; } }
     if(hoog && !gepast && on('jac2n') && !jacBerry() && L[oi]>=4 && p>=13 && /^(1S|2[CDH])$/.test(r.bid) && r.bid[1]!==os && !L.some((n, i)=>i!==oi && n>=5)) return {bid:'2N', why:'Jacoby 2SA: 4+k steun | mancheforcing'};
-    if(hoog && on('jac2n') && jacBerry() && r.bid==='2N' && L[oi]>=3 && jacFp(h)<16){ const w = '2SA = steun met 16+ fitp, hiervoor te zwak', b = on('twee1') && t1Struct()==='wet' || j4Zwak() ? j4Nieuw(h, os) : null; return b && (!on('twee1') || p>=12) ? {bid:b, why:w+' → eerst een nieuwe kleur'} : on('twee1') && t1Struct()==='wet' ? {bid:'1N', why:w+' → 1SA forcing, daarna 4'+SYM[os]} : {bid:'4'+os, why:w+' → manche'}; }
+    if(hoog && on('jac2n') && jacBerry() && r.bid==='2N' && L[oi]>=3 && jacFp(h)<16){ const w = '2SA = steun met 16+ fitp, hiervoor te zwak', b = on('twee1') && t1Struct()==='wet' || j4Zwak() ? j4Nieuw(h, os) : null; return b && (!on('twee1') || p>=12) ? {bid:b, why:w+' → eerst een nieuwe kleur'} : on('twee1') && t1Struct()==='wet' ? {bid:'1N', why:w+' → 1SA '+(state.t1n==='semi' ? 'semi-' : '')+'forcing, daarna 4'+SYM[os]} : {bid:'4'+os, why:w+' → manche'}; }
     if(hoog && on('drury') && gepast && r.bid==='2C' && L[oi]<steunMin()) return {bid:'1N', why:'geen steun | 6–11p (2♣︎ = Drury)'};
     if(state.jsr!=='zwak' && state.jsr!=='zwak7' && !on('bergen') && !gepast && p>=16 && L[oi]<=2 && !(os==='C' && (on('twalsh') || on('montreal')))){      // sterke sprong, ook met een zevenkaart en met 20+
       const i = [0,1,2,3].find(i=>i!==oi && L[i]>=6 && hon(i, 12)>=2); if(i!==undefined && !L.some((n, j)=>j!==i && n>=5)){ const z = zet((+brCheapest(SUITS[i], '1'+os)[0]+1)+SUITS[i], 'sprong: 5+k '+SYM[SUITS[i]]+' | sterk, 16+p'); if(z) return z; } }
@@ -18603,7 +18608,7 @@ function brForcing(h, calls, dealer, r){
       if(wij && !mijn && n===o+6 && /N$/.test(r.bid) && /^nieuwe kleur forcing/.test(r.why||'')) return p<=3 ? {bid:'pas', why:'Benjamin: sterk voor één ronde, heel zwak (0–3p) → pas'} : {bid:r.bid, why:'Benjamin: 4–7p, geen steun '+SYM[last[1]]};
       if(mijn && n===o+8 && last==='2N' && r.bid==='pas' && L[SI[calls[o+4][1]]]>=6) return {bid:'3'+calls[o+4][1], why:'Benjamin: 6+k '+SYM[calls[o+4][1]]+' herhalen, geen extra'}; } }
   if(wij && !mijn && stil && n===o+2 && r.bid==='2C' && calls[o]==='1D' && state.t1d==='tien' && /mancheforcing/.test(r.why||'')) return {bid:'2C', why:'4+k ♣︎ | 10+p, forcing voor één ronde'};
-  if(wij && !mijn && stil && n===o+2 && /^2[CDH]$/.test(r.bid) && /mancheforcing/.test(r.why||'') && calls.slice(0, o).some((c, i)=>(dealer+i)%4===0)) return {bid:r.bid, why:'gepaste hand: '+(r.bid==='2H' ? 5 : 4)+'+k '+SYM[r.bid[1]]+' | 10–11p, niet forcing'};
+  if(wij && !mijn && stil && n===o+2 && /^1/.test(calls[o]) && /^2[CDH]$/.test(r.bid) && /mancheforcing/.test(r.why||'') && calls.slice(0, o).some((c, i)=>(dealer+i)%4===0)) return {bid:r.bid, why:'gepaste hand: '+(r.bid==='2H' ? 5 : 4)+'+k '+SYM[r.bid[1]]+' | 10–11p, niet forcing'};
   if(r.bid!=='pas') return r;
   // partners nieuwe kleur na mijn volgbod is forcing als de systeemkaart dat zegt
   { const N = calls.map((c, i)=>({c, i})).filter(x=>(dealer+x.i)%4===0 && x.c!=='pas'), S = calls.map((c, i)=>({c, i})).filter(x=>(dealer+x.i)%4===2 && x.c!=='pas');
@@ -19266,7 +19271,7 @@ function brBid(h, calls, dealer){
   // v791 (vraag Bas, echt spel 25 dec): 1♣/1♦ – 1♥ – 1♠ – 1SA met een korte vierde kleur: de openaar past niet, maar toont zijn driekaart harten
   if(!their.length){ const d3 = brDrie3(N, S), d3p = brDrie3(S, N), p = h.hcp, L = h.len;
     if(d3 && N.length===2 && S.length===2 && last==='1N' && L[1]===3 && L[d3.vrij]<=1)
-      return legal(p>=16 ? {bid:'3H', why:D3_TXT+(L[d3.vrij] ? 'singleton ' : 'renonce ')+SYM[SUITS[d3.vrij]]+' | 16+p, uitnodigend'} : {bid:'2H', why:D3_TXT+(L[d3.vrij] ? 'singleton ' : 'renonce ')+SYM[SUITS[d3.vrij]]+' | 11–15p'});
+      return legal(p>=16 ? {bid:'3H', why:D3_TXT+(L[d3.vrij] ? 'singleton ' : 'renonce ')+SYM[SUITS[d3.vrij]]+' | 16+p, uitnodigend'} : {bid:'2H', why:D3_TXT+(L[d3.vrij] ? 'singleton ' : 'renonce ')+SYM[SUITS[d3.vrij]]+' | hooguit 15p'});
     if(d3p && S.length===3 && N.length===2 && last===S[2].b && last==='2H')
       return L[1]>=5 && p>=9 ? {bid:'3H', why:D3_TXT+'partner heeft er drie, ik '+L[1]+' | 9–10p, uitnodigend'} : {bid:'pas', why:D3_TXT+(L[1]>=5 ? 'fit, maar minimum' : '4k ♥︎, geen manche')+' → pas'};
     if(d3p && S.length===3 && N.length===2 && last===S[2].b && last==='3H')
@@ -19558,7 +19563,7 @@ function brBid(h, calls, dealer){
     // v778 (vraag Bas, echt spel 24 dec: 1♦ – (X) – 1♥ – 1♠ en partner paste met een singleton schoppen): ook onevenwichtig met 6–10 niet passen of 2SA, partner kan tot 17 hebben
     if(p>=5 && p<=10 && /^1[CD]$/.test(S[0].b) && !(S[0].b==='1C' && onCardK('twalsh'))){
       const r1 = N[0].b[1], i1 = SI[r1], m1 = S[0].b[1], im = SI[m1];
-      if(r1!==m1 && i1<=1 && h.len[i1]>=6) return legal({bid:'2'+r1, why:'6+k '+SYM[r1]+' herhalen | 6–10p'});
+      if(r1!==m1 && i1<=1 && h.len[i1]>=6) return legal({bid:'2'+r1, why:'6+k '+SYM[r1]+' herhalen | hooguit 10p'});
       if(h.len[im]>=4) return legal({bid:'2'+m1, why:'geen fit '+SYM[s2]+' → terug naar '+SYM[m1]+', 4+k | 6–10p'});
       if(p<=7 && h.len[i2]===3) return {bid:'pas', why:'3k '+SYM[s2]+', korte kleur en minimum (6–7p): partner heeft hooguit 17 → pas', ok:['1N']};
       return legal({bid:'1N', why:'geen fit '+SYM[s2]+(h.len[i2]===3 ? ' (3k)' : '')+' → 1SA | 6–10p'}); }      // v798 (echt spel 25 dec): met een driekaart 8–10 nooit passen of 2SA; met 6–7 en een korte kleur is passen beter (gemeten: 1SA kost dan 1,8 IMP)
