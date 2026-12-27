@@ -18244,11 +18244,12 @@ function brMF(calls, dealer){
   return walshSA(a, b, c) && /^2[HS]$/.test(d);
 }
 const walshSA = (a, b, c) => a==='1C' && b==='1D' && c==='1N' && !onCardK('twalsh');
+// v847 (keuring): hun 2♦ is alleen kunstmatig als zij Multi spelen; bij samen spelen en bij de robots keek deze stap naar de eigen kaart, en paste partner na 2♦ – X – 2♥ met een zeskaart ruiten
 // v842: de allerlaatste stap: op een bod dat volgens fSoort 1 ronde forcing of mancheforcing is, past partner nooit. Ook: een bod in hun kleur is een vraag, dus nooit 'mijn eigen kleur'.
 function brNooitPas(h, calls, dealer, r){
   if(!r || (dealer+calls.length)%4!==0) return r;
   const n = calls.length, L = h.len, p = h.hcp, last = calls[n-2], ok = b => b && bidLegal({calls, dealer}, b), hoogste = [...calls].reverse().find(c=>/^[1-7]/.test(c)), goedk = i => brCheapest(SUITS[i], hoogste);
-  const kunst = (()=>{ let a = null; return i => { if(!a){ try{ a = alertDeal(calls, dealer); }catch(e){ a = new Map(); } } return FS_KUNST.test(a.get(i)||''); }; })(), van = s => calls.map((c, i)=>({c, i})).filter(x=>(dealer+x.i)%4===s && /^[1-7]/.test(x.c)), kl = x => /[CDHS]/.test(x.c[1]) && !kunst(x.i);
+  const kunst = (()=>{ let a = null; return i => { if(calls[i]==='2D' && (dealer+i)%2===1 && calls.slice(0, i).every(c=>c==='pas')) return !!oppMulti(); if(!a){ try{ a = alertDeal(calls, dealer); }catch(e){ a = new Map(); } } return FS_KUNST.test(a.get(i)||''); }; })(), van = s => calls.map((c, i)=>({c, i})).filter(x=>(dealer+x.i)%4===s && /^[1-7]/.test(x.c)), kl = x => /[CDHS]/.test(x.c[1]) && !kunst(x.i);
   const N = van(2), M = van(0), hun = van(1).concat(van(3)).filter(kl).map(x=>SI[x.c[1]]);
   if(/^[1-7][CDHS]$/.test(r.bid) && /^eigen \d\+k|^op X: beste|4k steun|^4k .*9–11p/.test(r.why||'') && hun.includes(SI[r.bid[1]]) && ![...N, ...M].some(x=>x.c[1]===r.bid[1]) && fSoort(calls.concat(r.bid), dealer)[n]!=='nf'){
     if(!(last==='X' && calls[n-1]==='pas')) r = {bid:'pas', why:'hun kleur: een bod daarin is een vraag → pas'};
@@ -18402,7 +18403,7 @@ const BR_LEN = [
   [/^nieuwe kleur: 2-niveau/, x=>x.M ? 5 : 4],
   [/^antwoord na volgbod$/, x=>x.n>1 || (x.i===0 && x.hun==='1H') ? 5 : 4],
   [/^kleur herhalen$/, x=>x.M ? 5 : [4, 3]],
-  [/^na X: eigen kleur|^na hun X: lange kleur|^natuurlijk: 3-niveau|^(Rubensohl|Lebensohl|natuurlijk): 2-niveau, om te spelen|^Michaels: lage kleur|^Benjamin: positief, goede kleur|^Lebensohl: direct 3-niveau|^neg\. X: kleur herhalen/, ()=>5],
+  [/^na X: eigen kleur|^na hun X: lange kleur|^natuurlijk: 3-niveau|^(Rubensohl|Lebensohl|natuurlijk): 2-niveau, om te spelen|^Michaels: lage kleur|^Benjamin: positief, goede kleur|^Lebensohl: (direct 3-niveau|kleur onder de hunne)|^neg\. X: kleur herhalen/, ()=>5],
   [/^op X: (beste|langste) kleur|^na X – XX – pas – pas: je beste kleur|^partners uitpasdoublet: beste kleur|^partners herhaalde doublet is informatief: langste|^partners cuebid is forcing → beste/, ()=>[4, 3]],
   [/^op X: beste ongeboden kleur/, ()=>[3, 2]],
   [/^preëmptief: lange kleur/, ()=>7],
