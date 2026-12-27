@@ -46,7 +46,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('1SA met 6–10 punten, 2SA met 11–12 (uitnodigend) en 3SA met 13–15.', '1D pas', h=>geen4(h) && bal(h) && h.len[D]<4 && h.len[C]<5 && tus(h.hcp, 6, 10), ['1N']);
   r('1SA met 6–10 punten, 2SA met 11–12 (uitnodigend) en 3SA met 13–15.', '1D pas', h=>geen4(h) && bal(h) && h.len[D]<4 && h.len[C]<5 && tus(h.hcp, 11, 12), ['2N']);
   r('1SA met 6–10 punten, 2SA met 11–12 (uitnodigend) en 3SA met 13–15.', '1D pas', h=>geen4(h) && bal(h) && h.len[D]<4 && h.len[C]<5 && tus(h.hcp, 13, 15), ['3N']);
-  r('heb je precies 5 punten, hooguit één klaveren en een vierkaart of langer in harten of schoppen, dan antwoord je wel.', '1C pas', h=>h.hcp===5 && h.len[C]<=1 && !geen4(h), ['1D', '1H', '1S', '2H', '2S', '3H', '3S', '3D']);
+  r('heb je precies 5 punten, hooguit één klaveren en een vierkaart of langer in harten of schoppen, dan antwoord je wel.', '1C pas', h=>h.hcp===5 && h.len[C]<=1 && !geen4(h), ['1D', '1H', '1S', '2H', '2S', '3H', '3S', '3D', '4H', '4S']);
   r('Voor 2♥ na 1♠ heb je een vijfkaart nodig.', '1S pas', h=>h.len[H]===4 && h.len[S]<3 && tus(h.hcp, 11, 15), ['1N', '2C', '2D', '2N', '3N']);
   r('herhaalt', '1C pas 1S pas', h=>h.len[S]===4 && tus(h.hcp, 12, 13) && bal(h), ['2S'], {z:'(bijvoorbeeld 1♣ – 1♠ – 2♠: vier troeven en 12–14 punten)'});
   { const ps = h=>h.len.reduce((t, n, i)=>{ const s = h.suits[i], A = s.includes(14), K = s.includes(13), Q = s.includes(12); return t+Math.min(n, (A ? 1 : 0)+(K && n>=2 ? (A || Q || n>=3 ? 1 : .5) : 0)+(Q && n>=3 ? (A || K ? 1 : .5) : 0)+Math.max(0, n-3)); }, 0), een = (h, i)=>h.len[i]>=7 && h.len.every((n, j)=>j===i || n<=3);      // v861

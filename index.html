@@ -18167,8 +18167,9 @@ function brLang(h, calls, dealer, r){
   if(ik || !/^1[CDHS]$/.test(o)) return r;
   const last = [...c].reverse().find(b=>/^[1-7]/.test(b)), acht = [0,1].find(i=>L[i]>=8), hun = c.filter((b, i)=>(dealer+f+i)%2===1 && /^[1-7][CDHS]$/.test(b)).map(b=>SI[b[1]]), m4 = acht!==undefined && !hun.includes(acht) ? '4'+SUITS[acht] : null;
   const kan = m4 && bidRank(m4)>bidRank(last) && (!/^[4-7]/.test(r.bid) || r.bid==='4N');
-  // 1. achtkaart hoog na hun opening: meteen de manche
-  if(kan && zij && p>=10 && p<=19) return {bid:m4, why:'8+k '+S(acht)+': meteen de manche | 10+p'};
+  // 1. achtkaart hoog na hun opening: meteen de manche, tenzij je drie kaarten mee hebt in de hoge kleur van partner (dan gaat de steun of de cue voor)
+  const mee = c.some((b, i)=>(dealer+f+i)%4===2 && /^[1-7][HS]$/.test(b) && L[SI[b[1]]]>=3);
+  if(kan && zij && !mee && p>=10 && p<=19) return {bid:m4, why:'8+k '+S(acht)+': meteen de manche | 10+p'};
   // 2. achtkaart hoog na partners opening: meteen de manche, tenzij partner die kleur zelf opende of de kaart met 10+ al een sprong of 2 over 1 zegt
   if(kan && !zij && k<=2 && o[1]!==SUITS[acht] && p>=5 && p<=14 && !(p>=10 && /^[23]/.test(r.bid))) return {bid:m4, why:'8+k '+S(acht)+': meteen de manche, om te spelen | 5–14p'};
   // 3. zij boden allebei: een vrije zeskaart of langer
