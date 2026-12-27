@@ -7156,10 +7156,10 @@ function withSysObj(SY, fn, extra){
   if(!SY) return fn();
   // v572 (Bas: de tegenstanders kunnen een andere kaart spelen): de hele systeemkaart wisselen, ook de keuzes (2♦, 2SA-range, RKC, antwoorden op 2SA, ...) en wat daaruit volgt
   const keys = Array.from(new Set(Object.keys(STDSYS).concat(WZ_OKEYS, extra ? SHARE_KEYS : []))), save = {}; keys.forEach(k=>{ save[k] = state[k]; });
-  const g = {LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI};
+  const g = {LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI, CNT, DIS, FIRST, SMITH};      // ook lengte, afgooien en Smith horen bij de kaart van die kant
   const so = SYS_OTHER, sm = SYS_OTHER_MULTI, st = SYS_OTHER_T1R, sd = SYS_OTHER_D2;
-  try{ SYS_OTHER = save.card || []; SYS_OTHER_MULTI = !!g.MULTI; SYS_OTHER_T1R = save.t1r || ''; SYS_OTHER_D2 = save.d2 || ''; keys.forEach(k=>{ if(SY[k]===undefined) delete state[k]; else state[k] = SY[k]; }); sysGlobals(); LEAD_SA = SY.leadLen; LEAD_SUIT = SY.leadSuit; LEAD_AK = SY.leadAK; SIG = SY.sig; ATT = SY.att; MULTI = SY._multi!==undefined ? !!SY._multi : isMultiV(D2); return fn(); }
-  finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; SYS_OTHER_T1R = st; SYS_OTHER_D2 = sd; keys.forEach(k=>{ if(save[k]===undefined) delete state[k]; else state[k] = save[k]; }); sysGlobals(); ({LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI} = g); }
+  try{ SYS_OTHER = save.card || []; SYS_OTHER_MULTI = !!g.MULTI; SYS_OTHER_T1R = save.t1r || ''; SYS_OTHER_D2 = save.d2 || ''; keys.forEach(k=>{ if(SY[k]===undefined) delete state[k]; else state[k] = SY[k]; }); sysGlobals(); sigSync(); LEAD_SA = SY.leadLen; LEAD_SUIT = SY.leadSuit; LEAD_AK = SY.leadAK; MULTI = SY._multi!==undefined ? !!SY._multi : isMultiV(D2); return fn(); }
+  finally{ SYS_OTHER = so; SYS_OTHER_MULTI = sm; SYS_OTHER_T1R = st; SYS_OTHER_D2 = sd; keys.forEach(k=>{ if(save[k]===undefined) delete state[k]; else state[k] = save[k]; }); sysGlobals(); ({LEAD_SA, LEAD_SUIT, LEAD_AK, SIG, ATT, MULTI, CNT, DIS, FIRST, SMITH} = g); }
 }
 // v572: de afgeleide instellingen opnieuw uit state halen (zoals bij het opstarten)
 function sysGlobals(){
@@ -7247,7 +7247,52 @@ function gLeadException(cs, tr, ps){      // geeft {card, why} als je beter niet
   }
   return null;
 }
-function gAI(st, seat){
+// Eerlijke signalen (Bas, 27 dec 2026: "Ja, allebei"): een tegenspeler kiest uit gelijkwaardige kleintjes de kaart die volgens de kaart van zijn kant klopt met zijn hand.
+// De betekenis komt uit sgOne, dezelfde functie als de alerts bij het spelen, zodat robot en uitleg niet uit elkaar kunnen lopen.
+function gSigLog(st){ const L = []; let lead = 3; const tr = st.trump===undefined ? 4 : st.trump, n = st.played.length - st.trick.length;
+  for(let t=0;t+4<=n;t+=4){ const T = [0,1,2,3].map(i=>({seat:(lead+i)%4, card:st.played[t+i]})); L.push(...T); lead = gWinner(T, tr).seat; }
+  return L.concat(st.trick); }
+// de kleur die een tegenspeler graag gespeeld ziet: die met zijn hoogste plaatjes (minstens een heer, of vrouw-boer); null = geen
+function gSigWil(hand, tr, led){ let b = null, bs = 2.9;
+  for(let s=0;s<4;s++) if(s!==tr && s!==led){ const R = hand.filter(c=>gSuit(c)===s).map(gRank), v = R.reduce((n, k)=>n+([4, 3, 2, 1][14-k]||0), 0) + R.length/100; if(v>bs){ bs = v; b = s; } }
+  return b; }
+const gSigPlaat = (hand, s) => hand.some(c=>gSuit(c)===s && gRank(c)>=12);
+// klopt deze kaart als signaal met de hand? true/false, of null als hij geen signaal is
+function gSigEcht(st, seat, c, L){
+  const tr = st.trump===undefined ? 4 : st.trump, l = L || gSigLog(st), q = seat%2===1 && st.trick.length ? sgOne({trump:tr}, l.concat({seat, card:c}), l.length) : null, m = q && q.m, h = st.hands[seat];
+  if(!m) return null;
+  if(m.k==='cnt') return m.even===(h.filter(x=>gSuit(x)===gSuit(c)).length%2===0);
+  if(m.k==='smith') return st.defSuit==null || m.aan===gSigPlaat(h, st.defSuit);
+  if(m.niet!=null && gSigPlaat(h, m.niet)) return false;
+  return m.wil==null || gSigPlaat(h, m.wil) || (m.niet!=null && gSigWil(h, tr, m.niet)===null);      // zonder gewenste kleur zegt een Lavinthal-kaart alleen iets over de kleur zelf
+}
+function gSig(st, seat, c0, uit){      // c0 = de kaart van de vuistregel, uit = de kaarten waaruit je mag kiezen (standaard alle)
+  if(seat%2!==1 || !st.trick.length || gRank(c0)>10) return c0;
+  try{
+    const tr = st.trump===undefined ? 4 : st.trump, hand = st.hands[seat], L = gSigLog(st), led = gSuit(st.trick[0].card), own = gSuit(c0), mag = uit || gLegal(st, seat);
+    const m = c => { const q = sgOne({trump:tr}, L.concat({seat, card:c}), L.length); return q && q.m; };
+    const laag = a => a.reduce((x, y)=>gRank(y)<gRank(x) ? y : x), hoog = a => { const z = laag(a), d = a.filter(c=>sgHi(c) && c!==z); return d.length ? laag(d) : a.reduce((x, y)=>gRank(y)>gRank(x) ? y : x); };      // de goedkoopste kaart die duidelijk hoog is
+    if(own===led){
+      if(gRank(c0)===10 && !(st.trick[0].seat===(seat+2)%4 && gRank(st.trick[0].card)>=13)) return c0;      // een tien probeert de slag te winnen
+      if(gRank(c0)<10 && !m(c0)) return c0;
+      const K = mag.filter(c=>gSuit(c)===led && gRank(c)<10 && m(c)); if(K.length<2) return c0;
+      const k = m(K[0]).k;
+      if(k==='cnt') return (hand.filter(c=>gSuit(c)===led).length%2===0)!==(CNT==='rev') ? hoog(K) : laag(K);
+      if(k==='smith') return st.defSuit==null ? c0 : gSigPlaat(hand, st.defSuit)!==(ATT==='laag') ? hoog(K) : laag(K);
+      if(!gSigPlaat(hand, led) && ATT==='oneven' && DIS==='ital'){ const w = gSigWil(hand, tr, led), g = w==null ? [] : K.filter(c=>m(c).wil===w); if(g.length) return laag(g); }
+      return mag.includes(c0) ? c0 : K[0];
+    }
+    // de eerste afgooier: nooit een plaatje, een vaste slag of de dekking van een plaatje weg voor een signaal
+    if(gRank(c0)>=10 || !m(c0)) return c0;
+    const w = gSigWil(hand, tr, led), dum = st.hands[0] || [];
+    const vrij = c => { const s = gSuit(c), R = hand.filter(x=>gSuit(x)===s).map(gRank), n = R.length, top = Math.max(...R), d = dum.filter(x=>gSuit(x)===s).length;
+      return s===own || (s!==st.defSuit && !(top>=11 && top<14 && n-1<15-top) && !(d>=4 && n<=d && top>=8)); };
+    const waarde = c => { const q = m(c); if(!q) return -9; const e = gSigEcht(st, seat, c, L); return (e ? 0 : -4) + (w!=null && q.wil===w ? 2 : 0) + (gSuit(c)===own ? 0.5 : 0) - gRank(c)/100; };
+    return mag.filter(c=>gSuit(c)!==tr && gRank(c)<10 && vrij(c)).concat(mag.includes(c0) ? [c0] : []).reduce((a, b)=>waarde(b)>waarde(a) ? b : a, c0);
+  }catch(e){ return c0; }
+}
+function gAI(st, seat){ return gSig(st, seat, gAIRegel(st, seat)); }
+function gAIRegel(st, seat){
   const hand = st.hands[seat], legal = gLegal(st, seat);
   const bySuit = s => hand.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a));
   const isMaster = c => { for(let r=gRank(c)+1;r<=14;r++) if(!st.played.includes(gSuit(c)*13+r-2)) return false; return true; };
@@ -7980,7 +8025,7 @@ function gAIStrong(st, seat){
     if(ev[rule]>=best-0.5) return rule;
   }
   const top = legal.filter(c=>ev[c]>=best-1e-9);
-  return hkPlay(top.reduce((a,b)=>gRank(b)<gRank(a) ? b : a), 'w', ev, rule);
+  return hkPlay(gSig(st, seat, top.reduce((a,b)=>gRank(b)<gRank(a) ? b : a), top), 'w', ev, rule);
 }
 // De leider als computer (als jij tegenspeelt): rekent net als bij de tips over verdelingen van de twee handen die hij niet ziet
 function gDeclAI(st, seat){
@@ -8167,6 +8212,9 @@ function gWhy(st, seat, c){
     }
     const led = gSuit(st.trick[0].card), win = gWinner(st.trick, tr), pw = win.seat===(seat+2)%4, pos = st.trick.length+1;
     const beats = (su===gSuit(win.card) && r>gRank(win.card)) || (!sa && su===tr && gSuit(win.card)!==tr);
+    const sg = def && gSigEcht(st, seat, c) ? sgOne({trump:tr}, gSigLog(st).concat({seat, card:c}), st.played.length).txt : '';
+    if(sg && su===led && n>1) return 'Een signaal aan partner volgens de systeemkaart, '+sg+'.';
+    if(sg && su!==led) return 'Je kunt niet bekennen: gooi een kaart weg die je niet nodig hebt en geef er een signaal mee. '+sg.charAt(0).toUpperCase()+sg.slice(1)+'.';
     if(su!==led){
       if(!sa && su===tr) return beats ? 'Je kunt niet bekennen: introeven en de slag nemen.' : 'Je kunt niet bekennen: deze troef is te laag om de slag te winnen.';
       return pw ? 'Je kunt niet bekennen en partner heeft de slag: gooi een kaart weg die je niet nodig hebt.' : 'Je kunt niet bekennen: gooi een kaart weg uit je zwakste kleur, houd je lengte vast.';
@@ -22924,7 +22972,7 @@ function afOf(e){ if(!e) return []; const p = e.p && !e.p.nc ? e.p : null, b = e
       const mine = H[1].filter(c=>gSuit(c)===su), w2 = gWinner(lg.slice(0, 2), p.tr).seat, beat = mine.some(c=>gWinner(lg.slice(0, 2).concat([{seat:1, card:c}]), p.tr).seat===1);
       const sm0 = mine.filter(c=>gRank(c)<=10), want0 = mine.some(c=>gRank(c)>=12), at0 = ['hoog','laag','oneven'].includes(state.att) ? state.att : 'hoog';
       const keus = sm0.length>=2 && (at0!=='oneven' || sm0.some(c=>gRank(c)%2===(want0 ? 1 : 0)));
-      if(my.seat===1 && gSuit(my.card)===su && su!==p.tr && keus && (!beat || (w2===3 && gRank(lg[0].card)>=11))){
+      if(my.seat===1 && gSuit(my.card)===su && su!==p.tr && keus && !(gRank(lg[0].card)>=13 && sgAsk(gRank(lg[0].card))==='cnt') && (!beat || (w2===3 && gRank(lg[0].card)>=11))){
         const want = mine.some(c=>gRank(c)>=12), ag = gSignal(mine, want), at = ['hoog','laag','oneven'].includes(state.att) ? state.att : 'hoog', att = {hoog:'hoog = graag', laag:'laag = graag', oneven:'oneven = graag'}[at];
         // goed = dezelfde boodschap, niet per se precies dezelfde kaart (Romeins: elke oneven kaart moedigt aan)
         const sm = mine.filter(c=>gRank(c)<=10), low = sm.length ? sm.reduce((x, y)=>gRank(y)<gRank(x) ? y : x) : null, r = gRank(my.card);
@@ -23884,7 +23932,14 @@ function sgAtt(tr, c, led){      // aan/af met één kaart
   const aan = ATT==='laag' ? !sgHi(c) : sgHi(c);
   return (sgHi(c) ? 'hoog' : 'laag')+' = '+(aan ? 'aan: wil de kleur graag' : 'af: wil de kleur niet');
 }
-const sgCnt = c => (sgHi(c) ? 'hoog' : 'laag')+' = '+((sgHi(c)!==(CNT==='rev')) ? 'even' : 'oneven')+' aantal kaarten ('+(CNT==='rev' ? 'laag-hoog' : 'hoog-laag')+' is even)';
+// dezelfde betekenis als sgAtt en sgDisc, maar dan om mee te rekenen: welke kleur wil hij (wil), welke niet (niet)
+function sgBet(tr, c, led, af){ const r = gRank(c), s = gSuit(c), lav = hi => { const P = sgLavPair(tr, s, led); return P ? P[hi ? 0 : 1] : null; };
+  if(af && DIS==='lav') return {k:'af', niet:s, wil:lav(sgHi(c))};
+  if(af && DIS==='rev') return {k:'af', niet:s, wil:(s+(sgHi(c) ? 3 : 1))%4};
+  if((af && DIS==='ital') || ATT==='oneven') return r%2 ? {k:af ? 'af' : 'att', wil:s, niet:null} : {k:af ? 'af' : 'att', niet:s, wil:DIS==='ital' ? lav(r>=6) : null};
+  return (ATT==='laag')!==sgHi(c) ? {k:af ? 'af' : 'att', wil:s, niet:null} : {k:af ? 'af' : 'att', niet:s, wil:null}; }
+const sgEven = hi => hi!==(CNT==='rev');
+const sgCnt = (c, na) => { const hi = na!=null ? gRank(c)>gRank(na) : sgHi(c); return (na!=null ? (hi ? 'hoog-laag' : 'laag-hoog') : hi ? 'hoog' : 'laag')+' = '+(sgEven(hi) ? 'even' : 'oneven')+' aantal kaarten'+(na!=null ? '' : ' ('+(CNT==='rev' ? 'laag-hoog' : 'hoog-laag')+' is even)'); };
 function sgDisc(tr, c, led){
   const r = gRank(c), s = gSuit(c);
   if(DIS==='lav'){ const w = sgLav(tr, s, led, sgHi(c)); return 'Lavinthal: wil geen '+sgS(s)+(w ? '; '+(sgHi(c) ? 'hoog' : 'laag')+' vraagt om '+w : ''); }
@@ -23914,20 +23969,21 @@ function sgOne(g, L, i){
   if(gSuit(c)!==led){      // niet bekennen
     if(tr!==4 && gSuit(c)===tr) return null;      // introeven is geen signaal
     if(L.slice(0, i).some((x, k)=>x.seat===seat && k%4!==0 && gSuit(x.card)!==gSuit(L[k - k%4].card) && !(tr!==4 && gSuit(x.card)===tr))) return null;      // alleen de eerste afgooier
-    return {txt:'afgooier, '+sgDisc(tr, c, led)};
+    return {txt:'afgooier, '+sgDisc(tr, c, led), m:sgBet(tr, c, led, true)};
   }
-  if(!first(led) || r>=10) return null;
+  if(!first(led) || r>=10 || led===tr) return null;      // in troef is er geen afspraak op de systeemkaart (gangbaar is daar juist het omgekeerde: hoog-laag = drie troeven)
+  const vv = L.slice(i+1).find(x=>x.seat===seat && gSuit(x.card)===led), na = vv && gRank(vv.card)<10 ? vv.card : null, naHi = na!=null ? r>gRank(na) : sgHi(c);      // speelde hij de kleur nog eens klein bij, dan is hoog-laag of laag-hoog gewoon te zien
   const w0 = gWinner(T, tr), w1 = gWinner(T.concat(e), tr);
   if(w1.seat===seat && w0.seat!==(seat+2)%4) return null;      // hij probeert de slag te winnen
   const lead = T[0];
   if(lead.seat===(seat+2)%4){      // partner kwam in deze kleur uit
     const lr = gRank(lead.card); if(lr<13) return null;      // op een kleintje speel je derde hand hoog: geen signaal
-    return {txt:'op partners '+(lr===14 ? 'aas' : 'heer')+': '+(sgAsk(lr)==='cnt' ? sgCnt(c) : sgAtt(tr, c, led))};
+    return {txt:'op partners '+(lr===14 ? 'aas' : 'heer')+': '+(sgAsk(lr)==='cnt' ? sgCnt(c, na) : sgAtt(tr, c, led)), m:sgAsk(lr)==='cnt' ? {k:'cnt', even:sgEven(naHi)} : sgBet(tr, c, led)};
   }
   if(lead.seat%2===0){      // de leider of de dummy speelt een nieuwe kleur
     const firstDecl = !L.slice(0, t0).some((x, k)=>k%4===0 && x.seat%2===0);
-    if(SMITH && tr===4 && firstDecl){ const aan = ATT==='laag' ? !sgHi(c) : sgHi(c); return {txt:'Smith: '+(sgHi(c) ? 'hoog' : 'laag')+' = '+(aan ? 'wil de uitkomstkleur graag terug' : 'wil de uitkomstkleur niet terug')}; }
-    return {txt:'lengte: '+sgCnt(c)};
+    if(SMITH && tr===4 && firstDecl){ const aan = ATT==='laag' ? !sgHi(c) : sgHi(c); return {txt:'Smith: '+(sgHi(c) ? 'hoog' : 'laag')+' = '+(aan ? 'wil de uitkomstkleur graag terug' : 'wil de uitkomstkleur niet terug'), m:{k:'smith', aan}}; }
+    return {txt:'lengte: '+sgCnt(c, na), m:{k:'cnt', even:sgEven(naHi)}};
   }
   return null;
 }
@@ -23950,7 +24006,7 @@ function sgPrompt(g){
     if(!n){ const done = L.some((x, k)=>x.seat===g.me && k%4!==0 && gSuit(x.card)!==gSuit(L[k - k%4].card) && !(tr!==4 && gSuit(x.card)===tr));
       if(done || (tr!==4 && h.some(c=>gSuit(c)===tr))) return '';
       return 'Je eerste afgooier is een signaal. '+({lav:'Lavinthal: gooi weg uit een kleur die je niet wilt; hoog vraagt om de hoogste andere kleur, laag om de laagste.', ital:'Romeins-Lavinthal: oneven = je wilt die kleur; even = niet, en een hoge of lage even kaart wijst de hoogste of laagste andere kleur aan.', rev:'Revolving Discards: gooi weg uit een kleur die je niet wilt; hoog vraagt de kleur erboven, laag de kleur eronder.'}[DIS] || 'Aan/af, net als bij bijspelen: '+sgAskTxt('att').replace(/^aan of af: /, '')+'.'); }
-    if(!first || n<2) return '';
+    if(!first || n<2 || led===tr) return '';
     const lead = T[0], lr = gRank(lead.card);
     if(lead.seat===(g.me+2)%4 && lr>=13) return 'Jij geeft nu '+sgAskTxt(sgAsk(lr))+'.';
     if(lead.seat%2===0){ const firstDecl = !L.slice(0, t0).some((x, k)=>k%4===0 && x.seat%2===0);
