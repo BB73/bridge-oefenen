@@ -259,4 +259,10 @@ module.exports = [
   {v:'v858', c:'1D X pas 1H pas 1N pas', hand:'K83.QJ742.T93.84', goed:['3H'], kaart:'us21', t:'partner heeft 18-20: met 6 punten naar de manche, geen 4SA'},
   {v:'v858', c:'1N pas 2D pas 2H pas', hand:'K85.AQ873.A52.Q3', goed:['3N'], kaart:'us21', t:'15 punten na een transfer: 3SA, 4SA vraagt 16'},
   {v:'v858', c:'1H pas 3H pas', hand:'A85.AQ873.Q8652.', goed:['4H'], kaart:'app', t:'uitnodigende steun met een renonce en zes verliezers: manche'},
+  {v:'v863', c:'1H X pas 1S pas', hand:'AQT4.87.AT3.AKQ5', vul:'OW', goed:['3S'], kaart:'app', t:'19 punten en vier schoppen mee na mijn doublet: verhogen, niet passen (gespeeld spel 27 dec)'},
+  {v:'v863', c:'1H X pas 1S pas', hand:'AQT4.87.AT3.AKJ5', goed:['2S'], kaart:'app', t:'19 steunpunten na mijn doublet: naar 2'},
+  {v:'v863', c:'1H X pas 1S pas', hand:'KQT4.87.AT3.KQJ5', goed:['pas'], kaart:'app', t:'gewoon doublet, partner moest bieden: passen'},
+  {v:'v863', c:'1H X pas 1S pas', hand:'AQT4.K7.AT3.AKQ5', goed:['4S'], kaart:'app', t:'23 steunpunten na mijn doublet: manche'},
+  {v:'v863', c:'1S X pas 2C pas', hand:'AT84.AKT8.AT3.A7', goed:['2N'], kaart:'app', t:'19 punten en een stop na mijn doublet: SA, niet passen'},
+  {v:'v863', c:'1H X pas 1S pas 2S pas 3S pas', hand:'A842.A9.AKJT3.94', goed:['4S'], kaart:'app', t:'verhoogd na mijn doublet en partner nodigt uit: aannemen'},
 ];
