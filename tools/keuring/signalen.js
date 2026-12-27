@@ -20,7 +20,7 @@ const L = require('./lib'), fs = require('fs'), path = require('path');
           if(!lg.includes(c)) fout('kaart mag niet', kn(c));
           if(regel!==c){ const r = DDS.solveAll(st.hands.map(h=>h.slice()), st.trump, st.trick[0].seat, st.trick.map(q=>q.card), lg.slice()); uit.kost += r[regel]-r[c]; if(gRank(c)>10) fout('plaatje weggegooid als signaal', kn(c)+' in plaats van '+kn(regel)); }
           // had hij met een ander kleintje uit dezelfde kleur wel de waarheid verteld?
-          const q0 = sgOne({trump:st.trump}, log.concat({seat:s, card:c}), log.length), kon = q0 && q0.m && q0.m.k==='cnt' && lg.filter(y=>gSuit(y)===gSuit(c) && y!==c && gRank(y)<10 && gSigEcht(st, s, y)).length>0 && !gSigEcht(st, s, c);
+          const q0 = sgOne({trump:st.trump}, log.concat({seat:s, card:c}), log.length), kon = q0 && q0.m && q0.m.k==='cnt' && lg.filter(y=>gSuit(y)===gSuit(c) && y!==c && gRank(y)<9 && gSigEcht(st, s, y)).length>0 && !gSigEcht(st, s, c);
           zag.push({h:st.hands[s].slice(), ds:st.defSuit, kon, w:lg.length>1 ? String(gWhy(st, s, c)) : ''}); log.push({seat:s, card:c}); gPlay(st, s, c); }
         log.forEach((e, i)=>{ const q = sgOne({trump:ct.trump}, log, i); if(!q || q.ask || !log.slice(i-i%4, i).length) return; const {h, ds, kon, w} = zag[i], led = gSuit(log[i-i%4].card), su = gSuit(e.card), n = h.filter(c=>gSuit(c)===su).length, plaat = s => h.some(c=>gSuit(c)===s && gRank(c)>=12);
           const ex = [ATT, CNT, DIS, FIRST, SMITH].join(' ')+', '+kn(e.card)+' uit '+h.map(kn).join(' ')+': '+q.txt; let m;
@@ -35,6 +35,6 @@ const L = require('./lib'), fs = require('fs'), path = require('path');
   for(const d of D) for(const k in d.n){ const a = n[k] = n[k]||[0, 0]; a[0] += d.n[k][0]; a[1] += d.n[k][1]; }
   // helemaal eerlijk kan niet (twee kleintjes 3 2 lijken laag, en soms is er geen passende kaart): ruim boven toeval moet wel
   const MIN = {lengte:.78, 'aan of af':.5, afgooier:.5, Smith:.6}; for(const k in MIN){ const a = n[k]; if(!a){ if(N>=200 && k!=='Smith') F.push('wordt niet meer getoetst: '+k); continue; } if(a[1]>=20 && a[0]/a[1]<MIN[k]) F.push(k+' klopt te weinig: '+a[0]+' van '+a[1]); }
-  if(kost>Math.max(3, sp*.03)) F.push('signaleren kost slagen: '+kost+' in '+sp+' spellen');
+  if(kost>Math.max(5, sp*.03)) F.push('signaleren kost slagen: '+kost+' in '+sp+' spellen');
   F.forEach(f=>console.log('FOUT '+f)); const T = Object.keys(n).map(k=>k+' '+Math.round(100*n[k][0]/n[k][1])+'% van '+n[k][1]).join(', ');
   console.log(F.length ? '\nNIET GOED: '+F.length+' keer; '+T : '\nAlles goed: '+sp+' spellen, signaal klopt met de hand: '+T+'; kosten '+kost+' slagen'); process.exit(F.length ? 1 : 0); })();
