@@ -156,6 +156,10 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('dan bied je na die 2SA de manche vanaf 6 punten.', '1H pas 1N pas 2N pas', h=>bal(h) && h.len[S]<4 && h.len[H]===2 && tus(h.hcp, 6, 9), ['3N']);
   r('Met een vierkaart, hooguit 9 punten en geen singleton of renonce pas je; een uitnodiging begint daar bij 10.', '1C pas 1S pas 2S pas', h=>h.len[S]===4 && mx(h)===4 && Math.min(...h.len)>=2 && tus(h.hcp, 6, 9), ['pas']);
   r('Heb je niets extra, dan bied je 4 in de troefkleur.', '1N pas 2D pas 3H pas 4D pas', h=>bal(h) && geen5(h) && h.len[H]===4 && tus(h.hcp, 15, 17) && azen(h)<=2, ['4H'], {eigen:0});
+  // v882
+  r('Was je antwoord 1SA op 1♣ of 1♦, dan doe je dat vanaf 7 punten.', '1D pas 1N pas 2N pas', h=>bal(h) && h.len[S]<4 && h.len[H]<4 && tus(h.hcp, 7, 9), ['3N']);
+  r('Speel je splinters, dan doe je dit niet met harten na 1♠: partner leest 4♥ dan als een korte harten.', '1S pas', h=>h.len[H]===8 && h.len[S]<3 && tus(h.hcp, 5, 9), ['1N', '2H', '3H', 'pas'], {kaart:['splinter'], eigen:0});
+  r('of met 8–9 punten en twee verliezers; anders 3 in de afgesproken kleur.', '1S pas 2S pas 3H pas', h=>h.len[S]===3 && h.len[H]===4 && h.suits[H].includes(12) && !h.suits[H].some(x=>x>12) && tus(h.hcp, 8, 9), ['4S']);
   // v850
   r('Zonder stop en met 10–12 punten steun je zijn tweede lage kleur met vier kaarten naar 3 (uitnodigend).', '1H pas 1S pas 2D pas', h=>h.len[S]===4 && h.len[D]===4 && h.len[H]===2 && !h.suits[C].some(x=>x>=11) && tus(h.hcp, 10, 12), ['3D']);
   r('3SA alleen met een stop in de vierde kleur. Zonder stop biedt hij 5 in de lage kleur met 17 of meer punten, korte kleuren meegeteld, en anders past hij.', '1H pas 1S pas 2D pas 3D pas', h=>h.len[H]===5 && h.len[D]>=4 && h.len[S]<3 && !h.suits[C].some(x=>x>=11) && tus(h.hcp, 15, 17), ['5D']);

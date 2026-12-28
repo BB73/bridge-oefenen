@@ -299,4 +299,6 @@ module.exports = [
   {v:'v880', c:'1C 2S X pas 3H pas 4H', hand:'KJ873.6.K963.Q62', goed:['4S'], kaart:'app', t:'elf troeven over hun 4 harten: 4 schoppen, niet laten spelen'},
   {v:'v880', c:'1C pas 1S pas 1N pas', hand:'Q9754.84.JT74.KJ', goed:['2S'], kaart:'app', t:'zwak met een vijfkaart en 5-4-2-2: 2 schoppen, geen 1SA'},
   {v:'v880', c:'3D', hand:'KQJ75.A84.53.K92', goed:['3S'], kaart:'app', t:'vijfkaart schoppen gaat voor een doublet na 3 ruiten'},
+  {v:'v882', c:'1S pas', hand:'9.AJT85432..QJ74', goed:['1N'], kaart:'us21', echt:1, t:'achtkaart harten op 1 schoppen met splinters op de kaart: geen 4 harten, dat leest partner als een korte harten (kaart van een speler)'},
+  {v:'v882', c:'1D pas 1N pas 2N pas', hand:'872.64.AQT72.J87', goed:['3N'], kaart:'us21', t:'partners 2SA is 18-19: met 7 punten 3SA'},
 ];
