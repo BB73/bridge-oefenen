@@ -7357,11 +7357,27 @@ function gVraag(st, seat){
   try{ const tr = st.trump===undefined ? 4 : st.trump, L = gSigLog(st), pa = (seat+2)%4, sw = st.pSw && st.pSw[pa], zie = c => st.played.includes(c) || st.hands[seat].includes(c) || (st.hands[0] || []).includes(c);
     L.forEach((e, i)=>{ if(e.seat!==pa) return; const s = gSuit(e.card);
       if(i && i%4===0){ if(s===sw){ o.s = s; o.sig = false; } return; }
-      const q = sgOne({trump:tr}, L, i), m = q && q.m; if(!m || !['uit', 'af', 'att'].includes(m.k)) return;
-      if(m.niet!=null && m.k==='uit' && !o.weg.includes(m.niet)) o.weg.push(m.niet);
+      const q = sgOne({trump:tr}, L, i), m = q && q.m; if(!m || !['uit', 'af', 'att', 'smith'].includes(m.k)) return;
+      const nee = z => { if(!o.weg.includes(z)) o.weg.push(z); if(o.s===z){ o.s = null; o.sig = false; } };
+      if(m.k==='smith'){ const u = gSuit(L[0].card); if(m.aan){ o.s = u; o.sig = true; o.k = 'smith'; o.weg = o.weg.filter(x=>x!==u); } else nee(u); return; }      // v894: Smith gaat over de uitkomstkleur
+      if(m.niet!=null && m.k!=='af') nee(m.niet);      // v894: ook een afsignaal op je aas of heer telt
       if(m.wil!=null && (m.wil===s || [10, 11, 12].some(r=>!zie(m.wil*13+r) || L.some(x=>x.seat===pa && x.card===m.wil*13+r)))){ o.s = m.wil; o.sig = true; o.k = m.k; o.weg = o.weg.filter(x=>x!==m.wil); } });
     if(o.s!=null && (o.s===tr || st.voids[pa][o.s])) o.s = null;
   }catch(e){} return o; }
+// v894: partner wijst de kleur af, maar je hebt hem niet nodig. Tegen SA haal je eerst je vaste slag, en een kleur met twee van de drie hoogste kaarten speel je zelf vrij.
+// Tegen een troefcontract speel je alleen door met de hoogste en nog een van de drie hoogste (heer en vrouw na de aas); anders wissel je meteen.
+function gZelfGoed(st, seat, s){ const weg = new Set(st.played), top = []; for(let c=s*13+12;c>=s*13 && top.length<3;c--) if(!weg.has(c)) top.push(c);
+  const n = top.filter(c=>st.hands[seat].includes(c)).length; const sa = st.trump===undefined || st.trump===4, vast = st.hands[seat].includes(top[0]); return sa ? vast || n>=2 : vast && n>=2; }
+// v894: van kleur wisselen tegen een troefcontract na een afsignaal: naar de zwakte van de dummy, en niet onder een aas vandaan.
+function gNaAf(st, seat, weg){ const tr = st.trump, van = (h, s) => h.filter(c=>gSuit(c)===s).sort((a, b)=>gRank(b)-gRank(a)); let b = null, bs = -1e9;
+  for(let s=0;s<4;s++){ const m = van(st.hands[seat], s); if(s===tr || weg.includes(s) || !m.length) continue; const R = m.map(gRank), d = van(st.hands[0] || [], s);
+    const sc = R.length*.3 - (R[0]===14 && R[1]!==13 ? 4 : 0) - (R[0]===13 && R[1]!==12 ? 1.5 : 0) + (R[0]>=11 && R[0]-R[1]===1 ? 2 : 0) - 1.2*d.filter(c=>gRank(c)>=11).reduce((a, c)=>a+gRank(c)-10, 0)*(seat===1 ? 1 : .4);
+    if(sc>bs){ bs = sc; b = m; } }
+  return b && gLeadCard(b, false); }
+// v894: waarom deze kleur, gezien partners signaal? Leeg als het signaal er niets over zegt.
+function gVraagTxt(v, su, ds){
+  if(v.s===su && v.sig) return su!==ds ? 'Partner vroeg met een signaal om '+kvS(su)+': speel die kleur terug.' : v.k==='smith' ? 'Partner wil met Smith jullie '+kvS(su)+' terug: speel die kleur door.' : v.k==='att' ? 'Partner seinde aan in '+kvS(su)+': speel die kleur door.' : '';
+  return ds!=null && su!==ds && v.weg.includes(ds) && !v.weg.includes(su) && v.s==null ? 'Partner wil geen '+kvS(ds)+': speel een andere kleur.' : ''; }
 function gAI(st, seat){ return gSig(st, seat, gAIRegel(st, seat)); }
 function gAIRegel(st, seat){
   const hand = st.hands[seat], legal = gLegal(st, seat);
@@ -7388,18 +7404,19 @@ function gAIRegel(st, seat){
       st.defSuit = best;
       return gLeadCard(bySuit(best), true);
     }
-    const vr = gVraag(st, seat), ds = vr.weg.includes(st.defSuit) ? [] : bySuit(st.defSuit);      // wees partner jullie kleur af, dan niet doorspelen
+    const vr = gVraag(st, seat), ds = vr.weg.includes(st.defSuit) && !gZelfGoed(st, seat, st.defSuit) ? [] : bySuit(st.defSuit);      // wees partner jullie kleur af, dan niet doorspelen
     // v750: partner wisselde naar een andere kleur: speel die terug (met twee kaarten de hoogste, met drie of meer de laagste), tenzij je eigen kleur nu een vaste slag heeft
     // v892: ook een kleur waar partner met een signaal om vroeg
     { const ps = vr.s, pm = ps!=null && ps!==st.defSuit && !st.voids[(seat+2)%4][ps] ? bySuit(ps) : [];
       if(pm.length && !(ds.length && isMaster(ds[0]))) return isMaster(pm[0]) || pm.length<=2 ? pm[0] : pm[pm.length-1]; }
     // v676 (Bas: 1SA +3, de robot liet zijn ruiten liggen): in SA loopt je kleur soms vast op een stopper van de leider; zonder ingang erbuiten wissel je dan van kleur
     if(tr===4){ const sw = gNTSwitch(st, seat, ds); if(sw!=null) return sw; }
+    else if(!ds.length && vr.weg.includes(st.defSuit)){ const sw = gNaAf(st, seat, vr.weg); if(sw!=null) return sw; }
     if(ds.length) return isMaster(ds[0]) ? ds[0] : (ds.length<=2 ? ds[0] : ds[ds.length-1]);
-    const masters = hand.filter(c=>isMaster(c) && (tr===4 || gSuit(c)!==tr));
+    const masters = hand.filter(c=>isMaster(c) && (tr===4 || gSuit(c)!==tr) && !vr.weg.includes(gSuit(c)));
     if(masters.length) return masters[0];
     let best = -1;
-    for(let s=0;s<4;s++) if(s!==tr && bySuit(s).length && (best<0 || bySuit(s).length>bySuit(best).length)) best = s;
+    for(const w of [vr.weg, []]) if(best<0) for(let s=0;s<4;s++) if(s!==tr && !w.includes(s) && bySuit(s).length && (best<0 || bySuit(s).length>bySuit(best).length)) best = s;
     if(best<0) best = tr;
     const cs = bySuit(best);
     return cs[cs.length-1];
@@ -7418,6 +7435,7 @@ function gAIRegel(st, seat){
     return lowest(pool.length ? pool : pool2.length ? pool2 : hand);
   }
   if(tr!==4 && gSuit(win.card)===tr && led!==tr) return lowest(mine);       // al ingetroefd: niet meer te winnen
+  { const o = gOphouden(st, seat); if(o) return o.neem ? mine[0] : lowest(mine); }      // v894
   const beat = mine.filter(c=>gRank(c)>gRank(win.card));
   const pos = st.trick.length;
   const sigOn = st.trick[0].seat===(seat+2)%4 && led!==tr && st.played.filter(p=>gSuit(p.card!==undefined ? p.card : p)===led).length<=st.trick.length;
@@ -7433,6 +7451,29 @@ function gAIRegel(st, seat){
   if(pos===1 && gDekken(st, seat)==='dek') return beat[beat.length-1];
   return lowest(mine);
 }
+// v894 (Bas, 28 dec 2026: "Ja, af-signaal, lengte en Smith"): je aas ophouden in SA, zoals in de oefening en de theorie. De dummy heeft een lange kleur en verder geen entree:
+// neem je aas in de ronde waarin de leider zijn laatste kaart speelt. Hoeveel hij er heeft, volgt uit partners lengtesignaal; zolang dat er niet is, wacht je.
+// Geeft {neem, n, p, even}: n = kaarten bij de leider, p = kaarten bij partner (null = nog geen signaal), of null als de regel niet speelt.
+function gOphouden(st, seat){
+  if((st.trump!==undefined && st.trump!==4) || seat%2===0 || !st.trick.length || st.trick[0].seat%2) return null;
+  try{ const s = gSuit(st.trick[0].card), A = s*13+12, van = h => h.filter(c=>gSuit(c)===s), mijn = van(st.hands[seat]), dum = st.hands[0] || []; if(!mijn.includes(A) || mijn.length<2) return null;
+    const L = gSigLog(st), pa = (seat+2)%4, weg = q => L.filter(e=>e.seat===q && gSuit(e.card)===s).map(e=>e.card), D = van(dum).concat(weg(0)), m = mijn.length+weg(seat).length;
+    const over = van(dum).concat(st.trick.filter(t=>t.seat===0 && gSuit(t.card)===s).map(t=>t.card));      // wat de dummy hier nog heeft, met de kaart in deze slag
+    if(D.length<4 || over.length<3 || D.filter(c=>gRank(c)>=10).length<2 || dum.some(c=>gSuit(c)!==s && gRank(c)>=12)) return null;
+    const tafel = q => st.trick.some(t=>t.seat===q), rest = 13-D.length-m, gz = weg(pa).length, gl = weg(2).length; let p = null, even = null;
+    if(st.voids[pa][s]) p = gz; else if(st.voids[2][s]) return {neem:true, n:gl, p:rest-gl, even:null};
+    else { const i = L.findIndex(e=>e.seat===pa && gSuit(e.card)===s), q = i<0 ? null : sgOne({trump:4}, L, i), x = q && q.m; if(!x || x.k!=='cnt') return gz<=1 && gl<=1 ? {neem:false, n:null, p:null, even:null} : null;
+      even = x.even; p = [2, 3, 4, 1, 5, 6].find(k=>(k%2===0)===even && k>=gz && rest-k>=Math.max(gl, 1)); if(p==null) return null; }
+    const n = rest-p; return {neem:n<=gl+(tafel(2) ? 0 : 1), n, p, even}; }
+  catch(e){ return null; } }
+function gOphTxt(st, o){ const s = kvS(gSuit(st.trick[0].card)), sig = o.even!=null ? 'Partner gaf een '+(o.even ? 'even' : 'oneven')+' aantal '+s+', dus de leider heeft er waarschijnlijk '+o.n+'. ' : '';
+  return o.neem ? sig+'Neem nu je aas: de leider speelt zijn laatste '+s+' en de dummy heeft verder geen entree.' : sig+'Houd je aas op: de dummy heeft verder geen entree. Neem hem pas als de leider zijn laatste '+s+' speelt'+(o.even==null ? '; let op partners lengtesignaal.' : '.'); }
+// v894: past een verdeling bij wat partner liet weten? Aan of af op je aas of heer, lengte en Smith. Geeft per signaal een toets op partners hand van dat moment.
+function gSeinen(st, pa){ const L = gSigLog(st), tr = st.trump===undefined ? 4 : st.trump, U = [];
+  L.forEach((e, i)=>{ if(e.seat!==pa) return; const q = sgOne({trump:tr}, L, i), m = q && q.m, s = gSuit(e.card); if(!m || !['att', 'cnt', 'smith'].includes(m.k)) return;
+    const toen = L.slice(i).filter(x=>x.seat===pa).map(x=>x.card), ok = m.k==='cnt' ? h => m.even===(h.filter(c=>gSuit(c)===s).length%2===0) : m.k==='smith' ? h => m.aan===gSigPlaat(h, gSuit(L[0].card)) : h => m.niet!=null ? !gSigPlaat(h, m.niet) : gSigPlaat(h, m.wil);
+    U.push(h => ok(toen.concat(h))); });
+  return U; }
 // v872 (Bas 27 dec: "Plaatje op plaatje wordt hier door de tegenstander niet gespeeld"; de regel gold alleen in SA). Voor de robot en voor de uitleg.
 // 'dek' = plaatje (of tien) op plaatje; 'wacht' = de dummy heeft de kaart eronder nog, dek pas de laatste van de serie; '' = de regel speelt niet.
 // Niet in de troefkleur zelf (daar noemen de bronnen te veel uitzonderingen), en niet als een speler na je de kleur niet meer heeft en kan troeven.
@@ -8068,7 +8109,10 @@ function gEvalDDS(st, seat, hidA, hidB, samples, budget){
   // v892: vroeg partner met een signaal om een andere kleur, dan heeft hij daar (bijna altijd) een plaatje: verdelingen zonder dat plaatje tellen niet mee
   const vr = seat%2===1 ? gVraag(st, seat) : null, vp = vr && vr.sig && vr.s!=null ? pool.filter(c=>gSuit(c)===vr.s && gRank(c)>=12) : [], pa = (seat+2)%4;
   const eis = vp.length && !glLog(st.played, st.trump===undefined ? 4 : st.trump).some(e=>e.seat===pa && gSuit(e.card)===vr.s && gRank(e.card)>=12) && vp.some(c=>!out(pa, c));
-  const deal = () => { let d = deal1(); if(eis) for(let i=0; i<30 && !vp.some(c=>d[pa===hidA ? 0 : 1].includes(c)); i++) d = deal1(); return d; };
+  // v894: een verdeling die niet past bij partners signaal telt maar zelden mee (niet nooit: partner kan niet altijd de kaart leggen die klopt)
+  let sein = []; if(seat%2===1) try{ sein = gSeinen(st, pa); }catch(e){}
+  const deal = () => { if(!sein.length) return deal2(); let b = null, bv = 99; for(let t=0; t<40; t++){ const d = deal2(), h = d[pa===hidA ? 0 : 1]; let v = 0; for(const f of sein) if(!f(h)) v++; if(v<bv){ bv = v; b = d; } if(!v || Math.random()<Math.pow(.12, v)) return d; } return b; };
+  const deal2 = () => { let d = deal1(); if(eis) for(let i=0; i<30 && !vp.some(c=>d[pa===hidA ? 0 : 1].includes(c)); i++) d = deal1(); return d; };
   const deal1 = () => { const A = [], B = [], free = [];
     pool.forEach(c=>{ const a = out(hidA, c), b = out(hidB, c); if(a && !b) B.push(c); else if(b && !a) A.push(c); else free.push(c); });
     for(let i=free.length-1;i>0;i--){ const j = rnd(i+1); const z = free[i]; free[i] = free[j]; free[j] = z; }
@@ -8311,13 +8355,14 @@ function gWhy(st, seat, c){
       }
       if(!sa && su===tr && !def && [1,3].some(d=>(st.hands[(seat+d)%4]||[]).some(x=>gSuit(x)===tr)) && !gCantDraw(st)) return 'Troef trekken: haal de troeven van de tegenstanders weg.';
       if(isMaster(c)) return 'Dit is de hoogste kaart die nog in de kleur zit: een vaste slag.';
-      if(def && su!==st.defSuit){ const v = gVraag(st, seat); if(v.s===su) return v.sig ? 'Partner vroeg met een signaal om '+kvS(su)+': speel die kleur terug.' : 'Speel de kleur van partner terug: partner koos zelf voor deze kleur.'; }
+      if(def){ const v = gVraag(st, seat), t = gVraagTxt(v, su, st.defSuit); if(t) return t; if(su!==st.defSuit && v.s===su) return 'Speel de kleur van partner terug: partner koos zelf voor deze kleur.'; }
       if(def && st.defSuit===su) return 'Speel jullie kleur door: zo worden de lage kaarten ook slagen.';
       if(n>=4) return 'Speel je lange kleur: na een paar rondes worden je kleintjes vrij.';
       return r<=9 ? 'Speel klein naar de hoge kaarten toe, dan zit de tegenstander ervoor.' : 'Speel deze kleur om slagen vrij te spelen.';
     }
     const led = gSuit(st.trick[0].card), win = gWinner(st.trick, tr), pw = win.seat===(seat+2)%4, pos = st.trick.length+1;
     const beats = (su===gSuit(win.card) && r>gRank(win.card)) || (!sa && su===tr && gSuit(win.card)!==tr);
+    if(def && su===led && n>1){ const o = gOphouden(st, seat); if(o && o.neem===(r===14)) return gOphTxt(st, o); }
     const sg = def && gSigEcht(st, seat, c) ? sgOne({trump:tr}, gSigLog(st).concat({seat, card:c}), st.played.length).txt : '';
     if(sg && su===led && n>1) return 'Een signaal aan partner volgens de systeemkaart, '+sgPunt(sg);
     if(sg && su!==led) return 'Je kunt niet bekennen: gooi een kaart weg die je niet nodig hebt en geef er een signaal mee. '+sgPunt(sg.charAt(0).toUpperCase()+sg.slice(1));
@@ -8391,7 +8436,7 @@ function gAltWhy2(st, seat, c){
       if(master){      // v594: noem waaraan je het ziet, anders lijkt de regel niet te kloppen
         const hi = Array.from({length:14-r}, (_,i)=>r+1+i).reverse(), gn = hi.filter(gone), cc = k => cardHTML(SUITS[su]+k), lst = a => a.length>1 ? a.slice(0,-1).map(cc).join(', ')+' en '+cc(a[a.length-1]) : cc(a[0]);
         return 'Haal je vaste slag: '+(gn.length && gn.length===hi.length ? lst(gn)+(gn.length>1 ? ' zijn' : ' is')+' al gespeeld, dus '+cc(r)+' is nu de hoogste.' : hi.length ? cc(r)+' wint: de hogere kaarten '+(gn.length ? 'zijn al gespeeld of ' : '')+'zitten bij jullie.' : cc(r)+' is de hoogste kaart in de kleur.'); }
-      if(def && su!==st.defSuit){ const v = gVraag(st, seat); if(v.s===su) return v.sig ? 'Partner vroeg met een signaal om '+kvS(su)+': speel die kleur terug.' : 'Speel de kleur van partner terug: partner koos zelf voor deze kleur, daar liggen jullie slagen.'; }
+      if(def){ const v = gVraag(st, seat), t = gVraagTxt(v, su, st.defSuit); if(t) return t; if(su!==st.defSuit && v.s===su) return 'Speel de kleur van partner terug: partner koos zelf voor deze kleur, daar liggen jullie slagen.'; }
       if(def && st.defSuit===su && seat===1) return 'Speel de kleur van partner terug: daar liggen jullie slagen.';
       if(def && st.defSuit===su) return 'Speel jullie kleur door: zo worden de lage kaarten ook slagen.';
       if(def && (su!==tr || tr===4)){
@@ -8414,6 +8459,7 @@ function gAltWhy2(st, seat, c){
       if(su!==tr && lowest && !own.some(k=>k>=11) && !(def && st.defSuit===su)) return 'Je kunt niet bekennen: gooi een kleintje weg uit een kleur waarin je geen slagen kunt maken.';
       return '';
     }
+    if(def && own.length>1){ const o = gOphouden(st, seat); if(o && o.neem===(r===14)) return gOphTxt(st, o); }
     if(pw && lowest) return 'Partner heeft de slag al: speel laag bij.';
     if(!winners.length && lowest) return 'Je wint de slag toch niet: speel je laagste kaart en bewaar de hogere.';
     if(pos===4 && beats(c) && winners[0]===c) return 'Als laatste speler win je zo goedkoop mogelijk.';
