@@ -15645,6 +15645,9 @@ function brBetekenis(calls, S, N, x, k){
     if(on('exclusion') && si!==undefined && lvl>=5 && vorig.i===x.i-2 && /^5[CDH]$/.test(vorig.b) && S.some(y=>y.i<x.i && N.some(z=>z.i<vorig.i && z.b[1]===y.b[1] && echt(y.b))) && !N.concat(S).some(y=>y.i<vorig.i && y.b[1]===vorig.b[1])) return vol([]); }
   if(op==='2D' && MULTI && x.i===o+4 && calls[o+1]==='pas' && calls[o+2]==='2N' && calls[o+3]==='pas' && /^3[CDHS]$/.test(b)) return vol([[d==='C' ? 1 : d==='D' ? 0 : si, 6]], d==='C' || d==='D' ? [9, 10] : [6, 8]);      // v810: antwoord op de 2SA-vraag na Multi
   const ikOpen = N[0].i===o, zijOpen = S[0].i===o, M = op[1]==='H' || op[1]==='S', oi = SI[op[1]], een = /^1[CDHS]$/.test(op), ov = calls[o+1];
+  // v891: partner opende 1♣, zij sprongen naar 2♦ of 2♥ en mijn 3 in hun kleur was de Rubensohl-transfer: het afmaken belooft niets, de manche drie kaarten mee en 14+
+  if(zijOpen && k===1 && op==='1C' && x.i===o+4 && /^2[DH]$/.test(ov) && calls[o+2]==='3'+ov[1] && calls[o+3]==='pas' && on('rubensohl')){ const t = SI[ov[1]]-1;
+    if(b==='3N') return vol([[3, 4]], [14, 19]); if(si===t) return lvl===4 ? vol([[t, 3]], [14, 19]) : vol([], [11, 17]); }
   // --- ik opende, partner antwoordt ---
   if(ikOpen && k===0 && x.i===o+2){
     const gepast = calls.slice(0, o).some((c, i)=>(o-i)%2===0 && c==='pas');
