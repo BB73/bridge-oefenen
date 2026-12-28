@@ -19510,12 +19510,13 @@ function ligSuit(calls, dealer, i){
 }
 // De gevraagde kleur als de partner van plaats p (echte zitplaats) een Lightner-doublet deed, anders -1
 function ligVan(calls, dealer, p){ if(!ligOn()) return -1; const i = calls.map(b=>b!=='pas').lastIndexOf(true); return i>=0 && (dealer+i)%4===(p+2)%4 ? ligSuit(calls, dealer, i) : -1; }
+const ligWhy = s => 'Lightner-doublet: vraagt '+SYM[SUITS[s]]+' uit te komen (renonce '+SYM[SUITS[s]]+' en een aas)';
 function brLig(h, calls, dealer, r){
   if(!ligOn() || (dealer+calls.length)%4!==0) return r;
   if(ligVan(calls, dealer, 0)>=0) return r && r.bid==='pas' ? r : {bid:'pas', why:'partners Lightner-doublet → laten staan'};
   const s = ligSuit(calls.concat('X'), dealer, calls.length); if(s<0) return r;
   const tr = SI[calls.filter(b=>/^[1-7]/.test(b)).pop()[1]];
-  if(h.len[s]===0 && h.len[tr]>=1 && h.suits.some(x=>x.includes(14))) return {bid:'X', why:'Lightner-doublet: vraagt '+SYM[SUITS[s]]+' uit te komen (renonce '+SYM[SUITS[s]]+' en een aas)'};
+  if(h.len[s]===0 && h.len[tr]>=1 && h.suits.some(x=>x.includes(14))) return {bid:'X', why:ligWhy(s)};
   return r && r.bid==='X' ? {bid:'pas', why:'een doublet zou '+SYM[SUITS[s]]+' vragen (Lightner) → pas'} : r;
 }
 function brBid(h, calls, dealer){
@@ -20180,6 +20181,7 @@ const AB_NOAFS = 'geen afspraak op je systeemkaart voor dit bod';
 function abOwnWhy(B, i, call, adv){
   if(call==='pas') return '';
   if(adv && adv.why && adv.bid===call) return adv.why;
+  if(call==='X' && ligOn()){ const s = ligSuit(B.calls.slice(0, i).concat('X'), B.dealer, i); if(s>=0) return ligWhy(s); }      // v882: zeldzame hand, dus niet zoeken maar meteen zeggen wat het belooft
   const vul = {we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, pre = B.calls.slice(0, i), rel = (B.dealer+2)%4, cnt = {}, t0 = performance.now(), eerder = pre.map((x, j)=>j).filter(j=>(B.dealer+j)%4===2);
   const past = h => { try{ return eerder.every(j=>(brBidV(vul, h, pre.slice(0, j), rel)||{bid:'pas'}).bid===pre[j]); }catch(e){ return false; } };
   let seed = (i+1)*7919 + B.dealer*104729, n = 0, ok = 0;

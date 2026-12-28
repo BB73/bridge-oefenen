@@ -14,7 +14,7 @@ const inApp = () => { window.HS = {
       return {ok:mis<=(x.max||0), wat:'speelt '+Object.entries(gek).map(([c, k])=>c+(n>1 ? ' ('+k+' van '+n+')' : '')).join(', ')+', moet '+(x.goed ? x.goed.join('/') : x.kleur ? 'kleur '+x.kleur : 'niet '+x.fout.join('/'))}; }catch(e){ return {ok:false, wat:'loopt vast: '+e.message}; } }); },
   uitleg(l){ return l.map(x=>{ try{ let w = '', extra = '';
       if(x.soort==='tip'){ const st = HS.stand(x), c = HS.id(x.kaart); if(!st || st.turn%2 || !gLegal(st, st.turn).includes(c)) return {ok:false, wat:'voorbeeld klopt niet: verkeerde kaarten'}; const r = gTipRule(st, st.turn, c), g = r && r.rule || ''; return {ok:x.rule!==undefined ? g===x.rule : !x.niet.includes(g), wat:'tip is "'+g+'"'}; }
-      CT.apply('app'); sysGlobals(); const C = x.c ? x.c.split(' ') : [], i = C.length;
+      CT.apply('app'); delete state.lig; if(x.o) Object.assign(state, x.o); sysGlobals(); const C = x.c ? x.c.split(' ') : [], i = C.length;
       if(x.soort==='bod'){ const q = i%4, h = CK.parse(x.hand), z = withSys(q%2===1, ()=>brBidV({we:false, they:false}, makeHand(h), C, (4-q)%4)); if(h.length!==13) return {ok:false, wat:'hand heeft '+h.length+' kaarten'}; if(z.bid!==x.bod) extra = 'biedt '+z.bid+' in plaats van '+x.bod+'; '; w = z.why; }
       else if(x.soort==='eigen') w = abOwnWhy({calls:C, dealer:(2-i%4+4)%4, vul:'', hands:[], why:[]}, i, x.bod, null);
       else w = alertSet(C.concat(x.bod), '').get(i);
