@@ -9,7 +9,7 @@ Elke tip krijgt een dossier in `dossiers.json`, ook als de tipgever ongelijk hee
 3. Zoek twee bronnen van verschillende sites, ook een die de tipgever tegenspreekt. Lees ze echt en schrijf op wat er staat.
 4. Oordeel: `gelijk` en `niet` alleen als meting en bronnen allebei die kant op wijzen; anders `deels` of `smaak`. `onbekend` als het spel ontbreekt: dan altijd een wedervraag.
 5. Heeft de tipgever gelijk: herstel de hele soort situatie (robot, tips, theorie, oefeningen, systeemkaart), zet de hand in de historische set, en laat alles door de keuring.
-6. Schrijf het antwoord: bedanken, dan wat eruit kwam, in hooguit 200 tekens als er een vraag bij zit (anders past het niet op een kleine telefoon). De app zet de meting en de bronnen er zelf onder, dus geen links in de tekst.
+6. Schrijf het antwoord: bedanken, dan wat eruit kwam, in hooguit 200 tekens (anders past het niet op een kleine telefoon). Sluit altijd af met een meerkeuzevraag, ook als de tipgever gelijk had (Bas, 28 dec 2026: "ik mis de afgesproken mpc vragen om het goed af te ronden voor de user"). Laat de keuze waarmee het klaar is met "Nee" beginnen. De app zet de meting en de bronnen er zelf onder, dus geen links in de tekst.
 7. Leg de tekst, de bronnen en de vraag voor aan Bas. Na zijn ja: `node tools/tips/klaar.js <tip-id> --zet`, dat schrijft `tip-antwoorden.json`. Bas tikt bij de M op versturen.
 
 ## Antwoord van de tipgever
