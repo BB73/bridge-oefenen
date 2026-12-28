@@ -100,7 +100,7 @@
         r(V,'sterke sprong ook op 3-niveau: goede zeskaart, 16–18 ('+o+' '+b+')',{bij:st, na:o, als:h=>h.len[i]===6&&hon(h,i,12)>=2&&tus(h.hcp,16,17)&&h.len.every((n,j)=>j===i||n<=3), moet:[b], belooft:{[b]:h=>h.len[i]===6&&tus(h.hcp,16,18)}});
         r(V,'partner na de sterke sprong: manche met 8+ en een stop, zwak past ('+o+' '+b+')',{bij:st, na:o+' '+b+' pas', als:h=>mx(h)<=5&&mn(h)>=2&&(h.hcp<=4||h.hcp>=8&&h.hcp<=13&&stop(h,oi)), moet:h=>h.hcp<=4?['pas']:[M?'4'+K[i]:'3N']}); }
       if(oi>0&&oi<3) r(V,'partner zonder stop na de sterke sprong in klaveren: 9+ biedt een vijfkaart hoog of vraagt een stop ('+o+')',{bij:st, na:o+' 3C pas', als:h=>tus(h.hcp,9,13)&&!stop(h,oi)&&mx(h)<=5&&[S,H].filter(i=>i!==oi&&h.len[i]===5).length<=1&&h.len[oi]<=3, moet:h=>{const v=[S,H].find(i=>i!==oi&&h.len[i]===5);return ['3'+K[v===undefined?oi:v]];}});
-      if(on2.length) r(V,'storend met een achtkaart is dan de dubbele sprong ('+o+')',{bij:st, na:o, als:h=>{const i=lang(h);return h.len[i]===8&&i>oi&&goed(h,i)&&tus(h.hcp,5,8);}, moet:h=>['4'+K[lang(h)]]}); } }
+      if(on2.length) r(V,'storend met een achtkaart is dan de dubbele sprong ('+o+')',{bij:st, na:o, als:h=>{const i=lang(h);return h.len[i]===8&&i>oi&&goed(h,i)&&tus(h.hcp,5,8)&&h.len.filter(n=>n>=5).length===1;}, moet:h=>['4'+K[lang(h)]]}); } }
   r(V,'informatiedoublet: hoogte zoals gekozen',{bij:()=>on('doublet')&&tdlV()!=='3S', nooit:()=>tdlV()!=='4H', na:['3S','4H'], als:(h,na)=>tdlV()==='4H'&&(()=>{const i=K.indexOf(na[1]);return tus(h.hcp,16,18)&&h.len[i]<=1&&h.len.every((n,j)=>j===i||n>=4);})(), moet:['X'], belooft:{X:(h,na)=>tdlV()==='4H'?h.hcp>=12:h.hcp>=13||h.len[K.indexOf(na[1])]>=4}});
   r(V,'nieuwe kleur na partners volgbod: forcing, vijfkaart 10+',{bij:()=>on('volgbod')&&/^f/.test(nkvV()), na:['1C 1H pas','1D 1H pas'], als:h=>h.len[S]===5&&h.hcp>=10&&h.hcp<=15&&h.len[H]<=2&&mx(h)===5&&h.len.filter(n=>n>=5).length===1, moet:['1S'], belooft:{'1S':h=>h.len[S]>=5&&h.hcp>=8}});
   r(V,'nieuwe kleur forcing: volgbieder past niet',{bij:()=>on('volgbod')&&/^f/.test(nkvV()), na:['1C 1H pas 1S pas'], als:h=>true, moet:['*niet pas']});
@@ -192,4 +192,16 @@
   for(const M of [S,H]) for(const k of [C,D]){ const na='1'+K[M]+' pas 2N pas 3'+K[k]+' pas';
     r('Slem','Jacoby 2SA, partner kort: 15+ punten buiten die kleur zoekt slem ('+na+')',{bij:()=>on('jac2n')&&!jacBerry()&&vijf(), na, als:h=>h.len[M]>=4&&h.hcp-h.suits[k].reduce((s,x)=>s+(x<14&&x>10?x-10:0),0)>=15, moet:h=>['4N','4C','4D','4H','3S'].filter(b=>b!=='4'+K[M]).concat([S,H,D,C].filter(i=>!h.len[i]).map(i=>'5'+K[i]))});
     r('Slem','controlebod na de korte kleur: aas, heer, singleton of renonce ('+na+')',{bij:()=>on('controle')&&on('jac2n')&&!jacBerry()&&state.ctrl!=='klassiek'&&vijf(), na, belooft:Object.fromEntries([S,H,D,C].filter(i=>i!==M&&i!==k&&!(M===S&&i===S)).map(i=>[(M===H&&i===S?'3':'4')+K[i],h=>pl(h,i,13)>=1||h.len[i]<=1]))}); } }
+  // v880: uitnodigingen in een hoge kleur, vijfkaart na 1SA, volgbod na 3 laag, tien schoppen over 4 harten
+  { const nat=()=>!on('twalsh'), HK='Hoge kleuren';
+  for(const M of [S,H]){ const m=K[M];
+    r(HK,'openaar neemt de uitnodigende steun aan vanaf 14 met korte kleuren mee, niet bij 5-3-3-2 (1'+m+' – 3'+m+')',{bij:()=>!on('bergen')&&state.t1r!=='wet'&&vijf(), na:'1'+m+' pas 3'+m+' pas', als:h=>h.len[M]===5&&!bal(h)&&tus(h.hcp,12,15)&&sp(h)>=14, moet:['*niet pas']});
+    r(HK,'na partners sprong naar 3 in mijn kleur: manche vanaf 7 met korte kleuren mee (1D 1'+m+' 3'+m+')',{bij:nat, na:'1D pas 1'+m+' pas 3'+m+' pas', als:h=>h.len[M]>=4&&h.len[M]<=5&&tus(h.hcp,6,9)&&sp(h)>=7, moet:['*niet pas']});
+    r(HK,'zwak met een vijfkaart hoog na 1SA: 2 in die kleur, geen 5-3-3-2 (1D 1'+m+' 1SA)',{bij:nat, na:'1D pas 1'+m+' pas 1N pas', als:h=>h.len[M]===5&&h.len[1-M]<4&&h.len[D]<4&&mn(h)<=1&&h.len[C]<5&&tus(h.hcp,6,8), moet:['2'+m]});
+    for(const o of ['3C','3D']) r(HK,'vijfkaart hoog gaat voor een doublet na '+o,{opp:'std', bij:()=>on('volgbod'), na:o, als:h=>h.len.filter(n=>n>=5).length===1&&h.len[M]===5&&tus(h.hcp,13,15), moet:['3'+m]}); }
+  }
+  // ---------- Doublet op hun slem (v883) ----------
+  for(const [na,v,tr] of [['1H pas 2S pas 3N pas 6S pas pas',H,S],['1D pas 1H pas 3H pas 6H pas pas',D,H],['1S pas 2C pas 2H pas 3H pas 6H pas pas',C,H]]){ const vraagt=h=>h.len[v]===0&&h.len[tr]>=1&&h.suits.some(x=>x[0]===14);
+    r('Tegenbieden','Lightner: doublet op hun slem = renonce in de gevraagde kleur en een aas ('+na+')',{bij:()=>state.lig==='lig', na, als:vraagt, moet:['X'], belooft:{X:vraagt}});
+    r('Tegenbieden','geen Lightner: zo\'n hand past op hun slem ('+na+')',{bij:()=>state.lig!=='lig', na, als:h=>vraagt(h)&&h.hcp<=11&&mx(h)<=6, moet:['pas']}); }
 }
