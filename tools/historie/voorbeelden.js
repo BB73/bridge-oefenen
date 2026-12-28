@@ -285,4 +285,9 @@ module.exports = [
   {v:'v869', c:'1H X pas 1S pas 2S pas 3S pas', hand:'A842.A9.AKJT3.94', goed:['4S'], kaart:'app', t:'verhoogd na mijn doublet en partner nodigt uit: aannemen'},
   {v:'v870', c:'pas pas 1D X XX pas pas 1H', hand:'A42.53.T4.AQT972', goed:['2C'], kaart:'app', t:'10 punten zonder hartenstop na mijn redoublet: eigen kleur, geen 3SA (echt spel 27 dec)'},
   {v:'v870', c:'1D X XX pas pas 1H', hand:'A42.9853.T4.AQT9', goed:['X'], kaart:'app', t:'vier kaarten in hun kleur na mijn redoublet: doublet voor straf'},
+  {v:'v881', c:'1S pas', hand:'9.AJT85432..QJ74', goed:['1N'], kaart:'us21', echt:1, t:'achtkaart harten op 1 schoppen met splinters op de kaart: geen 4 harten, dat leest partner als een korte harten (kaart van een speler)'},
+  {v:'v881', c:'1D pas 1N pas 2N pas', hand:'872.64.AQT72.J87', goed:['3N'], kaart:'us21', t:'partners 2SA is 18-19: met 7 punten 3SA'},
+  {v:'v881', c:'1H X XX', hand:'QJ543.A72.T983.6', goed:['1S', '2S'], kaart:'us21', t:'na hun redoublet je hoge kleur bieden, niet passen'},
+  {v:'v881', c:'1H X XX', hand:'Q864.97632.74.85', goed:['1S'], kaart:'us21', t:'na hun redoublet ook met een vierkaart hoog en niets'},
+  {v:'v881', c:'1S pas 2S pas 3H pas', hand:'J865.9532.Q7.KQ3', goed:['4S'], kaart:'app', t:'hulpkleur met 8 punten: manche, ook zonder hulp'},
 ];
