@@ -78,6 +78,7 @@ const PUNTEN = [
   ['schermoefeningen', 'Tien schermmaten: oefeningen', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'oefeningen'])],
   ['vergelijk', '', eigen('tools/keuring/vergelijk.js', ()=>['12000', String(U.zaad)])],
   ['tips', 'Tips van gebruikers: gemeten, met bron en antwoord', jaNee('tools/tips/toets.js', ()=>[])],
+  ['tipscherm', 'Antwoord aan de tipgever: past, verstuurt en komt terug bij de webmaster', jaNee('tools/tips/scherm.js', ()=>[])],
   ['bron', 'Gangbaar: bron op internet per afspraak', async()=>{ const B = nieuw(); if(!B.some(x=>+x.v.slice(1)===versie)) return {goed:false, tekst:'v'+versie+' staat nog niet in bronnen.json'};
       const zonder = B.filter(x=>!GEEN.test(x.afspraak) && mist(x).length); return zonder.length ? {goed:false, tekst:zonder.map(x=>x.afspraak+' (ontbreekt: '+mist(x).join(', ')+')').join('; ')} : {goed:true, tekst:B.map(x=>x.afspraak+(x.bron ? ' ('+x.bron.join(', ')+')' : '')).join('; ')}; }],
   ['versie', 'Bouwt voort op live, nieuw nummer, geldige code', async()=>{ const f = []; try{ execFileSync('git', ['merge-base', '--is-ancestor', 'origin/main', 'HEAD'], {cwd:L.root}); }catch(e){ f.push('main is nog niet samengevoegd'); } if(!(versie>liveNr)) f.push('versienummer v'+versie+' is niet hoger dan v'+liveNr);

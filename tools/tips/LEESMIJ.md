@@ -9,7 +9,11 @@ Elke tip krijgt een dossier in `dossiers.json`, ook als de tipgever ongelijk hee
 3. Zoek twee bronnen van verschillende sites, ook een die de tipgever tegenspreekt. Lees ze echt en schrijf op wat er staat.
 4. Oordeel: `gelijk` en `niet` alleen als meting en bronnen allebei die kant op wijzen; anders `deels` of `smaak`. `onbekend` als het spel ontbreekt: dan altijd een wedervraag.
 5. Heeft de tipgever gelijk: herstel de hele soort situatie (robot, tips, theorie, oefeningen, systeemkaart), zet de hand in de historische set, en laat alles door de keuring.
-6. Schrijf het antwoord: bedanken, wat eruit kwam, de bron met link. Zet het pas na het ja van Bas in `tip-antwoorden.json`, letterlijk gelijk aan het dossier.
+6. Schrijf het antwoord: bedanken, dan wat eruit kwam, in hooguit 200 tekens als er een vraag bij zit (anders past het niet op een kleine telefoon). De app zet de meting en de bronnen er zelf onder, dus geen links in de tekst.
+7. Leg de tekst, de bronnen en de vraag voor aan Bas. Na zijn ja: `node tools/tips/klaar.js <tip-id> --zet`, dat schrijft `tip-antwoorden.json`. Bas tikt bij de M op versturen.
+
+## Antwoord van de tipgever
+Bij een meerkeuzevraag staat altijd "Anders, namelijk…": de tipgever mag het oneens zijn met de keuzes en zelf een vraag of uitzoekpunt invullen (Bas, 28 dec 2026). Het antwoord komt binnen als nieuwe open tip in de rubriek `antwoord`, met in `tipspel/<id>` de eerdere tip en onze vraag. Behandel het als elke tip: eigen dossier, gemeten en met bronnen. Een keuze die met "Nee" begint sluit het af en komt niet terug als open tip. Bij een wedervraag (`onbekend`) blijft het spel van de eerste tip leesbaar tot het antwoord is afgesloten. Beantwoordt iemand de vraag niet, dan ziet hij hem nog één keer.
 
 ## Velden
 | Veld | Wat |
@@ -19,13 +23,14 @@ Elke tip krijgt een dossier in `dossiers.json`, ook als de tipgever ongelijk hee
 | `oordeel` | gelijk, deels, niet, smaak of onbekend |
 | `bied` | `c` (bieding tot de beurt), `hand`, `speler` (bod van de tipgever), `app`, en als dat nodig is `dl`, `vul`, `kaart`, `o`, `plus`, `min`, `kaarten`, `marge` (hoeveel punten soortgelijke handen mogen schelen, standaard 1) |
 | `meting` | schrijft `meet.js`; plus = de tipgever had gelijk |
-| `bron` | per bron `url`, `staat` (wat er staat) en `steunt` (tipgever, app of geen) |
+| `bron` | per bron `url`, `naam` (zo ziet de tipgever hem, bv. "Larry Cohen"), `staat` (wat er staat) en `steunt` (tipgever, app of geen) |
 | `structureel` | welke soortgelijke situaties zijn mee verbeterd |
 | `regel`, `alert` | keuze op de systeemkaart, algemene afspraak of geen; moet het bod gealerteerd worden |
 | `historie` | bij spelen: het voorbeeld in de historische set |
 | `bewijs` | bij uitleg, scherm en wens: wat is er nagekeken |
-| `antwoord` | de tekst aan de tipgever, zonder e-mailadres of andere persoonlijke gegevens |
-| `vervolg` | `vraag`, met eventueel `opties` (2 tot 4): een wedervraag of een meerkeuzevraag |
+| `kop`, `antwoord` | de vette kop (bijvoorbeeld "Bekeken: de app houdt 1♦.") en de tekst aan de tipgever, zonder e-mailadres of andere persoonlijke gegevens |
+| `toetszin` | alleen bij spelen, uitleg en scherm: in één zin wat er getoetst is; bij bieden maakt `klaar.js` die uit de meting |
+| `vervolg` | `vraag` met eventueel `opties` (2 of 3), en eventueel `open`: een open vraag eronder |
 
 `node tools/tips/toets.js <poort> herkeuring` toont ook elf tips van vóór 28 dec die achteraf langs dezelfde lat zijn gelegd. Die houden een versie niet tegen. De handen daarvan zijn nagemaakt naar de omschrijving in `tips-verwerkt.md`, want het echte spel is na het afsluiten weg.
 
