@@ -166,3 +166,8 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 ## v780 (24 dec 2026)
 - -P9XZE4FloIfLw3O3JpM (steeds de tip om troef te spelen, kan niet met 5 troeven aan 1 kant): 4♠, West had ♠BT965 en Oost gooide af. De waarschuwing "meestal trek je eerst troef" en de reden "Troef trekken" vervallen nu zodra één tegenspeler bekend meer troeven heeft dan jouw langste troefhand. Theorie Troef trekken: bij 5-0 je vaste slagen halen en zelf aftroeven.
 - Nacontrole: na 1♦ (1♠) X (2♠) bood de openaar met 12p en een vijfkaart 2SA ("stop in hun kleur"); nu met een minimum en 5+k de eigen kleur herhalen (getoetst: +1,56 ±0,19 IMP op 852 verschillende spellen).
+
+## v895 (28 dec 2026)
+- -P9xJImps-YAOSvfEKqP ("Speel het" doet niets bij het probleem van de dag): het biedscherm hertekende zich eindeloos na een eigen bod zonder afspraak op de systeemkaart, dus de knop verdween tussen indrukken en loslaten. Hersteld voor alle problemen van de dag en hele spellen; nieuwe toets rust.js.
+- -P9xIEiwqmyhSUBl1WEA (1SA of doublet na 1♣ (1♠) met vier harten en een stop): doublet blijft beter (1SA -0,95 ±0,15 IMP op 1.062 soortgelijke handen). De oefening legt nu uit waarom 1SA niet goed is.
+- -P9xIS2Qizy7nZJ0YVxX (bang dat partner ruiten biedt, zelfde hand): op 4.000 verdelingen kwam dat niet voor.

@@ -5837,13 +5837,14 @@ function explainN(q){
   const B = bidHTML, a = q.d.act, over = q.d.over, p = q.me.hcp, me = q.me;
   const punten = p===1 ? '1 punt' : p+' punten';
   const NK = ['','','','','vierkaart','vijfkaart','zeskaart','zevenkaart'];
+  const saNiet = p<=10 && stops(me, over[1])>=1 ? ' Een stop in '+SNAME[over[1]]+' heb je ook, maar '+B('1N')+' zou een vierkaart '+(over==='1H' ? 'schoppen' : 'harten')+' ontkennen; dan mis je een mogelijke fit.' : '';      // tip 28 dec 2026
   switch(a.kind){
     case 'zwak': return 'Met '+punten+' ben je te zwak om mee te bieden. Een negatief doublet of een nieuwe kleur belooft 6 punten of meer. Pas.';
     case 'beide': return 'Na een tussenbod van '+B('1D')+' belooft een doublet beide hoge kleuren. Je hebt vier harten, vier schoppen en '+punten+': doublet.';
     case 'nat': return 'Je hebt een '+NK[me.len[SI[a.suit]]]+' '+SNAME[a.suit]+' en '+punten+'. Na een tussenbod van '+B('1D')+' kun je die gewoon bieden: '+B(a.bid)+'. Een doublet zou beide hoge kleuren beloven.';
     case 'vier': return over==='1H'
-      ? 'Je hebt precies vier schoppen en '+punten+'. '+B('1S')+' zou hier een vijfkaart beloven; met een vierkaart doubleer je.'
-      : 'Je hebt vier harten en '+punten+'. Voor '+B('2H')+' heb je een vijfkaart en 11 punten nodig. Doubleer: dat belooft de ongeboden hoge kleur.';
+      ? 'Je hebt precies vier schoppen en '+punten+'. '+B('1S')+' zou hier een vijfkaart beloven; met een vierkaart doubleer je.'+saNiet
+      : 'Je hebt vier harten en '+punten+'. Voor '+B('2H')+' heb je een vijfkaart en 11 punten nodig. Doubleer: dat belooft de ongeboden hoge kleur.'+saNiet;
     case 'vijf': return 'Je hebt een '+NK[me.len[0]]+' schoppen en '+punten+': bied '+B('1S')+'. Dat belooft een vijfkaart; met een vierkaart had je gedoubleerd.';
     case 'twee': return 'Je hebt een '+NK[me.len[1]]+' harten en '+punten+'. Voor een nieuwe kleur op 2-niveau heb je een vijfkaart en 11 punten nodig, en die heb je: '+B('2H')+'.';
     case 'vijfzwak': return 'Je hebt een '+NK[me.len[1]]+' harten, maar met '+punten+' ben je te zwak voor '+B('2H')+' (11 of meer). Doubleer: dat belooft harten met te weinig punten voor 2-niveau.';
@@ -20212,7 +20213,7 @@ function bidLegal(B, b){
 }
 function bidRender(){
   const B = BIDS, def = !!B;
-  abPts.busy = 0;
+  abPts.busy = 0; abPts.open = false;
   $('game').classList.remove('allhands');
   $('game').classList.toggle('bidmode', def);
   gClubBack();
@@ -20277,7 +20278,7 @@ function bidRender(){
   // v632 (Bas): alle biedingen tot nu toe terug te lezen, met hun uitleg en alerts, achter één uitklapper
   const alAll = (()=>{ try{ return alertDeal(B.calls, B.dealer); }catch(e){ return new Map(); } })();
   const myWhy = i => { const a = (B.adv||{})[i]; return a && a.why && (a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ? a.why : ''; };      // v650 (Bas): je eigen bod staat er altijd bij; de uitleg als het bod bij je systeemkaart past
-  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || abCueTxt(B, i) || (s===2 && c!=='pas' ? AB_NOAFS : ''));
+  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || abCueTxt(B, i) || (s===2 && c!=='pas' ? abEigen(B, i) : ''));
     return '<p class="aball"><b>'+'NOZW'[s]+' '+tblBidTxt(c)+'</b>'+(alAll.has(i) ? ' <i class="alc vast">A</i>' : '')+(w ? ' – '+w : '')+'</p>'; };
   const rowsW = B.calls.map((c, i)=>[allRow(c, i), (B.dealer+i)%4===2 && c!=='pas']).filter(([r, mine])=>mine || r.includes(' – ')).map(x=>x[0]);      // alleen biedingen met uitleg: geen kale passen en geen eigen biedingen zonder uitleg
   // v658 (Bas, mock-up goedgekeurd): op de laptop een paneel rechts met de alert groot en alle uitleg open; het A-kaartje staat bij het bod zelf
@@ -20305,7 +20306,8 @@ function bidRender(){
   $('gbid').innerHTML = html + alh + (AL.size && !B.done ? '' : pw) + pane + (B.done ? '<div id="bidsum"></div>' : box) + bpan;
   if(keep!==null) $('bidsum').innerHTML = keep;
   klasFit();
-  if(B.calls.some((c, i)=>c!=='pas' && !(B.pts && i in B.pts))){ const run = gRun; clearTimeout(abPts.tm); abPts.tm = setTimeout(()=>{ if(run===gRun && BIDS===B) bidRender(); }, 40); }      // v659: punten die nog niet berekend zijn, komen een tel later
+  // v659: punten die nog niet berekend zijn, komen een tel later. v895 (tip "Speel het doet niets"): alleen als er deze keer echt een berekening openstaat. Voor een eigen bod zonder uitleg worden nooit punten berekend; dat hertekende het scherm eindeloos, en dan verdwijnt een knop terwijl je erop drukt.
+  clearTimeout(abPts.tm); if(abPts.open){ const run = gRun, later = () => { if(run!==gRun || BIDS!==B) return; if(PTR_DOWN || performance.now()-PTR_UP<150){ abPts.tm = setTimeout(later, 60); return; } bidRender(); }; abPts.tm = setTimeout(later, 40); }
   $('gstatus').innerHTML = (B.club ? B.club+' · ' : '')+'Gever '+NM[B.dealer]+' · '+VULTXT(B.vul)+'<br'+(B.done && B.ask ? '>'+B.ask : ' class="gturn"><span class="gturn">'+(B.done ? 'De bieding is klaar.' : turn===2 ? 'Jij bent aan de beurt.' : NM[turn]+' is aan de beurt…')+'</span>');
   $('gstatus').classList.toggle('gsq', (!B.club || !!B.daily) && !(B.done && B.ask));      // v671: ook bij probleem van de dag weg (Bas); bij clubavond blijft het spelnummer staan      // v631: op de telefoon weg; gever (G), beurt (?) en kwetsbaar (rood) staan op de tafel      // v533: op de laptop toont het ? in het biedverloop wie aan de beurt is
 }
@@ -20354,6 +20356,7 @@ function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(abO
 // de app trekt handen waarmee de robot op deze plek precies dit bod doet en neemt de uitleg die het vaakst voorkomt. Doet de robot dit bod hier nooit, dan staat er dat er geen afspraak voor is.
 // v843 (vraag Bas over 1♠–2♥–2♠–3♣, "6+k klaveren klopt niet"): die handen moeten ook je eerdere biedingen hebben gedaan. Bestaat zo'n hand niet, dan staat er hoe partner het bod leest.
 const AB_NOAFS = 'geen afspraak op je systeemkaart voor dit bod';
+const abEigen = (B, i) => B.daily && /^1[SHDC]$/.test(B.calls[i]) && abIsOp(B, i) ? suitTxtHTML(abOpTxt(B.calls[i])) : AB_NOAFS;      // v895: het probleem van de dag heeft een vaste bieding; jouw opening stond er als 'geen afspraak'
 function abOwnWhy(B, i, call, adv){
   if(call==='pas') return '';
   if(adv && adv.why && adv.bid===call) return adv.why;
@@ -20438,7 +20441,7 @@ function* abPtsGen(B, i){
 function abPts(B, i){
   const c = B.calls[i]; if(!c || c==='pas') return '';
   B.pts = B.pts || {};
-  if(!(i in B.pts)){ if(abPts.busy>90) return ''; const t0 = performance.now(); let af = true; try{ af = abPtsStap(B, i, 90-abPts.busy); }catch(e){ B.pts[i] = null; } abPts.busy += performance.now()-t0; if(!af) return ''; }
+  if(!(i in B.pts)){ if(abPts.busy>90){ abPts.open = true; return ''; } const t0 = performance.now(); let af = true; try{ af = abPtsStap(B, i, 90-abPts.busy); }catch(e){ B.pts[i] = null; } abPts.busy += performance.now()-t0; if(!af){ abPts.open = true; return ''; } }
   const r = B.pts[i]; if(!r || (r.lo<=3 && (r.hi-r.lo>=12 || r.hi>=30))) return '';      // '0+ punten' zegt niets (bv. een transfer): dan geen punten
   return '<span class="abpt">'+abPtsTxt(r)+'</span>';
 }
@@ -20480,7 +20483,7 @@ function kbhHTML(B, AL, turn){
   let i = sel!=null ? sel : B.calls.length-1;
   if(sel==null) while(i>=0 && B.calls[i]==='pas' && !abWhy(B, i)) i--;      // v637: zonder keuze de laatste uitleg, een kale pas slaat hij over
   let ex = '';
-  if(i>=0){ const c = B.calls[i], s = (B.dealer+i)%4, w = abPtsAdd(B, i, abWhy(B, i) || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '') || abCueTxt(B, i) || (s===2 && c!=='pas' ? AB_NOAFS : ''));
+  if(i>=0){ const c = B.calls[i], s = (B.dealer+i)%4, w = abPtsAdd(B, i, abWhy(B, i) || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '') || abCueTxt(B, i) || (s===2 && c!=='pas' ? abEigen(B, i) : ''));
     ex = '<h4>'+'NOZW'[s]+': '+(c==='pas' ? 'Pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(AL.has(i) ? ' <i class="alc vast">A</i>' : '')+'</h4><p>'+(w ? w : '<span class="kmut">Geen uitleg bij dit bod.</span>')+'</p>'; }
   else ex = '<h4 class="kbx0">Bieden</h4><p class="kmut">Klik op een bod in de tabel om de uitleg te zien.</p>';
   return '<div class="kbh"><div class="kbt"><div class="kbhd">'+ord.map(s=>'<span class="'+(vulOf(s) ? 'kv' : '')+(s===B.dealer ? ' kg' : '')+'">'+nm(s)+'</span>').join('')+'</div><div class="kbb">'+cells.join('')+'</div></div><div class="kbx">'+ex+'</div></div>'; }
@@ -23708,9 +23711,9 @@ function tipCat(){
   return 'doel/'+tabOf(c); }
 const ucFor = cat => cat==='home' ? [] : TIPOPEN.filter(t=>t.cat===cat || String(t.cat||'').startsWith(cat+'/'));
 // v723: het menu niet opnieuw tekenen terwijl de muis of vinger op een knop drukt. Anders verdwijnt die knop tussen indrukken en loslaten en gaat de klik verloren (tip: de knop Spelen deed het af en toe niet, vooral op de laptop, als de open tips net binnenkwamen).
-let PTR_DOWN = false, RM_LATER = false;
+let PTR_DOWN = false, PTR_UP = -1e9, RM_LATER = false;
 document.addEventListener('pointerdown', ()=>{ PTR_DOWN = true; }, true);
-{ const up = () => { if(!PTR_DOWN) return; PTR_DOWN = false; if(RM_LATER){ RM_LATER = false; setTimeout(()=>{ try{ if($('settings').open) renderModes(); }catch(e){} }, 60); } };
+{ const up = () => { if(!PTR_DOWN) return; PTR_DOWN = false; PTR_UP = performance.now(); if(RM_LATER){ RM_LATER = false; setTimeout(()=>{ try{ if($('settings').open) renderModes(); }catch(e){} }, 60); } };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true); window.addEventListener('blur', up); }
 function renderModesQuiet(){ if(PTR_DOWN){ RM_LATER = true; return; } renderModes(); }
 async function tipOpenLoad(force){

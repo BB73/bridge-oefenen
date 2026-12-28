@@ -30,6 +30,7 @@ Bas, 25 dec 2026: "vanaf nu krijg ik eerst een checklist van al die punten voord
 | `overzicht.js` | de top 5 verbeterkansen en het schuldregister in de checklist |
 | `beeld.js` | tafel, biedkaartjes, kaarten en knoppen in oefeningen en samen spelen naast het hele spel. De tafel in de speeloefeningen is bewust anders dan in heel spel (keuze Bas, 27 dec 2026), met vaste maten in `BEWUST`. `PLAATJES=<map>` bewaart schermafbeeldingen |
 | `scherm.js` | tien schermmaten: `menu`, `spel` (heel spel en samen spelen) of `oefeningen` |
+| `rust.js` | het biedscherm wordt na het rekenen niet meer hertekend, en een echte klik op de knop werkt: elk probleem van de dag, en hele spellen met een eigen bod buiten de systeemkaart (v895, tip van een gebruiker) |
 | `vergelijk.js` | nieuw tegen live op dezelfde nieuwe spellen: wat er misgaat (tabel fit, manche, slem en te hoog, zie hieronder), IMP's per reden van een anders gekozen bod, en hoe vaak de robot biedt wat WBridge5 bood. `[spellen per kaart] [zaad] [ref]` |
 | `../tips/toets.js` | elke tip van een gebruiker sinds 28 dec heeft een dossier: gemeten op dezelfde en op soortgelijke handen, twee bronnen, een oordeel dat daarbij past, en een antwoord met de bron erin. Zie `../tips/LEESMIJ.md` |
 | `../tips/scherm.js` | het antwoord aan de tipgever past op tien maten, "Anders, namelijk…" komt als nieuwe tip binnen, en de webmaster ziet vóór het versturen wat er meegaat (met een nagemaakte database) |
