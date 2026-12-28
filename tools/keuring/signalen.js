@@ -22,10 +22,10 @@ const L = require('./lib'), fs = require('fs'), path = require('path');
           // had hij met een ander kleintje uit dezelfde kleur wel de waarheid verteld?
           const q0 = sgOne({trump:st.trump}, log.concat({seat:s, card:c}), log.length), kon = q0 && q0.m && q0.m.k==='cnt' && lg.filter(y=>gSuit(y)===gSuit(c) && y!==c && gRank(y)<9 && gSigEcht(st, s, y)).length>0 && !gSigEcht(st, s, c);
           zag.push({h:st.hands[s].slice(), vr:s%2 && !st.trick.length && st.played.length ? gVraag(st, s).s : null, k:c, ds:st.defSuit, kon, w:lg.length>1 ? String(gWhy(st, s, c)) : ''}); log.push({seat:s, card:c}); gPlay(st, s, c); }
-        // v891: vraagt partner met een kaart om een kleur, dan speelt de robot die terug zodra hij aan slag komt (hij mag eerst een vaste slag in de eigen kleur halen)
+        // v892: vraagt partner met een kaart om een kleur, dan speelt de robot die terug zodra hij aan slag komt (hij mag eerst een vaste slag in de eigen kleur halen)
         log.forEach((e, i)=>{ if(i%4 || !i || e.seat%2===0) return; const {h, vr, k} = zag[i]; if(vr==null || !h.some(c=>gSuit(c)===vr) || h.every(c=>gSuit(c)===vr)) return; tel('robot speelt gevraagde kleur', gSuit(k)===vr); });
         log.forEach((e, i)=>{ const q = sgOne({trump:ct.trump}, log, i); if(!q || q.ask) return;
-          // v891: welke kleur vraagt deze kaart in deze situatie? Hier los van de app nagerekend: niet troef, niet de gespeelde kleur en niet de kleur van de kaart zelf
+          // v892: welke kleur vraagt deze kaart in deze situatie? Hier los van de app nagerekend: niet troef, niet de gespeelde kleur en niet de kleur van de kaart zelf
           { const su = gSuit(e.card), r = gRank(e.card), led = gSuit(log[i-i%4].card), t = q.txt.replace(/<[^>]*>|\uFE0E/g, ''), m = /(Romeins-Lavinthal|Lavinthal|Romeins): (geen )?([♠♥♦♣]) (?:terug|door)?spelen!$/.exec(t); if(/Lavinthal|Romeins:/.test(t) && !m) fout('Lavinthal niet kort uitgelegd', t);
             if(m){ const rest = [0, 1, 2, 3].filter(s=>s!==su && s!==led && s!==ct.trump), lav = m[1]==='Lavinthal', hoog = lav ? r>=7 : r>=6, zegt = '♠♥♦♣'.indexOf(m[3]), moet = !lav && r%2 ? su : m[1]==='Romeins' || rest.length===3 || !rest.length ? -1 : rest[hoog ? 0 : rest.length-1];
               if(m[2] ? moet!==-1 || zegt!==su : zegt!==moet) fout('vraagt de verkeerde kleur', kn(e.card)+' in slag '+((i>>2)+1)+' (gespeeld '+NM[led]+', troef '+(NM[ct.trump]||'SA')+'): '+t); } }

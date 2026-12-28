@@ -304,4 +304,9 @@ module.exports = [
   {v:'v883', vul:'OW', c:'1H pas 2S pas 3N pas 6S pas pas', hand:'742..9653.AQJ982', goed:['X'], kaart:'app', o:{lig:'lig'}, t:'Lightner op de kaart: renonce in de eerste kleur van de dummy en een aas'},
   {v:'v883', vul:'OW', c:'1H pas 2S pas 3N pas 6S pas pas', hand:'742..9653.KQJ982', goed:['pas'], kaart:'app', o:{lig:'lig'}, t:'Lightner op de kaart: renonce zonder aas past'},
   {v:'v883', vul:'OW', c:'1H pas 2S pas 3N pas 6S pas pas', hand:'742..9653.AQJ982', goed:['pas'], kaart:'app', o:{lig:'straf'}, t:'zonder Lightner op de kaart: passen'},
+  {v:'v891', c:'1C 3S 4C pas', hand:'A4.K5.AK4.AQ9654', goed:['5C'], kaart:'app', t:'partner steunt mijn lage kleur over hun 3-niveau: vanaf 18 punten de manche'},
+  {v:'v891', c:'1C 3S 4C pas', hand:'64.A5.AK4.KQ9654', goed:['pas'], kaart:'app', t:'partner steunt mijn lage kleur over hun 3-niveau: 16 punten is te weinig (keuze Bas: vanaf 18)'},
+  {v:'v891', c:'1C 2H 3H pas', hand:'53.T4.AK98.AJ832', goed:['3S'], kaart:'app', t:'Rubensohl na 1 klaveren: 3 harten is de transfer naar schoppen, geen cuebid'},
+  {v:'v891', c:'1C 2D 3D pas', hand:'AT5.KJ4.62.AQ832', goed:['4H'], kaart:'app', t:'Rubensohl na 1 klaveren: transfer naar harten, drie mee en 14 punten: manche'},
+  {v:'v891', c:'1C 2H', hand:'K84.J62.AK7.K953', goed:['3S'], kaart:'app', t:'Rubensohl: manchekracht zonder stop is 3 schoppen, niet 3 harten'},
 ];
