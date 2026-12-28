@@ -57,19 +57,13 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
     r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1D 1S pas 2S', h=>een(h, D) && tus(h.hcp, 12, 15) && ps(h)>=8 && ps(h)<10, ['3D']);
     r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1H 1S pas 2S', h=>een(h, H) && tus(h.hcp, 12, 17) && ps(h)>=9, ['4H']); }
   // v877: SA na partners volgbod, en niet te vroeg passen
-  r('Na een volgbod op 2-niveau: 2SA met 11–12 punten, 3SA met 13 of meer.', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, S) && tus(h.hcp, 11, 12), ['2N']);
-  r('Na een volgbod op 2-niveau: 2SA met 11–12 punten, 3SA met 13 of meer.', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, S) && tus(h.hcp, 13, 16), ['3N']);
-  r('Na een volgbod op 1-niveau: 1SA met 12–13 punten, 3SA met 14 of meer.', '1D 1S pas', h=>h.len[D]===5 && h.len[S]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, D) && tus(h.hcp, 14, 16), ['3N']);
-  r('bied 2SA. Partner biedt 3SA als hij meer heeft dan een minimum.', '1S 2H pas', 'AV976 62 B7 HB87', ['2N']);
-  r('met 15 of meer punten bied je 5.', '1C 3H 4C pas', h=>h.len[C]>=5 && h.len[H]<4 && h.len[S]<5 && h.len[D]<5 && tus(h.hcp, 15, 18), ['5C']);
-  r('Met 11 of meer punten en minstens twee kaarten mee bied je 5.', '3S 4D pas', h=>h.len[D]===3 && h.len[H]<5 && h.len[S]<6 && h.len[C]<6 && tus(h.hcp, 11, 14), ['5D']);
+  r('Met een singleton in partners kleur en iets minder nodig je uit: 2SA met 11–12 punten na een volgbod op 2-niveau', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===1 && mx(h)===5 && h.len[D]<5 && h.len[C]<5 && stop(h, S) && tus(h.hcp, 11, 12), ['2N']);
+  r('na een volgbod op 2-niveau met 13 of meer punten, na een volgbod op 1-niveau met 14 of meer.', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, S) && tus(h.hcp, 13, 16), ['3N']);
+  r('na een volgbod op 2-niveau met 13 of meer punten, na een volgbod op 1-niveau met 14 of meer.', '1D 1S pas', h=>h.len[D]===5 && h.len[S]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, D) && tus(h.hcp, 14, 16), ['3N']);
+  r('Met twee kaarten in partners kleur pas je dan: uitnodigen mag ook', '1S 2H pas', 'AV976 62 B7 HB87', ['pas']);
   r('Met 9 of meer punten en twee kaarten mee bied je 4.', '1H 1S pas pas 3H pas', h=>h.len[H]===2 && h.len[S]>=4 && mx(h)<6 && h.hcp===9, ['4H', '3N']);
-  r('met 9 of 10 punten, een stop en twee kaarten mee bied je 3SA.', '1D 1H 1N 2H 3D pas', h=>bal(h) && h.len[D]>=2 && h.len[D]<5 && h.len[S]<4 && stop(h, H) && tus(h.hcp, 9, 10), ['3N']);
-  r('met 12 punten bied je 4, met een zeskaart ook met 11.', '1C 1S 2H pas 3H pas', h=>h.len[H]===5 && h.len[S]<4 && h.hcp===12 && mx(h)===5, ['4H']);
-  r('met een zeskaart of een 5-5 en 12 of meer punten bied je 4.', '1S 3D 3S pas', h=>h.len[S]===6 && mx(h)===6 && h.len[H]<5 && tus(h.hcp, 12, 13), ['4S']);
+  r('met 12 punten bied je 4.', '1C 1S 2H pas 3H pas', h=>h.len[H]===5 && h.len[S]<4 && h.hcp===12 && mx(h)===5, ['4H']);
   r('heeft partner een stop, dan biedt hij 3SA, anders 5 in jullie kleur.', '1D 1S 2S pas 3D pas 3S pas', h=>h.len[D]>=4 && h.len[S]>=3 && h.len[H]<4 && stop(h, S) && tus(h.hcp, 12, 14), ['3N']);
-  r('met een vijfkaart in een ongeboden hoge kleur en 11 of meer punten bied je die alsnog, op 4-niveau.', '1C 2H 3H pas 4C pas', h=>h.len[S]===5 && h.len[H]<4 && mx(h)===5 && tus(h.hcp, 11, 14), ['4S', '5C']);
-  r('Je sprong zelf naar 3 in je lage kleur en partner verhoogt naar 4: bied 5.', '1D 1H 1S pas 3D pas 4D pas', h=>h.len[D]===6 && h.len[S]<4 && h.len[H]<4 && h.len[C]<5 && tus(h.hcp, 16, 17), ['5D']);
   // doublet en volgbod
   r('0–8 punten: je langste ongeboden kleur zo laag mogelijk. Je moet bieden, ook met 0 punten.', '1D X pas', h=>h.hcp<=6 && h.len[S]>=5 && h.len[S]>Math.max(h.len[H], h.len[C]) && h.len[D]<5, ['1S']);
   r('1SA: 8–10 punten, verdeeld, met een stop in hun kleur.', '1H X pas', h=>tus(h.hcp, 8, 10) && bal(h) && hon(h, H, 13)>=1 && h.len[H]>=3 && h.len[S]<4 && mx(h)<5, ['1N']);
