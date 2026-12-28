@@ -4372,7 +4372,7 @@ if(APP_DICHT){
         <li>Met precies aas-heer (doubleton) speel je ze in de omgekeerde volgorde: zo ziet partner dat je kort bent en kan hij je laten troeven. Spelen jullie de heer van A H, kom dan van H V met de vrouw uit; anders weet partner niet welke je hebt. Sommige paren spreken af dat je op 5-niveau en hoger altijd de aas speelt; dat stel je in de uitkomsttabel in (A H, 5-niv.+).</li>
         <li>Tegen een troefcontract met een singleton en kleine troeven: kom uit met de singleton en hoop op een aftroever.</li>
         <li>Tegen een troefcontract kom je nooit klein uit onder een aas vandaan.</li>
-        <li>Romeins als uitkomstafspraak: een oneven kaart vraagt partner de kleur door te spelen, een even kaart niet. Bij Romeins-Lavinthal wijst die even kaart ook een andere kleur aan: hoog even de hoge, laag even de lage. Uit een kleur die je terug wilt zien kom je uit met je laagste oneven kaart.</li>
+        <li>Romeins als uitkomstafspraak: een oneven kaart vraagt partner de kleur door te spelen, een even kaart niet. Bij Romeins-Lavinthal wijst die even kaart ook een andere kleur aan: hoog even de hoge, laag even de lage. Uit een kleur die je terug wilt zien kom je uit met je laagste oneven kaart. Kom je tegen een troefcontract uit met drie of meer kleintjes en heb je elders een sterke kleur, kies dan de even kaart die daarheen wijst.</li>
         <li>Tweede en vierde: met een plaatje de vierde van boven, zonder plaatje de tweede van boven. Zo ziet partner meteen of je iets in de kleur hebt.</li>
         <li>Rusinow: van een serie hoge kaarten kom je uit met de tweede: de heer van A H, de vrouw van H V, de boer van V B. Meestal alleen tegen een troefcontract.</li>
         <li>Uit alleen kleintjes: top of nothing (uit drie de hoogste), MUD (uit drie eerst de middelste, daarna de hoogste), de tweede van boven, of de laagste. Spreek af welke jullie spelen.</li>
@@ -6733,6 +6733,8 @@ function newUQ(stepKey){
       hold[side[1]] = [14].concat(pick(r1-1, [2,3,4,5,6,7,8])); hold[side[2]] = [13].concat(pick(13-3-n-r1-1, [2,3,4,5,6,7,8]));
       answer = SUITS[side[0]]+lc;
       why = 'Tegen troef kom je niet uit onder een aas of heer vandaan. Je kiest voor '+SNAME[SUITS[side[0]]]+', alleen kleintjes. Jullie afspraak uit kleintjes tegen troef: '+XSN[mode]+'. Uit '+['','','','drie','vier'][n]+' kaarten is dat '+DE(lc)+'.';
+      if(LEAD_RL){ const H = hold.flatMap((rs,si)=>rs.map(r=>si*13+r-2)), c = rlKlein(H, side[0], ti); if(c!=null){ answer = SUITS[side[0]]+gRank(c); acc = rlKan(H, side[0], ti).map(x=>SUITS[side[0]]+gRank(x));
+        why = 'Tegen troef kom je niet uit onder een aas of heer vandaan. Je kiest voor '+SNAME[SUITS[side[0]]]+', '+rlWhy(H, side[0], ti)+'. Dus '+DE(gRank(c))+'.'; } }
       prompt = cT+'. Je kiest voor een veilige uitkomst in '+SNAME[SUITS[side[0]]]+', waar je alleen kleintjes hebt. Tik de kaart aan.';
     }else{
       const pi = side[0], n = partnerLead(pi);
@@ -7249,6 +7251,19 @@ function gLeadCard(cards, sa){
     return n>=4 ? cs[3] : cs[n-1];
   }finally{ [LEAD_LEN, LEAD_RL] = save; }
 }
+// v893: Romeins-Lavinthal geldt voor elke kaart, ook voor de uitkomst. Kom je tegen een troefcontract uit met alleen kleintjes (drie of meer) en heb je elders een sterke kleur,
+// dan kies je de even kaart die daarheen wijst; die gaat voor de afspraak uit kleintjes. Zonder sterke kleur of zonder passende kaart: null, dan blijft alles zoals het was (gemeten).
+function rlKan(hand, su, tr){      // alle even kaarten die naar de sterke kleur wijzen
+  if(LEAD_SUIT!=='rl' || tr===4 || su===tr) return [];
+  const cs = hand.filter(c=>gSuit(c)===su).sort((a,b)=>a-b); if(cs.length<3 || gRank(cs[cs.length-1])>9) return [];
+  const w = gSigWil(hand, tr, su); return w==null ? [] : cs.filter(c=>{ const m = sgUit(tr, c, 'rl'); return m.niet!=null && m.wil===w; });
+}
+function rlKlein(hand, su, tr){
+  const K = rlKan(hand, su, tr); if(!K.length) return null;
+  const o = gLeadCard(hand.filter(c=>gSuit(c)===su), false); return K.includes(o) ? o : K[0];
+}
+const gLeadUit = (hand, su, tr) => { const c = rlKlein(hand, su, tr); return c!=null ? c : gLeadCard(hand.filter(x=>gSuit(x)===su), tr===4); };
+const rlWhy = (hand, su, tr) => 'alleen kleintjes, en je wilt '+kvS(gSigWil(hand, tr, su))+' terug: bij Romeins-Lavinthal wijst een '+(gRank(rlKlein(hand, su, tr))>=6 ? 'hoge' : 'lage')+' even kaart die kleur aan';
 // Bijspelen op partners uitkomst: aanmoedigen of afwijzen volgens jullie signaalafspraak (hoog = graag, laag = graag, of Romeins: oneven = graag).
 function gSignal(mine, want){
   const lowest = a => a.reduce((x,y)=>gRank(y)<gRank(x) ? y : x), hi = a => a.reduce((x,y)=>gRank(y)>gRank(x) ? y : x);
@@ -7394,7 +7409,7 @@ function gAIRegel(st, seat){
     try{ const A = st.auc; if(A && A.calls && !st.played.length) ctx = ntLeadCtx(A.calls, A.dealer); }catch(e){}
     const P = suitLeadPick(hand, tr, ctx); if(!P){ const ts = bySuit(tr); return ts[ts.length-1]; }
     st.defSuit = P.s;
-    return P.card!=null ? P.card : gLeadCard(bySuit(P.s), false);
+    return P.card!=null ? P.card : gLeadUit(hand, P.s, tr);
   }
   if(!st.trick.length){
     if(st.defSuit===null){
@@ -8350,6 +8365,7 @@ function gWhy(st, seat, c){
         const seq = R[0]>=11 && R[0]-R[1]===1 && (R[1]-R[2]<=2);
         if(seq && R.indexOf(r)<=1) return which+'; je hebt een serie, dus een hoge kaart volgens jullie tabel uitkomen.';
         if(R[0]>=11 || (R[0]===10 && R[1]===9)){ const ll = sa ? LEAD_SA : LEAD_SUIT; return which+'; met een plaatje speel je '+(LEADN_[ll] || '4e van boven')+' (jullie afspraak).'; }
+        if(gPartnerSuit(st, seat)!==su && rlKan(hand, su, tr).includes(c)) return which+'; '+rlWhy(hand, su, tr)+'.';
         const mode = (sa ? state.xs : state.xt) || 'laag';
         return which+'; uit kleintjes: '+(XSN[mode] || 'de laagste')+' (jullie afspraak).';
       }
@@ -20634,7 +20650,7 @@ function kvAsk(B, ct){
         why:'Vuistregel: kom uit in partners kleur. '+(b.length===2 ? 'Met twee kaarten de hoogste' : b.length===1 ? 'Je hebt er maar één' : tr!==4 && gRank(b[0])===14 && gRank(b[1])!==13 ? 'Tegen troef niet onder de aas vandaan, dus de aas' : b.length===3 && gRank(b[0])<11 ? 'Met drie kleintjes de hoogste' : gRank(b[0])>=11 ? 'Met een plaatje volgens je uitkomstafspraak' : 'Zonder plaatje volgens je uitkomstafspraak')+': '+kvC(good)+'.'};
     }
     const L = kvLeadSuit(cs, tr, ntLeadCtx(B.calls, B.dealer)); if(!L) return null;
-    const good = L.card!=null ? L.card : gLeadCard(by(L.s), tr===4), opts = kvOpts(cs, good, tr); if(!opts) return null;
+    const good = L.card!=null ? L.card : gLeadUit(cs, L.s, tr), opts = kvOpts(cs, good, tr); if(!opts) return null;
     const alt = (L.alt||[]).map(s=>opts.findIndex(c=>gSuit(c)===s)).filter(i=>i>=0);
     // Weinig geboden: eerst tellen wat partner heeft. Alleen als de opening een kleur op 1-niveau was, de partner van de openaar steeds paste en partner al vóór de opening paste.
     const oi = first, ob = oi>=0 ? B.calls[oi] : '';
@@ -23277,7 +23293,7 @@ function afOf(e){ if(!e) return []; const p = e.p && !e.p.nc ? e.p : null, b = e
   if(p && p.H && p.L){ const H = glHDec(p.H), cards = glDec(p.L), def = p.r==='t', sa = p.tr===4, tegen = sa ? ' · tegen SA' : ' · tegen een kleur';
     if(def && p.me===3 && cards.length===52){ const ld = cards[0], su = gSuit(ld), mine = H[3].filter(c=>gSuit(c)===su), R = mine.map(gRank).sort((a, c)=>c-a);
       A.push({c:'u', k:'u:keuze'+(sa ? 'sa' : 'kl'), nm:'Welke kleur'+tegen, ok:p.ll ? 0 : 1, d:-(p.ll||0), t:p.ll ? 'deze kleur kostte '+p.ll+' slag'+(p.ll===1 ? '' : 'en') : ''});
-      if(mine.length>=2){ const ag = gLeadCard(mine, sa), nm = afLeadType(R)+tegen;
+      if(mine.length>=2){ const af = gLeadCard(mine, sa), rl = rlKan(H[3], su, p.tr), ag = !rl.length || ld===af ? af : rl.includes(ld) ? ld : rlKlein(H[3], su, p.tr), nm = afLeadType(R)+tegen;
         A.push({c:'u', k:'u:'+nm, nm, ok:ag===ld ? 1 : 0, d:0, ld, ag, t:ag===ld ? '' : 'je kwam uit met '+gaTxt(hsCard(ld))+', jullie afspraak is '+gaTxt(hsCard(ag))}); } }
     // signaal: jij zit derde hand op partners uitkomst en hoeft de slag niet te winnen.
     // v603 (Bas): kwam partner klein uit en legt de dummy laag, dan geldt derde hand hoog en is er geen signaal. Alleen als je de slag niet kunt winnen,
