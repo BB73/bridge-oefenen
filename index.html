@@ -3927,7 +3927,7 @@ if(APP_DICHT){
         <li>De openaar zonder stop na 3<span class="S">♠︎</span>: bied niet 3SA, maar je langste lage kleur op 4-niveau.</li>
         <li>Na een conventioneel volgbod: is één kleur bekend (DONT 2<span class="D">♦︎</span>: ruiten en een hoge kleur), dan geldt Rubensohl alsof die kleur gewoon geboden is. Na Multi 2<span class="D">♦︎</span> zijn 2<span class="H">♥︎</span> en 2<span class="S">♠︎</span> echt en zwak, met transfers vanaf 2SA. Na Landy 2<span class="C">♣︎</span> (beide hoge kleuren) toont een doublet punten, is 2<span class="D">♦︎</span> echt en zwak, 2SA de transfer naar klaveren en 3<span class="C">♣︎</span> de transfer naar ruiten.</li>
         <li>Doubleert de tegenpartij 1SA, dan is dat geen Rubensohl meer maar een aparte afspraak. Je kiest bij de variant: alles echt (een kleur op 2-niveau is om te spelen), of transfers vanaf het redoublet: redoublet toont klaveren, 2<span class="C">♣︎</span> ruiten, 2<span class="D">♦︎</span> harten, 2<span class="H">♥︎</span> schoppen. Dit geldt na een strafdoublet; toont het doublet bij DONT één lange kleur, dan blijven jullie gewone antwoorden op 1SA gelden.</li>
-        <li>Na 1<span class="C">♣︎</span> van partner en een zwak sprongvolgbod (2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span>) gelden dezelfde transfers: 2SA klaveren, 3<span class="C">♣︎</span> ruiten, 3<span class="D">♦︎</span> harten, 3<span class="H">♥︎</span> schoppen, 3<span class="S">♠︎</span> naar SA zonder stop, 3SA met een stop.</li>
+        <li>Na 1<span class="C">♣︎</span> van partner en een zwak sprongvolgbod (2<span class="D">♦︎</span>, 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span>) gelden dezelfde transfers: 2SA klaveren, 3<span class="C">♣︎</span> ruiten, 3<span class="D">♦︎</span> harten, 3<span class="H">♥︎</span> schoppen, 3<span class="S">♠︎</span> naar SA zonder stop, 3SA met een stop. Ook als de transfer hun kleur is: na 2<span class="H">♥︎</span> toont 3<span class="H">♥︎</span> vijf schoppen, en partner maakt hem af. Met 14 of meer punten en drie kaarten mee biedt hij meteen 4.</li>
       </ul>
       <p>Dit volgt de Rubensohl-pagina van pecona.nl. Pecona noemt geen punten. In de app is manchekracht na 1SA 9 of meer punten en zwak tot 7, een maximum is 17, en na 1<span class="C">♣︎</span> is manchekracht 12 of meer; die grenzen zijn een eigen invulling. Dat geldt ook voor het vervolg na de transfer, en voor de zwakke hand bij de transfers na een doublet. De laatste vijf punten hierboven (tweede kleur en splinter, alles blijft gelden na 2<span class="C">♣︎</span>, de superfit, de openaar zonder stop na 3<span class="S">♠︎</span> en de conventionele volgboden) beschrijft Pecona niet; die zijn een eigen, gangbare invulling. Spreek ze met je partner af.</p>
       <h3>Cappelletti</h3>
@@ -17468,7 +17468,7 @@ function brConv(h, all, bids, calls, dealer){
       if(si!==xi){ if(si<=1 && h.len[si]>=3 && p>=14) return {bid:'4'+su, why:'Rubensohl: 3+k steun '+SYM[su]+' | 14+p → manche'};
         if(dek && p>=14 && !(si<=1 && h.len[si]>=3)) return {bid:'3N', why:'Rubensohl: stop in hun kleur | 14+p → manche'};
         return {bid:'3'+su, why:'Rubensohl: transfer '+SYM[su]+' uitvoeren'}; } }
-    if((m = /^2:1C 3:2([DHS]) 0:(3[CD]) 1:pas 2:3([DH]) 3:pas$/.exec(key)) && RFR[m[2]]===m[3]){ const xi = SI[m[1]], si = SI[m[3]];
+    if((m = /^2:1C 3:2([DHS]) 0:(3[CDH]) 1:pas 2:3([DHS]) 3:pas$/.exec(key)) && RFR[m[2]]===m[3]){ const xi = SI[m[1]], si = SI[m[3]];
       if(p<=12) return {bid:'pas', why:'Rubensohl: minimum → pas'};
       return stopIn(h, xi) && !(si<=1 && h.len[si]>=6) ? {bid:'3N', why:'Rubensohl: 13+p en een stop → manche'} : si<=1 ? {bid:'4'+m[3], why:'Rubensohl: 13+p → manche'} : {bid:'5'+m[3], why:'Rubensohl: 13+p, geen stop → manche laag'}; }
     // v571 (zoals de oefening newRUQ5): na 1♣ en hun zwakke sprongvolgbod
@@ -18541,6 +18541,15 @@ function brDoor(h, calls, dealer, r){
   // 4. mijn cuebid beloofde steun voor partners lage kleur en partner heeft een minimum: met opening tegenover opening door
   if((m = /^1([CD]) 1([DHS]) 2\2 pas 3\1 pas$/.exec(s)) && p>=14) return brDoorCue(h, m[1], m[2]);
   return r; }
+// Rubensohl na 1♣ en hun sprong naar 2♦ of 2♥: valt een transfer samen met hun kleur (3♦ toont harten, 3♥ schoppen), dan is het geen cuebid. De openaar maakt hem af,
+// en wie zelf geen vijfkaart in de getoonde kleur heeft, biedt hem niet: zonder stop is er 3♠, en met klaveren en 10–12 de transfer 2SA. Zo staat het op de kaart en in de theorie
+function brRub1C(h, calls, dealer, r){
+  const f = calls.findIndex(c=>c!=='pas'), n = calls.length; if(!r || f<0 || (dealer+n)%4!==0 || !onCardK('rubensohl')) return r;
+  const c = calls.slice(f).join(' '), m = /^1C 2([DH])(?: 3\1 pas)?$/.exec(c); if(!m) return r;
+  const p = h.hcp, L = h.len, xi = SI[m[1]], si = xi-1, su = SUITS[si], dek = stopIn(h, xi);      // si: de kleur die de transfer toont
+  if(n===f+4) return L[si]>=3 && p>=14 ? {bid:'4'+su, why:'Rubensohl: 3+k steun '+SYM[su]+' | 14+p → manche'} : dek && p>=14 ? {bid:'3N', why:'Rubensohl: stop in hun kleur | 14+p → manche'} : {bid:brCheapest(su, '3'+m[1]), why:'Rubensohl: transfer '+SYM[su]+' uitvoeren'};
+  if(r.bid!=='3'+m[1] || L[si]>=5) return r;
+  return p>=13 ? {bid:'3S', why:'Rubensohl: 3♠ = 3SA zonder stop'} : {bid:'2N', why:'Rubensohl: 2SA = transfer ♣︎'}; }
 function brDoorCue(h, o, y){ return stops(h, y)>=1 ? {bid:'3N', why:'mijn cuebid was steun, stop in '+SYM[y]+' | 14+p → manche'} : {bid:'3'+y, why:'cuebid: vraagt een stop in '+SYM[y]+' voor 3SA | 14+p, forcing'}; }
 function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c && (dealer+calls.length)%4===0) return brBidV(vul, h, c, dealer); }      // v763
   // v842: bij Transfer Walsh is het antwoord op 1♣ kunstmatig. Na hun doublet daarop biedt de openaar verder alsof er gepast is, en steunt hij nooit de geboden kleur
@@ -18549,7 +18558,7 @@ function brBidV(vul, h, calls, dealer){ { const c = dontXwe(calls, dealer); if(c
   { const o = calls.findIndex(b=>b!=='pas'), n = calls.length; if((dealer+n)%4===0 && o>=0 && n>=o+4 && (n-o)%2===0 && /^1C pas 1[DHS] [1-7]/.test(calls.slice(o, o+4).join(' ')) && onCardK('twalsh')){
     const c = calls.slice(), k = state.card; c[o+2] = {'1D':'1H', '1H':'1S', '1S':'1N'}[c[o+2]]; state.card = k.filter(x=>x!=='twalsh'); try{ return brBidV(vul, h, c, dealer); } finally{ state.card = k; } } }
   { const v = volgSA(calls); if(v>0 && (dealer+v)%2===0 && (dealer+calls.length)%4===0) return brBidV(vul, h, calls.slice(v), (dealer+v)%4); }      // v758
-  const o = BRV; BRV = vul; try{ return brDoor(h, calls, dealer, saHun(h, calls, dealer, brLang(h, calls, dealer, brLangOp(h, calls, dealer, brKlein(h, calls, dealer, lichtSA(calls, dealer, saStop(h, calls, dealer, brTussen(h, calls, dealer, brFit(h, calls, dealer, brGat(h, calls, dealer, brVier(h, calls, dealer, brStoor(h, calls, dealer, saNaDrie(h, calls, dealer, saLang(h, calls, dealer, brReeks2(h, calls, dealer, brLes(h, calls, dealer, brNet(h, calls, dealer, brDbl2(h, calls, dealer, brSprongSteun(h, calls, dealer, brUp3(h, calls, dealer, brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer))))))))))))))))))))))))); } finally{ BRV = o; } }
+  const o = BRV; BRV = vul; try{ return brRub1C(h, calls, dealer, brDoor(h, calls, dealer, saHun(h, calls, dealer, brLang(h, calls, dealer, brLangOp(h, calls, dealer, brKlein(h, calls, dealer, lichtSA(calls, dealer, saStop(h, calls, dealer, brTussen(h, calls, dealer, brFit(h, calls, dealer, brGat(h, calls, dealer, brVier(h, calls, dealer, brStoor(h, calls, dealer, saNaDrie(h, calls, dealer, saLang(h, calls, dealer, brReeks2(h, calls, dealer, brLes(h, calls, dealer, brNet(h, calls, dealer, brDbl2(h, calls, dealer, brSprongSteun(h, calls, dealer, brUp3(h, calls, dealer, brUp2(h, calls, dealer, brCueF(h, calls, dealer, brTry(h, calls, dealer, brFix4(h, calls, dealer, brBid(h, calls, dealer)))))))))))))))))))))))))); } finally{ BRV = o; } }
 const stopKu = ku => (h, i) => ku ? true : stopIn(h, i);      // v823: is hun volgbod kunstmatig, dan is er geen kleur van hen om te stoppen
 // v740 (vraag Bas: "dat is toch een nieuwe kleur op 3-niveau?"): na 1M – 2M (zij passen) is een nieuwe kleur onder 3M een hulpkleur: een manchepoging
 // die om hulp in die kleur vraagt. De openaar doet hem met een uitnodigende hand (die anders 3M bood) en een bijkleur van drie of meer kaarten met twee of drie verliezers.

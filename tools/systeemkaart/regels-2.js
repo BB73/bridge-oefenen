@@ -124,6 +124,9 @@
   r(T,'Rubensohl: transfer met vijfkaart hoog en manchekracht',{opp:'std', bij:()=>on('rubensohl'), na:pp('1N 2S'), als:h=>h.len[H]===5&&tus(h.hcp,10,14)&&mx(h)===5&&h.len[S]<=3, moet:['3D']});
   r(T,'Rubensohl: zwak met een vijfkaart op 2-niveau spelen',{opp:'std', bij:()=>on('rubensohl')&&state.rubm!=='inv', na:pp('1N 2D'), als:h=>tus(h.hcp,3,8)&&(h.len[H]===5)!==(h.len[S]===5)&&Math.min(h.len[H],h.len[S])<=3&&mx(h)===5, moet:h=>[h.len[H]===5?'2H':'2S']});
   r(T,'Rubensohl: 8 punten met een zeskaart, net als zwak: transfer',{opp:'std', bij:()=>on('rubensohl')&&state.rubm!=='inv', na:pp('1N 2H'), als:h=>h.hcp===8&&h.len[D]===6&&mx(h)===6&&h.len[S]<=3&&h.len[C]<=3, moet:['3C']});      // v855
+  for(const [v,b,si] of [['2D','3D',H],['2H','3H',S]]){      // v881: de transfer die met hun kleur samenvalt
+    r(T,'Rubensohl na 1 klaveren en '+v+': '+b+' toont een vijfkaart in de kleur erboven',{opp:'std', bij:()=>on('rubensohl'), na:'1C '+v, belooft:{[b]:h=>h.len[si]>=5}});
+    r(T,'Rubensohl na 1 klaveren en '+v+': de openaar voert '+b+' uit',{opp:'std', bij:()=>on('rubensohl'), na:'1C '+v+' '+b+' pas', als:h=>tus(h.hcp,12,13)&&mx(h)<=5&&h.len[C]>=3, moet:[si===H?'3H':'3S']}); }
   // ---------- Volgbiedingen ----------
   const V='Volgbod', dr='pas pas pas ';
   for(const o of ['1C','1D','1H','1S']){ const oi='SHDC'.indexOf(o[1]), na=[o,dr+o], een=[S,H,D].filter(i=>i<oi), U=[0,1,2,3].filter(i=>i!==oi), un=U.filter(i=>i>oi);
