@@ -19,6 +19,7 @@ function kansen(k, versie, liveNr){ let R = lees(KANSEN, []);
 const UITZ = [['geheim.js', 'uitleg noemt bewust geen aantal kaarten', t=>{ const m = /const ZONDER = \/(.*)\/i?;/.exec(t); return m && m[1].replace(/\\\|/g, '').replace(/\([^)]*\)/g, '').split('|').length; }],
   ['pagina.js', 'passen in een puntengat, gemeten beter', t=>{ const m = /else if\(diep && .*?!\/(.*?)\/\.test\(r\.why\)/.exec(t); return m && m[1].split('|').length; }],
   ['beeld.js', 'tafel in de speeloefeningen anders', t=>{ const m = /const BEWUST = (\{.*?\}\});?/.exec(t); return m && (m[1].match(/'\d+x\d+':/g)||[]).length; }],
+  ['passen.js', 'passen na een tussenbod, keuze Bas', t=>{ const m = /const BEWUST = (\[\[.*\]\]);/.exec(t); return m && m[1].split('], [').length; }],
   ['../historie/gewijzigd.json', 'afgesproken voorbeeld later gewijzigd', t=>JSON.parse(t).length]];
 const uitzonderingen = lees1 => UITZ.map(([f, naam, tel])=>{ let n = null; try{ n = tel(lees1(path.posix.join('tools/keuring', f))); }catch(e){} return [naam, n]; });
 

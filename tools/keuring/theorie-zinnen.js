@@ -61,6 +61,8 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('na een volgbod op 2-niveau met 13 of meer punten, na een volgbod op 1-niveau met 14 of meer.', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, S) && tus(h.hcp, 13, 16), ['3N']);
   r('na een volgbod op 2-niveau met 13 of meer punten, na een volgbod op 1-niveau met 14 of meer.', '1D 1S pas', h=>h.len[D]===5 && h.len[S]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, D) && tus(h.hcp, 14, 16), ['3N']);
   r('Met twee kaarten in partners kleur pas je dan: uitnodigen mag ook', '1S 2H pas', 'AV976 62 B7 HB87', ['pas']);
+  r('Met 18 of meer punten bied je 5, met minder pas je.', '1C 3S 4C pas', h=>h.len[C]>=5 && h.len[S]<4 && h.len[H]<5 && h.len[D]<5 && tus(h.hcp, 18, 19), ['5C']);
+  r('Met 18 of meer punten bied je 5, met minder pas je.', '1C 3S 4C pas', h=>h.len[C]>=5 && h.len[S]<4 && h.len[H]<5 && h.len[D]<5 && tus(h.hcp, 14, 17), ['pas']);
   r('Met 9 of meer punten en twee kaarten mee bied je 4.', '1H 1S pas pas 3H pas', h=>h.len[H]===2 && h.len[S]>=4 && mx(h)<6 && h.hcp===9, ['4H', '3N']);
   r('met 12 punten bied je 4.', '1C 1S 2H pas 3H pas', h=>h.len[H]===5 && h.len[S]<4 && h.hcp===12 && mx(h)===5, ['4H']);
   r('heeft partner een stop, dan biedt hij 3SA, anders 5 in jullie kleur.', '1D 1S 2S pas 3D pas 3S pas', h=>h.len[D]>=4 && h.len[S]>=3 && h.len[H]<4 && stop(h, S) && tus(h.hcp, 12, 14), ['3N']);

@@ -292,7 +292,9 @@ module.exports = [
   {v:'v877', c:'1H 1S pas pas 3H pas', hand:'JT754.QJ.AK.T862', goed:['4H'], kaart:'app', t:'partner springt na hun volgbod, 11 punten en twee troeven: manche'},
   {v:'v877', c:'1S 2C 2H pas 3H pas', hand:'98.KQ9765.A3.K75', goed:['4H'], kaart:'app', t:'vrij bod met 12 punten en steun van partner: manche'},
   {v:'v877', c:'1D 1S 2S pas 3D pas 3S pas', hand:'KQT5.K9.KJ53.984', goed:['3N'], kaart:'app', t:'partner vraagt een stop: 3SA'},
-  {v:'v881', c:'1C 2H 3H pas', hand:'53.T4.AK98.AJ832', goed:['3S'], kaart:'app', t:'Rubensohl na 1 klaveren: 3 harten is de transfer naar schoppen, geen cuebid'},
-  {v:'v881', c:'1C 2D 3D pas', hand:'AT5.KJ4.62.AQ832', goed:['4H'], kaart:'app', t:'Rubensohl na 1 klaveren: transfer naar harten, drie mee en 14 punten: manche'},
-  {v:'v881', c:'1C 2H', hand:'K84.J62.AK7.K953', goed:['3S'], kaart:'app', t:'Rubensohl: manchekracht zonder stop is 3 schoppen, niet 3 harten'},
+  {v:'v889', c:'1C 3S 4C pas', hand:'A4.K5.AK4.AQ9654', goed:['5C'], kaart:'app', t:'partner steunt mijn lage kleur over hun 3-niveau: vanaf 18 punten de manche'},
+  {v:'v889', c:'1C 3S 4C pas', hand:'64.A5.AK4.KQ9654', goed:['pas'], kaart:'app', t:'partner steunt mijn lage kleur over hun 3-niveau: 16 punten is te weinig (keuze Bas: vanaf 18)'},
+  {v:'v889', c:'1C 2H 3H pas', hand:'53.T4.AK98.AJ832', goed:['3S'], kaart:'app', t:'Rubensohl na 1 klaveren: 3 harten is de transfer naar schoppen, geen cuebid'},
+  {v:'v889', c:'1C 2D 3D pas', hand:'AT5.KJ4.62.AQ832', goed:['4H'], kaart:'app', t:'Rubensohl na 1 klaveren: transfer naar harten, drie mee en 14 punten: manche'},
+  {v:'v889', c:'1C 2H', hand:'K84.J62.AK7.K953', goed:['3S'], kaart:'app', t:'Rubensohl: manchekracht zonder stop is 3 schoppen, niet 3 harten'},
 ];
