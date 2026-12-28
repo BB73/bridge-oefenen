@@ -49,6 +49,8 @@ Het hele draaiboek in gewone taal: https://claude.ai/artifact/VbF9DsEpEUBUjwibxf
 - Versturen (keuze Bas, 22 dec 2026): zegt Bas ja op een versie, dan geldt dat ook voor de antwoorden bij die versie. Zet ze dan in `tip-antwoorden.json` (`{"<tip-id>": {"status":"verwerkt"|"niet", "note":"…"}}`) en push mee. Bas tikt daarna bij de M op "Versturen en afsluiten".
 - In een mail aan een gebruiker niet noemen dat hij een oude versie van de app heeft.
 
+- **Tips doorstaan dezelfde toetsen als een nieuwe versie (Bas, 28 dec 2026: "Eigenlijk zijn die het allerbelangrijkste").** Elke tip krijgt een dossier in `tools/tips/dossiers.json`: gemeten op dezelfde en op soortgelijke handen, twee bronnen, een oordeel, wat er structureel verbetert, en een antwoord met de bron erin. Waar nodig een wedervraag of een meerkeuzevraag. Zie `tools/tips/LEESMIJ.md`; de keuring controleert het.
+
 ## Dagelijkse evaluatie (keuze Bas, 23 dec 2026)
 - Elke avond, in dezelfde taak als de tips: de gespeelde spellen van de afgelopen dag nakijken. Ze staan anoniem in `spelcheck/` (openbaar leesbaar, sinds v756); de scripts staan in `tools/nacontrole` (lees eerst de LEESMIJ daar).
 - Draai elke nacht ook `tools/systeemkaart/toets.js 8765 20 spelers:<spelcheck.json>`: dat toetst de systeemkaart van iedereen die die dag speelde.

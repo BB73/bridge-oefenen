@@ -12,7 +12,7 @@ const bewaar = () => fs.writeFileSync(opslag, JSON.stringify(U)), draai = (dir, 
 const fouten = t => t.split('\n').filter(l=>/FOUT|WIJKT|afwijk|^ERR/.test(l) && !/NIET GOED|Alles goed/.test(l)).map(l=>l.replace(/\d+/g, '#').trim());
 let PORT = 0, OUD = 0;
 // een toets met uitslag goed of fout; bij fout: gaat het in de versie die live staat net zo mis, dan is het een oud punt
-const jaNee = (bestand, extra) => async () => { const r = await draai(L.root, [bestand, String(PORT), ...extra()]); if(!r.code) return {goed:true, tekst:(r.t.trim().split('\n').pop()||'').replace(/^Alles goed:? ?/, '') || 'alles goed', log:r.t}; if(!fs.existsSync(path.join(L.live(), bestand)) || /historie/.test(bestand)) return {goed:false, tekst:r.t.trim().split('\n').pop(), log:r.t};
+const jaNee = (bestand, extra) => async () => { const r = await draai(L.root, [bestand, String(PORT), ...extra()]); if(!r.code) return {goed:true, tekst:(r.t.trim().split('\n').pop()||'').replace(/^Alles goed:? ?/, '') || 'alles goed', log:r.t}; if(!fs.existsSync(path.join(L.live(), bestand)) || /historie|tips/.test(bestand)) return {goed:false, tekst:r.t.trim().split('\n').pop(), log:r.t};
   const o = await draai(L.live(), [bestand, String(OUD), ...extra()]), a = fouten(r.t), b = fouten(o.t), nw = a.filter(x=>!b.includes(x)), oud = a.filter(x=>b.includes(x)); return a.length && !nw.length ? {goed:true, tekst:'niets nieuws; '+a.length+' oude meldingen staan nog open', oud:a, log:r.t} : {goed:false, tekst:(nw.length||'onbekend aantal')+' nieuwe fouten', oud, log:r.t}; };
 // een toets die zelf meerdere punten meldt (regel UITSLAG)
 const eigen = (bestand, extra) => async () => { const r = await draai(L.root, [bestand, ...extra()]), m = /UITSLAG (\[.*\])/.exec(r.t); return m ? {delen:JSON.parse(m[1]), goed:!r.code, log:r.t} : {goed:false, tekst:'toets is niet afgemaakt', log:r.t}; };
@@ -77,6 +77,7 @@ const PUNTEN = [
   ['spel', 'Tien schermmaten: bieden en spelen', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'spel'])],
   ['schermoefeningen', 'Tien schermmaten: oefeningen', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'oefeningen'])],
   ['vergelijk', '', eigen('tools/keuring/vergelijk.js', ()=>['12000', String(U.zaad)])],
+  ['tips', 'Tips van gebruikers: gemeten, met bron en antwoord', jaNee('tools/tips/toets.js', ()=>[])],
   ['bron', 'Gangbaar: bron op internet per afspraak', async()=>{ const B = nieuw(); if(!B.some(x=>+x.v.slice(1)===versie)) return {goed:false, tekst:'v'+versie+' staat nog niet in bronnen.json'};
       const zonder = B.filter(x=>!GEEN.test(x.afspraak) && mist(x).length); return zonder.length ? {goed:false, tekst:zonder.map(x=>x.afspraak+' (ontbreekt: '+mist(x).join(', ')+')').join('; ')} : {goed:true, tekst:B.map(x=>x.afspraak+(x.bron ? ' ('+x.bron.join(', ')+')' : '')).join('; ')}; }],
   ['versie', 'Bouwt voort op live, nieuw nummer, geldige code', async()=>{ const f = []; try{ execFileSync('git', ['merge-base', '--is-ancestor', 'origin/main', 'HEAD'], {cwd:L.root}); }catch(e){ f.push('main is nog niet samengevoegd'); } if(!(versie>liveNr)) f.push('versienummer v'+versie+' is niet hoger dan v'+liveNr);
