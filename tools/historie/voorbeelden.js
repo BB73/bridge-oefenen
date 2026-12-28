@@ -301,4 +301,7 @@ module.exports = [
   {v:'v880', c:'3D', hand:'KQJ75.A84.53.K92', goed:['3S'], kaart:'app', t:'vijfkaart schoppen gaat voor een doublet na 3 ruiten'},
   {v:'v882', c:'1S pas', hand:'9.AJT85432..QJ74', goed:['1N'], kaart:'us21', echt:1, t:'achtkaart harten op 1 schoppen met splinters op de kaart: geen 4 harten, dat leest partner als een korte harten (kaart van een speler)'},
   {v:'v882', c:'1D pas 1N pas 2N pas', hand:'872.64.AQT72.J87', goed:['3N'], kaart:'us21', t:'partners 2SA is 18-19: met 7 punten 3SA'},
+  {v:'v883', vul:'OW', c:'1H pas 2S pas 3N pas 6S pas pas', hand:'742..9653.AQJ982', goed:['X'], kaart:'app', o:{lig:'lig'}, t:'Lightner op de kaart: renonce in de eerste kleur van de dummy en een aas'},
+  {v:'v883', vul:'OW', c:'1H pas 2S pas 3N pas 6S pas pas', hand:'742..9653.KQJ982', goed:['pas'], kaart:'app', o:{lig:'lig'}, t:'Lightner op de kaart: renonce zonder aas past'},
+  {v:'v883', vul:'OW', c:'1H pas 2S pas 3N pas 6S pas pas', hand:'742..9653.AQJ982', goed:['pas'], kaart:'app', o:{lig:'straf'}, t:'zonder Lightner op de kaart: passen'},
 ];

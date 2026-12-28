@@ -200,4 +200,8 @@
     r(HK,'zwak met een vijfkaart hoog na 1SA: 2 in die kleur, geen 5-3-3-2 (1D 1'+m+' 1SA)',{bij:nat, na:'1D pas 1'+m+' pas 1N pas', als:h=>h.len[M]===5&&h.len[1-M]<4&&h.len[D]<4&&mn(h)<=1&&h.len[C]<5&&tus(h.hcp,6,8), moet:['2'+m]});
     for(const o of ['3C','3D']) r(HK,'vijfkaart hoog gaat voor een doublet na '+o,{opp:'std', bij:()=>on('volgbod'), na:o, als:h=>h.len.filter(n=>n>=5).length===1&&h.len[M]===5&&tus(h.hcp,13,15), moet:['3'+m]}); }
   }
+  // ---------- Doublet op hun slem (v883) ----------
+  for(const [na,v,tr] of [['1H pas 2S pas 3N pas 6S pas pas',H,S],['1D pas 1H pas 3H pas 6H pas pas',D,H],['1S pas 2C pas 2H pas 3H pas 6H pas pas',C,H]]){ const vraagt=h=>h.len[v]===0&&h.len[tr]>=1&&h.suits.some(x=>x[0]===14);
+    r('Tegenbieden','Lightner: doublet op hun slem = renonce in de gevraagde kleur en een aas ('+na+')',{bij:()=>state.lig==='lig', na, als:vraagt, moet:['X'], belooft:{X:vraagt}});
+    r('Tegenbieden','geen Lightner: zo\'n hand past op hun slem ('+na+')',{bij:()=>state.lig!=='lig', na, als:h=>vraagt(h)&&h.hcp<=11&&mx(h)<=6, moet:['pas']}); }
 }

@@ -24,6 +24,8 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('na hun opening van 1 in een kleur met 10–19 punten, na partners opening van 1 in een andere kleur met 5–14 punten.', '1C pas', h=>h.len[S]===8 && tus(h.hcp, 5, 9), ['4S']);
   r('bied je na 4♣ de manche 5♣', '4C pas', 'AB74 B82 AV95 H3', ['5C']);
   r('Partner opent 4♣ of 4♦: verhoog naar 5 met 15 of meer punten en minstens twee troeven', '4D pas', h=>tus(h.hcp, 15, 17) && h.len[D]>=2 && h.len[S]<6 && h.len[H]<6, ['5D']);
+  r('Je belooft een renonce in die kleur en een aas: je troeft de uitkomst en maakt daarna je aas.', '1H pas 2S pas 3N pas 6S pas pas', h=>h.len[H]===0 && h.len[S]>=1 && (h.suits[D][0]===14 || h.suits[C][0]===14), ['X'], {st:{lig:'lig'}});      // v883
+  r('Zonder aas pas je, want één slag is niet genoeg.', '1H pas 2S pas 3N pas 6S pas pas', h=>h.len[H]===0 && h.len[S]>=1 && azen(h)===0, ['pas'], {st:{lig:'lig'}});
   // na 1SA
   r('met 0–7 punten, 2SA met 8–9, 3SA met 10–14.', '1N pas', h=>geen4(h) && bal(h) && h.hcp<=7, ['pas']);
   r('met 0–7 punten, 2SA met 8–9, 3SA met 10–14.', '1N pas', h=>geen4(h) && bal(h) && tus(h.hcp, 8, 9), ['2N']);
