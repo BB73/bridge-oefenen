@@ -5837,14 +5837,15 @@ function explainN(q){
   const B = bidHTML, a = q.d.act, over = q.d.over, p = q.me.hcp, me = q.me;
   const punten = p===1 ? '1 punt' : p+' punten';
   const NK = ['','','','','vierkaart','vijfkaart','zeskaart','zevenkaart'];
-  const saNiet = p<=10 && stops(me, over[1])>=1 ? ' Een stop in '+SNAME[over[1]]+' heb je ook, maar '+B('1N')+' zou een vierkaart '+(over==='1H' ? 'schoppen' : 'harten')+' ontkennen; dan mis je een mogelijke fit.' : '';      // tip 28 dec 2026
+  const om = over==='1H' ? 'schoppen' : 'harten';
+  if(a.kind==='vier' && p<=10 && stops(me, over[1])>=1) return 'Je hebt vier '+om+' en '+punten+': doubleer, dat belooft de ongeboden hoge kleur. Een stop in '+SNAME[over[1]]+' heb je ook, maar '+B('1N')+' zou vier '+om+' ontkennen.';      // tip 28 dec 2026
   switch(a.kind){
     case 'zwak': return 'Met '+punten+' ben je te zwak om mee te bieden. Een negatief doublet of een nieuwe kleur belooft 6 punten of meer. Pas.';
     case 'beide': return 'Na een tussenbod van '+B('1D')+' belooft een doublet beide hoge kleuren. Je hebt vier harten, vier schoppen en '+punten+': doublet.';
     case 'nat': return 'Je hebt een '+NK[me.len[SI[a.suit]]]+' '+SNAME[a.suit]+' en '+punten+'. Na een tussenbod van '+B('1D')+' kun je die gewoon bieden: '+B(a.bid)+'. Een doublet zou beide hoge kleuren beloven.';
     case 'vier': return over==='1H'
-      ? 'Je hebt precies vier schoppen en '+punten+'. '+B('1S')+' zou hier een vijfkaart beloven; met een vierkaart doubleer je.'+saNiet
-      : 'Je hebt vier harten en '+punten+'. Voor '+B('2H')+' heb je een vijfkaart en 11 punten nodig. Doubleer: dat belooft de ongeboden hoge kleur.'+saNiet;
+      ? 'Je hebt precies vier schoppen en '+punten+'. '+B('1S')+' zou hier een vijfkaart beloven; met een vierkaart doubleer je.'
+      : 'Je hebt vier harten en '+punten+'. Voor '+B('2H')+' heb je een vijfkaart en 11 punten nodig. Doubleer: dat belooft de ongeboden hoge kleur.';
     case 'vijf': return 'Je hebt een '+NK[me.len[0]]+' schoppen en '+punten+': bied '+B('1S')+'. Dat belooft een vijfkaart; met een vierkaart had je gedoubleerd.';
     case 'twee': return 'Je hebt een '+NK[me.len[1]]+' harten en '+punten+'. Voor een nieuwe kleur op 2-niveau heb je een vijfkaart en 11 punten nodig, en die heb je: '+B('2H')+'.';
     case 'vijfzwak': return 'Je hebt een '+NK[me.len[1]]+' harten, maar met '+punten+' ben je te zwak voor '+B('2H')+' (11 of meer). Doubleer: dat belooft harten met te weinig punten voor 2-niveau.';
