@@ -52,6 +52,7 @@ const PUNTEN = [
   ['geheim', 'Uitleg verraadt de hand niet', jaNee('tools/keuring/geheim.js', ()=>['60000', String(U.zaad)])],
   ['teksten', 'Antwoordteksten van de oefeningen kloppen', jaNee('tools/keuring/teksten.js', ()=>['60', String(U.zaad)])],
   ['spelen', 'Uitleg tijdens het spelen en bij je eigen bod klopt', jaNee('tools/keuring/spelen.js', ()=>['600', String(U.zaad)])],
+  ['signalen', 'Signalen van de robots kloppen met hun hand en systeemkaart', jaNee('tools/keuring/signalen.js', ()=>['240', String(U.zaad)])],
   ['theorie', 'Theorie klopt met de robot', jaNee('tools/keuring/theorie.js', ()=>['60', String(U.zaad)])],
   ['analyse', 'Analyse na het spelen klopt', jaNee('tools/keuring/analyse.js', ()=>['100', String(U.zaad)])],
   ['kaartspel', '', eigen('tools/keuring/spel.js', ()=>['240', String(U.zaad)])],
