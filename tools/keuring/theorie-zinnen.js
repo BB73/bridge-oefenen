@@ -163,7 +163,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('anders 3♠ met twee schoppen', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===2 && h.len[H]===3 && h.len[C]===3 && h.suits[C][0]<10 && tus(h.hcp, 10, 11), ['3S'], {zonder:['twee1']});
   r('en anders 4♦.', '1S pas 2D pas 3D pas', h=>h.len[D]===5 && h.len[S]===1 && h.len[C]<5 && h.len[H]<5 && Math.min(h.suits[C][0], h.suits[H][0])<10 && tus(h.hcp, 10, 11), ['4D'], {zonder:['twee1']});
   // v864
-  r('bied je een vijfkaart hoog op 2- of 3-niveau vanaf 12 punten', '3D', h=>h.len[H]===5 && h.len[S]<4 && h.len[D]>=2 && h.len[C]<5 && tus(h.hcp, 12, 15), ['3H', 'X']);
+  r('bied je een vijfkaart hoog op 2- of 3-niveau vanaf 12 punten', '3D', h=>h.len[H]===5 && h.len[S]<4 && h.len[D]>=2 && h.len[C]<5 && tus(h.hcp, 12, 15), ['3H']);
   r('Een vijfkaart in een lage kleur bied je op 3-niveau vanaf 13.', '2S', h=>h.len[D]===5 && h.len[H]<4 && h.len[S]===3 && h.len[C]<5 && h.hcp===13, ['3D', 'X']);
   r('Doubleer dan al vanaf 12 punten met hooguit vier kaarten in hun kleur', '2S pas pas', h=>h.len[H]===4 && h.len[S]===3 && h.len[D]===3 && tus(h.hcp, 12, 14), ['X']);
   r('dan steun je pas naar 4 vanaf 11 punten', '2S 3D pas', h=>h.len[D]===4 && h.len[S]===3 && h.len[H]===3 && h.hcp<=8, ['pas']);
@@ -171,5 +171,14 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('en bied je met twee kaarten mee de manche vanaf 11 punten', '3D 3S pas', h=>h.len[S]===2 && h.len[H]<5 && h.len[D]>=3 && !h.suits[D].some(x=>x>=12) && tus(h.hcp, 12, 15), ['4S', '3N']);
   // v867
   r('Heb je 15 of meer nuttige punten, zoek dan slem.', '1S pas 2N pas 3D pas', h=>h.len[S]===4 && h.len[D]>=2 && h.suits[D][0]<11 && tus(h.hcp, 15, 16) && Math.min(...h.len)>=2, ['4N', '4C', '4H'], {kaart:['jac2n']});
+  // v880
+  { const dk = h=>h.hcp+h.len.reduce((a, n)=>a+Math.max(0, 3-n), 0);
+    r('De openaar neemt aan vanaf 14 na de sprong 1♥ – 3♥ (met een 5-3-3-2 telt de doubleton niet mee), en vanaf 15 als partner eerst iets anders bood (1♥ – 2♣ – 2♥ – 3♥ of 1♦ – 1♠ – 2♠ – 3♠).', '1H pas 3H pas', h=>h.len[H]===5 && !bal(h) && tus(h.hcp, 11, 14) && tus(dk(h), 14, 15), ['4H'], {zonder:['bergen']});
+    r('De openaar neemt aan vanaf 14 na de sprong 1♥ – 3♥ (met een 5-3-3-2 telt de doubleton niet mee), en vanaf 15 als partner eerst iets anders bood (1♥ – 2♣ – 2♥ – 3♥ of 1♦ – 1♠ – 2♠ – 3♠).', '1D pas 1S pas 2S pas 3S pas', h=>h.len[S]===4 && h.len[D]>=4 && h.len[H]<4 && h.len[C]<4 && tus(h.hcp, 12, 14) && dk(h)>=15, ['4S']);
+    r('Springt de openaar naar 3 in jouw kleur (1♦ – 1♠ – 3♠, 16–18 punten), dan neem je aan vanaf 7.', '1D pas 1S pas 3S pas', h=>h.len[S]>=4 && h.len[H]<5 && tus(h.hcp, 6, 9) && dk(h)>=7, ['4S']);
+    r('Na 1♠ – 2♥ – 3♥ bied je altijd de manche', '1S pas 2H pas 3H pas', h=>h.len[H]===5 && h.len[S]<3 && tus(h.hcp, 11, 12), ['4H'], {zonder:['twee1']});
+    r('ga je met een vijfkaart hoog terug naar 2 in die kleur, behalve met een 5-3-3-2.', '1D pas 1S pas 1N pas', h=>h.len[S]===5 && h.len[H]<4 && h.len[D]<4 && h.len[C]<6 && Math.min(...h.len)<=1 && tus(h.hcp, 6, 9), ['2S']);
+    r('Na 3♣ en 3♦ gaat die vijfkaart met 13–16 punten voor een doublet.', '3D', h=>h.len[S]===5 && h.len[H]<5 && h.len[C]<5 && tus(h.hcp, 13, 15), ['3S']);
+    r('bieden zij 4♥ en hebben jullie samen zeker tien schoppen, bied dan 4♠ (tien troeven = 4-niveau).', '1S 2H 2S 4H', h=>h.len[S]===7 && h.len[H]<=2 && tus(h.hcp, 11, 13), ['4S']); }
   // de losse beweringen die geen bod zijn: kansen, nagerekend in theorie.js
   return {R}; })();

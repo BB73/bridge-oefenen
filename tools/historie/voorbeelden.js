@@ -285,4 +285,11 @@ module.exports = [
   {v:'v869', c:'1H X pas 1S pas 2S pas 3S pas', hand:'A842.A9.AKJT3.94', goed:['4S'], kaart:'app', t:'verhoogd na mijn doublet en partner nodigt uit: aannemen'},
   {v:'v870', c:'pas pas 1D X XX pas pas 1H', hand:'A42.53.T4.AQT972', goed:['2C'], kaart:'app', t:'10 punten zonder hartenstop na mijn redoublet: eigen kleur, geen 3SA (echt spel 27 dec)'},
   {v:'v870', c:'1D X XX pas pas 1H', hand:'A42.9853.T4.AQT9', goed:['X'], kaart:'app', t:'vier kaarten in hun kleur na mijn redoublet: doublet voor straf'},
+  {v:'v880', c:'1S pas 2C pas 2S pas 3S pas', hand:'AJT974.AQ84.Q64.', goed:['4S'], kaart:'app', t:'renonce telt mee: uitnodiging aannemen'},
+  {v:'v880', c:'pas pas 1C pas 1H pas 3H pas', hand:'6.QJT64.QT762.J4', goed:['4H'], kaart:'app', t:'6 punten met een singleton: partners sprong naar 3 aannemen'},
+  {v:'v880', c:'1S pas 2H pas 3H pas', hand:'K5.KJT95.AT5.T96', goed:['4H'], kaart:'app', t:'11 punten na partners steun: altijd de manche'},
+  {v:'v880', c:'pas 1H 3S 4H', hand:'K63.86.AT95.Q763', goed:['4S'], kaart:'app', t:'tien troeven over hun 4 harten: 4 schoppen'},
+  {v:'v880', c:'1C 2S X pas 3H pas 4H', hand:'KJ873.6.K963.Q62', goed:['4S'], kaart:'app', t:'elf troeven over hun 4 harten: 4 schoppen, niet laten spelen'},
+  {v:'v880', c:'1C pas 1S pas 1N pas', hand:'Q9754.84.JT74.KJ', goed:['2S'], kaart:'app', t:'zwak met een vijfkaart en 5-4-2-2: 2 schoppen, geen 1SA'},
+  {v:'v880', c:'3D', hand:'KQJ75.A84.53.K92', goed:['3S'], kaart:'app', t:'vijfkaart schoppen gaat voor een doublet na 3 ruiten'},
 ];

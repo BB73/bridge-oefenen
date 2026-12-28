@@ -192,4 +192,12 @@
   for(const M of [S,H]) for(const k of [C,D]){ const na='1'+K[M]+' pas 2N pas 3'+K[k]+' pas';
     r('Slem','Jacoby 2SA, partner kort: 15+ punten buiten die kleur zoekt slem ('+na+')',{bij:()=>on('jac2n')&&!jacBerry()&&vijf(), na, als:h=>h.len[M]>=4&&h.hcp-h.suits[k].reduce((s,x)=>s+(x<14&&x>10?x-10:0),0)>=15, moet:h=>['4N','4C','4D','4H','3S'].filter(b=>b!=='4'+K[M]).concat([S,H,D,C].filter(i=>!h.len[i]).map(i=>'5'+K[i]))});
     r('Slem','controlebod na de korte kleur: aas, heer, singleton of renonce ('+na+')',{bij:()=>on('controle')&&on('jac2n')&&!jacBerry()&&state.ctrl!=='klassiek'&&vijf(), na, belooft:Object.fromEntries([S,H,D,C].filter(i=>i!==M&&i!==k&&!(M===S&&i===S)).map(i=>[(M===H&&i===S?'3':'4')+K[i],h=>pl(h,i,13)>=1||h.len[i]<=1]))}); } }
+  // v880: uitnodigingen in een hoge kleur, vijfkaart na 1SA, volgbod na 3 laag, tien schoppen over 4 harten
+  { const nat=()=>!on('twalsh'), HK='Hoge kleuren';
+  for(const M of [S,H]){ const m=K[M];
+    r(HK,'openaar neemt de uitnodigende steun aan vanaf 14 met korte kleuren mee, niet bij 5-3-3-2 (1'+m+' – 3'+m+')',{bij:()=>!on('bergen')&&state.t1r!=='wet'&&vijf(), na:'1'+m+' pas 3'+m+' pas', als:h=>h.len[M]===5&&!bal(h)&&tus(h.hcp,12,15)&&sp(h)>=14, moet:['*niet pas']});
+    r(HK,'na partners sprong naar 3 in mijn kleur: manche vanaf 7 met korte kleuren mee (1D 1'+m+' 3'+m+')',{bij:nat, na:'1D pas 1'+m+' pas 3'+m+' pas', als:h=>h.len[M]>=4&&h.len[M]<=5&&tus(h.hcp,6,9)&&sp(h)>=7, moet:['*niet pas']});
+    r(HK,'zwak met een vijfkaart hoog na 1SA: 2 in die kleur, geen 5-3-3-2 (1D 1'+m+' 1SA)',{bij:nat, na:'1D pas 1'+m+' pas 1N pas', als:h=>h.len[M]===5&&h.len[1-M]<4&&h.len[D]<4&&mn(h)<=1&&h.len[C]<5&&tus(h.hcp,6,8), moet:['2'+m]});
+    for(const o of ['3C','3D']) r(HK,'vijfkaart hoog gaat voor een doublet na '+o,{opp:'std', bij:()=>on('volgbod'), na:o, als:h=>h.len[M]===5&&h.len[1-M]<5&&mx(h)===5&&tus(h.hcp,13,15), moet:['3'+m]}); }
+  }
 }
