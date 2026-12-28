@@ -4034,6 +4034,7 @@ if(APP_DICHT){
         <li>Met een vijfkaart in je hoge kleur en 11 of meer punten bied je 2<span class="C">♣︎</span>. Dat is kunstmatig en vraagt of partner een driekaart steun heeft.</li>
         <li>De openaar antwoordt: 2 in jouw hoge kleur met een driekaart steun. Na 1<span class="S">♠︎</span>: 2<span class="H">♥︎</span> met een vierkaart harten zonder drie schoppen. Anders 2<span class="D">♦︎</span>, ook kunstmatig.</li>
         <li>Daarna: met fit 3 in de kleur (11–12 punten) of 4 (13 of meer); zonder fit 2SA of 3SA.</li>
+        <li>Bied je na 2<span class="C">♣︎</span> in de volgende ronde 3<span class="C">♣︎</span> of 3<span class="D">♦︎</span>, dan is dat een echte kleur (vier of meer kaarten), 13 of meer punten en mancheforcing. De openaar biedt 3SA met stops in de andere kleuren; anders toont hij de stop die hij wel heeft.</li>
         <li>Zonder Checkback: met alleen een vierkaart 2SA (11–12) of 3SA (13 of meer); met een vijfkaart en 6–9 punten 2 in je kleur, om te spelen.</li>
       </ul>
       <p>Er zijn veel varianten, zoals antwoorden die ook minimum of maximum tonen. De app gebruikt deze eenvoudige versie; dat de driekaart steun voorgaat op de vierkaart harten is een eigen keuze.</p>
@@ -10693,6 +10694,16 @@ function cbAnswer(o, M){
   return '2D';
 }
 function cbV(){ return state.cbv==='twee' ? 'twee' : 'een'; }
+// v881 (ja Bas, 27 dec 2026): na Checkback (2♣) is 3♣ of 3♦ van de vrager een echte kleur en mancheforcing. Geeft de hoge kleur M, de lage kleur m en het antwoord van de openaar.
+// zelf 3 in partners lage kleur na Checkback: 13+, geen fit in de hoge kleur, vierkaart mee en een korte kleur zonder stop. Geeft die korte kleur, of -1.
+function cbKort(h, M, op, ans){
+  const mi = SI[M], oi = SI[op], L = h.len; if(h.hcp<13 || ans==='2'+M || (ans==='2H' && L[1]>=4) || L[mi]>5 || L[oi]<4) return -1;
+  return [0,1,2,3].findIndex(i=>i!==mi && i!==oi && L[i]<=1 && !h.suits[i].includes(14));
+}
+function cbLaag(calls, o){
+  const a = calls.slice(o, o+11), M = {'1H':'H', '1S':'S'}[a[2]];
+  return a.length===11 && M && /^1[CD]$/.test(a[0]) && a[4]==='1N' && a[6]==='2C' && /^2[DHS]$/.test(a[8]) && /^3[CD]$/.test(a[10]) && [1,3,5,7,9].every(i=>a[i]==='pas') && onCardK('checkback') && !onCardK('nmf') && !(a[0]==='1C' && onCardK('twalsh')) && cbV()==='een' ? {M, m:a[10][1], ans:a[8], op:a[0][1]} : null;
+}
 function newCBQ(stepKey, mode){
   const B = bidHTML, step = [1,2,3].includes(+stepKey) ? +stepKey : 1+rnd(3), nmf = mode==='nmf';
   if(!nmf && cbV()==='twee') return newCB2Q(step);
@@ -10746,8 +10757,9 @@ function newCBQ(stepKey, mode){
       answer = (inv ? '3' : '4')+fitSuit;
       why = (ans==='2'+M ? 'Partner toont met '+B(ans)+' een driekaart '+suit+': samen acht troeven.' : 'Partner toont met '+B('2H')+' een vierkaart harten, en die heb jij ook: fit.')+' Met '+pts(p)+' '+(inv ? 'nodig je uit met '+B(answer)+'; partner biedt de manche met een maximum.' : 'bied je de manche: '+B(answer)+'.');
     }else{
-      answer = inv ? (ans==='2N' ? 'pas' : '2N') : '3N';
-      why = (ans===none ? 'Partner ontkent met '+B(none)+' een driekaart '+suit+(M==='S' ? ' en een vierkaart harten' : '')+'.' : 'Partner toont met '+B('2H')+' een vierkaart harten en ontkent drie schoppen; jij hebt geen vier harten.')+' Geen fit, dus SA. Met '+pts(p)+' '+(inv ? (answer==='pas' ? 'is 2SA hoog genoeg: pas.' : 'nodig je uit met 2SA.') : 'bied je 3SA.');
+      const kort = nmf ? -1 : cbKort(R, M, open[1], ans);      // v881: eerst partners lage kleur steunen als 3SA gevaarlijk is
+      answer = kort>=0 ? '3'+open[1] : inv ? (ans==='2N' ? 'pas' : '2N') : '3N';
+      why = (ans===none ? 'Partner ontkent met '+B(none)+' een driekaart '+suit+(M==='S' ? ' en een vierkaart harten' : '')+'.' : 'Partner toont met '+B('2H')+' een vierkaart harten en ontkent drie schoppen; jij hebt geen vier harten.')+(kort>=0 ? ' Geen fit in een hoge kleur, maar wel vier '+SNAME[open[1]]+' mee en een korte '+SNAME[SUITS[kort]]+' zonder stop. Met '+pts(p)+' bied je '+B(answer)+': een echte kleur en mancheforcing. Partner biedt 3SA als hij de andere kleuren gestopt heeft.' : ' Geen fit, dus SA. Met '+pts(p)+' ')+(kort>=0 ? '' : inv ? (answer==='pas' ? 'is 2SA hoog genoeg: pas.' : 'nodig je uit met 2SA.') : 'bied je 3SA.');
     }
     return mkQ(key, 3, {why, kind:'v2-'+(fitSuit ? 'fit' : 'geen')+(inv ? '-inv' : '-gf'), prompt:'Jullie spelen '+NAME+'. Na partners 1SA vroeg je met '+B(ask)+' en partner antwoordt '+B(ans)+'. Wat bied je?'}, R, O, answer, 'std', ans, {start:1, calls:[open,'pas',resp,'pas','1N','pas',ask,'pas',ans,'pas']});
   }
@@ -13780,6 +13792,7 @@ function alertSet(calls, conv){
     if(reb==='1N' && hoogA && has('checkback') && state.cbv==='twee' && rr==='2D') mark(6, 'Two-way Checkback: mancheforcing, vraagt naar steun');
     else if(reb==='1N' && hoogA && has('checkback') && state.cbv==='twee' && rr==='2C') mark(6, 'Two-way Checkback: partner moet 2♦︎ bieden');
     else if(reb==='1N' && hoogA && ((rr==='2C' && (has('checkback') || (has('nmf') && O==='1D'))) || (has('nmf') && rr==='2D' && O!=='1D'))) mark(6, 'Checkback: vraagt naar steun of een vijfkaart hoog, forcing');
+    if(cbLaag(calls, o)) mark(10, 'Echte kleur (4+k), 13+p na de vraag met 2♣︎, mancheforcing');
     const seen = [su(O), rs, su(reb)];
     if(lv(reb)>=1 && su(reb)!=='N' && new Set(seen).size===3 && 'CDHS'.includes(su(reb)) && rr && su(rr)!=='N' && lv(rr)>=2 && rs && rr===brCheapest(su(rr), reb) && !seen.includes(su(rr)) && resp!=='1N' && has('vierde')) mark(6, 'Vierde kleur: kunstmatig en forcing, vraagt partner zijn hand verder te beschrijven');
   }
@@ -15659,6 +15672,10 @@ function brBetekenis(calls, S, N, x, k){
       if(op==='1D' && d!==op[1] && d!=='N' && (state.base==='5h2' || vierH())) return {len:[[oi, 4]], pt:b==='4'+a[1] ? [17, 20] : null}; }
     return null; }
   // --- ik opende, partner antwoordde en biedt nu nog eens ---
+  if(ikOpen && k===1 && stil && x.i===o+6 && N.length>2 && b==='2C' && calls[o+4]==='1N' && cbLaag(calls.slice(0, o+7).concat('pas', '2D', 'pas', '3C'), o)) return vol([[SI[S[0].b[1]], 5]], [11, 17]);      // v881: de vraag 2♣ zegt niets over klaveren
+  if(ikOpen && k===2 && stil && x.i===o+10 && si!==undefined && cbLaag(calls.slice(0, x.i+1), o)) return vol([[SI[S[0].b[1]], 5], [si, 4]], [13, 20]);      // v881: Checkback en dan 3 in een lage kleur
+  if(zijOpen && k===3 && stil && x.i===o+12 && si!==undefined){ const t = cbLaag(calls.slice(0, x.i-1), o);      // v881: het antwoord daarop: steun, een tweekaart in de hoge kleur of alleen een stop
+    if(t){ const vijf = t.op==='D' && t.ans==='2D' && state.base==='5h2' && state.m44!=='ruiten' ? [[2, 5]] : []; return vol((d===t.m ? [[si, 3]] : d===t.M ? [[si, t.ans==='2'+t.M ? 3 : 2]] : []).concat(vijf)); } }
   if(ikOpen && k===1 && stil && S[0].i===o+2 && x.i===o+6 && N.length===2 && een){
     const a = S[0].b, r = N[1].b;
     if(brVoorkeur(calls.slice(o, x.i+1)) && !(on('gazzilli') && r==='2C')) return vol([[oi, 2]], [6, 10]);      // v834: voorkeur, geen steun
@@ -18845,6 +18862,30 @@ function brNooitPas(h, calls, dealer, r){
   return C[0] || r;
 }
 // v823: niemand past op een bod dat forcing is. Laatste stap, dus alleen als alle regels hiervoor 'pas' of een verkeerd gelezen bod gaven.
+// v881: het vervolg na 1♣/1♦ – 1♥/1♠ – 1SA – 2♣ (Checkback) – antwoord – 3♣/3♦ (mancheforcing): eerst zoeken of alles gestopt is voor 3SA, anders de manche in de lage kleur
+function cbVervolg(h, calls, dealer, r){
+  const o = calls.findIndex(c=>c!=='pas'), k = calls.length-o, L = h.len, p = h.hcp; if(o<0 || k<10 || k>18 || calls.slice(o).some((c, i)=>i%2===1 && c!=='pas')) return null;
+  const vast = i => { const x = h.suits[i]; return x[0]===14 || (x[0]===13 && x.length>=2) || (x[0]===12 && x.length>=3 && x[1]>=10); };      // een losse vrouw is hier geen stop: partner is er vaak kort
+  if(k===10){ const t = cbLaag(calls.concat('3C'), o); if(!t || !t.ans || (dealer+o)%4!==2) return null;
+    const kort = cbKort(h, t.M, t.op, t.ans); return kort<0 ? null : {bid:'3'+t.op, why:'4+k '+SYM[t.op]+', korte '+SYM[SUITS[kort]]+' | 13+p, mancheforcing'}; }
+  const t = cbLaag(calls, o); if(!t) return null;
+  const mi = SI[t.M], z = SI[t.m], b = calls[o+12], open = [0,1,2,3].filter(i=>i!==mi && i!==z), zijn = i => (SUITS[i]===t.op && t.op!==t.m) || (i===1 && t.ans==='2H' && t.M==='S'), S = SYM[t.m];
+  if(k===12 && (dealer+o)%4===0){
+    if(t.ans==='2'+t.M) return {bid:'3'+t.M, why:'3k steun '+SYM[t.M]+' nog eens | mancheforcing'};
+    const goed = open.filter(vast), mist = open.filter(i=>!vast(i));
+    if(!mist.length) return {bid:'3N', why:'stops '+open.map(i=>SYM[SUITS[i]]).join('')+' → manche'};
+    if(goed.length){ const x = '3'+SUITS[goed[0]]; if(bidRank(x)>bidRank('3'+t.m)) return {bid:x, why:'stop '+SYM[SUITS[goed[0]]]+', geen goede stop '+SYM[SUITS[mist[0]]]}; }
+    if(L[z]>=4) return {bid:'4'+t.m, why:'4+k steun '+S+', geen goede stop '+SYM[SUITS[mist[0]]]};
+    return L[mi]===2 ? {bid:'3'+t.M, why:'2k '+SYM[t.M]+', geen goede stop '+SYM[SUITS[mist[0]]]} : {bid:'4'+t.m, why:'steun '+S+', geen goede stop '+SYM[SUITS[mist[0]]]}; }
+  if(k===14 && (dealer+o)%4===2 && b){
+    if(b==='3N') return p<=17 ? {bid:'pas', why:'partner heeft stops → 3SA spelen'} : null;
+    if(p>=17) return null;
+    if(b[0]==='4') return {bid:'5'+t.m, why:'fit '+S+' → manche'};
+    if(b==='3'+t.M && (t.ans==='2'+t.M || L[mi]>=6)) return {bid:'4'+t.M, why:'fit '+SYM[t.M]+' → manche'};
+    const mist = open.filter(i=>b!=='3'+SUITS[i] && !vast(i));
+    return mist.length ? {bid:'5'+t.m, why:'geen stop '+SYM[SUITS[mist[0]]]+' → manche in '+S} : {bid:'3N', why:'stop '+open.filter(i=>b!=='3'+SUITS[i]).map(i=>SYM[SUITS[i]]).join('')+' → manche'}; }
+  if(k===16 && (dealer+o)%4===0 && fsManche(calls[o+14]||'')) return calls[o+14][0]<='5' ? {bid:'pas', why:'partner kiest de manche → pas'} : null;
+  return null; }
 function brForcing(h, calls, dealer, r){
   if(!r || (dealer+calls.length)%4!==0) return r;
   if(calls.length>=4 && /^2e kleur, sprong \|/.test(r.why||'')){ const v = [...calls].reverse().find(x=>/^[1-7]/.test(x)); if(v && r.bid===brCheapest(r.bid[1], v)) return {bid:r.bid, why:'2e kleur op 3-niveau | 18+p, sterk'}; }      // hun bod nam de sprong weg
@@ -18856,6 +18897,7 @@ function brForcing(h, calls, dealer, r){
       const k = calls[mv][1], i = SI[k], b = brCheapest(k, calls[n-1]), hun = calls.filter((c, j)=>(dealer+j)%2===1).map(c=>c[1]);
       if(b && +b[0]===2 && !hun.includes(calls[mv+2][1]) && (h.len[i]>=7 || (h.len[i]>=6 && h.hcp>=11))) return {bid:b, why:'6+k '+SYM[k]+' herhalen op 2-niveau'}; } }
   if(calls[calls.length-1]!=='pas') return r;
+  { const c = cbVervolg(h, calls, dealer, r); if(c) return c; }
   { const a = calls.slice(calls.findIndex(c=>c!=='pas')), k = a.length, stil = a.every((c, i)=>i%2===0 || c==='pas'), M = {'1H':1, '1S':0}[a[2]], tw = a[0]==='1C' && onCardK('twalsh');
     // v842: 1x – 1M – 2SA (18–19): met precies een vijfkaart hoog eerst 3 in die kleur (mancheforcing), zo mist de 5-3 fit niet
     if(stil && M!==undefined && !tw && /^1[CDH]$/.test(a[0]) && a[4]==='2N'){
@@ -20723,7 +20765,7 @@ const INFO = {
   goodbad:{n:'Gevorderd', g:'Weinig', w:'Jij opende, partner bood en de tegenstander biedt op 2-niveau. Dan is 2SA een zwakke hand die wil meedingen: partner moet {3C} bieden, en jij past of biedt je kleur. Meteen 3 in een kleur is een goede hand, uitnodigend.', v:'Zonder afspraak weet partner niet of je 3-bod meedingen is of uitnodigen. Good-Bad 2SA maakt dat verschil. De prijs: 2SA is niet meer natuurlijk, en het vraagt goede afspraken over wanneer het geldt. De app oefent de kern: openaar met een zeskaart in een lage kleur.'},
   ntx:{n:'Basis', g:'Regelmatig', w:'Partner opent 1SA en de tegenstander doubleert voor straf. Met een zwakke hand vlucht je naar een kleur; met 8+ punten blijf je zitten of redoubleer je.', v:'Kies natuurlijk (eenvoudig: 2 in een kleur is om te spelen) of ontsnappen in DONT-stijl (redoublet = één kleur, 2♣︎/2♦︎/2♥︎ = die kleur en de volgende hogere). Zonder afspraak kost dit al gauw 500 of meer.'},
   'set:cbv':{t:'Checkback: één of twee vraagbiedingen', w:'Na 1 laag – 1 hoog – 1SA: hoe vragen jullie verder?', o:[
-    ['Checkback 2♣︎', 'Gemiddeld', 'Veel', '2♣︎ = vanaf een uitnodiging, vraagt naar een driekaart steun. 2 in je kleur = zwak, om te spelen.'],
+    ['Checkback 2♣︎', 'Gemiddeld', 'Veel', '2♣︎ = vanaf een uitnodiging, vraagt naar een driekaart steun. Daarna is 3♣︎ of 3♦︎ mancheforcing. 2 in je kleur = zwak, om te spelen.'],
     ['Two-way', 'Gevorderd', 'Regelmatig', '2♣︎ dwingt partner tot 2♦︎: daarna pas je zwak met ruiten, of je nodigt uit. 2♦︎ = mancheforcing en vraagt naar steun. 2 in je kleur meteen = zwak.']]},
   'set:ntxv':{t:'Na 1SA – doublet', w:'Jullie openen 1SA en de tegenstander doubleert voor straf. Wat spreken jullie af?', o:[
     ['Natuurlijk', 'Basis', 'Veel', '2♣︎/2♦︎/2♥︎/2♠︎ = vijfkaart, om te spelen. Redoublet = 8+ punten. Pas = niets bijzonders.'],
@@ -21178,7 +21220,7 @@ function cardSheetHTML0(flat, kort){
   if(on('exclusion')) sl.push(['Exclusion RKC', (kort ? 'Sprong naar 5 in een renonce' : 'Sprong naar 5 in renonce: die aas telt niet<br>')+(kort ? '' : EXR()==='stap' ? 'stappen 0 | 1 | 2 | 3 | 4' : EXR()==='1430' ? 'stappen 1/4 | 0/3 | 2 zonder V | 2 met V' : 'stappen 0/3 | 1/4 | 2 zonder V | 2 met V')]);
   const ov = [];
   if(on('drury')) ov.push(['Drury (gepaste hand)', '2♣\uFE0E: steun, 10–11 | licht: '+(state.drury==='klassiek' ? '2♦\uFE0E' : 'kleur herhalen')]);
-  if(on('checkback')) ov.push([cbV()==='twee' ? 'Two-way Checkback' : 'Checkback Stayman', cbV()==='twee' ? 'Na de 1SA-herbieding<br>2♣\uFE0E: naar 2♦\uFE0E (zwak of uitn.) | 2♦\uFE0E: MF' : 'Na de 1SA-herbieding']);
+  if(on('checkback')) ov.push([cbV()==='twee' ? 'Two-way Checkback' : 'Checkback Stayman', cbV()==='twee' ? 'Na de 1SA-herbieding<br>2♣\uFE0E: naar 2♦\uFE0E (zwak of uitn.) | 2♦\uFE0E: MF' : 'Na de 1SA-herbieding'+(kort ? '' : '<br>Daarna 3♣\uFE0E of 3♦\uFE0E: echte kleur, MF')]);
   if(on('nmf')) ov.push(['New Minor Forcing', 'Na de 1SA-herbieding']);
   if(on('vierde')) ov.push(['Vierde kleur', (state.fkf==='gf' ? 'Mancheforcing' : '1 ronde forcing vanaf een uitnodiging')+(kort ? '' : '<br>Openaar: 3k steun, anders SA met dekking')]);
   if(on('reverse') && !kort) ov.push(['Reverse', '16+, 1 ronde forcing<br>Zwak (6–8): eigen kleur, 2SA, voorkeur; rest MF']);
