@@ -76,6 +76,7 @@ const PUNTEN = [
   ['menu', 'Tien schermmaten: menu\'s', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'menu'])],
   ['spel', 'Tien schermmaten: bieden en spelen', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'spel'])],
   ['schermoefeningen', 'Tien schermmaten: oefeningen', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'oefeningen'])],
+  ['rust', 'Het biedscherm blijft rustig en elke klik telt', jaNee('tools/keuring/rust.js', ()=>[String(U.zaad)])],
   ['vergelijk', '', eigen('tools/keuring/vergelijk.js', ()=>['12000', String(U.zaad)])],
   ['tips', 'Tips van gebruikers: gemeten, met bron en antwoord', jaNee('tools/tips/toets.js', ()=>[])],
   ['tipscherm', 'Antwoord aan de tipgever: past, verstuurt en komt terug bij de webmaster', jaNee('tools/tips/scherm.js', ()=>[])],

@@ -5837,6 +5837,8 @@ function explainN(q){
   const B = bidHTML, a = q.d.act, over = q.d.over, p = q.me.hcp, me = q.me;
   const punten = p===1 ? '1 punt' : p+' punten';
   const NK = ['','','','','vierkaart','vijfkaart','zeskaart','zevenkaart'];
+  const om = over==='1H' ? 'schoppen' : 'harten';
+  if(a.kind==='vier' && p<=10 && stops(me, over[1])>=1) return 'Je hebt vier '+om+' en '+punten+': doubleer, dat belooft de ongeboden hoge kleur. Een stop in '+SNAME[over[1]]+' heb je ook, maar '+B('1N')+' zou vier '+om+' ontkennen.';      // tip 28 dec 2026
   switch(a.kind){
     case 'zwak': return 'Met '+punten+' ben je te zwak om mee te bieden. Een negatief doublet of een nieuwe kleur belooft 6 punten of meer. Pas.';
     case 'beide': return 'Na een tussenbod van '+B('1D')+' belooft een doublet beide hoge kleuren. Je hebt vier harten, vier schoppen en '+punten+': doublet.';
@@ -7374,22 +7376,22 @@ function gVraag(st, seat){
       if(i && i%4===0){ if(s===sw){ o.s = s; o.sig = false; } return; }
       const q = sgOne({trump:tr}, L, i), m = q && q.m; if(!m || !['uit', 'af', 'att', 'smith'].includes(m.k)) return;
       const nee = z => { if(!o.weg.includes(z)) o.weg.push(z); if(o.s===z){ o.s = null; o.sig = false; } };
-      if(m.k==='smith'){ const u = gSuit(L[0].card); if(m.aan){ o.s = u; o.sig = true; o.k = 'smith'; o.weg = o.weg.filter(x=>x!==u); } else nee(u); return; }      // v894: Smith gaat over de uitkomstkleur
-      if(m.niet!=null && m.k!=='af') nee(m.niet);      // v894: ook een afsignaal op je aas of heer telt
+      if(m.k==='smith'){ const u = gSuit(L[0].card); if(m.aan){ o.s = u; o.sig = true; o.k = 'smith'; o.weg = o.weg.filter(x=>x!==u); } else nee(u); return; }      // v896: Smith gaat over de uitkomstkleur
+      if(m.niet!=null && m.k!=='af') nee(m.niet);      // v896: ook een afsignaal op je aas of heer telt
       if(m.wil!=null && (m.wil===s || [10, 11, 12].some(r=>!zie(m.wil*13+r) || L.some(x=>x.seat===pa && x.card===m.wil*13+r)))){ o.s = m.wil; o.sig = true; o.k = m.k; o.weg = o.weg.filter(x=>x!==m.wil); } });
     if(o.s!=null && (o.s===tr || st.voids[pa][o.s])) o.s = null;
   }catch(e){} return o; }
-// v894: partner wijst de kleur af, maar je hebt hem niet nodig. Tegen SA haal je eerst je vaste slag, en een kleur met twee van de drie hoogste kaarten speel je zelf vrij.
+// v896: partner wijst de kleur af, maar je hebt hem niet nodig. Tegen SA haal je eerst je vaste slag, en een kleur met twee van de drie hoogste kaarten speel je zelf vrij.
 // Tegen een troefcontract speel je alleen door met de hoogste en nog een van de drie hoogste (heer en vrouw na de aas); anders wissel je meteen.
 function gZelfGoed(st, seat, s){ const weg = new Set(st.played), top = []; for(let c=s*13+12;c>=s*13 && top.length<3;c--) if(!weg.has(c)) top.push(c);
   const n = top.filter(c=>st.hands[seat].includes(c)).length; const sa = st.trump===undefined || st.trump===4, vast = st.hands[seat].includes(top[0]); return sa ? vast || n>=2 : vast && n>=2; }
-// v894: van kleur wisselen tegen een troefcontract na een afsignaal: naar de zwakte van de dummy, en niet onder een aas vandaan.
+// v896: van kleur wisselen tegen een troefcontract na een afsignaal: naar de zwakte van de dummy, en niet onder een aas vandaan.
 function gNaAf(st, seat, weg){ const tr = st.trump, van = (h, s) => h.filter(c=>gSuit(c)===s).sort((a, b)=>gRank(b)-gRank(a)); let b = null, bs = -1e9;
   for(let s=0;s<4;s++){ const m = van(st.hands[seat], s); if(s===tr || weg.includes(s) || !m.length) continue; const R = m.map(gRank), d = van(st.hands[0] || [], s);
     const sc = R.length*.3 - (R[0]===14 && R[1]!==13 ? 4 : 0) - (R[0]===13 && R[1]!==12 ? 1.5 : 0) + (R[0]>=11 && R[0]-R[1]===1 ? 2 : 0) - 1.2*d.filter(c=>gRank(c)>=11).reduce((a, c)=>a+gRank(c)-10, 0)*(seat===1 ? 1 : .4);
     if(sc>bs){ bs = sc; b = m; } }
   return b && gLeadCard(b, false); }
-// v894: waarom deze kleur, gezien partners signaal? Leeg als het signaal er niets over zegt.
+// v896: waarom deze kleur, gezien partners signaal? Leeg als het signaal er niets over zegt.
 function gVraagTxt(v, su, ds){
   if(v.s===su && v.sig) return su!==ds ? 'Partner vroeg met een signaal om '+kvS(su)+': speel die kleur terug.' : v.k==='smith' ? 'Partner wil met Smith jullie '+kvS(su)+' terug: speel die kleur door.' : v.k==='att' ? 'Partner seinde aan in '+kvS(su)+': speel die kleur door.' : '';
   return ds!=null && su!==ds && v.weg.includes(ds) && !v.weg.includes(su) && v.s==null ? 'Partner wil geen '+kvS(ds)+': speel een andere kleur.' : ''; }
@@ -7450,7 +7452,7 @@ function gAIRegel(st, seat){
     return lowest(pool.length ? pool : pool2.length ? pool2 : hand);
   }
   if(tr!==4 && gSuit(win.card)===tr && led!==tr) return lowest(mine);       // al ingetroefd: niet meer te winnen
-  { const o = gOphouden(st, seat); if(o) return o.neem ? mine[0] : lowest(mine); }      // v894
+  { const o = gOphouden(st, seat); if(o) return o.neem ? mine[0] : lowest(mine); }      // v896
   const beat = mine.filter(c=>gRank(c)>gRank(win.card));
   const pos = st.trick.length;
   const sigOn = st.trick[0].seat===(seat+2)%4 && led!==tr && st.played.filter(p=>gSuit(p.card!==undefined ? p.card : p)===led).length<=st.trick.length;
@@ -7466,7 +7468,7 @@ function gAIRegel(st, seat){
   if(pos===1 && gDekken(st, seat)==='dek') return beat[beat.length-1];
   return lowest(mine);
 }
-// v894 (Bas, 28 dec 2026: "Ja, af-signaal, lengte en Smith"): je aas ophouden in SA, zoals in de oefening en de theorie. De dummy heeft een lange kleur en verder geen entree:
+// v896 (Bas, 28 dec 2026: "Ja, af-signaal, lengte en Smith"): je aas ophouden in SA, zoals in de oefening en de theorie. De dummy heeft een lange kleur en verder geen entree:
 // neem je aas in de ronde waarin de leider zijn laatste kaart speelt. Hoeveel hij er heeft, volgt uit partners lengtesignaal; zolang dat er niet is, wacht je.
 // Geeft {neem, n, p, even}: n = kaarten bij de leider, p = kaarten bij partner (null = nog geen signaal), of null als de regel niet speelt.
 function gOphouden(st, seat){
@@ -7483,7 +7485,7 @@ function gOphouden(st, seat){
   catch(e){ return null; } }
 function gOphTxt(st, o){ const s = kvS(gSuit(st.trick[0].card)), sig = o.even!=null ? 'Partner gaf een '+(o.even ? 'even' : 'oneven')+' aantal '+s+', dus de leider heeft er waarschijnlijk '+o.n+'. ' : '';
   return o.neem ? sig+'Neem nu je aas: de leider speelt zijn laatste '+s+' en de dummy heeft verder geen entree.' : sig+'Houd je aas op: de dummy heeft verder geen entree. Neem hem pas als de leider zijn laatste '+s+' speelt'+(o.even==null ? '; let op partners lengtesignaal.' : '.'); }
-// v894: past een verdeling bij wat partner liet weten? Aan of af op je aas of heer, lengte en Smith. Geeft per signaal een toets op partners hand van dat moment.
+// v896: past een verdeling bij wat partner liet weten? Aan of af op je aas of heer, lengte en Smith. Geeft per signaal een toets op partners hand van dat moment.
 function gSeinen(st, pa){ const L = gSigLog(st), tr = st.trump===undefined ? 4 : st.trump, U = [];
   L.forEach((e, i)=>{ if(e.seat!==pa) return; const q = sgOne({trump:tr}, L, i), m = q && q.m, s = gSuit(e.card); if(!m || !['att', 'cnt', 'smith'].includes(m.k)) return;
     const toen = L.slice(i).filter(x=>x.seat===pa).map(x=>x.card), ok = m.k==='cnt' ? h => m.even===(h.filter(c=>gSuit(c)===s).length%2===0) : m.k==='smith' ? h => m.aan===gSigPlaat(h, gSuit(L[0].card)) : h => m.niet!=null ? !gSigPlaat(h, m.niet) : gSigPlaat(h, m.wil);
@@ -8124,7 +8126,7 @@ function gEvalDDS(st, seat, hidA, hidB, samples, budget){
   // v892: vroeg partner met een signaal om een andere kleur, dan heeft hij daar (bijna altijd) een plaatje: verdelingen zonder dat plaatje tellen niet mee
   const vr = seat%2===1 ? gVraag(st, seat) : null, vp = vr && vr.sig && vr.s!=null ? pool.filter(c=>gSuit(c)===vr.s && gRank(c)>=12) : [], pa = (seat+2)%4;
   const eis = vp.length && !glLog(st.played, st.trump===undefined ? 4 : st.trump).some(e=>e.seat===pa && gSuit(e.card)===vr.s && gRank(e.card)>=12) && vp.some(c=>!out(pa, c));
-  // v894: een verdeling die niet past bij partners signaal telt maar zelden mee (niet nooit: partner kan niet altijd de kaart leggen die klopt)
+  // v896: een verdeling die niet past bij partners signaal telt maar zelden mee (niet nooit: partner kan niet altijd de kaart leggen die klopt)
   let sein = []; if(seat%2===1) try{ sein = gSeinen(st, pa); }catch(e){}
   const deal = () => { if(!sein.length) return deal2(); let b = null, bv = 99; for(let t=0; t<40; t++){ const d = deal2(), h = d[pa===hidA ? 0 : 1]; let v = 0; for(const f of sein) if(!f(h)) v++; if(v<bv){ bv = v; b = d; } if(!v || Math.random()<Math.pow(.12, v)) return d; } return b; };
   const deal2 = () => { let d = deal1(); if(eis) for(let i=0; i<30 && !vp.some(c=>d[pa===hidA ? 0 : 1].includes(c)); i++) d = deal1(); return d; };
@@ -20274,7 +20276,7 @@ function bidLegal(B, b){
 }
 function bidRender(){
   const B = BIDS, def = !!B;
-  abPts.busy = 0;
+  abPts.busy = 0; abPts.open = false;
   $('game').classList.remove('allhands');
   $('game').classList.toggle('bidmode', def);
   gClubBack();
@@ -20339,7 +20341,7 @@ function bidRender(){
   // v632 (Bas): alle biedingen tot nu toe terug te lezen, met hun uitleg en alerts, achter één uitklapper
   const alAll = (()=>{ try{ return alertDeal(B.calls, B.dealer); }catch(e){ return new Map(); } })();
   const myWhy = i => { const a = (B.adv||{})[i]; return a && a.why && (a.bid===B.calls[i] || (a.ok||[]).includes(B.calls[i])) ? a.why : ''; };      // v650 (Bas): je eigen bod staat er altijd bij; de uitleg als het bod bij je systeemkaart past
-  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || abCueTxt(B, i) || (s===2 && c!=='pas' ? AB_NOAFS : ''));
+  const allRow = (c, i) => { const s = (B.dealer+i)%4, w = c==='pas' ? abWhy(B, i) : abPtsAdd(B, i, abWhy(B, i) || (s===2 ? myWhy(i) : '') || (alAll.has(i) ? suitTxtHTML(alAll.get(i)) : '') || abCueTxt(B, i) || (s===2 && c!=='pas' ? abEigen(B, i) : ''));
     return '<p class="aball"><b>'+'NOZW'[s]+' '+tblBidTxt(c)+'</b>'+(alAll.has(i) ? ' <i class="alc vast">A</i>' : '')+(w ? ' – '+w : '')+'</p>'; };
   const rowsW = B.calls.map((c, i)=>[allRow(c, i), (B.dealer+i)%4===2 && c!=='pas']).filter(([r, mine])=>mine || r.includes(' – ')).map(x=>x[0]);      // alleen biedingen met uitleg: geen kale passen en geen eigen biedingen zonder uitleg
   // v658 (Bas, mock-up goedgekeurd): op de laptop een paneel rechts met de alert groot en alle uitleg open; het A-kaartje staat bij het bod zelf
@@ -20367,7 +20369,8 @@ function bidRender(){
   $('gbid').innerHTML = html + alh + (AL.size && !B.done ? '' : pw) + pane + (B.done ? '<div id="bidsum"></div>' : box) + bpan;
   if(keep!==null) $('bidsum').innerHTML = keep;
   klasFit();
-  if(B.calls.some((c, i)=>c!=='pas' && !(B.pts && i in B.pts))){ const run = gRun; clearTimeout(abPts.tm); abPts.tm = setTimeout(()=>{ if(run===gRun && BIDS===B) bidRender(); }, 40); }      // v659: punten die nog niet berekend zijn, komen een tel later
+  // v659: punten die nog niet berekend zijn, komen een tel later. v895 (tip "Speel het doet niets"): alleen als er deze keer echt een berekening openstaat. Voor een eigen bod zonder uitleg worden nooit punten berekend; dat hertekende het scherm eindeloos, en dan verdwijnt een knop terwijl je erop drukt.
+  clearTimeout(abPts.tm); if(abPts.open){ const run = gRun, later = () => { if(run!==gRun || BIDS!==B) return; if(PTR_DOWN || performance.now()-PTR_UP<150){ abPts.tm = setTimeout(later, 60); return; } bidRender(); }; abPts.tm = setTimeout(later, 40); }
   $('gstatus').innerHTML = (B.club ? B.club+' · ' : '')+'Gever '+NM[B.dealer]+' · '+VULTXT(B.vul)+'<br'+(B.done && B.ask ? '>'+B.ask : ' class="gturn"><span class="gturn">'+(B.done ? 'De bieding is klaar.' : turn===2 ? 'Jij bent aan de beurt.' : NM[turn]+' is aan de beurt…')+'</span>');
   $('gstatus').classList.toggle('gsq', (!B.club || !!B.daily) && !(B.done && B.ask));      // v671: ook bij probleem van de dag weg (Bas); bij clubavond blijft het spelnummer staan      // v631: op de telefoon weg; gever (G), beurt (?) en kwetsbaar (rood) staan op de tafel      // v533: op de laptop toont het ? in het biedverloop wie aan de beurt is
 }
@@ -20416,6 +20419,7 @@ function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(abO
 // de app trekt handen waarmee de robot op deze plek precies dit bod doet en neemt de uitleg die het vaakst voorkomt. Doet de robot dit bod hier nooit, dan staat er dat er geen afspraak voor is.
 // v843 (vraag Bas over 1♠–2♥–2♠–3♣, "6+k klaveren klopt niet"): die handen moeten ook je eerdere biedingen hebben gedaan. Bestaat zo'n hand niet, dan staat er hoe partner het bod leest.
 const AB_NOAFS = 'geen afspraak op je systeemkaart voor dit bod';
+const abEigen = (B, i) => B.daily && /^1[SHDC]$/.test(B.calls[i]) && abIsOp(B, i) ? suitTxtHTML(abOpTxt(B.calls[i])) : AB_NOAFS;      // v895: het probleem van de dag heeft een vaste bieding; jouw opening stond er als 'geen afspraak'
 function abOwnWhy(B, i, call, adv){
   if(call==='pas') return '';
   if(adv && adv.why && adv.bid===call) return adv.why;
@@ -20500,7 +20504,7 @@ function* abPtsGen(B, i){
 function abPts(B, i){
   const c = B.calls[i]; if(!c || c==='pas') return '';
   B.pts = B.pts || {};
-  if(!(i in B.pts)){ if(abPts.busy>90) return ''; const t0 = performance.now(); let af = true; try{ af = abPtsStap(B, i, 90-abPts.busy); }catch(e){ B.pts[i] = null; } abPts.busy += performance.now()-t0; if(!af) return ''; }
+  if(!(i in B.pts)){ if(abPts.busy>90){ abPts.open = true; return ''; } const t0 = performance.now(); let af = true; try{ af = abPtsStap(B, i, 90-abPts.busy); }catch(e){ B.pts[i] = null; } abPts.busy += performance.now()-t0; if(!af){ abPts.open = true; return ''; } }
   const r = B.pts[i]; if(!r || (r.lo<=3 && (r.hi-r.lo>=12 || r.hi>=30))) return '';      // '0+ punten' zegt niets (bv. een transfer): dan geen punten
   return '<span class="abpt">'+abPtsTxt(r)+'</span>';
 }
@@ -20542,7 +20546,7 @@ function kbhHTML(B, AL, turn){
   let i = sel!=null ? sel : B.calls.length-1;
   if(sel==null) while(i>=0 && B.calls[i]==='pas' && !abWhy(B, i)) i--;      // v637: zonder keuze de laatste uitleg, een kale pas slaat hij over
   let ex = '';
-  if(i>=0){ const c = B.calls[i], s = (B.dealer+i)%4, w = abPtsAdd(B, i, abWhy(B, i) || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '') || abCueTxt(B, i) || (s===2 && c!=='pas' ? AB_NOAFS : ''));
+  if(i>=0){ const c = B.calls[i], s = (B.dealer+i)%4, w = abPtsAdd(B, i, abWhy(B, i) || (AL.has(i) ? suitTxtHTML(AL.get(i)) : '') || abCueTxt(B, i) || (s===2 && c!=='pas' ? abEigen(B, i) : ''));
     ex = '<h4>'+'NOZW'[s]+': '+(c==='pas' ? 'Pas' : c==='X' || c==='XX' ? c : bidHTML(c))+(AL.has(i) ? ' <i class="alc vast">A</i>' : '')+'</h4><p>'+(w ? w : '<span class="kmut">Geen uitleg bij dit bod.</span>')+'</p>'; }
   else ex = '<h4 class="kbx0">Bieden</h4><p class="kmut">Klik op een bod in de tabel om de uitleg te zien.</p>';
   return '<div class="kbh"><div class="kbt"><div class="kbhd">'+ord.map(s=>'<span class="'+(vulOf(s) ? 'kv' : '')+(s===B.dealer ? ' kg' : '')+'">'+nm(s)+'</span>').join('')+'</div><div class="kbb">'+cells.join('')+'</div></div><div class="kbx">'+ex+'</div></div>'; }
@@ -23770,9 +23774,9 @@ function tipCat(){
   return 'doel/'+tabOf(c); }
 const ucFor = cat => cat==='home' ? [] : TIPOPEN.filter(t=>t.cat===cat || String(t.cat||'').startsWith(cat+'/'));
 // v723: het menu niet opnieuw tekenen terwijl de muis of vinger op een knop drukt. Anders verdwijnt die knop tussen indrukken en loslaten en gaat de klik verloren (tip: de knop Spelen deed het af en toe niet, vooral op de laptop, als de open tips net binnenkwamen).
-let PTR_DOWN = false, RM_LATER = false;
+let PTR_DOWN = false, PTR_UP = -1e9, RM_LATER = false;
 document.addEventListener('pointerdown', ()=>{ PTR_DOWN = true; }, true);
-{ const up = () => { if(!PTR_DOWN) return; PTR_DOWN = false; if(RM_LATER){ RM_LATER = false; setTimeout(()=>{ try{ if($('settings').open) renderModes(); }catch(e){} }, 60); } };
+{ const up = () => { if(!PTR_DOWN) return; PTR_DOWN = false; PTR_UP = performance.now(); if(RM_LATER){ RM_LATER = false; setTimeout(()=>{ try{ if($('settings').open) renderModes(); }catch(e){} }, 60); } };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true); window.addEventListener('blur', up); }
 function renderModesQuiet(){ if(PTR_DOWN){ RM_LATER = true; return; } renderModes(); }
 async function tipOpenLoad(force){

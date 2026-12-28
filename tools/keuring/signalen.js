@@ -16,12 +16,12 @@ const L = require('./lib'), fs = require('fs'), path = require('path');
         const HB = CT.deal(), dl = t%4, x = CT.sim(HB, dl, ''), ct = brContract(x.calls, dl); if(!ct) continue; uit.spellen++;
         const k = (2-ct.decl+4)%4, H = []; for(let s=0;s<4;s++) H[(s+k)%4] = HB[s];
         const st = {hands:H.map(h=>h.slice()), trump:ct.trump, turn:3, trick:[], played:[], voids:[{}, {}, {}, {}], defSuit:null, ns:0, ew:0, over:false, level:ct.level, contract:ct.level+(ct.trump===4 ? 'N' : 'SHDC'[ct.trump]), need:6+ct.level, dbl:ct.dbl, auc:{calls:x.calls, dealer:dl, k, vul:'', sys:(d, f)=>f()}}, log = [], zag = [];
-        // v894: welke kleur wees partner het laatst af (aan/af op je aas of heer, of Smith), en heb je daar zelf niets sterks? Los van de app gelezen uit de tekst van het signaal
+        // v896: welke kleur wees partner het laatst af (aan/af op je aas of heer, of Smith), en heb je daar zelf niets sterks? Los van de app gelezen uit de tekst van het signaal
         const nietMeer = (log, zag, s, st) => { let u = null; log.forEach((e, i)=>{ if(e.seat!==(s+2)%4) return; const q = sgOne({trump:st.trump}, log, i); if(!q || q.ask || !q.m) return; const t = q.txt.replace(/<[^>]*>|\uFE0E/g, '');
             if(/^Smith/.test(t)) u = /niet terug/.test(t) ? gSuit(log[0].card) : null; else if(/^op partners/.test(t)) u = /af: wil|even = af|geen [♠♥♦♣]/.test(t) ? gSuit(e.card) : /aan: wil/.test(t) ? null : u; else if(q.m.wil!=null && q.m.wil===u) u = null; });
           if(u==null || u===st.trump || gVraag(st, s).s!=null) return null; const h = st.hands[s], top = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(k=>u*13+k).filter(k=>!st.played.includes(k)).slice(0, 3), n = top.filter(k=>h.includes(k)).length;
           return !h.some(k=>gSuit(k)===u) || h.every(k=>gSuit(k)===u || gSuit(k)===st.trump) || (st.trump===4 ? h.includes(top[0]) || n>1 : h.includes(top[0]) && n>1) ? null : u; };
-        // v894: de uitleg bij ophouden mag alleen bij de goede kaart staan: 'Neem nu' bij de aas, 'Houd' bij een kleintje
+        // v896: de uitleg bij ophouden mag alleen bij de goede kaart staan: 'Neem nu' bij de aas, 'Houd' bij een kleintje
         const w0 = (st, s, c) => { const t = gWhy(st, s, c); if(/Neem nu je aas/.test(t) && gRank(c)!==14 || /Houd je aas op/.test(t) && gRank(c)===14) fout('uitleg bij ophouden past niet bij de kaart', kn(c)+': '+t.replace(/<[^>]*>/g, '')); return /je aas/.test(t); };
         while(!st.over){ const s = st.turn, lg = gLegal(st, s), c = lg.length===1 ? lg[0] : s%2===0 ? gDeclAI(st, s) : gAI(st, s), regel = lg.length>1 && s%2===1 && st.trick.length ? gAIRegel(st, s) : c;
           if(!lg.includes(c)) fout('kaart mag niet', kn(c));
