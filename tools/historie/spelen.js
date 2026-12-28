@@ -25,6 +25,6 @@ module.exports = [
   {v:'v872', wie:'gewoon', c:'1H pas 4H pas pas pas', dl:2, H:'Q73.K842.KQ84.72 KJ5.76.J52.QJ953 A62.AQJT9.A96.A4 T984.53.T73.KT86', L:'S4 S3', goed:['SJ'], oud:'ff45c7a', t:'derde hand zo hoog als nodig, tegen troef'},
   {v:'v875', wie:'gewoon', dl:2, c:'1N pas 3N pas pas pas', H:'A73.A53.KQ84.K72 J86.T84.J52.QJ95 K52.QJ9.A963.A84 QT94.K762.T7.T63', L:'S4 S3 SJ SK CA C3 C2', goed:['C9'], oud:'28862ea', t:'lengtesignaal: vier klaveren, dus eerst een hoge (hoog-laag is even)'},
   {v:'v875', wie:'gewoon', dl:2, c:'1N pas 3N pas pas pas', H:'A73.A53.KQ84.K72 J86.T84.J52.QJ95 K52.QJ9.A963.A84 QT94.K762.T7.T63', L:'S4 S3 SJ SK H9', goed:['H7'], oud:'28862ea', t:'lengtesignaal in de tweede hand: vier harten, dus eerst een hoge'},
-  {v:'v882', wie:'gewoon', dl:3, vul:'OW', o:{lig:'lig'}, c:'1H pas 2S pas 3N pas 6S pas pas X pas pas pas', hand:'T96.J98432.7.643', kleur:'H', t:'Lightner-doublet op de kaart: uitkomen in de eerste kleur van de dummy, niet met de singleton'},
-  {v:'v882', wie:'gewoon', dl:3, vul:'OW', o:{lig:'straf'}, c:'1H pas 2S pas 3N pas 6S pas pas X pas pas pas', hand:'T96.J98432.7.643', goed:['D7'], t:'zonder Lightner op de kaart: gewoon de singleton'},
+  {v:'v883', wie:'gewoon', dl:3, vul:'OW', o:{lig:'lig'}, c:'1H pas 2S pas 3N pas 6S pas pas X pas pas pas', hand:'T96.J98432.7.643', kleur:'H', t:'Lightner-doublet op de kaart: uitkomen in de eerste kleur van de dummy, niet met de singleton'},
+  {v:'v883', wie:'gewoon', dl:3, vul:'OW', o:{lig:'straf'}, c:'1H pas 2S pas 3N pas 6S pas pas X pas pas pas', hand:'T96.J98432.7.643', goed:['D7'], t:'zonder Lightner op de kaart: gewoon de singleton'},
 ];
