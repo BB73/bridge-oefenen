@@ -192,4 +192,8 @@
   for(const M of [S,H]) for(const k of [C,D]){ const na='1'+K[M]+' pas 2N pas 3'+K[k]+' pas';
     r('Slem','Jacoby 2SA, partner kort: 15+ punten buiten die kleur zoekt slem ('+na+')',{bij:()=>on('jac2n')&&!jacBerry()&&vijf(), na, als:h=>h.len[M]>=4&&h.hcp-h.suits[k].reduce((s,x)=>s+(x<14&&x>10?x-10:0),0)>=15, moet:h=>['4N','4C','4D','4H','3S'].filter(b=>b!=='4'+K[M]).concat([S,H,D,C].filter(i=>!h.len[i]).map(i=>'5'+K[i]))});
     r('Slem','controlebod na de korte kleur: aas, heer, singleton of renonce ('+na+')',{bij:()=>on('controle')&&on('jac2n')&&!jacBerry()&&state.ctrl!=='klassiek'&&vijf(), na, belooft:Object.fromEntries([S,H,D,C].filter(i=>i!==M&&i!==k&&!(M===S&&i===S)).map(i=>[(M===H&&i===S?'3':'4')+K[i],h=>pl(h,i,13)>=1||h.len[i]<=1]))}); } }
+  // ---------- Doublet op hun slem (v882) ----------
+  for(const [na,v,tr] of [['1H pas 2S pas 3N pas 6S pas pas',H,S],['1D pas 1H pas 3H pas 6H pas pas',D,H],['1S pas 2C pas 2H pas 3H pas 6H pas pas',C,H]]){ const vraagt=h=>h.len[v]===0&&h.len[tr]>=1&&h.suits.some(x=>x[0]===14);
+    r('Tegenbieden','Lightner: doublet op hun slem = renonce in de gevraagde kleur en een aas ('+na+')',{bij:()=>state.lig==='lig', na, als:vraagt, moet:['X'], belooft:{X:vraagt}});
+    r('Tegenbieden','geen Lightner: zo\'n hand past op hun slem ('+na+')',{bij:()=>state.lig!=='lig', na, als:h=>vraagt(h)&&h.hcp<=11&&mx(h)<=6, moet:['pas']}); }
 }

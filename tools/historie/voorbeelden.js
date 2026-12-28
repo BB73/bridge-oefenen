@@ -285,4 +285,7 @@ module.exports = [
   {v:'v869', c:'1H X pas 1S pas 2S pas 3S pas', hand:'A842.A9.AKJT3.94', goed:['4S'], kaart:'app', t:'verhoogd na mijn doublet en partner nodigt uit: aannemen'},
   {v:'v870', c:'pas pas 1D X XX pas pas 1H', hand:'A42.53.T4.AQT972', goed:['2C'], kaart:'app', t:'10 punten zonder hartenstop na mijn redoublet: eigen kleur, geen 3SA (echt spel 27 dec)'},
   {v:'v870', c:'1D X XX pas pas 1H', hand:'A42.9853.T4.AQT9', goed:['X'], kaart:'app', t:'vier kaarten in hun kleur na mijn redoublet: doublet voor straf'},
+  {v:'v882', vul:'OW', c:'1H pas 2S pas 3N pas 6S pas pas', hand:'742..9653.AQJ982', goed:['X'], kaart:'app', o:{lig:'lig'}, t:'Lightner op de kaart: renonce in de eerste kleur van de dummy en een aas'},
+  {v:'v882', vul:'OW', c:'1H pas 2S pas 3N pas 6S pas pas', hand:'742..9653.KQJ982', goed:['pas'], kaart:'app', o:{lig:'lig'}, t:'Lightner op de kaart: renonce zonder aas past'},
+  {v:'v882', vul:'OW', c:'1H pas 2S pas 3N pas 6S pas pas', hand:'742..9653.AQJ982', goed:['pas'], kaart:'app', o:{lig:'straf'}, t:'zonder Lightner op de kaart: passen'},
 ];
