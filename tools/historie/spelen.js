@@ -23,4 +23,6 @@ module.exports = [
   {v:'v872', wie:'gewoon', c:'1H pas 4H pas pas pas', dl:2, H:'QJ7.K842.KQ84.72 K53.76.J52.QJ953 A62.AQJT9.A96.A4 T984.53.T73.KT86', L:'D3 DQ D2 D6 SQ', goed:['S3'], t:'serie vrouw-boer in de dummy: pas de laatste dekken'},
   {v:'v872', wie:'gewoon', dl:2, c:'1N pas 3N pas pas pas', H:'Q73.K84.KQ84.K72 KJ5.T53.J52.QJ95 A62.AQJ.A963.A84 T984.9762.T7.T63', L:'S4 S3', goed:['SJ'], oud:'ff45c7a', t:'derde hand zo hoog als nodig: de boer van heer-boer als de dummy de vrouw heeft'},
   {v:'v872', wie:'gewoon', c:'1H pas 4H pas pas pas', dl:2, H:'Q73.K842.KQ84.72 KJ5.76.J52.QJ953 A62.AQJT9.A96.A4 T984.53.T73.KT86', L:'S4 S3', goed:['SJ'], oud:'ff45c7a', t:'derde hand zo hoog als nodig, tegen troef'},
+  {v:'v875', wie:'gewoon', dl:2, c:'1N pas 3N pas pas pas', H:'A73.A53.KQ84.K72 J86.T84.J52.QJ95 K52.QJ9.A963.A84 QT94.K762.T7.T63', L:'S4 S3 SJ SK CA C3 C2', goed:['C9'], oud:'28862ea', t:'lengtesignaal: vier klaveren, dus eerst een hoge (hoog-laag is even)'},
+  {v:'v875', wie:'gewoon', dl:2, c:'1N pas 3N pas pas pas', H:'A73.A53.KQ84.K72 J86.T84.J52.QJ95 K52.QJ9.A963.A84 QT94.K762.T7.T63', L:'S4 S3 SJ SK H9', goed:['H7'], oud:'28862ea', t:'lengtesignaal in de tweede hand: vier harten, dus eerst een hoge'},
 ];

@@ -56,6 +56,14 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
     r('Past de tegenpartij, dan doet hij dat alleen met een negenkaart.', '1D pas 1S pas', h=>een(h, D) && h.len[D]===9 && tus(h.hcp, 11, 17) && ps(h)>=8, ['5D']);
     r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1D 1S pas 2S', h=>een(h, D) && tus(h.hcp, 12, 15) && ps(h)>=8 && ps(h)<10, ['3D']);
     r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1H 1S pas 2S', h=>een(h, H) && tus(h.hcp, 12, 17) && ps(h)>=9, ['4H']); }
+  // v877: SA na partners volgbod, en niet te vroeg passen
+  r('Met een singleton in partners kleur en iets minder nodig je uit: 2SA met 11–12 punten na een volgbod op 2-niveau', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===1 && mx(h)===5 && h.len[D]<5 && h.len[C]<5 && stop(h, S) && tus(h.hcp, 11, 12), ['2N']);
+  r('na een volgbod op 2-niveau met 13 of meer punten, na een volgbod op 1-niveau met 14 of meer.', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, S) && tus(h.hcp, 13, 16), ['3N']);
+  r('na een volgbod op 2-niveau met 13 of meer punten, na een volgbod op 1-niveau met 14 of meer.', '1D 1S pas', h=>h.len[D]===5 && h.len[S]===2 && h.len.every(n=>n>=2) && mx(h)===5 && stop(h, D) && tus(h.hcp, 14, 16), ['3N']);
+  r('Met twee kaarten in partners kleur pas je dan: uitnodigen mag ook', '1S 2H pas', 'AV976 62 B7 HB87', ['pas']);
+  r('Met 9 of meer punten en twee kaarten mee bied je 4.', '1H 1S pas pas 3H pas', h=>h.len[H]===2 && h.len[S]>=4 && mx(h)<6 && h.hcp===9, ['4H', '3N']);
+  r('met 12 punten bied je 4.', '1C 1S 2H pas 3H pas', h=>h.len[H]===5 && h.len[S]<4 && h.hcp===12 && mx(h)===5, ['4H']);
+  r('heeft partner een stop, dan biedt hij 3SA, anders 5 in jullie kleur.', '1D 1S 2S pas 3D pas 3S pas', h=>h.len[D]>=4 && h.len[S]>=3 && h.len[H]<4 && stop(h, S) && tus(h.hcp, 12, 14), ['3N']);
   // doublet en volgbod
   r('0–8 punten: je langste ongeboden kleur zo laag mogelijk. Je moet bieden, ook met 0 punten.', '1D X pas', h=>h.hcp<=6 && h.len[S]>=5 && h.len[S]>Math.max(h.len[H], h.len[C]) && h.len[D]<5, ['1S']);
   r('1SA: 8–10 punten, verdeeld, met een stop in hun kleur.', '1H X pas', h=>tus(h.hcp, 8, 10) && bal(h) && hon(h, H, 13)>=1 && h.len[H]>=3 && h.len[S]<4 && mx(h)<5, ['1N']);
