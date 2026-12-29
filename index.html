@@ -13996,7 +13996,7 @@ function alertSet(calls, conv){
     }
   }
   if(/^2[DHS]$/.test(O) && !(O==='2D' && MULTI) && lho==='2N' && resp==='pas' && at(3)==='3C' && has('stayman')){ mark(3, 'Stayman: vraagt naar een vierkaart hoog'); if(at(4)==='pas' && at(5)==='3D') mark(5, 'Antwoord op Stayman: geen vierkaart hoog'); }      // v825
-  if(/^2[DHS]$/.test(O) && (lho==='4C' || lho==='4D') && has('leaping')) mark(1, 'Leaping Michaels: deze lage kleur en een hoge kleur, minstens 5-5');
+  if((/^2[DHS]$/.test(O) || /^3[CDHS]$/.test(O) && state.lm3) && (lho==='4C' || lho==='4D') && has('leaping')) mark(1, 'Leaping Michaels: '+(su(lho)===su(O) ? 'harten en schoppen' : 'deze lage kleur en '+(su(O)==='H' ? 'schoppen' : su(O)==='S' ? 'harten' : 'een hoge kleur'))+', minstens 5-5');
   // na ons openingsbod en hun volgbod
   if(lv(O)===1 && lho && !['pas','X','XX'].includes(lho) && resp){
     if(su(O)!=='N' && su(resp)===su(lho) && su(lho)!==su(O) && lv(resp)<=3) mark(2, 'Cuebid in hun kleur: steun voor '+SYM[su(O)]+', '+('HS'.includes(su(O)) ? '3+ kaarten, 10+p' : 'meestal 4+ kaarten, 10+p; vraagt een stop'));      // v827: ook met 13+ zonder stop; v665 (Bas): kaarten en punten in plaats van "limietkracht"
@@ -16705,6 +16705,7 @@ function brOverOpen(h, open, bal2){
     if(six!==undefined && p>=(+open[0]===2 ? 11 : 13)){ const bb = brCheapest(SUITS[six], open), t3 = h.suits[six].filter(r=>r>=12).length;
       // v543 (tip): op 3-niveau een zeskaart (11+) of een vijfkaart met twee van de drie hoogste honneurs (12+)
       const ok3 = +bb[0]<=2 || h.len[six]>=6 || (t3>=2 && p>=12);
+      if(/^4[CD]$/.test(bb) && open[0]==='3' && onCardK('leaping') && state.lm3) return p>=17 && bidRank(open)<=bidRank(tdlV()) ? {bid:'X', why:'sterk → doublet'} : h.len[six]>=7 && p>=15 ? {bid:'5'+bb[1], why:'volgbod: 7+k '+SYM[bb[1]]+' ('+bb[0]+SYM[bb[1]]+' is Wereldconventie) | 15+p'} : {bid:'pas', why:'4'+SYM[bb[1]]+' is hier Wereldconventie, dus geen natuurlijk volgbod'};      // v899
       if(+bb[0]<=4 && ok3) return {bid:bb, why:'volgbod: goede '+(h.len[six]>=6 ? '6k' : '5k')+(+bb[0]>=3 && h.len[six]<6 ? ' (twee van de drie hoogste honneurs)' : '')};
       if(!ok3 && p<17) return {bid:'pas', why:'volgbod '+bb[0]+'-niveau: '+SYM[SUITS[six]]+' te zwak (6k of 5k met 2 van AHV + 12p nodig)'}; }
     if(p>=17 && bidRank(open)<=bidRank(tdlV())) return {bid:'X', why:'sterk → doublet'};
@@ -18155,8 +18156,9 @@ function brNet(h, calls, dealer, r){
   // 1. strafpas
   if(zij && /^[234][CDHS]$/.test(o) && c.length>=3 && c[c.length-1]==='pas' && c[c.length-2]==='X' && c.slice(1, -2).every(x=>x==='pas') && !(o==='2C') && !(o==='2D' && brOppMulti())){
     const y = SI[o[1]], nm = SYM[o[1]];
-    if(strafPas(h, y, +o[0])) return {bid:'pas', why:'partners informatiedoublet: '+L[y]+'k '+nm+' met plaatjes → laten staan voor straf'};
-    if(vlag && bidRank(o)>bidRank(tdlV())){ const lang = [0,1,2,3].filter(i=>i!==y && L[i]>=6).sort((a,b)=>L[b]-L[a])[0], b = lang!==undefined && L[y]<=1 ? brCheapest(SUITS[lang], o) : null;
+    const straf = +o[0]>=3 && bidRank(o)>bidRank(tdlV());      // v899: ook op 3-niveau, als de kaart het informatiedoublet tot en met 2♠ speelt
+    if(!straf && strafPas(h, y, +o[0])) return {bid:'pas', why:'partners informatiedoublet: '+L[y]+'k '+nm+' met plaatjes → laten staan voor straf'};
+    if(straf){ const lang = [0,1,2,3].filter(i=>i!==y && L[i]>=6).sort((a,b)=>L[b]-L[a])[0], b = lang!==undefined && L[y]<=1 ? brCheapest(SUITS[lang], o) : null;
       return b && +b[0]<=5 ? {bid:b, why:'partner doubleert '+o[0]+nm+' voor straf, maar ik heb 6+k '+SYM[SUITS[lang]]+' en hooguit één '+nm+' → weghalen'} : {bid:'pas', why:'partner doubleert '+o[0]+nm+' voor straf → pas'}; } }
   // 2. partners doublet op 4-niveau
   if(!zij && (dealer+f)%4===0 && c.length===4 && /^1[CDHS]$/.test(o) && /^4[CDHS]$/.test(c[1]) && c[2]==='X' && c[3]==='pas' && p<17){
@@ -18165,6 +18167,8 @@ function brNet(h, calls, dealer, r){
     const w = (neg ? 'partners doublet is negatief' : 'partners doublet is voor straf')+', maar ik heb ', uit = i=>{ const b = brCheapest(SUITS[i], c[1]); return b && +b[0]<=5 ? {bid:b, why:w+(renonce ? 'een renonce '+SYM[SUITS[y]]+' en ' : '')+(i===oi ? 6 : i===M && neg ? 4 : 5)+'+k '+SYM[SUITS[i]]+' → bieden, niet passen'} : null; };
     const b = M!==undefined && (neg || renonce || wild) ? uit(M) : wild || (renonce && tw!==undefined) ? uit(tw) : renonce && L[oi]>=(neg ? 6 : 7) ? uit(oi) : null; if(b) return b; }
   // 3. hun opening op 4-niveau
+  if(zij && /^3[CDHS]$/.test(o) && bidRank(o)>bidRank(tdlV()) && r.bid==='pas' && c.slice(1).every(x=>x==='pas') && (c.length===1 || c.length===3)){      // v899: boven de grens op de kaart is een doublet op 3-niveau voor straf
+    const y = SI[o[1]]; if(p>=17 || p>=12 && L[y]>=4 && hoog(h, y, 10)>=2) return {bid:'X', why:'doublet voor straf op hun 3'+SYM[o[1]]+': '+(p>=17 ? 'te sterk om te passen | 17+p' : '4+k '+SYM[o[1]]+' met 2 honneurs | 12+p')}; }
   if(vlag && r.bid==='pas' && c.slice(1).every(x=>x==='pas') && (c.length===1 || c.length===3)){
     const y = SI[o[1]], six = [0,1,2,3].filter(i=>i!==y && L[i]>=6 && hoog(h, i, 12)>=2).sort((a,b)=>L[b]-L[a] || a-b)[0], b = six!==undefined ? brCheapest(SUITS[six], o) : null;
     if(b && p>=17 && +b[0]<=5) return {bid:b, why:'volgbod op hun '+o[0]+'-niveau: goede 6+k '+SYM[SUITS[six]]+' | 17+p'};
@@ -19424,7 +19428,7 @@ function fSoort(calls, dealer){
     if(open) return fsKleur();
     // wij kwamen erbij: volgbod of doublet
     if(hun) return eerst && dbl.length===1 && (i-dbl[0].i)%4===2 && zij.filter(x=>x.b[1]===g).every(x=>(x.i-o)%4===2) ? R('nf', 'Na partners doublet is de kleur die hun antwoorder noemde gewoon natuurlijk. Partner mag passen.') : R('r1', vraag);      // na partners doublet is de kleur die de antwoorder noemde gewoon echt
-    if(eerst && !dbl.length) return /^3/.test(O) && i===o+1 && /^4[CD]$/.test(c) && has('leaping') ? R('mf', 'De Wereldconventie toont twee vijfkaarten en een sterke hand. Niemand past voor de manche geboden is.') : R('nf', c[1]==='N' ? 'Een SA-volgbod heeft een vast aantal punten. Partner mag passen.' : 'Een volgbod is begrensd: met een heel sterke hand begint de bieder met een doublet. Partner mag passen.');      // wereldconventie: twee kleuren en sterk
+    if(eerst && !dbl.length) return /^3/.test(O) && i===o+1 && /^4[CD]$/.test(c) && has('leaping') && !!state.lm3 ? R('mf', 'De Wereldconventie toont twee vijfkaarten en een sterke hand. Niemand past voor de manche geboden is.') : R('nf', c[1]==='N' ? 'Een SA-volgbod heeft een vast aantal punten. Partner mag passen.' : 'Een volgbod is begrensd: met een heel sterke hand begint de bieder met een doublet. Partner mag passen.');      // wereldconventie: twee kleuren en sterk
     if(!nieuw) return R('nf', c[1]==='N' ? 'SA is hier natuurlijk en begrensd. Partner mag passen.' : mijn.some(x=>x.b[1]===g) ? 'De eigen kleur nog eens noemen toont lengte, geen extra vraag. Partner mag passen.' : 'Steun is begrensd. Wie meer heeft, biedt eerst hun kleur.');
     if(zijn.length===1 && !mijn.length && !dbl.length){      // partners volgbod, ik noem een nieuwe kleur
       if(gepast) return R('nf', 'De bieder paste eerder en heeft dus geen opening. Partner mag passen.'); if(/^[23]/.test(O)) return calls[i-1]==='pas' ? R('r1', 'Partners volgbod op hun zwakke opening is sterk genoeg om door te gaan. Een nieuwe kleur vraagt nog één bod.') : R('nf', 'Hun antwoorder bood ook. Een nieuwe kleur is dan natuurlijk en partner mag passen.');
@@ -19621,7 +19625,7 @@ function brUnk(h, calls, dealer){
     ['twalsh', on('twalsh') && t(/^[MP]1C [LR]pas [MP]\S+ [LR]\S+ [MP]\S+ [LR]\S+ /)],      // v547: antwoord en herbod kent de robot; daarna nog niet
     ['bart', on('bart') && t(/^[MP]1S [LR]pas [MP]1N [LR]pas [MP]2C [LR]pas [MP]2D [LR]pas [MP]\S+ [LR]\S+ [MP]/)],      // v569: antwoord op 2♣ en op Bart kent de robot
     ['gazzilli', on('gazzilli') && t(/^[MP]1[HS] [LR]pas [MP]1N [LR]pas [MP]2C [LR]pas [MP]\S+ [LR]\S+ [MP]/)],      // v569: 2♣ en het antwoord kent de robot
-    ['jac2n', on('jac2n') && t(/^[MP]1[HS] [LR]pas [MP]2N [LR]pas [MP](3[CDHS]|3[HS]) [LR]pas [MP]/)],      // v553: antwoord en korte kleur kent de robot; slemonderzoek daarna nog niet
+    ['jac2n', on('jac2n') && t(/^[MP]1[HS] [LR]pas [MP]2N [LR]pas [MP](3[CDHS]|3[HS]) [LR]pas [MP]/) && !t(/ [MP]4N [LR]pas [MP]5[CDHS] /)],      // v553: antwoord en korte kleur kent de robot; slemonderzoek daarna nog niet
     ['checkback', (on('checkback') || on('nmf')) && t(/^[MP]1[CDHS] [LR]pas [MP]1[DHS] [LR]pas [MP]1N [LR]pas [MP]2[CD] [LR]pas [MP]\S+ [LR]pas [MP]\S+ /)],      // v560: vraag, antwoord en het bod daarna kent de robot
     ['ballumer', on('ballumer') && (t(/^[MP]1N [LR]pas [MP]2C [LR]pas [MP]2D [LR]pas [MP]2H [LR]pas [MP]\S+ [LR]\S+ [MP]/) || t(/^[MP]1N [LR]pas [MP]2C [LR]pas [MP](2[HS]|2N|3H) [LR]pas [MP]\S+ [LR]\S+ [MP]/) || t(/^[MP]1N [LR]pas [MP]3D [LR]pas [MP]\S+ [LR]\S+ [MP]/))],      // v569: vraag, antwoord en het bod daarna kent de robot
     ['muiderberg', on('muiderberg') && t(/^[MP]2[HS] [LR]pas [MP]2N [LR]pas [MP]3[CDHS] [LR]pas [MP]\S+ [LR]\S+ [MP]/)],      // v555: openen, antwoorden en het antwoord op 2SA kent de robot; sinds v899 ook het bod daarna
@@ -24523,7 +24527,7 @@ function sgOne(g, L, i){
     if(L.slice(0, i).some((x, k)=>x.seat===seat && k%4!==0 && gSuit(x.card)!==gSuit(L[k - k%4].card) && !(tr!==4 && gSuit(x.card)===tr))) return null;      // alleen de eerste afgooier
     return {txt:(DIS==='lav' || DIS==='ital' ? '' : 'afgooier, ')+sgDisc(tr, c, led), m:sgBet(tr, c, led, true)};
   }
-  if(!first(led) || r>=10 || led===tr) return null;      // in troef is er geen afspraak op de systeemkaart (gangbaar is daar juist het omgekeerde: hoog-laag = drie troeven)
+  if(!first(led) || r>(T[0].seat===(seat+2)%4 && gRank(T[0].card)>=13 ? 10 : 9) || led===tr) return null;      // v899: op partners aas of heer telt ook de tien (10 uit 10-3 is hoog, dus aan). In troef is er geen afspraak op de systeemkaart (gangbaar is daar juist het omgekeerde: hoog-laag = drie troeven)
   const vv = L.slice(i+1).find(x=>x.seat===seat && gSuit(x.card)===led), na = vv && gRank(vv.card)<10 ? vv.card : null, naHi = na!=null ? r>gRank(na) : sgHi(c);      // speelde hij de kleur nog eens klein bij, dan is hoog-laag of laag-hoog gewoon te zien
   const w0 = gWinner(T, tr), w1 = gWinner(T.concat(e), tr);
   if(w1.seat===seat && w0.seat!==(seat+2)%4) return null;      // hij probeert de slag te winnen
