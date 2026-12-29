@@ -104,7 +104,7 @@
     r('Herbod openaar','partner springt naar 4 in zijn zeskaart: met een korte kleur mee passen ('+na+'4)',{bij:tw, na:na+'4'+y[1]+' pas', als:h=>h.len[M]<=1&&h.hcp<=17, moet:['pas']}); }
   // v794: niet alleen het bod, ook wat partner ermee doet: 1 schoppen belooft hier een vijfkaart, dus drie troeven zijn steun
   for(const o of ['1C','1D']) for(const v of ['pas','2D','2C','2H'].filter(x=>x[1]!==o[1])){ const sx=()=>on('steundbl')&&v!=='pas', na=pp(o+' 1H 1S '+v);
-    r(T,'openaar steunt de vijfkaart schoppen met drie of vier troeven: 2 met 12–14, 3 met 15–17, 4 vanaf 18 ('+o+' 1H 1S '+v+')',{bij:()=>on('negatief')&&vijf(), na, als:h=>h.len[S]>=(sx()?4:3), moet:h=>[(h.hcp>=18?'4':h.hcp>=15?'3':'2')+'S'], belooft:{'2S':h=>h.len[S]>=(sx()?4:3)&&h.hcp<=14}});
+    r(T,'openaar steunt de vijfkaart schoppen met drie of vier troeven: 2 met 12–14, 3 met 15–17, 4 vanaf 18 ('+o+' 1H 1S '+v+')',{bij:()=>on('negatief')&&vijf(), na, als:h=>h.len[S]>=(sx()?4:3)&&mx(h)<7, moet:h=>[(h.hcp>=18?'4':h.hcp>=15?'3':'2')+'S'], belooft:{'2S':h=>h.len[S]>=(sx()?4:3)&&h.hcp<=14}});
     if(v!=='pas') r(T,'steundoublet ook na hun volgbod: precies driekaart schoppen ('+o+' 1H 1S '+v+')',{bij:()=>on('steundbl')&&vijf(), na, als:h=>h.len[S]===3, moet:['X'], belooft:{X:h=>h.len[S]===3}}); }
   r(T,'nieuwe kleur op 2-niveau: vijfkaart, 11+',{na:pp(['1S 2C','1H 1S','1D 1S','1C 1S','1S 2D']), belooft:Object.fromEntries([1,2,3].map(i=>['2'+K[i],(h,na)=>{const w=na.replace(/^pas pas /,'').split(' ');return w[0][1]===K[i]||w[1][1]===K[i]||h.len[i]>=5&&h.hcp>=11-(/^pas/.test(na)?1:0);}]))});
   r(T,'nieuwe kleur op 2-niveau met vijfkaart en 11+',{na:'1S 2C', als:h=>h.len[H]>=5&&h.len[S]<=2&&tus(h.hcp,11,15)&&h.len[H]<=6, moet:['2H']});

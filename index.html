@@ -15708,7 +15708,7 @@ function brRebid(h, open, resp, last, zk, vijf, voor){      // voor = het laatst
     const kort = [0,1,2,3].some(i=>i!==oi && L[i]<2 && stops(h, SUITS[i])<1); return !kort ? {bid:'3N', why:'steun van partner, 18+p → manche'} : onCardK('rkcb') || onCardK('blackwood') ? {bid:'4N', why:'steun van partner, 18+p en een korte kleur zonder stop → sleutelkaarten vragen'} : {bid:'5'+os, why:'steun van partner, 18+p en een korte kleur zonder stop → manche in '+SYM[os]}; }
   if(rs===os && resp[0]==='2') return p>=18 ? {bid:'4'+(os==='H'||os==='S' ? os : 'N'), why:'18+p → manche'} : p>=15 ? {bid:'3'+os, why:'15–17p → uitnodigen'} : {bid:'pas', why:'min'};
   if(resp==='2N' && raiseSpec(os).bid==='2N' && (os==='H'||os==='S')) return {bid:'4'+os, why:'2SA = mancheforcing steun (13–15p) → manche'};      // v624: niet afslaan, het is mancheforcing
-  if(resp==='3'+os && (os==='H'||os==='S') && onCardK('steun') && voor && voor!==open && /^[12][CDHS]$/.test(voor)) return p>=14 ? {bid:'4'+os, why:'de sprong is storend, maar met extra kracht of verdeling → manche'} : {bid:'pas', why:'de sprong is storend → pas'};
+  if(resp==='3'+os && (os==='H'||os==='S') && storM() && voor && voor!==open && /^[12][CDHS]$/.test(voor)) return p>=14 ? {bid:'4'+os, why:'de sprong is storend, maar met extra kracht of verdeling → manche'} : {bid:'pas', why:'de sprong is storend → pas'};
   if(resp===raiseSpec(os).bid && (os==='H'||os==='S')) return p>=14 ? {bid:'4'+os, why:'limietsteun + extra → manche'} : resp==='3'+os ? {bid:'pas', why:'min → afslaan'} : {bid:'3'+os, why:'min → afslaan'};
   if(onCardK('bergen') && (os==='H' || os==='S')){
     if(resp==='3'+os) return p>=18 ? {bid:'4'+os, why:'storende Bergen + kracht → manche'} : {bid:'pas', why:'storende Bergen → pas'};
@@ -15982,6 +15982,7 @@ function lesModel(calls, dealer, S, N, x, k, theyOpen, theirOpen){
   if(k===1 && !theyOpen && S[0].b==='1N' && N.length===2 && /^1[HS]$/.test(N[0].b) && /^2[CDH]$/.test(N[1].b) && N[1].b[1]!==N[0].b[1] && N[1].i===x.i-2 && calls.slice(N[0].i+1, x.i).every((c, j)=>j%2===1 || c==='pas') && b==='2'+N[0].b[1]) return {pt:[5,10], len:[[si,2]]};      // voorkeur
   return null; }
 // v899 (Bas, 29 dec 2026: "Eerst alle gaten verder bouwen totdat alles verwerkt is"): wat partners bod belooft als de keuze op de systeemkaart afwijkt van de standaard. Geeft {pt, len, bal, laag} of null (dan geldt de rest van brModel).
+const storM = () => onCardK('steun') || onCardK('wet');      // v899: is de sprong in partners hoge kleur na hun volgbod storend? Bij Steunen in competitie en bij de Wet van de troeven
 function keuzeModel(calls, S, N, x, k){
   const b = x.b, d = b[1], lvl = +b[0], si = SI[d], o = calls.findIndex(c=>c!=='pas'), op = calls[o], ov = calls[o+1], on = onCardK, zij = S[0].i===o, wij = !!N.length && N[0].i===o, een = /^1[CDHS]$/.test(op), na = x.i-o;
   if(k>=1 && b==='X'){ const q = strafLaag(calls, x.i); if(q) return {pt:[8, 37], len:[[SI[q], 4]]}; }      // strafdoublet laag
@@ -15990,7 +15991,7 @@ function keuzeModel(calls, S, N, x, k){
   if(k===1 && !zij && na===5 && S[0].b==='X' && /^3[CDHS]$/.test(op) && ov==='X' && calls[o+2]==='pas' && /^4[CDHS]$/.test(calls[o+3]) && calls[o+4]==='pas' && si!==undefined && d!==op[1] && d!==calls[o+3][1]) return {pt:[17, 37], len:[[si, 5]]};      // doublet, dan een eigen kleur
   if(k===0 && !zij && !wij && na===3 && een && ov==='pas' && /^1[DHS]$/.test(calls[o+2]) && calls[o+2][1]!==op[1] && si!==undefined && ![op[1], calls[o+2][1]].includes(d) && b===brCheapest(d, calls[o+2]) && lvl===1) return {pt:[12, 17], len:[[si, 5]]};      // zij boden allebei: volgbod vanaf 12
   if(k===1 && wij && een && /^[12][CDHS]$/.test(ov) && na===6 && S[0].b==='2'+ov[1] && b==='3'+ov[1] && calls[o+3]==='pas' && calls[o+5]==='pas') return {pt:[14, 37], len:[]};      // tweede cuebid: vraagt een stop
-  if(k===0 && wij && na===2 && /^1[HS]$/.test(op) && /^[12][CDHS]$/.test(ov) && b==='3'+op[1]) return on('steun') ? {pt:[3, 9], len:[[si, vierH() ? 5 : 4]]} : {pt:[10, 12], len:[[si, steunMin()]]};      // sprong in partners kleur na hun volgbod: storend of uitnodigend
+  if(k===0 && wij && na===2 && /^1[HS]$/.test(op) && /^[12][CDHS]$/.test(ov) && b==='3'+op[1]) return storM() ? {pt:[3, 9], len:[[si, vierH() ? 5 : 4]]} : {pt:[10, 12], len:[[si, steunMin()]]};      // sprong in partners kleur na hun volgbod: storend of uitnodigend
   if(k===0 && zij){      // partner opende
     if(o===2 && /^2[HS]$/.test(b) && !on('muiderberg') && !on('acol2') && ['vijf', 'beide'].includes(w2posV())) return {pt:[6, 10], len:[[si, 5]]};      // de zwakke twee in de derde hand mag een goede vijfkaart zijn
     if(b==='2N' && D2==='multib') return {pt:[20, 21], len:[], bal:true};
@@ -17285,9 +17286,9 @@ function brConv2(h, all, bids, calls, dealer){
     // zonder tussenbod volgt de robot de oefening Bijbod (respAction, met verdelingspunten); de oefening Steunen telt alleen honneurpunten
     if((m = /^2:1([HS]) 3:([12])([CDHS])$/.exec(key)) && m[3]!==m[1] && norm && !passed){
       const M = m[1], s = L[SI[M]] - (vierH() ? 1 : 0), ov = m[2]+m[3], cue = brCheapest(m[3], ov), tr = s+5;      // v699: bij vierkaart hoog belooft partner een troef minder; s telt zoals bij vijfkaart hoog
-      if(on('steun') && s>=3 && s<=4 && p>=10 && p<=14 && bidRank(cue)<bidRank('4'+M)) return {bid:cue, why:'cuebid: steun | 10+p'};
+      if(storM() && s>=3 && s<=4 && p>=10 && p<=14 && bidRank(cue)<bidRank('4'+M)) return {bid:cue, why:'cuebid: steun | 10+p'};
       if(s===5 && p>=4 && p<=9) return {bid:'4'+M, why:'samen 10+ troeven → storend 4-niveau'};
-      if(on('steun') && s===4 && p>=5 && p<=9 && bidRank('3'+M)>bidRank(ov)) return {bid:'3'+M, why:'samen '+tr+' troeven → storende sprong'};
+      if(storM() && s===4 && p>=5 && p<=9 && bidRank('3'+M)>bidRank(ov)) return {bid:'3'+M, why:'samen '+tr+' troeven → storende sprong'};
       if(s>=3 && s<=4 && p>=6 && p<=9 && bidRank('2'+M)>bidRank(ov)) return {bid:'2'+M, why:'samen '+tr+' troeven → steun'};
     }
     if((m = /^0:1([HS]) 1:pas 2:2\1 3:pas$/.exec(key)) && L[SI[m[1]]]===5 && flat){
@@ -17295,7 +17296,7 @@ function brConv2(h, all, bids, calls, dealer){
     }
     if((m = /^0:1([HS]) 1:pas 2:3\1 3:pas$/.exec(key)) && limitOK && !on('controle') && L[SI[m[1]]]===5 && flat && p<=17) return p<=13 ? {bid:'pas', why:'min → afslaan'} : {bid:'4'+m[1], why:'max → aannemen'};
     if((m = /^0:1([HS]) 1:([12])([CDHS]) 2:(\d)([CDHS]) 3:pas$/.exec(key)) && m[5]===m[3] && +m[4]===+m[2]+1 && L[SI[m[1]]]===5 && flat && p<=17) return p<=13 ? {bid:brCheapest(m[1], m[4]+m[5]), why:'cuebid = steun; min → laag'} : {bid:'4'+m[1], why:'cuebid = steun; max → manche'};
-    if((m = /^0:1([HS]) 1:[12][CDHS] 2:3\1 3:pas$/.exec(key)) && on('steun') && L[SI[m[1]]]===5 && flat && p<=16) return {bid:'pas', why:'sprong storend → pas'};
+    if((m = /^0:1([HS]) 1:[12][CDHS] 2:3\1 3:pas$/.exec(key)) && storM() && L[SI[m[1]]]===5 && flat && p<=16) return {bid:'pas', why:'sprong storend → pas'};
     if((m = /^2:1([HS]) 3:pas 0:2\1 1:pas 2:3\1 3:pas$/.exec(key)) && L[SI[m[1]]]>=3 && p+distPts(h)>=6 && (p+distPts(h)<=9 || p<=7)) return p+distPts(h)>=8 ? {bid:'4'+m[1], why:'uitnodiging + max (8+ steunp) → manche'} : {bid:'pas', why:'uitnodiging + min (6–7p) → pas'};
   }
   // --- Responsief doublet (zoals de oefening) ---
@@ -18998,8 +18999,8 @@ function brKaart(h, calls, dealer, r){
   // --- Zij kwamen tussen op partners opening ---
   if((m = /^2:1([CDHS]) 3:([12])([CDHS])$/.exec(key)) && m[1]!==m[3]){
     const os = m[1], oi = SI[os], hoog = oi<=1, tb = m[2]+m[3], ti = SI[m[3]], sup = L[oi], extra = vierH() ? 1 : 0;
-    if(hoog && on('wet') && p<=3 && (sup-extra>=5 || (sup-extra===4 && p===3 && on('steun')))){ const z = zet((sup-extra>=5 ? '4' : '3')+os, 'wet van de troeven: '+(sup-extra>=5 ? '10+' : 9)+' troeven → '+(sup-extra>=5 ? '4' : '3')+'-niveau (zwak, storend)'); if(z) return z; }
-    if(hoog && !on('steun') && sup>=steunMin()){      // v899: 'Hetzelfde als zonder tussenbod' op de systeemkaart: de sprong naar 3 nodigt uit en is nooit zwak
+    if(hoog && on('wet') && p<=3 && (sup-extra>=5 || (sup-extra===4 && p===3))){ const z = zet((sup-extra>=5 ? '4' : '3')+os, 'wet van de troeven: '+(sup-extra>=5 ? '10+' : 9)+' troeven → '+(sup-extra>=5 ? '4' : '3')+'-niveau (zwak, storend)'); if(z) return z; }
+    if(hoog && !storM() && sup>=steunMin()){      // v899: 'Hetzelfde als zonder tussenbod' op de systeemkaart: de sprong naar 3 nodigt uit en is nooit zwak
       if(p>=10 && p<=12 && sup-extra<5 && r.bid!=='3'+os){ const z = zet('3'+os, 'steun '+SYM[os]+', uitnodigend zoals zonder tussenbod | 10–12p'); if(z) return z; }
       if(p>=13 && r.bid===brCheapest(m[3], tb)){ const z = zet('4'+os, 'steun '+SYM[os]+' | 13+p → manche'); if(z) return z; }
       if(p<10 && r.bid==='3'+os){ const z = p>=6 && zet('2'+os, 'steun '+SYM[os]+' (de sprong naar 3 nodigt uit) | 6–9p'); return z || {bid:'pas', why:'te weinig voor een uitnodigende sprong naar 3 → pas'}; } }

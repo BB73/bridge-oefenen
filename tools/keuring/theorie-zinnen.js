@@ -106,7 +106,10 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   // steunen, 2 over 1, steunconventies
   r('De openaar na 2 in zijn kleur: pas met een minimum (tot 15 punten)', '1H pas 2H pas', h=>h.len[H]===5 && bal(h) && tus(h.hcp, 12, 14), ['pas']);
   r('De openaar na 2 in zijn kleur: pas met een minimum (tot 15 punten), 3 in de kleur als uitnodiging met 16–18, de manche met 19 of meer.', '1S pas 2S pas', h=>h.len[S]===5 && h.hcp===19, ['4S', '3N']);
-  r('De openaar na een storende sprong: pas.', '1H 1S 3H pas', h=>h.len[H]===5 && bal(h) && tus(h.hcp, 12, 14), ['pas']);
+  r('De openaar na een storende sprong: meestal pas.', '1H 1S 3H pas', h=>h.len[H]===5 && bal(h) && tus(h.hcp, 12, 14), ['pas']);
+  r('Alleen met 17 of meer punten bied je de manche, of vanaf 14 met een zeskaart, een singleton of een renonce.', '1H 1S 3H pas', h=>h.len[H]===5 && bal(h) && tus(h.hcp, 17, 18), ['4H']);
+  r('Alleen met 17 of meer punten bied je de manche, of vanaf 14 met een zeskaart, een singleton of een renonce.', '1H 1S 3H pas', h=>h.len[H]===5 && tus(h.hcp, 14, 16) && Math.min(...h.len)<=1 && mx(h)===5, ['4H']);
+  r('Alleen met 17 of meer punten bied je de manche, of vanaf 14 met een zeskaart, een singleton of een renonce.', '1H 1S 3H pas', h=>h.len[H]===5 && tus(h.hcp, 14, 16) && Math.min(...h.len)>1, ['pas']);
   r('De enkele verhoging (2 in partners kleur) is sterk: 10 of meer punten, 1 ronde forcing.', '1C pas', h=>geen4(h) && h.len[C]>=5 && h.len[D]<4 && tus(h.hcp, 11, 15), ['2C'], {kaart:['inverted']});
   r('De openaar na de sterke verhoging: 2SA met een evenwichtige hand en 12–14 punten', '1C pas 2C pas', h=>bal(h) && geen5(h) && tus(h.hcp, 12, 14) && [S, H, D].every(i=>stop(h, i)), ['2N'], {kaart:['inverted']});
   r('Een antwoord van 1♥ of 1♠ belooft bij deze afspraak altijd een vijfkaart.', '1C pas', h=>h.len[H]===5 && h.len[S]<5 && tus(h.hcp, 6, 12) && mx(h)===5, ['1H'], {kaart:['montreal'], zonder:['walsh', 'twalsh']});
@@ -205,7 +208,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   const stand = (d, tr)=>({hands:d.map(h=>h.slice()), trump:tr, turn:3, trick:[], played:[], voids:[{}, {}, {}, {}], defSuit:null, ns:0, ew:0, over:false, level:3, contract:'3'+(tr===4 ? 'N' : 'SHDC'[tr]), need:9, dbl:0}), laagst = (h, i)=>in_(h, i).sort((a, b)=>a-b)[0], leg = (st, c)=>c!==undefined && gPlay(st, st.turn, c);
   // West komt uit met de aas (van aas-heer) of de heer (van heer-vrouw) tegen 3 schoppen; Oost is aan de beurt
   const opUitkomst = (top, som)=>d=>{ const W = d[3], O = d[1], s = [1, 2, 3].find(i=>(top===14 ? [14, 13] : [13, 12]).every(r=>in_(W, i).some(c=>rg(c)===r)) && !(top===13 && in_(W, i).some(c=>rg(c)===14)) && in_(O, i).length>=2 && !in_(O, i).some(c=>rg(c)===10 || rg(c)===11 || rg(c)===14) && in_(d[0], i).length>=2 && som(klein(O, i))); if(s===undefined) return null; const st = stand(d, 0); if(!leg(st, s*13+top-2) || !leg(st, laagst(d[0], s))) return null; return {st, s}; };
-  const par = L=>L.some(ev) && L.some(c=>!ev(c)), wil = f=>(c, h, x)=>f(c)===plaat(h, x.s), even = (c, h, x)=>hoog(c)===(in_(h, x.s).length%2===0);
+  const par = L=>L.some(ev) && L.some(c=>!ev(c)), wil = f=>(c, h, x)=>f(c)===plaat(h, x.s), even = (c, h, x)=>(c!==laagst(h, x.s))===(in_(h, x.s).length%2===0);
   k('Hoog is aan: een hoge kaart vraagt partner de kleur door te spelen, een lage kaart wijst hem af.', {att:'hoog', dis:'aanaf', first:'att'}, 0, opUitkomst(14, beide), wil(hoog));
   k('Een lage kaart vraagt partner de kleur door te spelen, een hoge kaart wijst hem af.', {att:'laag', dis:'aanaf', first:'att'}, 0, opUitkomst(14, beide), wil(c=>!hoog(c)));
   k('Romeins: een oneven kaart is aan, een even kaart is af.', {att:'oneven', dis:'aanaf', first:'att'}, 0, opUitkomst(14, par), wil(c=>!ev(c)));
@@ -261,7 +264,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('met een minimum je kleur herhalen, met een maximum een bijkleur bieden waarin je aas of heer hebt, en anders 3SA.', '2H pas 2N pas', h=>tus(h.hcp, 9, 10) && h.suits[S][0]!==13 && h.suits[S][0]!==14, h=>[D, C].filter(i=>h.suits[i][0]>=13).map(i=>'3'+'SHDC'[i]).concat([D, C].some(i=>h.suits[i][0]>=13) ? [] : ['3N']), {st:{w2:'feature'}, kaart:['zwak2h']});
   r('met een minimum je kleur herhalen, met een maximum je singleton of renonce bieden, en zonder korte kleur 3SA.', '2H pas 2N pas', h=>tus(h.hcp, 9, 10), h=>[S, D, C].some(i=>h.len[i]<=1) ? [S, D, C].filter(i=>h.len[i]<=1).map(i=>'3'+'SHDC'[i]) : ['3N'], {st:{w2:'kort'}, kaart:['zwak2h']});
   const mk = h=>MJ.some(i=>h.len[i]===5 && t3(h, i)>=2 && h.len[1-i]<=3) && tus(h.hcp, 7, 9) && h.hcp+top2(h)<20, lk = h=>Math.max(h.len[D], h.len[C]);
-  r('Altijd 5-4 genoeg: een vierkaart in een lage kleur mag altijd.', '', h=>mk(h) && lk(h)===4, h=>['2'+(h.len[S]===5 ? 'S' : 'H')], {st:{muidl:'54'}, kaart:['muiderberg'], zonder:anders('muiderberg')});
+  r('Altijd 5-4 genoeg: een vierkaart in een lage kleur mag altijd.', '', h=>mk(h) && lk(h)===4 && h.len[D]!==h.len[C], h=>['2'+(h.len[S]===5 ? 'S' : 'H')], {st:{muidl:'54'}, kaart:['muiderberg'], zonder:anders('muiderberg')});
   r('Altijd 5-5: ook in de lage kleur heb je een vijfkaart.', '', h=>mk(h) && lk(h)===5 && [D, C].some(i=>h.len[i]===5 && hon(h, i, 10)>=1), h=>['2'+(h.len[S]===5 ? 'S' : 'H')], {st:{muidl:'55'}, kaart:['muiderberg'], zonder:anders('muiderberg')});
   r('Altijd 5-5: ook in de lage kleur heb je een vijfkaart.', '', h=>mk(h) && lk(h)===4, ['pas'], {st:{muidl:'55'}, kaart:['muiderberg'], zonder:anders('muiderberg')});
   r('Minimum of maximum: 3♣ en 3♦ tonen die kleur met een minimum, 3♥ toont klaveren en 3♠ ruiten met een maximum.', '2H pas 2N pas', h=>h.len[D]!==h.len[C] && lk(h)>=4, h=>{ const c = h.len[C]>h.len[D]; return [h.hcp<=7 ? (c ? '3C' : '3D') : c ? '3H' : '3S']; }, {st:{muid:'minmax', muidl:'54'}, kaart:['muiderberg'], zonder:anders('muiderberg')});
@@ -321,7 +324,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Biedt de tegenpartij 2♣ (echt) op jullie 1SA, dan vervallen Stayman en Jacoby: een nieuwe kleur is dan echt.', '1N 2C', h5, ['2H', 'pas'], {st:{nt2c:'vervalt'}, zonder:LN});
   r('Is hun 2♣ een conventie, zoals Landy (beide hoge kleuren), dan blijft bij jullie ook alles gelden: doublet is jullie 2♣ en 2♦ en 2♥ blijven Jacoby.', '1N 2C', h=>h.len[H]===5 && h.len[S]<4 && tus(h.hcp, 10, 13), ['2D'], {st:{nt2k:'geldt'}, kaart:['landy']});
   r('Is hun 2♣ een conventie, zoals Landy (beide hoge kleuren), dan vervallen Stayman en Jacoby: een nieuwe kleur is dan echt.', '1N 2C', h=>h.len[D]>=6 && geen4(h) && h.hcp<=6, ['2D'], {st:{nt2k:'vervalt'}, kaart:['landy']});
-  r('2SA is kunstmatig: partner moet 3♣ bieden. Daarna: pas met klaveren', '1N 2S', h=>h.len[C]===6 && h.len[H]<4 && h.len[S]<4 && h.hcp<=6, ['2N'], {kaart:['lebensohl'], zonder:['rubensohl', 'ntnat']});
+  r('2SA is kunstmatig: partner moet 3♣ bieden. Daarna: pas met klaveren', '1N 2S', h=>h.len[C]===6 && mx(h)===6 && h.len[D]<5 && h.len[H]<4 && h.len[S]<4 && h.hcp<=6, ['2N'], {kaart:['lebensohl'], zonder:['rubensohl', 'ntnat']});
   r('2SA toont klaveren, 3♣ ruiten, 3♦ harten, 3♥ schoppen.', '1N 2S', h=>h.len[H]>=5 && tus(h.hcp, 10, 13), ['3D'], {kaart:['rubensohl'], zonder:['lebensohl', 'ntnat']});
   r('dat toont de ongeboden hoge kleur(en) met te weinig voor de manche.', '1N 2S', h=>h.len[H]===4 && tus(h.hcp, 7, 8) && mx(h)<=4 && h.len[S]<=2, ['X'], {st:{rubd:'neg'}, kaart:['rubensohl'], zonder:['lebensohl', 'ntnat']});
   r('Standaard: zwak of met manchekracht.', '1N 2S', h=>h.len[H]>=6 && h.hcp<=5 && mx(h)===h.len[H], ['3D'], {st:{rubm:'pec'}, kaart:['rubensohl'], zonder:['lebensohl', 'ntnat']});
@@ -343,7 +346,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('De tegenpartij opent zwak op 2-niveau en jij hebt een sterk tweekleurenspel, minstens 5-5.', '3H', lm, ['niet', '4C', '4D'], {st:{lm3:false}, kaart:['leaping']});
   r('Je kunt afspreken dat het ook na een 3-opening geldt.', '3H', lm, lb, {st:{lm3:true}, kaart:['leaping']});
   r('een zwakke hand (0–7 punten) met een lange kleur die niet meer op 2-niveau kan.', '2S X pas', h=>h.hcp<=6 && [H, D, C].some(i=>h.len[i]>=5) && h.len[S]<=3 && h.len.filter(n=>n>=4).length===1, ['2N'], {kaart:['lebzw']});
-  r('Met een zwakke hand (12–14 punten) bied je 2SA. Partner moet 3♣ bieden.', '1D pas 1S 2H', h=>h.len[D]>=6 && h.len[D]<=7 && tus(h.hcp, 12, 14) && h.len[S]<=2 && h.len[H]<=3, ['2N'], {kaart:['goodbad'], zonder:['steundbl']});
+  r('Met een zwakke hand (12–14 punten) bied je 2SA. Partner moet 3♣ bieden.', '1D pas 1S 2H', h=>(h.len[D]===6 || h.len[D]===7 && hon(h, D, 12)<2) && tus(h.hcp, 12, 14) && h.len[S]<=2 && h.len[H]<=3, ['2N'], {kaart:['goodbad'], zonder:['steundbl']});
   r('Na een lage kleur toont het beide hoge kleuren, 4-4.', '1D X 2D', h=>h.len[S]===4 && h.len[H]===4 && tus(h.hcp, 8, 10), ['X'], {kaart:['responsive']});
   r('Doublet: 13–15 punten en evenwichtig, óf 19 punten of meer met elke verdeling.', '2D', h=>bal(h) && geen5(h) && tus(h.hcp, 13, 15), ['X'], {st:{tmv:'bond'}, kaart:['tegenmulti'], multi:1});
   r('2♥ = kort in harten, 10–15. Doublet = kort in schoppen, 10–15, of 18+ met elke verdeling.', '2D', h=>h.len[H]<=1 && h.len[S]===4 && mx(h)<=5 && tus(h.hcp, 12, 15), ['2H'], {st:{tmv:'bergen'}, kaart:['tegenmulti'], multi:1});
