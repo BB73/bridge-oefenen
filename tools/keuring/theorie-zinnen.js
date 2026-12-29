@@ -200,5 +200,11 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
     r('ga je met een vijfkaart hoog terug naar 2 in die kleur, behalve met een 5-3-3-2.', '1D pas 1S pas 1N pas', h=>h.len[S]===5 && h.len[H]<4 && h.len[D]<4 && h.len[C]<6 && Math.min(...h.len)<=1 && tus(h.hcp, 6, 9), ['2S']);
     r('Na 3♣ en 3♦ gaat die vijfkaart met 13–16 punten voor een doublet.', '3D', h=>h.len[S]===5 && h.len[H]<5 && h.len[C]<5 && tus(h.hcp, 13, 15), ['3S']);
     r('bieden zij 4♥ en hebben jullie samen zeker tien schoppen, bied dan 4♠ (tien troeven = 4-niveau).', '1S 2H 2S 4H', h=>h.len[S]===7 && h.len[H]<=2 && tus(h.hcp, 11, 13), ['4S']); }
+  // v897: de theorie sprak zichzelf tegen (2SA na hun doublet) en beloofde meer dan de robot doet (renonce na partners doublet op 4-niveau)
+  r('Met vier kaarten mee en 10 of meer punten bied je 2SA (Truscott): sterke steun, minstens uitnodigend.', '1H X', h=>h.len[H]===4 && tus(h.hcp, 10, 13), ['2N'], {kaart:['nadbl']});
+  r('dan pas je met een gewone hand, ook met een renonce en 5-4-4-0.', '1H 4S X pas', h=>h.len[H]===5 && h.len[S]===0 && h.len[D]===4 && tus(h.hcp, 12, 15), ['pas']);
+  r('Je biedt met een renonce in hun kleur en een tweede vijfkaart of een eigen zevenkaart', '1H 4S X pas', h=>h.len[S]===0 && h.len[H]>=5 && Math.max(h.len[D], h.len[C])>=5 && tus(h.hcp, 12, 15), ['5C', '5D', '5H']);
+  r('Je biedt met een renonce in hun kleur en een tweede vijfkaart of een eigen zevenkaart', '1H 4S X pas', h=>h.len[S]===0 && h.len[H]===7 && Math.max(h.len[D], h.len[C])<5 && tus(h.hcp, 12, 15), ['5H']);
+  r('of met een 6-5-verdeling en hooguit één kaart in hun kleur.', '1H 4S X pas', h=>h.len[S]===1 && h.len[H]===6 && Math.max(h.len[D], h.len[C])===5 && tus(h.hcp, 12, 15), ['5C', '5D']);
   // de losse beweringen die geen bod zijn: kansen, nagerekend in theorie.js
   return {R}; })();
