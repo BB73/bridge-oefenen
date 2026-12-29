@@ -309,4 +309,10 @@ module.exports = [
   {v:'v891', c:'1C 2H 3H pas', hand:'53.T4.AK98.AJ832', goed:['3S'], kaart:'app', t:'Rubensohl na 1 klaveren: 3 harten is de transfer naar schoppen, geen cuebid'},
   {v:'v891', c:'1C 2D 3D pas', hand:'AT5.KJ4.62.AQ832', goed:['4H'], kaart:'app', t:'Rubensohl na 1 klaveren: transfer naar harten, drie mee en 14 punten: manche'},
   {v:'v891', c:'1C 2H', hand:'K84.J62.AK7.K953', goed:['3S'], kaart:'app', t:'Rubensohl: manchekracht zonder stop is 3 schoppen, niet 3 harten'},
+  // v898 (Bas, 29 dec 2026: "Idem, plus 1SA met vijfkaart hoog")
+  {v:'v898', c:'1D pas 1S pas 2H pas 2N pas', hand:'K5.AQ74.AKJ63.J5', goed:['3N'], kaart:'app', t:'na mijn reverse en partners zwakke 2SA: vanaf 18 punten de manche'},
+  {v:'v898', c:'1D pas 1S pas 2H pas 2N pas', hand:'K5.AQ74.AQJ63.65', goed:['pas'], kaart:'app', t:'na mijn reverse en partners zwakke 2SA: met 16 punten passen'},
+  {v:'v898', c:'1D pas 1S pas 2H pas 3D pas', hand:'K5.AQ74.KQ863.A5', goed:['3N'], kaart:'app', t:'na mijn reverse en partners voorkeur: 18 punten en een dekking in de vierde kleur, 3SA'},
+  {v:'v898', c:'pas pas', hand:'AQ864.K5.KQ4.K73', goed:['1N'], kaart:'app', t:'App-kaart: 1SA ook met een vijfkaart hoog (beginstand)'},
+  {v:'v898', c:'pas pas', hand:'AQ864.K5.KQ4.K73', goed:['1S'], kaart:'nbb', t:'op de NBB-kaart opent dezelfde hand gewoon de vijfkaart schoppen'},
 ];
