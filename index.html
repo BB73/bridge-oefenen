@@ -16008,7 +16008,7 @@ function keuzeModel(calls, S, N, x, k){
     if(op==='1D' && b==='2C' && ov==='pas' && BR.t1() && state.t1d==='tien') return {pt:[10, 37], len:[[3, 4]]};
     if(op==='1N' && b==='2C' && ov==='pas' && BR.hasStay() && stzV()!=='nee') return {pt:[0, 37], len:[]};
     if(op==='2C' && D2!=='benji' && ov==='pas' && b==='2D' && state.c2p!=='any') return {pt:[0, 11], len:[]};      // zonder goede vijfkaart ook met 8 of meer
-    if(een && b==='X' && /^[2-4][CDHS]$/.test(ov) && ov[1]!==op[1] && on('negatief')){ if(bidRank(ov)>bidRank(ndlV())) return {pt:[13, 37], len:[]};      // boven de grens is het doublet voor straf: kracht
+    if(een && b==='X' && /^[2-4][CDHS]$/.test(ov) && ov[1]!==op[1] && on('negatief')){ if(bidRank(ov)>bidRank(ndlV())) return {pt:[+ov[0]>=4 ? 10 : 13, 37], len:[]};      // boven de grens is het doublet voor straf: kracht (op 4-niveau vanaf 10)
       if(+ov[0]>=3) return {pt:[10, 37], len:[0, 1].filter(i=>SUITS[i]!==op[1] && SUITS[i]!==ov[1]).slice(0, /[HS]/.test(op[1]+ov[1]) ? 1 : 0).map(i=>[i, 4])}; }
     return null; }
   if(k===0 && !zij && !wij && na===1 && b==='X' && /^3[CDHS]$/.test(op) && bidRank(op)>bidRank(tdlV())) return {pt:[15, 37], len:[]};      // boven de grens: voor straf
@@ -19002,6 +19002,7 @@ function brKaart(h, calls, dealer, r){
     const os = m[1], oi = SI[os], hoog = oi<=1, tb = m[2]+m[3], ti = SI[m[3]], sup = L[oi], extra = vierH() ? 1 : 0;
     if(hoog && on('wet') && p<=3 && (sup-extra>=5 || (sup-extra===4 && p===3))){ const z = zet((sup-extra>=5 ? '4' : '3')+os, 'wet van de troeven: '+(sup-extra>=5 ? '10+' : 9)+' troeven → '+(sup-extra>=5 ? '4' : '3')+'-niveau (zwak, storend)'); if(z) return z; }
     if(hoog && !storM() && sup>=steunMin()){      // v899: 'Hetzelfde als zonder tussenbod' op de systeemkaart: de sprong naar 3 nodigt uit en is nooit zwak
+      if(p>=10 && p<=12 && p+distPts(h)>=13 && r.bid!=='4'+os){ const z = zet('4'+os, 'steun '+SYM[os]+' | 13+ steunp → manche'); if(z) return z; }      // korte kleuren tellen mee, net als bij de oefening Steunen; anders bleven er manches liggen
       if(p>=10 && p<=12 && sup-extra<5 && r.bid!=='3'+os){ const z = zet('3'+os, 'steun '+SYM[os]+', uitnodigend zoals zonder tussenbod | 10–12p'); if(z) return z; }
       if(p>=13 && r.bid===brCheapest(m[3], tb)){ const z = zet('4'+os, 'steun '+SYM[os]+' | 13+p → manche'); if(z) return z; }
       if(p<10 && r.bid==='3'+os){ const z = p>=6 && zet('2'+os, 'steun '+SYM[os]+' (de sprong naar 3 nodigt uit) | 6–9p'); return z || {bid:'pas', why:'te weinig voor een uitnodigende sprong naar 3 → pas'}; } }
