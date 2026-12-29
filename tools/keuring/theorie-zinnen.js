@@ -154,6 +154,9 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('na 1♣ – 1♦ bied je met vier harten 1♥ en met vier schoppen 1♠, ook met een evenwichtige hand', '1C pas 1D pas', h=>h.len[S]===4 && h.len[H]<4 && tus(h.hcp, 12, 14) && h.len[D]<4, ['1S'], {zonder:['walsh', 'twalsh', 'montreal']});
   r('Met een evenwichtige hand zonder zeskaart herbied je 1SA.', '1D pas 1S pas', h=>bal(h) && h.len[S]<4 && h.len[H]<5 && tus(h.hcp, 12, 14) && h.len[C]<4 && mx(h)<6, ['1N']);
   r('Daarom belooft het 16 of meer punten, met een eerste kleur die langer is dan de tweede.', '1D pas 1S pas', h=>h.len[D]===5 && h.len[H]===4 && h.len[S]<3 && tus(h.hcp, 17, 19), ['2H'], {kaart:['reverse']});
+  r('Antwoordt partner zwak met 2SA, dan biedt de openaar 3SA met 18 of meer punten.', '1D pas 1S pas 2H pas 2N pas', h=>h.len[D]===5 && h.len[H]===4 && h.len[S]<3 && tus(h.hcp, 18, 19), ['3N'], {kaart:['reverse']});
+  r('dan biedt hij met 18 of meer en een dekking in de vierde kleur 3SA.', '1D pas 1S pas 2H pas 3D pas', h=>h.len[D]===5 && h.len[H]===4 && h.len[S]<3 && h.len[C]===2 && h.suits[C][0]===14 && tus(h.hcp, 18, 19), ['3N'], {kaart:['reverse']});
+  r('Met 16–17 past hij in beide gevallen.', '1D pas 1S pas 2H pas 2N pas', h=>h.len[D]===5 && h.len[H]===4 && h.len[S]<3 && tus(h.hcp, 16, 17), ['pas'], {kaart:['reverse']});
   // na hun doublet
   r('Redoublet: 10 of meer punten, doorgaans zonder fit.', '1H X', h=>tus(h.hcp, 10, 13) && h.len[H]<3 && mx(h)<5, ['XX']);
   r('Met vier kaarten mee en 10 of meer punten bied je 2SA (Truscott)', '1H X', h=>h.len[H]===4 && tus(h.hcp, 10, 12) && h.len.every(n=>n>=2), ['2N'], {kaart:['nadbl']});
