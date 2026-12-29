@@ -15906,8 +15906,32 @@ function lesModel(calls, dealer, S, N, x, k, theyOpen, theirOpen){
   if(k===0 && theyOpen && N.length===1 && N[0].b==='X' && N[0].i===x.i-2 && prev==='pas' && /^1[CDHS]$/.test(theirOpen) && calls.filter(c=>/^[1-7]/.test(c)).length===(calls.slice(x.i+1).filter(c=>/^[1-7]/.test(c)).length+2)){      // antwoord op partners doublet
     if(b==='3N') return {pt:[13,20], len:[], bal:true};
     if((b[1]==='C' || b[1]==='D') && b[1]!==theirOpen[1] && b===brCheapest(b[1], theirOpen)) return {pt:[0,12], len:[[si,4]]}; }      // een sprong in een lage kleur bestaat niet, dus ook 9–12
-  if(k===1 && !theyOpen && N.length===2 && onCardK('vierde') && lvl>=2 && lvl<=3 && si!==undefined && /^1[DHS]$/.test(S[0].b) && /^1[CDH]$/.test(N[0].b) && /^[123][CDHS]$/.test(N[1].b) && N[0].i<S[0].i && N[1].i===x.i-2 && !(+N[1].b[0]===2 && SI[N[1].b[1]]<SI[N[0].b[1]]) && new Set([S[0].b[1], N[0].b[1], N[1].b[1], b[1]]).size===4 && b===brCheapest(b[1], N[1].b) && calls.slice(N[0].i, x.i).every((c, j)=>j%2===0 || c==='pas')) return {pt:+N[1].b[0]===1 || lvl===2 ? [11,37] : [6,37], len:[]};      // vierde kleur: geen echte kleur
+  if(k===1 && !theyOpen && N.length===2 && onCardK('vierde') && lvl>=2 && lvl<=3 && si!==undefined && /^1[DHS]$/.test(S[0].b) && /^1[CDH]$/.test(N[0].b) && /^[123][CDHS]$/.test(N[1].b) && N[0].i<S[0].i && N[1].i===x.i-2 && !(+N[1].b[0]===2 && SI[N[1].b[1]]<SI[N[0].b[1]]) && new Set([S[0].b[1], N[0].b[1], N[1].b[1], b[1]]).size===4 && b===brCheapest(b[1], N[1].b) && calls.slice(N[0].i, x.i).every((c, j)=>j%2===0 || c==='pas')) return {pt:[+N[1].b[0]===1 || lvl===2 ? (FKF==='gf' ? 12 : 11) : 6, 37], len:[]};      // vierde kleur (v899: mancheforcing vanaf 12, anders vanaf een uitnodiging): geen echte kleur
   if(k===1 && !theyOpen && S[0].b==='1N' && N.length===2 && /^1[HS]$/.test(N[0].b) && /^2[CDH]$/.test(N[1].b) && N[1].b[1]!==N[0].b[1] && N[1].i===x.i-2 && calls.slice(N[0].i+1, x.i).every((c, j)=>j%2===1 || c==='pas') && b==='2'+N[0].b[1]) return {pt:[5,10], len:[[si,2]]};      // voorkeur
+  return null; }
+// v899 (Bas, 29 dec 2026: "Eerst alle gaten verder bouwen totdat alles verwerkt is"): wat partners bod belooft als de keuze op de systeemkaart afwijkt van de standaard. Geeft {pt, len, bal, laag} of null (dan geldt de rest van brModel).
+function keuzeModel(calls, S, N, x, k){
+  const b = x.b, d = b[1], lvl = +b[0], si = SI[d], o = calls.findIndex(c=>c!=='pas'), op = calls[o], ov = calls[o+1], on = onCardK, zij = S[0].i===o, wij = !!N.length && N[0].i===o, een = /^1[CDHS]$/.test(op), na = x.i-o;
+  if(k===0 && zij){      // partner opende
+    if(o===2 && /^2[HS]$/.test(b) && !on('muiderberg') && !on('acol2') && ['vijf', 'beide'].includes(w2posV())) return {pt:[6, 10], len:[[si, 5]]};      // de zwakke twee in de derde hand mag een goede vijfkaart zijn
+    if(b==='2N' && D2==='benji'){ const r = benN2(); return {pt:[r[0], r[1]], len:[], bal:true}; }
+    if(b==='2C' && D2!=='benji' && C2==='sa') return {pt:[20, 37], len:[]};
+    return null; }
+  if(k===1 && op==='2D' && MULTI && zij && na===4 && /^(pas|X)$/.test(ov)){      // de sterke soorten van Multi laten zich bij het tweede bod zien
+    if(D2==='multis' && /^3[CD]$/.test(b)) return {pt:[20, 21], len:[[si, 6]]};
+    if(D2==='multib' && b==='2N') return {pt:[22, 23], len:[], bal:true};
+    return null; }
+  if(k===0 && wij && na===2){      // ik opende, partner antwoordt
+    if(op==='2D' && MULTI && ov==='X'){ const v = muxV(); if(b==='XX') return v==='pc' ? {pt:[11, 37], len:[]} : v==='xx' ? {pt:[0, 15], len:[]} : null; if(b==='2H' || b==='2S') return v==='sys' ? {pt:[0, 10], len:b==='2S' ? [[1, 3]] : []} : {pt:[0, 10], len:[[b==='2S' ? 1 : si, 3]]}; }
+    if(op==='1D' && b==='2C' && ov==='pas' && BR.t1() && state.t1d==='tien') return {pt:[10, 37], len:[[3, 4]]};
+    if(op==='1N' && b==='2C' && ov==='pas' && BR.hasStay() && stzV()!=='nee') return {pt:[0, 37], len:[]};
+    if(op==='2C' && D2!=='benji' && ov==='pas' && b==='2D' && state.c2p!=='any') return {pt:[0, 11], len:[]};      // zonder goede vijfkaart ook met 8 of meer
+    if(een && b==='X' && /^[2-4][CDHS]$/.test(ov) && ov[1]!==op[1] && on('negatief')){ if(bidRank(ov)>bidRank(ndlV())) return {pt:[10, 37], len:[[SI[ov[1]], 4]]};      // boven de grens is het doublet voor straf
+      if(+ov[0]>=3) return {pt:[10, 37], len:[0, 1].filter(i=>SUITS[i]!==op[1] && SUITS[i]!==ov[1]).slice(0, /[HS]/.test(op[1]+ov[1]) ? 1 : 0).map(i=>[i, 4])}; }
+    if(/^1[HS]$/.test(op) && !on('steun') && /^[12][CDHS]$/.test(ov) && b==='3'+op[1]) return {pt:[10, 12], len:[[si, steunMin()]]};      // gewone sprongsteun, ook na hun volgbod
+    return null; }
+  if(k===0 && !zij && !wij && na===1 && b==='X' && /^3[CDHS]$/.test(op) && bidRank(op)>bidRank(tdlV())) return {pt:[15, 37], len:[]};      // boven de grens: voor straf
+  if(k===0 && !zij && !wij && na===1 && /^4[CD]$/.test(b) && on('leaping') && (/^2[DHS]$/.test(op) || /^3[CDHS]$/.test(op) && !!state.lm3)){ const os = op[1], g = os==='H' || os==='S' ? {a:b[1], b:os==='H' ? 'S' : 'H'} : b[1]===os ? {a:'H', b:'S'} : {a:b[1], unk:true}; return {pt:[15, 37], len:g.unk ? [[SI[g.a], 5]] : [[SI[g.a], 5], [SI[g.b], 5]]}; }
   return null; }
 function brModel(calls, dealer){
   { const c = dontXwe(calls, dealer); if(c) return brModel(c, dealer); }      // v763
@@ -15933,6 +15957,7 @@ function brModel(calls, dealer){
     if(b==='X' && k===1){ const u = neg2At(calls.slice(0, x.i)); if(u && u.at===x.i && (dealer+u.f)%4===0){ set(9, 37); return; } }      // v822: tweede doublet na een negatief doublet
     if(b==='X' && k===0 && theyOpen && !N.length && /^4[CDHS]$/.test(theirOpen) && bidRank(theirOpen)>bidRank(tdlV())){ set(15, 37); return; }      // v822, v858: vanaf 15
     if(k===1 && !theyOpen && zOpened && x.i===fi+4 && eigenSprong(calls.slice(fi, x.i+1))){ set(10, 21); atLeast(si, si<=1 && calls[fi+2]!=='X' ? 6 : 7); return; }      // v861: hoog ook met een sterke zeskaart
+    { const u = keuzeModel(calls, S, N, x, k); if(u){ set(...u.pt); if(u.bal) m.bal = true; u.len.forEach(([i, n])=>atLeast(i, n)); return; } }      // v899
     { const u = lesModel(calls, dealer, S, N, x, k, theyOpen, theirOpen); if(u){ if(u.pt) set(...u.pt); if(u.bal) m.bal = true; u.len.forEach(([i, n])=>atLeast(i, n)); return; } }      // v825
     if(b==='X' && k===1){ const u = dbl2At(calls.slice(0, x.i)); if(u && u.at===x.i){ set(DBL2_MIN(u.bod), 37); [0,1,2,3].forEach(i=>{ if(i!==u.x) atLeast(i, 3); }); return; } }      // v820: herhaald informatiedoublet
     { const sp = !zOpened && !theyOpen && k===1 && N.length>=2 && N[1].i===x.i-2 && calls.slice(0, x.i).every((c,j)=>(dealer+j)%2===0 || c==='pas' || c==='X') ? brSprong2(N, S) : null;      // v798: het antwoord op partners sprong naar 2♥/2♠ (brNaSprong)
@@ -16030,7 +16055,7 @@ function brModel(calls, dealer){
       else if(lvl===1){ set(12,21); atLeast(si, d==='H'||d==='S' ? hoogMin() : laagOpMin()); }      // v699: vierkaart hoog
       else if(b==='2C' && C2==='sa') set(20,37); else if(b==='2D' && D2==='drie') set(17,37);
       else if(b==='2D' && D2==='flan'){ set(11,15); atLeast(1, 5); atLeast(0, 4); } else if(b==='2D' && D2==='majors'){ set(5,10); atLeast(1, 4); atLeast(0, 4); }
-      else if(b==='2D' && MULTI) set(6,10);
+      else if(b==='2D' && MULTI) set(6, D2==='multis' ? 21 : D2==='multib' ? 23 : D2==='multi3' ? 20 : 10);      // v899: met de sterke soorten erbij is de bovengrens hoger
       else if(lvl===2 && onCardK('acol2') && (d!=='D' || ACOLD)){ set(18,22); atLeast(si, 6); }
       else if(lvl===2 && (d==='H' || d==='S') && onCardK('muiderberg')){ set(6,10); atLeast(si, 5); }
       else if(lvl===2){ set(6,10); atLeast(si, 6); } else if(lvl===3){ set(5,10); atLeast(si, 7); }
@@ -17028,7 +17053,7 @@ function brConv2(h, all, bids, calls, dealer){
     }
     // v697 (controle 19 dec): de vrager na het antwoord op 2SA; 3♥/3♠ zijn antwoorden, geen eigen kleur
     if((m = /^2:2([HS]) 3:pas 0:2N 1:pas 2:(3[CDHS]) 3:pas$/.exec(key))){
-      const M = m[1], mi = SI[M], a = m[2], mn = a==='3C' || a==='3H' ? 'C' : 'D', max = MUID==='lengte' ? null : (a==='3H' || a==='3S'), five = MUID==='lengte' && (a==='3H' || a==='3S');
+      const M = m[1], mi = SI[M], a = m[2], mn = a==='3C' || a==='3H' ? 'C' : 'D', max = MUID==='lengte' ? null : (a==='3H' || a==='3S'), five = MUID==='lengte' ? (a==='3H' || a==='3S') : MUIDL==='55' || (MUIDL==='kw' && !!(BRV && BRV.we));      // v899: altijd 5-5, of kwetsbaar 5-5
       const tot = p + (max===true ? 9 : max===false ? 7 : 8), ml = L[SI[mn]] + (five ? 5 : 4);
       if(L[mi]>=3 || (L[mi]===2 && tot>=25)) return tot>=25 ? {bid:'4'+M, why:'Muiderberg: fit '+SYM[M]+' | samen 25+p → manche'} : {bid:bidRank('3'+M)>bidRank(a) ? '3'+M : '4'+M, why:'Muiderberg: fit '+SYM[M]+' | geen manche'};
       if(tot>=25 && BR.bal(h)) return {bid:'3N', why:'Muiderberg: geen fit '+SYM[M]+', evenwichtig | samen 25+p → 3SA'};
@@ -17874,10 +17899,11 @@ function brConv(h, all, bids, calls, dealer){
     // ik vroeg 4SA, links kwam ertussen en partner antwoordde volgens DOPI of ROPI
     if(n>=4 && A[n-4].seat===0 && A[n-4].b==='4N' && A[n-3].seat===1 && A[n-3].b!=='pas' && A[n-2].seat===2 && A[n-1].seat===3 && A[n-1].b==='pas'){
       const their = A[n-3].b, ans = A[n-2].b, dbl = their==='X', base = dbl ? 0 : steps.indexOf(their)+1;
-      const pk = (ans==='X' || ans==='XX') ? 0 : ans==='pas' ? 1 : (steps.indexOf(ans)>=base ? steps.indexOf(ans)-base+2 : null);
-      if(pk!=null){ const miss = (rk ? 5 : 4) - cnt(h) - pk, den = tr!=null ? SUITS[tr] : 'N', naam = dbl ? 'ROPI' : 'DOPI';
+      const depo = state.dopv==='depo', tot = rk ? 5 : 4, open = tot-cnt(h), pkv = depo ? (ans==='X' || ans==='XX' ? (open>=2 ? 2 : 0) : ans==='pas' ? (open>=3 && cnt(h)<=1 ? 3 : 1) : null) : null;      // v899: DEPO zegt alleen even of oneven; het aantal volgt uit de eigen hand
+      const pk = depo ? pkv : (ans==='X' || ans==='XX') ? 0 : ans==='pas' ? 1 : (steps.indexOf(ans)>=base ? steps.indexOf(ans)-base+2 : null);
+      if(pk!=null){ const miss = (rk ? 5 : 4) - cnt(h) - pk, den = tr!=null ? SUITS[tr] : 'N', naam = depo ? 'DEPO' : dbl ? 'ROPI' : 'DOPI';
         if(miss<=1){ const six = '6'+den; return {bid:six, why:'partner toont via '+naam+' '+pk+': er ontbreekt hooguit één, dus klein slem'}; }
-        if(ans==='X') return {bid:'pas', why:'DOPI: geen → X laten staan'};
+        if(ans==='X' && !pk) return {bid:'pas', why:naam+': geen → X laten staan'};
         return {bid:'5'+den, why:'partner toont via '+naam+' '+pk+': er ontbreken er twee, stoppen op 5'}; } }
   }
   // --- v452: controlebiedingen na 1 - 3 in een hoge kleur ---

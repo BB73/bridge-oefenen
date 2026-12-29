@@ -46,7 +46,9 @@ window.DK = (() => {
       // analyse na afloop: dezelfde bieding, achteraf uitgelegd
       { const k = ++tel, i = i0[0], a = met(P, P.oi, qi, ()=>na(D[i], C, c, k+'a')), b = met(P, oj, qi, ()=>na(D[i], C, c, k+'b')); uit.analyseN++; if(a && a!==b) uit.analyse++; else uit.zelfdeAnalyse = CC.join(' ')+': '+a; }
       // partner leest het: dezelfde bieding en dezelfde hand, alleen partners kijk op de afspraak verandert
-      const C2 = [...CC, 'pas'], N2 = Math.min(N, 1500), h2 = D.slice(0, N2).map(H=>makeHand(H[2])), r2 = o => met(P, o, qi, ()=>h2.map((x, i)=>bied(x, C2, i%2===1).bid)), a2 = r2(P.oi), b2 = r2(oj); let v = 0; a2.forEach((x, i)=>{ if(x!==b2[i]){ v++; if(!uit.lvb) uit.lvb = {na:C2.join(' '), hand:CK.str(D[i][2]), bod:x, anders:b2[i]}; } }); uit.leestN++; if(v) uit.leest++; else uit.nietGelezen = C2.join(' ');
+      const C2 = [...CC, 'pas'], N2 = Math.min(N, 1500), h2 = D.slice(0, N2).map(H=>makeHand(H[2])), r2 = o => met(P, o, qi, ()=>h2.map((x, i)=>bied(x, C2, i%2===1).bid)), a2 = r2(P.oi), b2 = r2(oj); let v = 0; a2.forEach((x, i)=>{ if(x!==b2[i]){ v++; if(!uit.lvb) uit.lvb = {na:C2.join(' '), hand:CK.str(D[i][2]), bod:x, anders:b2[i]}; } }); uit.leestN++;
+      const beeld = o => met(P, o, qi, ()=>{ try{ const m = brModel(C2, dlVan(C2)); return [m.lo, m.hi, m.len.join('-'), m.bal].join(' '); }catch(e){ return ''; } }); if(!v){ const x = beeld(P.oi), y = beeld(oj); if(x && x!==y){ v = 1; uit.beeld = C2.join(' ')+': partner rekent met '+x+', bij de andere keuze met '+y; } }      // hetzelfde bod, een ander beeld van de hand
+      if(v) uit.leest++; else uit.nietGelezen = C2.join(' ');
     }
     return uit; }
   // theorie: verandert de theoriepagina, of staat de naam van de keuze erin?

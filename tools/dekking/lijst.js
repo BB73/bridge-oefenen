@@ -37,4 +37,4 @@ kaart.forEach(q=>{ if(!q) return; q.o.forEach((o, i)=>{ if(!o || UIT.test(o.l)) 
 // een regel zonder meting hoort er ook in te staan
 const tel = {}; for(const d of DELEN){ tel[d] = {ok:0, deels:0, nee:0, nt:0, nvt:0}; rijen.forEach(r=>tel[d][r.cel[d].s]++); }
 const klaar = rijen.filter(r=>DELEN.every(d=>['ok', 'nvt'].includes(r.cel[d].s))).length; for(const r of rijen){ const D = rijen.filter(x=>x.soort===r.soort && x.groep===r.groep && x.naam===r.naam && x.keuze===r.keuze); if(D.length>1) D.forEach(x=>{ x.keuze = x.tekst; }); }      // elke regel een eigen naam, anders ziet de keuring ze als één
-fs.writeFileSync(path.join(__dirname, 'lijst.json'), JSON.stringify({versie:+versie, delen:DELEN, klaar, tel, rijen}).replace(/\{"soort"/g, '\n{"soort"')); console.log('v'+versie+':', rijen.length, 'regels,', klaar, 'overal klaar'); console.table(tel);
+fs.writeFileSync(process.env.DK_LIJST || path.join(__dirname, 'lijst.json'), JSON.stringify({versie:+versie, delen:DELEN, klaar, tel, rijen}).replace(/\{"soort"/g, '\n{"soort"')); console.log('v'+versie+':', rijen.length, 'regels,', klaar, 'overal klaar'); console.table(tel);
