@@ -15709,6 +15709,7 @@ function brRebid(h, open, resp, last, zk, vijf, voor){      // voor = het laatst
   if(rs===os && resp[0]==='2') return p>=18 ? {bid:'4'+(os==='H'||os==='S' ? os : 'N'), why:'18+p → manche'} : p>=15 ? {bid:'3'+os, why:'15–17p → uitnodigen'} : {bid:'pas', why:'min'};
   if(resp==='2N' && raiseSpec(os).bid==='2N' && (os==='H'||os==='S')) return {bid:'4'+os, why:'2SA = mancheforcing steun (13–15p) → manche'};      // v624: niet afslaan, het is mancheforcing
   if(resp==='3'+os && (os==='H'||os==='S') && storM() && voor && voor!==open && /^[12][CDHS]$/.test(voor)) return p>=14 ? {bid:'4'+os, why:'de sprong is storend, maar met extra kracht of verdeling → manche'} : {bid:'pas', why:'de sprong is storend → pas'};
+  if(resp==='3'+os && (os==='H'||os==='S') && voor && voor!==open && /^[12][CDHS]$/.test(voor) && p<14 && !bal && p+distPts(h)>=14) return {bid:'4'+os, why:'uitnodigende steun: 14+ punten met de korte kleuren mee → manche'};      // v899: net als zonder tussenbod (v880)
   if(resp===raiseSpec(os).bid && (os==='H'||os==='S')) return p>=14 ? {bid:'4'+os, why:'limietsteun + extra → manche'} : resp==='3'+os ? {bid:'pas', why:'min → afslaan'} : {bid:'3'+os, why:'min → afslaan'};
   if(onCardK('bergen') && (os==='H' || os==='S')){
     if(resp==='3'+os) return p>=18 ? {bid:'4'+os, why:'storende Bergen + kracht → manche'} : {bid:'pas', why:'storende Bergen → pas'};
@@ -15989,7 +15990,7 @@ function keuzeModel(calls, S, N, x, k){
   if(k===1 && zij && na===4 && ov==='pas' && calls[o+2]==='1N' && calls[o+3]==='pas' && een && b==='2N') return {pt:[18, 19], len:[], bal:true};      // 2SA na 1SA
   if(k===1 && zij && na===4 && /^1[HS]$/.test(op) && /^[12][CDHS]$/.test(ov) && calls[o+2]==='pas' && calls[o+3]==='pas' && b==='3'+op[1]) return {pt:[16, 18], len:[[si, 6]]};      // sprong in eigen kleur na hun volgbod
   if(k===1 && !zij && na===5 && S[0].b==='X' && /^3[CDHS]$/.test(op) && ov==='X' && calls[o+2]==='pas' && /^4[CDHS]$/.test(calls[o+3]) && calls[o+4]==='pas' && si!==undefined && d!==op[1] && d!==calls[o+3][1]) return {pt:[17, 37], len:[[si, 5]]};      // doublet, dan een eigen kleur
-  if(k===0 && !zij && !wij && na===3 && een && ov==='pas' && /^1[DHS]$/.test(calls[o+2]) && calls[o+2][1]!==op[1] && si!==undefined && ![op[1], calls[o+2][1]].includes(d) && b===brCheapest(d, calls[o+2]) && lvl===1) return {pt:[12, 17], len:[[si, 5]]};      // zij boden allebei: volgbod vanaf 12
+  if(k===0 && !zij && !wij && na===3 && een && ov==='pas' && /^1[DHS]$/.test(calls[o+2]) && calls[o+2][1]!==op[1] && si!==undefined && ![op[1], calls[o+2][1]].includes(d) && b===brCheapest(d, calls[o+2]) && lvl===1) return {pt:[9, 17], len:[[si, 5]]};      // zij boden allebei: volgbod met een vijfkaart vanaf 9, met een zeskaart 12–17
   if(k===1 && wij && een && /^[12][CDHS]$/.test(ov) && na===6 && S[0].b==='2'+ov[1] && b==='3'+ov[1] && calls[o+3]==='pas' && calls[o+5]==='pas') return {pt:[14, 37], len:[]};      // tweede cuebid: vraagt een stop
   if(k===0 && wij && na===2 && /^1[HS]$/.test(op) && /^[12][CDHS]$/.test(ov) && b==='3'+op[1]) return storM() ? {pt:[3, 9], len:[[si, vierH() ? 5 : 4]]} : {pt:[10, 12], len:[[si, steunMin()]]};      // sprong in partners kleur na hun volgbod: storend of uitnodigend
   if(k===0 && zij){      // partner opende

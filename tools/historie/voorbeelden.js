@@ -319,4 +319,5 @@ module.exports = [
   {v:'v899', c:'1C pas 1S pas 2H pas', hand:'KQ8742.QJ73.6.42', goed:['4H'], t:'reverse van partner: steun met een vierkaart gaat voor de eigen zeskaart'},
   {v:'v899', c:'1D pas 1S 2H', hand:'A4.82.AQJ8752.K3', goed:['2N'], plus:['goodbad'], t:'Good-Bad 2SA ook met een zevenkaart'},
   {v:'v899', c:'1S 2H', hand:'KJ84.73.Q642.K95', goed:['2S'], min:['steun','wet'], t:'steunen in competitie niet afgesproken: de sprong naar 3 nodigt uit, dus met 9 punten gewoon 2 schoppen'},
+  {v:'v899', c:'1S 2C 3S pas', hand:'AKJT5.T963.KJ9.8', goed:['4S'], min:['steun','wet'], t:'uitnodigende sprong na een tussenbod: de openaar telt korte kleuren mee, net als zonder tussenbod'},
 ];
