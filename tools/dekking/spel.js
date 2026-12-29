@@ -1,0 +1,25 @@
+// In de pagina: de omdraaiproef voor uitkomen en signaleren. Dezelfde handen en dezelfde al gespeelde kaarten; alleen de afspraak verandert.
+// doet = de robot speelt een andere kaart als hij zelf uitkomt of signaleert; leest = hij speelt een andere kleur (of houdt anders op) om wat partner met zijn kaart zei.
+Object.assign(DK, (() => { const kaal = DK.kaal, SLEM = ['1S pas 3S pas 4N pas 5D pas 6S pas pas pas', '1D pas 3D pas 5D pas pas pas'];
+  const kloon = st => Object.assign({}, st, {hands:st.hands.map(h=>h.slice()), trick:st.trick.slice(), played:st.played.slice(), voids:st.voids.map(v=>Object.assign({}, v)), pSw:st.pSw && Object.assign({}, st.pSw)});
+  const start = (H0, calls, dl) => { const ct = brContract(calls, dl); if(!ct) return null; const k = (2-ct.decl+4)%4, H = []; for(let s=0;s<4;s++) H[(s+k)%4] = H0[s].slice();
+    return {hands:H, trump:ct.trump, turn:3, trick:[], played:[], voids:[{}, {}, {}, {}], defSuit:null, ns:0, ew:0, over:false, level:ct.level, contract:ct.level+(ct.trump===4 ? 'N' : 'SHDC'[ct.trump]), need:6+ct.level, dbl:ct.dbl, auc:{calls, dealer:dl, k, vul:'', sys:(d, f)=>f()}}; };
+  // 1SA–3SA met een lange kleur op tafel zonder andere entree, en de aas bij een tegenspeler: hier telt ophouden en dus partners lengtesignaal
+  const tafel = () => { for(let t=0;t<4000;t++){ const H = DK.deel(), d = H[2]; for(let s=0;s<4;s++){ const k = d.filter(c=>gSuit(c)===s); if(k.length>=5 && k.filter(c=>gRank(c)>=10).length>=2 && !k.some(c=>gRank(c)===14) && !d.some(c=>gSuit(c)!==s && gRank(c)>=12) && [1, 3].some(q=>H[q].includes(s*13+12) && H[q].filter(c=>gSuit(c)===s).length>1)) return H; } } return DK.deel(); };
+  const kn = c => '♠♥♦♣'[gSuit(c)]+['2','3','4','5','6','7','8','9','10','B','V','H','A'][gRank(c)-2];
+  function spelen(P, qi, oj, N, vast, maxSterk, sa){ const uit = {doet:0, doetN:0, leest:0, leestN:0, leestS:0, leestSN:0, tip:0, tipN:0, uitleg:0, uitlegN:0, analyse:0, analyseN:0, leider:0, vb:null, lvb:null, spellen:0};
+    const A = f => DK.met(P, P.oi, qi, f), B = f => DK.met(P, oj, qi, f), zeg = (st, s, c) => { try{ return kaal(gWhy(kloon(st), s, c)); }catch(e){ return ''; } }, hulp = {auc:{sys:(d, f)=>f()}};
+    for(let t=0;t<N;t++){ const H0 = sa ? tafel() : DK.deel(), sl = sa ? '1N pas 3N pas pas pas' : vast ? vast[t%vast.length] : t%5===4 ? SLEM[(t>>2)%2] : null, dl = 0, calls = sl ? sl.split(' ') : A(()=>CT.sim(H0, dl, '').calls), st = start(H0, calls, dl); if(!st) continue; uit.spellen++; const log = [], plek = [];
+      A(()=>{ while(!st.over){ const s = st.turn; plek.push(kloon(st)); const c = gAI(st, s); log.push({seat:s, card:c}); if(!gPlay(st, s, c)) break; if(vast) break; } });
+      const kies = plek.map((x, i)=>i).filter(i=>plek[i].turn%2 && gLegal(plek[i], plek[i].turn).length>1), meet = () => kies.map(i=>{ const s = plek[i].turn; let r = -1; if(i && i%4===0) r = gAIRegel(kloon(plek[i]), s); else if(i) try{ const o = gOphouden(kloon(plek[i]), s); r = o ? (o.neem ? 1 : 2) : 0; }catch(e){} return {c:gAI(kloon(plek[i]), s), r}; }), a = A(meet), b = B(meet);
+      const teksten = () => log.map((x, i)=>{ const q = sgOne({trump:st.trump}, log, i); return q ? kaal(q.txt) : ''; }), ta = A(teksten), tb = B(teksten);
+      kies.forEach((i, j)=>{ const s = plek[i].turn, lead = i%4===0, x = plek[i];
+        if(i===0 || !lead){ uit.doetN++; if(a[j].c!==b[j].c && (i===0 || a[j].r===b[j].r)){ uit.doet++; if(!uit.vb) uit.vb = {na:calls.join(' '), wat:(i ? 'speelt bij op '+kn(x.trick[0].card) : 'komt uit')+' met '+kn(a[j].c)+' in plaats van '+kn(b[j].c), hand:CK.str(x.hands[s])};
+          uit.tipN++; const w = A(()=>zeg(x, s, a[j].c)); if(w) uit.tip++; uit.tipvb = uit.tipvb || w; 
+          uit.uitlegN++; const L2 = log.slice(0, i).concat({seat:s, card:a[j].c}), za = A(()=>sgOne({trump:st.trump}, L2, i)), zb = B(()=>sgOne({trump:st.trump}, L2, i)); if(za && (!zb || za.txt!==zb.txt)) { uit.uitleg++; uit.tekst = uit.tekst || kaal(za.txt); } else uit.geenUitleg = uit.geenUitleg || kn(a[j].c)+' '+(i ? 'bijgespeeld' : 'uitgekomen')+': '+(za ? kaal(za.txt) : 'geen tekst'); } }
+        if(i){ uit.leestN++; const anders = lead ? gSuit(a[j].r)!==gSuit(b[j].r) : a[j].r!==b[j].r; if(anders){ uit.leest++; if(!uit.lvb){ uit.lvb = {na:calls.join(' '), wat:'slag '+((i>>2)+1)+': speelt '+(lead ? kn(a[j].r)+' in plaats van '+kn(b[j].r) : a[j].r===1 ? 'de aas nu' : 'nog niet de aas'), hand:CK.str(x.hands[s]), log:log.slice(0, i).map(q=>kn(q.card)).join(' ')}; }
+            if(uit.leestSN<maxSterk && ddsOK()){ uit.leestSN++; const z = 100+t, sa = A(()=>DK.metZaad(z, ()=>gAIStrong(kloon(x), s))), sb = B(()=>DK.metZaad(z, ()=>gAIStrong(kloon(x), s))); if(lead ? gSuit(sa)!==gSuit(sb) : sa!==sb) uit.leestS++; } } } });
+      // analyse na afloop: het slagenoverzicht met de signalen (zelfde functie als het scherm na het spel)
+      if(ta.some(Boolean)){ uit.analyseN++; const V = {def:true, e:null, log, tr:st.trump, me:3}, m = () => JSON.stringify(Object.values(gaSlSig(V).M).map(q=>q.txt)); if(A(m)!==B(m)) uit.analyse++; }
+    } return uit; }
+  return {spelen, start, kloon}; })());

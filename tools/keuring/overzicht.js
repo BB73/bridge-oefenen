@@ -1,7 +1,7 @@
 // Wat onder de maatstaf in de checklist staat (Bas, 27 dec 2026: "Ja. Eens." op vier toevoegingen): de vijf grootste verbeterkansen, en het schuldregister. Cijfers, geen ✓ of ✗.
 // De keuring schrijft kansen.json en schuld.json zelf, net als maatstaf.json; leg ze na de keuring vast. geaccepteerd.json vul je met de hand in, na een ja van Bas op een kruisje.
 const fs = require('fs'), path = require('path'), {execFileSync} = require('child_process'), root = path.join(__dirname, '../..');
-const KANSEN = path.join(__dirname, 'kansen.json'), SCHULD = path.join(__dirname, 'schuld.json'), ACC = path.join(__dirname, 'geaccepteerd.json'), ZELF = ['maatstaf', 'kansen', 'schuld', 'geaccepteerd'].map(x=>'tools/keuring/'+x+'.json');
+const KANSEN = path.join(__dirname, 'kansen.json'), SCHULD = path.join(__dirname, 'schuld.json'), ACC = path.join(__dirname, 'geaccepteerd.json'), ZELF = ['maatstaf', 'kansen', 'schuld', 'geaccepteerd'].map(x=>'tools/keuring/'+x+'.json').concat('tools/dekking/lijst.json');
 const lees = (f, leeg) => { try{ return JSON.parse(fs.readFileSync(f, 'utf8')); }catch(e){ return leeg; } }, k1 = x => x.toFixed(1).replace('.', ','), pm = x => (x>=.05 ? '+' : '')+k1(Math.abs(x)<.05 ? 0 : x), nr = v => +v.slice(1);
 const SOORT = {fit:'fit gemist', manche:'manche gemist', slem:'slem gemist', hoog:'te hoog geboden'};
 

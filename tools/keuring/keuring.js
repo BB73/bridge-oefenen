@@ -12,7 +12,7 @@ const bewaar = () => fs.writeFileSync(opslag, JSON.stringify(U)), draai = (dir, 
 const fouten = t => t.split('\n').filter(l=>/FOUT|WIJKT|afwijk|^ERR/.test(l) && !/NIET GOED|Alles goed/.test(l)).map(l=>l.replace(/\d+/g, '#').trim());
 let PORT = 0, OUD = 0;
 // een toets met uitslag goed of fout; bij fout: gaat het in de versie die live staat net zo mis, dan is het een oud punt
-const jaNee = (bestand, extra) => async () => { const r = await draai(L.root, [bestand, String(PORT), ...extra()]); if(!r.code) return {goed:true, tekst:(r.t.trim().split('\n').pop()||'').replace(/^Alles goed:? ?/, '') || 'alles goed', log:r.t}; if(!fs.existsSync(path.join(L.live(), bestand)) || /historie|tips/.test(bestand)) return {goed:false, tekst:r.t.trim().split('\n').pop(), log:r.t};
+const jaNee = (bestand, extra) => async () => { const r = await draai(L.root, [bestand, String(PORT), ...extra()]); if(!r.code) return {goed:true, tekst:(r.t.trim().split('\n').pop()||'').replace(/^Alles goed:? ?/, '') || 'alles goed', log:r.t}; if(!fs.existsSync(path.join(L.live(), bestand)) || /historie|tips|dekking/.test(bestand)) return {goed:false, tekst:r.t.trim().split('\n').pop(), log:r.t};
   const o = await draai(L.live(), [bestand, String(OUD), ...extra()]), a = fouten(r.t), b = fouten(o.t), nw = a.filter(x=>!b.includes(x)), oud = a.filter(x=>b.includes(x)); return a.length && !nw.length ? {goed:true, tekst:'niets nieuws; '+a.length+' oude meldingen staan nog open', oud:a, log:r.t} : {goed:false, tekst:(nw.length||'onbekend aantal')+' nieuwe fouten', oud, log:r.t}; };
 // een toets die zelf meerdere punten meldt (regel UITSLAG)
 const eigen = (bestand, extra) => async () => { const r = await draai(L.root, [bestand, ...extra()]), m = /UITSLAG (\[.*\])/.exec(r.t); return m ? {delen:JSON.parse(m[1]), goed:!r.code, log:r.t} : {goed:false, tekst:'toets is niet afgemaakt', log:r.t}; };
@@ -78,6 +78,7 @@ const PUNTEN = [
   ['schermoefeningen', 'Tien schermmaten: oefeningen', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'oefeningen'])],
   ['rust', 'Het biedscherm blijft rustig en elke klik telt', jaNee('tools/keuring/rust.js', ()=>[String(U.zaad)])],
   ['vergelijk', '', eigen('tools/keuring/vergelijk.js', ()=>['12000', String(U.zaad)])],
+  ['dekking', 'Afvinklijst: elke afspraak zit in alle onderdelen, geen vinkje kwijt', jaNee('tools/keuring/dekking.js', ()=>[])],
   ['tips', 'Tips van gebruikers: gemeten, met bron en antwoord', jaNee('tools/tips/toets.js', ()=>[])],
   ['tipscherm', 'Antwoord aan de tipgever: past, verstuurt en komt terug bij de webmaster', jaNee('tools/tips/scherm.js', ()=>[])],
   ['bron', 'Gangbaar: bron op internet per afspraak', async()=>{ const B = nieuw(); if(!B.some(x=>+x.v.slice(1)===versie)) return {goed:false, tekst:'v'+versie+' staat nog niet in bronnen.json'};
