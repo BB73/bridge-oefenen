@@ -21,4 +21,6 @@ module.exports = [
   {v:'v780', soort:'tip', dl:2, c:'1S pas 2S pas 4S pas pas pas', H:'8743.A85.Q62.K94 2.QJT94.J974.Q83 AKQ96.K2.AK83.T5 JT5.763.T5.AJ762', L:'H7 H5 H9 HK SA S5 S3 S2 SK ST S4 H4', kaart:'DA', rule:'troef', t:'hoge bijkleur terwijl er nog een troef uit is: de troeftip blijft bestaan'},
   {v:'v870', soort:'analyse', dl:3, vul:'OW', c:'pas pas 1D X XX pas pas 1H 3N pas pas pas', H:'8763.KQ984.97.J8 KT5.T6.AJ8653.K4 QJ9.AJ72.KQ2.653 A42.53.T4.AQT972', L:'H8 H6 H2 H3 H4 HT HJ H5 HA C2 H9 D3 H7 S2 HQ D5 HK S5 C6 S4 S3 ST SJ SA D4 D7 DA D2 SK S9 DT S6 C4 C3 C9 CJ S8 CK SQ C7 DK CT D9 D6 DQ CQ C8 D8 C5 CA S7 DJ', scherm:'realistisch', moet:['Doublet 3SA .*was logisch: zij 21p'], niet:['niet logisch'], echt:1, t:'doublet op 3SA met samen 21 punten was logisch'},
   {v:'v883', soort:'eigen', o:{lig:'lig'}, c:'1H pas 2S pas 3N pas 6S pas pas', bod:'X', moet:['Lightner', 'vraagt ♥', 'aas'], niet:[], t:'eigen Lightner-doublet: de uitleg zegt welke kleur het vraagt en wat het belooft'},
+  {v:'v899', soort:'alert', o:{d2:'multib'}, c:'', bod:'2D', moet:['Multi', '22–23 punten evenwichtig'], niet:[], oud:'dc2850b', t:'alert bij Multi noemt ook de sterke soort die op de kaart staat'},
+  {v:'v899', soort:'alert', c:'1D', bod:'2D', moet:['schoppen en harten'], niet:[], oud:'dc2850b', t:'alert bij de cuebid zegt welke kleuren'},
 ];

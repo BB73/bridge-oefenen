@@ -309,4 +309,13 @@ module.exports = [
   {v:'v891', c:'1C 2H 3H pas', hand:'53.T4.AK98.AJ832', goed:['3S'], kaart:'app', t:'Rubensohl na 1 klaveren: 3 harten is de transfer naar schoppen, geen cuebid'},
   {v:'v891', c:'1C 2D 3D pas', hand:'AT5.KJ4.62.AQ832', goed:['4H'], kaart:'app', t:'Rubensohl na 1 klaveren: transfer naar harten, drie mee en 14 punten: manche'},
   {v:'v891', c:'1C 2H', hand:'K84.J62.AK7.K953', goed:['3S'], kaart:'app', t:'Rubensohl: manchekracht zonder stop is 3 schoppen, niet 3 harten'},
+  {v:'v899', c:'1D 1S 1N 3C', hand:'A84.K7.KJ95.KQ73', goed:['X'], t:'strafdoublet laag: wij boden allebei, zij komen op 3-niveau zonder fit, vier klaveren met twee honneurs'},
+  {v:'v899', c:'3H', hand:'A4.KQT5.A83.J742', goed:['X'], o:{tdl:'2S'}, t:'informatiedoublet tot en met 2 schoppen: op 3-niveau voor straf vanaf 12 met vier kaarten en twee honneurs'},
+  {v:'v899', c:'3H X pas', hand:'KJ73.64.QT52.863', goed:['pas'], o:{tdl:'2S'}, t:'informatiedoublet tot en met 2 schoppen: partner past op het strafdoublet'},
+  {v:'v899', c:'3H', hand:'K4.3.A83.AKQJ742', goed:['X', '3N', '5C'], plus:['leaping'], o:{lm3:true}, t:'Wereldconventie ook na een 3-opening: 4 klaveren is nooit natuurlijk'},
+  {v:'v899', c:'1S pas 3S pas 4N pas 5D pas', hand:'AKQ54.A.AKQ5.K42', goed:['5H'], min:['rkcb'], plus:['blackwood'], o:{heren:'stroom'}, t:'gestroomlijnd heren vragen: het eerste bod boven het azenantwoord'},
+  {v:'v899', c:'', hand:'KQJT9742.7.J4.82', goed:['3S'], min:['o:4x'], t:'preëmptief alleen op 3-niveau: ook met een achtkaart 3'},
+  {v:'v899', c:'1N 2C', hand:'KJ843.73.K5.J932', goed:['2H'], plus:['landy'], o:{nt2c:'vervalt', nt2k:'geldt'}, t:'hun 2 klaveren is een conventie en bij jullie blijft alles gelden: 2 harten is Jacoby'},
+  {v:'v899', c:'1C pas 1S pas 2H pas', hand:'KQ8742.QJ73.6.42', goed:['4H'], t:'reverse van partner: steun met een vierkaart gaat voor de eigen zeskaart'},
+  {v:'v899', c:'1D pas 1S 2H', hand:'A4.82.AQJ8752.K3', goed:['2N'], plus:['goodbad'], t:'Good-Bad 2SA ook met een zevenkaart'},
 ];
