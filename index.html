@@ -19389,8 +19389,8 @@ function oefBotst(q){
 const FS_NM = {nf:'NF', r1:'1F', mf:'MF'}, FS_LANG = {nf:'Niet forcing: partner mag passen', r1:'1 ronde forcing: partner moet nog een keer bieden', mf:'Mancheforcing: niemand past voor de manche geboden is'};      // Bas, 26 dec 2026: "NF", "1F" of "MF"
 const fsManche = c => +c[0]>=5 || (c[0]==='4' && 'HSN'.includes(c[1])) || c==='3N';
 // kunstmatige biedingen: wat de alert zegt. Niet genoemd = de gewone regels
-const FS_ALERT = [[/^Speel 4/, 'nf'], [/mancheforcing|manchekracht|mancheforcing steun|^Berry|^Leaping|sleminteresse$/i, 'mf'],
-  [/^Vierde kleur|^Antwoord op de 2SA-vraag: minimum/i, ''],
+const FS_ALERT = [[/^Speel 4/, 'nf'], [/^Vierde kleur/, ''], [/mancheforcing|manchekracht|mancheforcing steun|^Berry|^Leaping|sleminteresse$/i, 'mf'],
+  [/^Antwoord op de 2SA-vraag: minimum/i, ''],
   [/^Antwoord op (de 2SA-vraag: (?:maximum|een vi)|Stayman|Puppet|de Stayman|Exclusion)|^Gazzilli: gewone|^Semi-forcing|^Steun(re)?doublet|^Muiderberg|sprongvolgbod|^Multi: een zwakke|^Kan een|^Montreal|^DONT|^Multi-Landy|^Cappelletti: deze|^Kunstmatig: zwak|^Uitnodiging voor/i, ''],
   [/forcing|vraagt|transfer|wachtbod|afwachtbod|^Drury|^Bergen|cuebid|landy|^Eén hoge kleur|^Cappelletti|^Unusual|moet 2|^Bart|^Gazzilli|^Kunstmatig|^Controlebod|^Toont een vierkaart in de andere|^Antwoord op (de 2SA-vraag|Jacoby|Gazzilli)|^Sterk|^Lebensohl|^Rubensohl|^Exclusion/i, 'r1']];
 const FS_KUNST = /transfer|Stayman|kunstmatig|Multi|Drury|Gazzilli|wachtbod|Landy|Lebensohl|Rubensohl|Bergen|Gerber|Checkback|Cappelletti: (één|beide)|DONT|Benjamin|geen vierkaart hoog/i;      // hun kunstmatige kleur is niet echt hun kleur
@@ -19433,7 +19433,7 @@ function fSoort(calls, dealer){
       if(c==='2D' && d2==='drie') return R('r1', '2'+SYM.D+' toont een sterke hand met drie kleuren. Partner moet antwoorden.');
       if(/^2[DHS]$/.test(c) && has('acol2') && (c!=='2D' || ACOLD) && !(c==='2D' && d2!=='zwak')) return R('r1', 'Een Acol-twee is sterk. Partner moet een keer antwoorden, ook met weinig.');
       return R('nf', /^1[CDHS]/.test(c) ? 'Een opening van 1 in een kleur is begrensd tot 21p. Met 0–5p mag partner passen.' : /N$/.test(c) ? nb(c)+' heeft een vast aantal punten. Partner weet dus genoeg en mag passen.' : c==='2D' && (mu || d2==='majors') ? 'Dit bod is meestal zwak. Met een zwakke hand en lange ruiten mag partner passen.' : c==='2D' && d2==='flan' ? 'Dit bod is begrensd: niet meer dan een gewone opening. Met lange ruiten mag partner passen.' : 'Een zwakke opening zegt alles in één keer: lange kleur, weinig punten. Partner mag passen.'); }
-    { const a = fsAlert(A); if(a) return R(a==='mf' && gepast ? 'r1' : a, fsAlW(A, a==='mf' && gepast ? 'r1' : a)); }
+    { const a = !/^Antwoord op de 2SA-vraag: /.test(A) || !/^2[DHS]$/.test(O) || (O==='2D' && mu) ? fsAlert(A) : c[1]===O[1] ? '' : 'r1'; if(a) return R(a==='mf' && gepast ? 'r1' : a, fsAlW(A, a==='mf' && gepast ? 'r1' : a)); }
     if(/^2N$/.test(E) && !open && O[0]==='1' && W[0].i===o+1 && c!=='4N') return R('nf', 'Na de tweekleurenbieding van 2SA kiest dit bod waar het contract komt. Partner mag passen.');      // na partners Unusual 2SA kies ik zijn kleur
     // na onze SA-opening (of 2SA na de sterke opening, of een 2SA-volgbod op hun zwakke twee)
     const sa = W.findIndex(x=>/^[12]N$/.test(x.b) && (x===W[0] || (/^2[CD]$/.test(W[0].b) && uit[o]!=='nf' && x.b==='2N' && (x.i-W[0].i)%4===0)));
