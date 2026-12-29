@@ -17043,6 +17043,7 @@ function brConv2(h, all, bids, calls, dealer){
     if((m = /^2:1([CDH]) 3:pas 0:1([DHS]) 1:pas 2:2([DH]) 3:pas$/.exec(key)) && RO.indexOf(m[3])>RO.indexOf(m[1]) && RO.indexOf(m[3])<RO.indexOf(m[2])){
       const X = m[1], Y = m[2], T = m[3], F = [...RO].find(c=>![X,Y,T].includes(c)), xi = SI[X], yi = SI[Y], ti = SI[T], st = stopIn(h, SI[F]);
       if(L[ti]>=4 && T==='H' && p>=9 && p<=12) return {bid:'4H', why:'na reverse: 4k ♥︎ | manche'};
+      if(L[ti]>=4 && L[yi]>=6 && p<=8) return {bid:T==='H' && p>=7 ? '4H' : '3'+T, why:'na reverse: 4k steun '+SYM[T]+(T==='H' && p>=7 ? ' | manche' : ' | min')};      // v899: de fit gaat voor de eigen zeskaart
       if(L[ti]<4){
         if(p>=9 && p<=12 && st && L[yi]===4) return {bid:'3N', why:'na reverse: stop 4e kleur | 9–12p'};
         if(p>=9 && !st && L[yi]<=4) return {bid:'3'+F, why:'na reverse: manche, geen stop '+SYM[F]+' → 4e kleur (vraagt stop)'};      // v606 (tip Bas): zonder dekking in de vierde kleur geen 3SA, maar eerst de vierde kleur
@@ -18153,6 +18154,7 @@ function brNet(h, calls, dealer, r){
   const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if((dealer+n)%4!==0 || f<0 || !r) return r;
   const c = calls.slice(f), L = h.len, p = h.hcp, o = c[0], zij = (dealer+f)%2===1;
   const vlag = /^4[CDHS]$/.test(o) && zij;
+  if(!zij && c.length===2 && f<2 && /^1[HS]$/.test(o) && c[1]==='pas' && r.bid==='1N' && onCardK('twee1') && !/forcing/.test(r.why||'')) r = Object.assign({}, r, {why:(r.why||'')+' | '+(state.t1n==='semi' ? 'semi-forcing' : '1 ronde forcing')});      // v899: de reden noemt ook hoe forcing het is (ook na afloop te lezen)
   // 1. strafpas
   if(zij && /^[234][CDHS]$/.test(o) && c.length>=3 && c[c.length-1]==='pas' && c[c.length-2]==='X' && c.slice(1, -2).every(x=>x==='pas') && !(o==='2C') && !(o==='2D' && brOppMulti())){
     const y = SI[o[1]], nm = SYM[o[1]];
