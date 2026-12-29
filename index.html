@@ -15736,7 +15736,7 @@ function brRebid(h, open, resp, last, zk, vijf, voor){      // voor = het laatst
   if(rs===os && resp[0]==='2') return p>=18 ? {bid:'4'+(os==='H'||os==='S' ? os : 'N'), why:'18+p → manche'} : p>=15 ? {bid:'3'+os, why:'15–17p → uitnodigen'} : {bid:'pas', why:'min'};
   if(resp==='2N' && raiseSpec(os).bid==='2N' && (os==='H'||os==='S')) return {bid:'4'+os, why:'2SA = mancheforcing steun (13–15p) → manche'};      // v624: niet afslaan, het is mancheforcing
   if(resp==='3'+os && (os==='H'||os==='S') && storM() && voor && voor!==open && /^[12][CDHS]$/.test(voor)) return p>=14 ? {bid:'4'+os, why:'de sprong is storend, maar met extra kracht of verdeling → manche'} : {bid:'pas', why:'de sprong is storend → pas'};
-  if(resp==='3'+os && (os==='H'||os==='S') && voor && voor!==open && /^[12][CDHS]$/.test(voor) && p<14 && !bal && p+distPts(h)>=14) return {bid:'4'+os, why:'uitnodigende steun: 14+ punten met de korte kleuren mee → manche'};      // v899: net als zonder tussenbod (v880)
+  if(resp==='3'+os && (os==='H'||os==='S') && voor && voor!==open && /^[12][CDHS]$/.test(voor) && bidRank('2'+os)>bidRank(voor) && p<14 && !bal && p+distPts(h)>=14) return {bid:'4'+os, why:'uitnodigende steun: 14+ punten met de korte kleuren mee → manche'};      // v899: net als zonder tussenbod (v880)
   if(resp===raiseSpec(os).bid && (os==='H'||os==='S')) return p>=14 ? {bid:'4'+os, why:'limietsteun + extra → manche'} : resp==='3'+os ? {bid:'pas', why:'min → afslaan'} : {bid:'3'+os, why:'min → afslaan'};
   if(onCardK('bergen') && (os==='H' || os==='S')){
     if(resp==='3'+os) return p>=18 ? {bid:'4'+os, why:'storende Bergen + kracht → manche'} : {bid:'pas', why:'storende Bergen → pas'};
@@ -16019,7 +16019,7 @@ function keuzeModel(calls, S, N, x, k){
   if(k===1 && !zij && na===5 && S[0].b==='X' && /^3[CDHS]$/.test(op) && ov==='X' && calls[o+2]==='pas' && /^4[CDHS]$/.test(calls[o+3]) && calls[o+4]==='pas' && si!==undefined && d!==op[1] && d!==calls[o+3][1]) return {pt:[17, 37], len:[[si, 5]]};      // doublet, dan een eigen kleur
   if(k===0 && !zij && !wij && na===3 && een && ov==='pas' && /^1[DHS]$/.test(calls[o+2]) && calls[o+2][1]!==op[1] && si!==undefined && ![op[1], calls[o+2][1]].includes(d) && b===brCheapest(d, calls[o+2]) && lvl===1) return {pt:[9, 17], len:[[si, 5]]};      // zij boden allebei: volgbod met een vijfkaart vanaf 9, met een zeskaart 12–17
   if(k===1 && wij && een && /^[12][CDHS]$/.test(ov) && na===6 && S[0].b==='2'+ov[1] && b==='3'+ov[1] && calls[o+3]==='pas' && calls[o+5]==='pas') return {pt:[14, 37], len:[]};      // tweede cuebid: vraagt een stop
-  if(k===0 && wij && na===2 && /^1[HS]$/.test(op) && /^[12][CDHS]$/.test(ov) && b==='3'+op[1]) return storM() ? {pt:[3, 9], len:[[si, vierH() ? 5 : 4]]} : {pt:[8, 12], len:[[si, steunMin()]]};      // sprong in partners kleur na hun volgbod: storend of uitnodigend
+  if(k===0 && wij && na===2 && /^1[HS]$/.test(op) && /^[12][CDHS]$/.test(ov) && b==='3'+op[1]) return storM() ? {pt:[3, 9], len:[[si, vierH() ? 5 : 4]]} : bidRank('2'+op[1])>bidRank(ov) ? {pt:[8, 12], len:[[si, steunMin()]]} : null;      // sprong in partners kleur na hun volgbod: storend of uitnodigend
   if(k===0 && zij){      // partner opende
     if(o===2 && /^2[HS]$/.test(b) && !on('muiderberg') && !on('acol2') && ['vijf', 'beide'].includes(w2posV())) return {pt:[6, 10], len:[[si, 5]]};      // de zwakke twee in de derde hand mag een goede vijfkaart zijn
     if(b==='2N' && D2==='multib') return {pt:[20, 21], len:[], bal:true};
@@ -19033,12 +19033,13 @@ function brKaart(h, calls, dealer, r){
   if((m = /^2:1([CDHS]) 3:([12])([CDHS])$/.exec(key)) && m[1]!==m[3]){
     const os = m[1], oi = SI[os], hoog = oi<=1, tb = m[2]+m[3], ti = SI[m[3]], sup = L[oi], extra = vierH() ? 1 : 0;
     if(hoog && on('wet') && p<=3 && (sup-extra>=5 || (sup-extra===4 && p===3))){ const z = zet((sup-extra>=5 ? '4' : '3')+os, 'wet van de troeven: '+(sup-extra>=5 ? '10+' : 9)+' troeven → '+(sup-extra>=5 ? '4' : '3')+'-niveau (zwak, storend)'); if(z) return z; }
-    if(hoog && !storM() && sup>=steunMin()){      // v899: 'Hetzelfde als zonder tussenbod' op de systeemkaart: de sprong naar 3 nodigt uit en is nooit zwak
+    if(hoog && !storM() && sup>=steunMin() && bidRank('2'+os)>bidRank(tb)){      // v899 (alleen als 3 een sprong is: 3♥ over hun 2♠ is gewone steun): 'Hetzelfde als zonder tussenbod' op de systeemkaart: de sprong naar 3 nodigt uit en is nooit zwak
       if(p>=6 && p<=9 && sup-extra===4 && p+distPts(h)>=10){ const z = zet('3'+os, 'steun '+SYM[os]+', uitnodigend zoals zonder tussenbod | 10–12 steunp'); if(z) return z; }      // vier troeven: korte kleuren tellen ook mee voor de uitnodiging
       if(p>=10 && p<=12 && p+distPts(h)>=13 && r.bid!=='4'+os){ const z = zet('4'+os, 'steun '+SYM[os]+' | 13+ steunp → manche'); if(z) return z; }      // korte kleuren tellen mee, net als bij de oefening Steunen; anders bleven er manches liggen
       if(p>=10 && p<=12 && sup-extra<5 && r.bid!=='3'+os){ const z = zet('3'+os, 'steun '+SYM[os]+', uitnodigend zoals zonder tussenbod | 10–12p'); if(z) return z; }
       if(p>=13 && r.bid===brCheapest(m[3], tb)){ const z = zet('4'+os, 'steun '+SYM[os]+' | 13+p → manche'); if(z) return z; }
-      if(p<10 && r.bid==='3'+os){ const z = p>=6 && zet('2'+os, 'steun '+SYM[os]+' (de sprong naar 3 nodigt uit) | 6–9p'); return z || {bid:'pas', why:'te weinig voor een uitnodigende sprong naar 3 → pas'}; } }
+      if(r.bid==='pas' && p<6 && p>=4 && sup-extra>=4 && p+distPts(h)>=6){ const z = zet('2'+os, 'steun '+SYM[os]+' | 6–9 steunp'); if(z) return z; }
+      if(p<10 && r.bid==='3'+os){ const z = (p>=6 || sup-extra>=4 && p>=4 && p+distPts(h)>=6) && zet('2'+os, 'steun '+SYM[os]+' (de sprong naar 3 nodigt uit) | 6–9p'); return z || {bid:'pas', why:'te weinig voor een uitnodigende sprong naar 3 → pas'}; } }
     if(hoog && on('steun') && p>=10 && sup>=steunMin()){ const cue = brCheapest(m[3], tb); if(+cue[0]<=3 && r.bid!==cue && r.bid!=='4N'){ const z = zet(cue, 'cuebid: steun '+SYM[os]+' | 10+p (de sprong is storend)'); if(z) return z; } }
     if(on('negatief') && r.bid==='X' && bidRank(tb)<=bidRank(ndlV())){      // één ongeboden hoge kleur die op 1-niveau kan, bied je gewoon
       const vrij = [0,1].filter(i=>i!==oi && i!==ti);

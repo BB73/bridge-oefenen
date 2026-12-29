@@ -328,4 +328,6 @@ module.exports = [
   {v:'v899', c:'1S 2C 3S pas', hand:'AKJT5.T963.KJ9.8', goed:['4S'], min:['steun','wet'], t:'uitnodigende sprong na een tussenbod: de openaar telt korte kleuren mee, net als zonder tussenbod'},
   {v:'v899', c:'1H 2C', hand:'Q86432.A752..AJ6', goed:['4H'], min:['steun','wet'], t:'steun na een tussenbod: korte kleuren tellen mee, 11 punten met een renonce is genoeg voor de manche'},
   {v:'v899', c:'1H 1S', hand:'3.AT53.Q864.QJT3', goed:['3H'], min:['steun','wet'], t:'steun na een tussenbod: 9 punten met een singleton en vier troeven zijn 11 steunpunten, dus uitnodigen'},
+  {v:'v899', c:'1H 2S', hand:'K74.KQ4.T42.JT74', goed:['3H'], min:['steun','wet'], t:'over hun 2 schoppen is 3 harten geen sprong maar gewone steun, dus niet passen'},
+  {v:'v899', c:'1H 1S', hand:'6.9854.KT853.Q92', goed:['2H'], min:['steun','wet'], t:'vier troeven en een singleton: ook met 5 punten 2 harten'},
 ];
