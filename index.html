@@ -2436,7 +2436,7 @@ html.klas #game.bidmode > #gstatus{position:absolute!important;right:calc(2% + 3
 .kbx p{margin:.5rem .7rem;font-size:1.25rem;line-height:1.35} .kbx .kmut{color:var(--muted, #6B7570)}
 }
 
-html[data-nt2c="vervalt"] .nt2c-g{display:none} html:not([data-nt2c="vervalt"]) .nt2c-v{display:none}
+html:not([data-nt2k="geldt"]) .nt2k-g{display:none} html:not([data-nt2k="vervalt"]) .nt2k-v{display:none} html[data-nt2c="vervalt"] .nt2c-g{display:none} html:not([data-nt2c="vervalt"]) .nt2c-v{display:none}
 .nt2cq .homebtn{margin:.45rem 0;padding:.7rem .9rem} .nt2cq .homebtn b{font-size:1.15rem}
 /* v429: op de laptop maakt de biedbox na je antwoord plaats voor de uitleg */
 html.klas main.table:has(#feedback:not([hidden])) #box.grid7{display:none!important}
@@ -4005,6 +4005,7 @@ if(APP_DICHT){
         <li>Niemeijer na 1SA (ook in te stellen bij de opties): 2<span class="C">♣︎</span> vraagt vanaf 8 punten. De openaar biedt 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span> met een vijfkaart, 2<span class="D">♦︎</span> met één of twee vierkaarten hoog en 2SA zonder vier- of vijfkaart. Na 2<span class="D">♦︎</span> biedt de vrager de hoge kleur die hij niet heeft, 3<span class="D">♦︎</span> met beide, of SA zonder vierkaart.</li>
         <li>Variant na 1SA met 2<span class="C">♣︎</span> (in te stellen bij de opties): 2<span class="C">♣︎</span> is dan Puppet en vervangt de gewone Stayman, vanaf 8 punten. De openaar biedt 2<span class="H">♥︎</span> of 2<span class="S">♠︎</span> met een vijfkaart en anders 2<span class="D">♦︎</span>; dat ontkent geen vierkaart. Daarna biedt de vrager de hoge kleur die hij niet heeft (2<span class="H">♥︎</span> met vier schoppen, 2<span class="S">♠︎</span> met vier harten), 3<span class="D">♦︎</span> met beide en manchekracht, of 2SA/3SA zonder vierkaart. De openaar steunt met een vierkaart mee (zo laag mogelijk met 15, de manche met 16–17) en biedt anders 2SA of 3SA.</li>
         <li class="nt2c-g">Biedt de tegenpartij 2<span class="C">♣︎</span> (echt) op jullie 1SA, dan blijft alles gelden: het doublet neemt de plaats in van jullie 2<span class="C">♣︎</span>, en alle andere biedingen houden hun betekenis.</li><li class="nt2c-v">Biedt de tegenpartij 2<span class="C">♣︎</span> (echt) op jullie 1SA, dan vervallen Stayman en Jacoby: een nieuwe kleur is dan echt.</li>
+        <li class="nt2k-g">Is hun 2<span class="C">♣︎</span> een conventie, zoals Landy (beide hoge kleuren), dan blijft bij jullie ook alles gelden: doublet is jullie 2<span class="C">♣︎</span> en 2<span class="D">♦︎</span> en 2<span class="H">♥︎</span> blijven Jacoby.</li><li class="nt2k-v">Is hun 2<span class="C">♣︎</span> een conventie, zoals Landy (beide hoge kleuren), dan vervallen Stayman en Jacoby: een nieuwe kleur is dan echt.</li>
       </ul>
       <p>In de app is manchekracht 5–10 punten na 2SA en 10–14 na 1SA; slempogingen komen in de oefening niet voor. Na 1SA heeft Puppet vooral zin als jullie 1SA ook met een vijfkaart hoog openen. Na 2SA sluit Puppet de gewone Stayman-oefening "Na 2SA van partner" uit.</p>
       <h3>Zwakke twee</h3>
@@ -7233,8 +7234,14 @@ function oppMulti(){ if(SYS_OTHER) return SYS_OTHER_MULTI; const S = typeof oppS
 // v792: is hun directe sprong naar 3 in de openingskleur zwak? Dat staat op hun systeemkaart: Inverted minors (laag), de storende sprong bij 2 over 1 of Bergen (hoog)
 function oppZwak3(d){ if(d==='C' || d==='D') return oppOn('inverted'); if(oppOn('bergen')) return true; const S = SYS_OTHER ? null : typeof oppSysOf==='function' ? oppSysOf() : null;
   return oppOn('twee1') && (SYS_OTHER ? SYS_OTHER_T1R : (S || state).t1r)==='wet'; }
+// v899: speelt de andere partij 2 klaveren na 1SA als conventie (Landy, Multi-Landy, DONT, Cappelletti)? Dan geldt de keuze 'Na 1SA – (2♣ conventie)', en anders die na een echte 2 klaveren.
+const nt2Kunst = () => ['landy','mlandy','dont','cappelletti'].some(k=>oppOn(k));
+const nt2V = () => nt2Kunst() && (state.nt2k==='geldt' || state.nt2k==='vervalt') ? state.nt2k : state.nt2c;
+const nt2Rub = () => onCardK('rubensohl') && (oppOn('landy') || oppOn('mlandy')) && state.nt2k!=='geldt';      // zonder keuze geldt na Landy de Rubensohl-afspraak (v571)
 function oppOn(k){ if(SYS_OTHER) return SYS_OTHER.includes(k); const S = typeof oppSysOf==='function' ? oppSysOf() : null; return S ? (S.card || []).includes(k) : onCardK(k); }
 // Met welke kaart kom je uit in deze kleur? Volgens jullie uitkomstkaart (honneurreeksen, aas-heer, vierde/derde-vijfde, Romeins, uit kleintjes).
+let LEAD5 = false;      // v899: het contract staat op 5-niveau of hoger (voor 'Aas-heer op 5-niveau: dan altijd de aas')
+const lead5 = (lv, fn) => { const o = LEAD5; LEAD5 = lv>=5; try{ return fn(); }finally{ LEAD5 = o; } };
 function gLeadCard(cards, sa){
   const cs = cards.slice().sort((a,b)=>gRank(b)-gRank(a)), R = cs.map(gRank), n = cs.length, of = r => cs[Math.max(0, R.indexOf(r))];
   if(n<=1) return cs[0];
@@ -7243,6 +7250,7 @@ function gLeadCard(cards, sa){
     LEAD_LEN = sa ? LEAD_SA : LEAD_SUIT; LEAD_RL = LEAD_LEN==='rl'; if(LEAD_RL) LEAD_LEN = 'rom';
     const T2 = ltGet(), L = lpGet(), CV = {A:14, H:13, V:12, B:11, '10':10}, has = (...r) => r.every(x=>R.includes(x)), col = sa ? 0 : 1;
     const low = () => { const r = leadLowCard(R); return r==null ? cs[n-1] : of(r); };
+    if(LEAD5 && !sa && R[0]===14 && R[1]===13 && ak5V()==='A') return cs[0];
     if(n===2 && R[0]===14 && R[1]===13) return T2.AH[col]==='H' ? cs[0] : cs[1];      // v466: A H sec: omgekeerde volgorde
     if(n===2) return (L.twee==='laag' && R[0]<11) ? cs[1] : cs[0];
     const row = has(14,13) ? 'AH' : has(13,12,11) ? 'HVB' : has(13,12,10) ? 'HV10' : has(12,11,10) ? 'VB10' : has(13,12) ? 'HVX' : null;
@@ -7396,7 +7404,8 @@ function gVraagTxt(v, su, ds){
   if(v.s===su && v.sig) return su!==ds ? 'Partner vroeg met een signaal om '+kvS(su)+': speel die kleur terug.' : v.k==='smith' ? 'Partner wil met Smith jullie '+kvS(su)+' terug: speel die kleur door.' : v.k==='att' ? 'Partner seinde aan in '+kvS(su)+': speel die kleur door.' : '';
   return ds!=null && su!==ds && v.weg.includes(ds) && !v.weg.includes(su) && v.s==null ? 'Partner wil geen '+kvS(ds)+': speel een andere kleur.' : ''; }
 function gAI(st, seat){ return gSig(st, seat, gAIRegel(st, seat)); }
-function gAIRegel(st, seat){
+function gAIRegel(st, seat){ return lead5(st.level||0, ()=>gAIRegel0(st, seat)); }
+function gAIRegel0(st, seat){
   const hand = st.hands[seat], legal = gLegal(st, seat);
   const bySuit = s => hand.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a));
   const isMaster = c => { for(let r=gRank(c)+1;r<=14;r++) if(!st.played.includes(gSuit(c)*13+r-2)) return false; return true; };
@@ -7490,6 +7499,10 @@ function gSeinen(st, pa){ const L = gSigLog(st), tr = st.trump===undefined ? 4 :
   L.forEach((e, i)=>{ if(e.seat!==pa) return; const q = sgOne({trump:tr}, L, i), m = q && q.m, s = gSuit(e.card); if(!m || !['att', 'cnt', 'smith'].includes(m.k)) return;
     const toen = L.slice(i).filter(x=>x.seat===pa).map(x=>x.card), ok = m.k==='cnt' ? h => m.even===(h.filter(c=>gSuit(c)===s).length%2===0) : m.k==='smith' ? h => m.aan===gSigPlaat(h, gSuit(L[0].card)) : h => m.niet!=null ? !gSigPlaat(h, m.niet) : gSigPlaat(h, m.wil);
     U.push(h => ok(toen.concat(h))); });
+  // v899: ook partners uitkomst zegt iets over zijn kleur (lengte, honneurs, alleen kleintjes): speelt hij die kaart volgens de uitkomstkaart echt uit zo'n bezit?
+  { const e = L[0], u = e && e.seat===pa ? gSuit(e.card) : -1; if(u>=0 && u!==tr){ const toen = L.filter(x=>x.seat===pa && gSuit(x.card)===u).map(x=>x.card), mijn = gPartnerSuit(Object.assign({}, st, {hands:st.hands.map(()=>[...Array(52).keys()])}), pa)===u;      // alleen de bieding telt, niet partners echte hand
+   
+    U.push(h => { const cs = toen.concat(h.filter(c=>gSuit(c)===u && !toen.includes(c))).sort((a, b)=>b-a); return lead5(st.level||0, ()=>mijn ? gPartnerLeadCard(cs, tr===4) : gLeadCard(cs, tr===4))===e.card || rlKan(L.filter(x=>x.seat===pa).map(x=>x.card).concat(h.filter(c=>!toen.includes(c))), u, tr).includes(e.card); }); } }
   return U; }
 // v872 (Bas 27 dec: "Plaatje op plaatje wordt hier door de tegenstander niet gespeeld"; de regel gold alleen in SA). Voor de robot en voor de uitleg.
 // 'dek' = plaatje (of tien) op plaatje; 'wacht' = de dummy heeft de kaart eronder nog, dek pas de laatste van de serie; '' = de regel speelt niet.
@@ -8597,7 +8610,7 @@ function smallLead(cards, mode){        // cards van hoog naar laag, zonder honn
   if(mode==='mud' || mode==='2e') return c(1);
   if(mode==='pi') return n%2 ? c(n-1) : c(1);
   if(mode==='3e') return c(2);
-  return c(n>=4 ? 3 : n-1);              // 'laag': de laagste (uit vier de vierde van boven)
+  return c(n-1);              // 'laag': de laagste (v899: ook uit een vijfkaart; eerst de vierde van boven)
 }
 function sigSync(){
   ATT = ['hoog','laag','oneven'].includes(state.att) ? state.att : (state.sig==='std' ? 'hoog' : 'oneven');
@@ -13438,7 +13451,7 @@ if(!['3c','2c'].includes(state.pup1)) state.pup1 = '3c';
 PUP1 = state.pup1;
 if(state.nt2c!=='geldt' && state.nt2c!=='vervalt') delete state.nt2c;
 if(state.nt2k!=='geldt' && state.nt2k!=='vervalt') delete state.nt2k;      // v425: hetzelfde voor 2 klaveren als conventie      // v423: na hun 2 klaveren op 1SA; niet gekozen = de app vraagt het
-try{ document.documentElement.dataset.nt2c = state.nt2c || ''; }catch(e){}
+try{ document.documentElement.dataset.nt2c = state.nt2c || ''; document.documentElement.dataset.nt2k = state.nt2k || ''; }catch(e){}
 if(!['std','sa','ruiten'].includes(state.c2)) state.c2 = 'std';
 C2 = state.c2;
 W2 = state.w2;
@@ -13840,6 +13853,7 @@ function alertDeal(calls, dealer){ const a = alertSet(calls, ''); if(SYS_OTHER |
   calls.forEach((c, i)=>{ const m = (dealer+i)%2 ? z : a; if(m.has(i)) out.set(i, m.get(i)); }); return out; }
 // v789: deze biedingen krijgen een alert, maar de genoemde kleur is wel echt
 const alNat = (AL, i) => /^(Kan een tweekaart|Montreal: belooft)/.test(AL.get(i) || '');
+const on2Acol = O => onCardK('acol2') && (O!=='2D' || ACOLD);
 function alertSet(calls, conv){
   { const v = volgSA(calls); if(v>0){ const m = alertSet(calls.slice(0, v), conv); alertSet(calls.slice(v), conv).forEach((t, i)=>m.set(i+v, t)); return m; } }
   const out = new Map(), has = k => conv===k || onCardK(k);
@@ -13858,12 +13872,16 @@ function alertSet(calls, conv){
   const RK = 'CDHSN', higher = (a,b) => lv(a)*5+RK.indexOf(su(a)) > lv(b)*5+RK.indexOf(su(b));
   // openingen
   if(O==='2C'){ mark(0, C2==='ruiten' ? 'Sterk, óf een zwakke twee in ruiten' : 'Sterk en kunstmatig, forcing'); if(quiet && resp==='2D') mark(2, 'Wachtbod, kunstmatig'); }
-  if(O==='2D' && (MULTI || C2==='ruiten' || D2==='benji')){ mark(0, D2==='benji' ? 'Benjamin: een sterke hand, forcing' : MULTI ? 'Multi: een zwakke twee in harten óf in schoppen' : 'Kunstmatig: zwak met beide hoge kleuren'); if(quiet && resp==='2H' && D2==='benji') mark(2, 'Wachtbod, kunstmatig'); }
+  if(O==='2D' && (MULTI || C2==='ruiten' || D2==='benji')){ mark(0, D2==='benji' ? 'Benjamin: een sterke hand, forcing' : MULTI ? 'Multi: een zwakke twee in harten óf in schoppen'+({multis:', of sterk: 20–21 punten met een lange lage kleur', multib:', of 22–23 punten evenwichtig', multi3:', of een sterk driekleurenspel met 17 of meer punten'}[D2] || '') : 'Kunstmatig: zwak met beide hoge kleuren'); if(quiet && resp==='2H' && D2==='benji') mark(2, 'Wachtbod, kunstmatig'); }
   const muider = conv==='muiderberg' || (conv!=='zwak2h' && conv!=='zwak2a' && conv!=='lebzw' && onCardK('muiderberg'));
   if((O==='2H' || O==='2S') && lho==='X' && resp==='pas' && at(3)==='2N' && has('lebzw')) mark(3, 'Lebensohl: zwak, vraagt 3♣︎');
-  if((O==='2H' || O==='2S') && muider) mark(0, 'Muiderberg: een vijfkaart in deze kleur en een vierkaart lage kleur, 6–10 punten');
+  if((O==='2H' || O==='2S') && muider) mark(0, 'Muiderberg: een vijfkaart in deze kleur en een '+(MUIDL==='55' ? 'vijfkaart' : MUIDL==='54' ? 'vier- of vijfkaart' : 'vier- of vijfkaart (kwetsbaar altijd een vijfkaart)')+' in een lage kleur, 6–10 punten');
   if(O==='2D' && MULTI && quiet && resp==='2N'){ mark(2, 'Vraagt naar kracht en kleur, forcing'); const A = {'3C':'maximum met harten', '3D':'maximum met schoppen', '3H':'minimum met harten', '3S':'minimum met schoppen'}[reb]; if(A) mark(4, 'Antwoord op de 2SA-vraag: '+A); }
-  if(['2D','2H','2S'].includes(O) && quiet && resp==='2N'){ mark(2, 'Vraagt naar kracht en kleur, forcing'); if(lv(reb)===3 && reb!=='3N' && su(reb)!==su(O)) mark(4, 'Antwoord op de 2SA-vraag, kunstmatig'); }
+  if((O==='2H' || O==='2S') && muider && quiet && resp==='2N'){ mark(2, 'Vraagt naar de lage kleur en de kracht, forcing');      // v899: elk antwoord met zijn betekenis
+    const A = (MUID==='lengte' ? {'3C':'een vierkaart klaveren', '3D':'een vierkaart ruiten', '3H':'een vijfkaart klaveren', '3S':'een vijfkaart ruiten'} : {'3C':'minimum met klaveren', '3D':'minimum met ruiten', '3H':'maximum met klaveren', '3S':'maximum met ruiten'})[reb]; if(A) mark(4, 'Antwoord op de 2SA-vraag: '+A); }
+  if(['2D','2H','2S'].includes(O) && quiet && resp==='2N'){ mark(2, 'Vraagt naar kracht en kleur, forcing'); const W = state.w2 || 'ogust';
+    const A = W==='ogust' ? {'3C':'minimum met een slechte kleur', '3D':'minimum met een goede kleur', '3H':'maximum met een slechte kleur', '3S':'maximum met een goede kleur'}[reb] : su(reb)!==su(O) && lv(reb)===3 && reb!=='3N' ? 'maximum met '+(W==='kort' ? 'een korte kleur hier' : 'de aas of heer hier') : '';
+    if(A && !(O==='2D' && D2!=='zwak') && !on2Acol(O)) mark(4, 'Antwoord op de 2SA-vraag: '+A); else if(lv(reb)===3 && reb!=='3N' && su(reb)!==su(O)) mark(4, 'Antwoord op de 2SA-vraag, kunstmatig'); }
   if(O==='3N' && has('gambling')){ mark(0, 'Gambling: een dichte zeven- of achtkaart lage kleur, verder weinig'); if(quiet && resp==='4C') mark(2, 'Speel 4 in jouw lage kleur (pas of verbeter)'); }
   // na 1SA en 2SA
   if((O==='1N' || O==='2N') && quiet){
@@ -13905,14 +13923,15 @@ function alertSet(calls, conv){
     else if(reb==='1N' && hoogA && ((rr==='2C' && (has('checkback') || (has('nmf') && O==='1D'))) || (has('nmf') && rr==='2D' && O!=='1D'))) mark(6, 'Checkback: vraagt naar steun of een vijfkaart hoog, forcing');
     if(cbLaag(calls, o)) mark(10, 'Echte kleur (4+k), 13+p na de vraag met 2♣︎, mancheforcing');
     const seen = [su(O), rs, su(reb)];
-    if(lv(reb)>=1 && su(reb)!=='N' && new Set(seen).size===3 && 'CDHS'.includes(su(reb)) && rr && su(rr)!=='N' && lv(rr)>=2 && rs && rr===brCheapest(su(rr), reb) && !seen.includes(su(rr)) && resp!=='1N' && has('vierde')) mark(6, 'Vierde kleur: kunstmatig en forcing, vraagt partner zijn hand verder te beschrijven');
+    if(lv(reb)>=1 && su(reb)!=='N' && new Set(seen).size===3 && 'CDHS'.includes(su(reb)) && rr && su(rr)!=='N' && lv(rr)>=2 && rs && rr===brCheapest(su(rr), reb) && !seen.includes(su(rr)) && resp!=='1N' && has('vierde')) mark(6, 'Vierde kleur: kunstmatig en '+(FKF==='inv' && lv(rr)===2 ? 'forcing voor één ronde, vanaf een uitnodiging' : 'mancheforcing')+', vraagt partner zijn hand verder te beschrijven');
   }
   // tegen hun opening
   if(lv(O)===1 && lho && lho!=='pas'){
     if(su(O)!=='N'){
       if(lho==='2N') mark(1, 'Unusual 2SA: de twee laagste ongeboden kleuren, minstens 5-5');
       if(lho==='2N'){ const U = 'SHDC'.split('').filter(x=>x!==su(O)), cue = '3'+(SI[U[1]]>SI[U[2]] ? U[1] : U[2]); if(resp===cue) mark(2, 'Cuebid in hun kleur: steun voor '+SYM[su(O)]+', 10+p'); }      // v684
-      if(lho==='2'+su(O)) mark(1, 'Cuebid: een tweekleurenspel, minstens 5-5');
+      if(lho==='2'+su(O)){ const lg = SI[su(O)]>=2, U = 'SHDC'.split('').filter(x=>x!==su(O)).slice(0, 2).map(x=>SNAME[x]).join(' en ');      // v899: welke kleuren, volgens de systeemkaart
+        mark(1, has('michaels') ? 'Cuebid (Michaels): '+(lg ? 'schoppen en harten' : (su(O)==='H' ? 'schoppen' : 'harten')+' en een lage kleur')+', minstens 5-5' : has('uppercue') ? 'Upper cuebid: de twee hoogste andere kleuren ('+U+'), minstens 5-5' : 'Cuebid: een tweekleurenspel, minstens 5-5'); }
       if((/^[23][CDHS]$/.test(lho) || (jovV()==='sterk' && /^4[CDH]$/.test(lho))) && su(lho)!==su(O) && +lho[0]>+brCheapest(su(lho), O)[0]){ const J = jovV(), jmp = +lho[0] - +brCheapest(su(lho), O)[0];      // v726 (Bas): het sprongvolgbod met zijn betekenis, ook al is de zwakke variant volgens de NBB niet alerteerbaar
         if(lho[0]==='2') mark(1, J==='inter' ? 'Intermediate sprongvolgbod: goede zeskaart, 11–15 punten' : J==='sterk' ? 'Sterk sprongvolgbod: goede zeskaart, 16–18 punten' : 'Zwak sprongvolgbod: zeskaart met twee honneurs, 5–10 punten (5 alleen niet kwetsbaar tegen kwetsbaar)');
         else mark(1, J==='sterk' && jmp===1 ? 'Sterk sprongvolgbod: goede zeskaart, 16–18 punten' : lho[0]==='4' ? 'Storend sprongvolgbod: zevenkaart of langer, hooguit 10 punten' : stoV()==='agr' ? 'Storend sprongvolgbod: zevenkaart, 5–10 punten (kwetsbaar al met 2 van A H V B 10)' : 'Storend sprongvolgbod: goede zevenkaart, 5–10 punten'); }
@@ -15695,10 +15714,10 @@ function brExtraLen(calls, S, N, x, k){
   if(o>=0 && op==='2N' && S[0].i===o && k===1 && N.length===1 && N[0].b==='3C' && x.i===o+4 && stil && on('puppet2') && /^3[HS]$/.test(b)) return {len:[[si, 5]]};      // antwoord op Niemeijer
   if(o<0 || si===undefined || !N.length || N[0].i!==o) return null;      // alleen: ik opende, partner antwoordt
   if(k===0 && x.i===o+2){
-    const ov = calls[o+1], m1 = /^1[CDHS]$/.test(op), rub = on('rubensohl') && /^2[CDHS]$/.test(ov) && (op==='1N' ? ov!=='2C' || state.nt2c==='vervalt' : op==='1C' && ov!=='2C');
+    const ov = calls[o+1], m1 = /^1[CDHS]$/.test(op), rub = on('rubensohl') && /^2[CDHS]$/.test(ov) && (op==='1N' ? ov!=='2C' || nt2V()==='vervalt' || nt2Rub() : op==='1C' && ov!=='2C');
     if(rub && lvl===3 && d!=='S' && !(op==='1C' && d==='C')){ const t = {C:'D', D:'H', H:'S'}[d]; return t===ov[1] ? {len:[], kunst:1} : {len:[[SI[t], 5]], kunst:1}; }      // transfer; naar hun kleur = Stayman-vraag
     if(op==='1N' && /^2[DHS]$/.test(ov) && lvl===2) return {len:[[si, 5]]};      // na hun volgbod is 2 in een kleur echt
-    if(op==='1N' && ov==='2C' && state.nt2c==='vervalt' && lvl===2 && on('rubensohl')) return {len:[[si, 5]]};
+    if(op==='1N' && ov==='2C' && (nt2V()==='vervalt' || nt2Rub()) && lvl===2) return {len:[[si, 5]]};
     if(op==='2N' && ov==='pas' && on('jacoby') && C2!=='sa' && (b==='3D' || b==='3H')) return {len:[[b==='3D' ? 1 : 0, 5]], kunst:1};
     if(m1 && /^[12][CDHS]$/.test(ov) && lvl===2 && si<=1 && d!==op[1] && d!==ov[1] && b===brCheapest(d, ov)) return {len:[[si, 5]]};
     if(op==='1S' && ov==='pas' && b==='2H') return {len:[[1, 5]]};
@@ -16775,7 +16794,7 @@ function brConv2(h, all, bids, calls, dealer){
     return {bid:(n>=2 ? '7' : '6')+T, why:'Grand Slam Force: '+(n>=2 ? '2 van AHV troef → groot slem' : '≤ 1 van AHV troef → klein slem')}; }
   if(on('gsf') && /^2:1([HS]) 3:pas 0:5N 1:pas 2:[67]\1 3:pas$/.test(key)) return {bid:'pas', why:'antwoord op GSF'};
   // --- Na hun 2♣ op jullie 1SA blijft alles gelden (systeemkaart: 2♣-volgbod 'blijft gelden'); het doublet is Stayman ---
-  if(state.nt2c!=='vervalt' && !(on('rubensohl') && (oppOn('landy') || oppOn('mlandy')))){      // v571: is hun 2♣ Landy (beide hoge kleuren), dan geldt de Rubensohl-afspraak
+  if(nt2V()!=='vervalt' && !nt2Rub()){      // v571: is hun 2♣ Landy (beide hoge kleuren), dan geldt de Rubensohl-afspraak
     const m5 = [0,1].filter(i=>L[i]>=5), m4 = [0,1].filter(i=>L[i]===4);
     if(key==='2:1N 3:2C'){
       if(BR.hasJac() && m5.length===1 && !m4.length && L[2]<5 && Math.max(...L)<=6 && p<=15) return {bid:m5[0]===1 ? '2D' : '2H', why:'na hun 2♣ alles aan: transfer'};
@@ -17602,7 +17621,7 @@ function brConv(h, all, bids, calls, dealer){
   }
   // --- v527: Rubensohl na hun 2♦/2♥/2♠ op onze 1SA (en na hun echte 2♣ als Stayman en Jacoby daar vervallen) ---
   if(onCardK('rubensohl')){
-    const RTR = {C:'2N', D:'3C', H:'3D', S:'3H'}, RFR = {'2N':'C', '3C':'D', '3D':'H', '3H':'S'}, kunst2 = X => X==='C' ? oppOn('landy') || oppOn('mlandy') : X==='D' && (oppOn('mlandy') || oppOn('cappelletti')), okX = X => kunst2(X) || X!=='C' || (state.nt2c==='vervalt' && ['stayman','jacoby','puppet1'].some(k=>onCardK(k)));
+    const RTR = {C:'2N', D:'3C', H:'3D', S:'3H'}, RFR = {'2N':'C', '3C':'D', '3D':'H', '3H':'S'}, kunst2 = X => X==='C' ? nt2Rub() : X==='D' && (oppOn('mlandy') || oppOn('cappelletti')), okX = X => kunst2(X) || X!=='C' || (nt2V()==='vervalt' && ['stayman','jacoby','puppet1'].some(k=>onCardK(k)));
     const NEG = state.rubd==='neg', INV = state.rubm==='inv', lowBest = xi => [3,2].filter(i=>i!==xi).sort((a,b)=>h.len[b]-h.len[a])[0];
     // v571 (zoals de oefening newRUQ4): na een strafdoublet op onze 1SA vluchten, alles echt of transfers vanaf het redoublet
     if(key==='2:1N 3:X' && !onCardK('ntx') && !oppOn('dont')){      // v697: tegen DONT is het doublet geen strafdoublet; dan geldt het gewone systeem
@@ -17628,7 +17647,7 @@ function brConv(h, all, bids, calls, dealer){
         if(h.len[3]>=5 && p>=6 && p<=10) return {bid:'2N', why:'Rubensohl: 2SA = transfer ♣︎'};
         if(p>=12 && p<=15 && Math.min(...h.len)>=2 && h.len[3]<5) return stopIn(h, xi) ? {bid:'3N', why:'Rubensohl: manche, stop'} : {bid:'3S', why:'Rubensohl: 3♠ = 3SA zonder stop'}; } }
     // v571 (zoals de oefening newRUQ6): hun 2♣ toont beide hoge kleuren (Landy), hun 2♦ een onbekende hoge kleur (Multi-Landy, Cappelletti)
-    { const lan = key==='2:1N 3:2C' && (oppOn('landy') || oppOn('mlandy')), mul = key==='2:1N 3:2D' && (oppOn('mlandy') || oppOn('cappelletti'));
+    { const lan = key==='2:1N 3:2C' && nt2Rub(), mul = key==='2:1N 3:2D' && (oppOn('mlandy') || oppOn('cappelletti'));
       if((lan || mul) && Math.max(...h.len)<=6){ const long = [0,1,2,3].filter(i=>h.len[i]>=5);
         if(!long.length) return p>=9 ? {bid:'X', why:'X: geen 5k | punten'} : {bid:'pas', why:'geen 5k | weinig p'};
         if(long.length===1){ const si = long[0], su = SUITS[si];
@@ -17819,7 +17838,7 @@ function brConv(h, all, bids, calls, dealer){
       return (p>=16 && /^[23][HS]$/.test(pb) && h.len[SI[pb[1]]]>=5) ? {bid:'4'+pb[1], why:'Michaels sterk → manche'} : {bid:'pas', why:'Michaels: partner koos → pas'}; }
   }
   // --- v451: natuurlijk na hun volgbod op onze 1SA (ook na hun echte 2♣ als Stayman en Jacoby dan vervallen) ---
-  { const nat = onCardK('ntnat') || !['lebensohl','rubensohl'].some(k=>onCardK(k)), natC = state.nt2c==='vervalt'      // v761 (tip): zonder afspraak na hun volgbod op 1SA bied je natuurlijk (eerst paste de robot met 9p en een zeskaart)
+  { const nat = onCardK('ntnat') || !['lebensohl','rubensohl'].some(k=>onCardK(k)), natC = nt2V()==='vervalt'      // v761 (tip): zonder afspraak na hun volgbod op 1SA bied je natuurlijk (eerst paste de robot met 9p en een zeskaart)
      && (onCardK('stayman') || onCardK('jacoby') || onCardK('puppet1'));
     if(nat || natC){ const okX = X => X==='C' ? natC : nat;
       if((m = /^2:1N 3:2([CDHS])$/.exec(key)) && okX(m[1])){ const X = m[1], xi = SI[X];
@@ -18933,7 +18952,7 @@ function brKaart(h, calls, dealer, r){
     if(c2 && c2.calls.length===4 && r && r.bid==='4N'){ const x = brCtl(h, c2, dealer, calls, true); if(x){ BR_T = {n:'k', bid:x.bid}; return x; } }      // v867: niet blind azen vragen
     return r; }; Object.assign(brBid, f0); }
 // v823 (oude meldingen uit de keuring): na hun 2♣ op onze 1SA blijft ons eigen systeem gelden, behalve als de kaart 'vervalt' zegt of als hun 2♣ Landy is (dan Rubensohl)
-const saAan2C = () => state.nt2c!=='vervalt' && !(onCardK('rubensohl') && (oppOn('landy') || oppOn('mlandy')));
+const saAan2C = () => nt2V()!=='vervalt' && !nt2Rub();
 // v823: ligt de manche vast in een bieding zonder tussenbod? 2 over 1, onze mancheforcing opening (tenzij de openaar 2SA herbood), een sprong of een reverse naar een hoge kleur na Walsh
 function brMF(calls, dealer){
   const o = calls.findIndex(c=>c!=='pas'); if(o<0 || (dealer+o)%2) return false;
@@ -19237,7 +19256,7 @@ const fsManche = c => +c[0]>=5 || (c[0]==='4' && 'HSN'.includes(c[1])) || c==='3
 // kunstmatige biedingen: wat de alert zegt. Niet genoemd = de gewone regels
 const FS_ALERT = [[/^Speel 4/, 'nf'], [/mancheforcing|manchekracht|mancheforcing steun|^Berry|^Leaping|sleminteresse$/i, 'mf'],
   [/^Vierde kleur|^Antwoord op de 2SA-vraag: minimum/i, ''],
-  [/^Antwoord op (de 2SA-vraag: maximum|Stayman|Puppet|de Stayman|Exclusion)|^Gazzilli: gewone|^Semi-forcing|^Steun(re)?doublet|^Muiderberg|sprongvolgbod|^Multi: een zwakke|^Kan een|^Montreal|^DONT|^Multi-Landy|^Cappelletti: deze|^Kunstmatig: zwak|^Uitnodiging voor/i, ''],
+  [/^Antwoord op (de 2SA-vraag: (?:maximum|een vi)|Stayman|Puppet|de Stayman|Exclusion)|^Gazzilli: gewone|^Semi-forcing|^Steun(re)?doublet|^Muiderberg|sprongvolgbod|^Multi: een zwakke|^Kan een|^Montreal|^DONT|^Multi-Landy|^Cappelletti: deze|^Kunstmatig: zwak|^Uitnodiging voor/i, ''],
   [/forcing|vraagt|transfer|wachtbod|afwachtbod|^Drury|^Bergen|cuebid|landy|^Eén hoge kleur|^Cappelletti|^Unusual|moet 2|^Bart|^Gazzilli|^Kunstmatig|^Controlebod|^Toont een vierkaart in de andere|^Antwoord op (de 2SA-vraag|Jacoby|Gazzilli)|^Sterk|^Lebensohl|^Rubensohl|^Exclusion/i, 'r1']];
 const FS_KUNST = /transfer|Stayman|kunstmatig|Multi|Drury|Gazzilli|wachtbod|Landy|Lebensohl|Rubensohl|Bergen|Gerber|Checkback|Cappelletti: (één|beide)|DONT|Benjamin|geen vierkaart hoog/i;      // hun kunstmatige kleur is niet echt hun kleur
 function fsAlert(t){ if(!t) return ''; for(const [r, s] of FS_ALERT) if(r.test(t)) return s; return ''; }
@@ -20631,7 +20650,8 @@ function kvOpts(cs, good, tr){
   if(out.length<2) return null;
   return out.sort((a,b)=>gSuit(a)-gSuit(b) || gRank(b)-gRank(a));
 }
-function kvAsk(B, ct){
+function kvAsk(B, ct){ return lead5(ct ? ct.level||0 : 0, ()=>kvAsk0(B, ct)); }
+function kvAsk0(B, ct){
   if(!ct || ct.decl===3) return null;      // komt partner uit, dan geen vraag
   const AL = (()=>{ try{ return alertDeal(B.calls, B.dealer); }catch(e){ return new Map(); } })();
   const seat = i => (B.dealer+i)%4, nat = (b, i) => /^[1-7][SHDC]$/.test(b) && (!AL.has(i) || alNat(AL, i)), NMf = s => seatNm(s)+' ('+'NOZW'[s]+')';
@@ -23297,7 +23317,7 @@ function afOf(e){ if(!e) return []; const p = e.p && !e.p.nc ? e.p : null, b = e
   if(p && p.H && p.L){ const H = glHDec(p.H), cards = glDec(p.L), def = p.r==='t', sa = p.tr===4, tegen = sa ? ' · tegen SA' : ' · tegen een kleur';
     if(def && p.me===3 && cards.length===52){ const ld = cards[0], su = gSuit(ld), mine = H[3].filter(c=>gSuit(c)===su), R = mine.map(gRank).sort((a, c)=>c-a);
       A.push({c:'u', k:'u:keuze'+(sa ? 'sa' : 'kl'), nm:'Welke kleur'+tegen, ok:p.ll ? 0 : 1, d:-(p.ll||0), t:p.ll ? 'deze kleur kostte '+p.ll+' slag'+(p.ll===1 ? '' : 'en') : ''});
-      if(mine.length>=2){ const af = gLeadCard(mine, sa), rl = rlKan(H[3], su, p.tr), ag = !rl.length || ld===af ? af : rl.includes(ld) ? ld : rlKlein(H[3], su, p.tr), nm = afLeadType(R)+tegen;
+      if(mine.length>=2){ const af = lead5(p.lv||0, ()=>gLeadCard(mine, sa)), rl = rlKan(H[3], su, p.tr), ag = !rl.length || ld===af ? af : rl.includes(ld) ? ld : rlKlein(H[3], su, p.tr), nm = afLeadType(R)+tegen;
         A.push({c:'u', k:'u:'+nm, nm, ok:ag===ld ? 1 : 0, d:0, ld, ag, t:ag===ld ? '' : 'je kwam uit met '+gaTxt(hsCard(ld))+', jullie afspraak is '+gaTxt(hsCard(ag))}); } }
     // signaal: jij zit derde hand op partners uitkomst en hoeft de slag niet te winnen.
     // v603 (Bas): kwam partner klein uit en legt de dummy laag, dan geldt derde hand hoog en is er geen signaal. Alleen als je de slag niet kunt winnen,
@@ -24329,6 +24349,7 @@ function gScore(){ let sc = $('gsc'); if(!sc){ sc = document.createElement('span
 // Een tegenspeler vertelt met een kaart iets aan zijn partner: de uitkomst (aas/heer vraagt om een signaal), aan/af of lengte bij het bijspelen,
 // Smith, en de eerste afgooier. De uitleg volgt de systeemkaart van de kant die signaleert; de app kijkt daarbij nooit in verborgen kaarten.
 let SGOPEN = false;
+const SG_KLEIN = {hoog:'de hoogste', top:'top of nothing', mud:'de middelste (MUD)', '2e':'de tweede', pi:'pair/impair', laag:'de laagste', '3e':'de derde'};
 const SG_LEAD = {'4':'vierde van boven', '24':'tweede en vierde', '35':'derde of vijfde', '135':'eerste, derde of vijfde', 'rom':'Romeins: oneven vraagt door, even niet', 'rl':'Romeins-Lavinthal: oneven vraagt door, even wijst een andere kleur aan', 'kbp':'kleintje belooft plaatje'};
 const sgC = c => '<b class="sgc">'+cardHTML(SUITS[gSuit(c)]+gRank(c))+'</b>';
 const sgS = si => SNAME[SUITS[si]];
@@ -24375,13 +24396,16 @@ function sgOne(g, L, i){
   const first = s => !L.slice(0, t0).some((x, k)=>k%4===0 && gSuit(x.card)===s);      // de eerste ronde van een kleur
   if(!T.length){      // uitkomen
     if(!first(gSuit(c))) return null;
-    if(r===14 || r===13){ const k = sgAsk(r), ak = LEAD_AK==='K' ? (r===14 ? 'aas zonder heer' : 'van aas-heer of heer-vrouw') : (r===14 ? 'van aas-heer' : 'van heer-vrouw');
+    const T2 = ltGet(), col = tr===4 ? 0 : 1, vijf = tr!==4 && (LEAD5 || g.level>=5) && ak5V()==='A' && T2.AH[1]==='H';      // v899: ook de keuzes Uit een serie en Aas-heer op 5-niveau
+    if(r===14 || r===13){ const k = sgAsk(r), ahH = T2.AH[col]==='H' && !vijf, hv = T2.HVX[col]==='H' || T2.HVB[col]==='H', ak = r===14 ? (ahH ? 'aas zonder heer' : 'van aas-heer'+(vijf ? ' (op 5-niveau en hoger altijd de aas)' : '')) : ahH ? 'van aas-heer'+(hv ? ' of heer-vrouw' : '') : 'van heer-vrouw';
       return {ask:k, txt:'uitkomst '+ak+': vraagt om '+(k==='cnt' ? 'lengte' : 'aan of af')}; }
     if(i!==0) return null;
-    if(r>=10) return {txt:'uitkomst: de hoogste van een reeks'};
+    if(r>=10){ const rus = tr!==4 && (r===12 ? T2.HVX[1]==='V' || T2.HVB[1]==='V' : r===11 ? T2.VB10[1]==='B' : r===10 && T2.B10[1]==='10');
+      return {txt:rus ? 'uitkomst: de tweede van een reeks (Rusinow), dus ook de '+({12:'heer', 11:'vrouw', 10:'boer'}[r]) : 'uitkomst: de hoogste van een reeks'}; }
     const sys = tr===4 ? LEAD_SA : LEAD_SUIT;
     const u = sgUit(tr, c, sys); if(u) return {txt:sgSp(sys==='rl' ? 'Romeins-Lavinthal' : 'Romeins', u.wil, u.niet), m:u};
-    return SG_LEAD[sys] ? {txt:'uitkomst: '+(tr===4 ? 'tegen SA' : 'tegen een troefcontract')+' spelen zij '+SG_LEAD[sys]} : null;
+    const kl = tr===4 ? state.xs : state.xt;
+    return SG_LEAD[sys] ? {txt:'uitkomst: '+(tr===4 ? 'tegen SA' : 'tegen een troefcontract')+' spelen zij '+SG_LEAD[sys]+(SG_KLEIN[kl] ? '; uit alleen kleintjes '+SG_KLEIN[kl] : '')} : null;
   }
   if(gSuit(c)!==led){      // niet bekennen
     if(tr!==4 && gSuit(c)===tr) return null;      // introeven is geen signaal
@@ -24982,7 +25006,7 @@ function gaScore(o, X, head){ const {e, p, b, V} = o, f = v => v>0 ? '+'+v : v<0
 let GA_SL = null;      // het spel waarvan het slagenoverzicht openstaat
 const gaSlId = V => (V.e && V.e.id) || 'nu';
 function gaSlSig(V){ const e = V.e, z = V.def ? 0 : 1, sv = e && (z ? gaSkv(e, 1) : gaSkv(e, 0) || (e.sk && e.sk!==glSk() ? (pg().skv && pg().skv[e.sk] || {}).s : null)), M = {}; let afs = '';      // met de kaart van de kant die signaleert, zoals bij de uitleg van de biedingen
-  const f = () => { const g = {log:V.log, trump:V.tr, role:V.def ? 'tegen' : 'leider', me:V.me}; V.log.forEach((x, i)=>{ const q = sgOne(g, V.log, i); if(q) M[i] = q; }); const w = Object.values(M).map(q=>q.txt).join(' '); afs = [/Romeins-Lavinthal:/.test(w) ? 'oneven = die kleur, even = een andere (hoog de hoogste, laag de laagste)' : /Lavinthal:/.test(w) ? 'hoog = de hoogste andere kleur, laag = de laagste' : '', /\baan\b|af:/.test(w) ? sgAskTxt('att') : '', /lengte/.test(w) ? sgAskTxt('cnt') : ''].filter(Boolean).join(' · '); };
+  const f = () => { const g = {log:V.log, trump:V.tr, level:V.level||(V.e && V.e.p && V.e.p.lv)||0, role:V.def ? 'tegen' : 'leider', me:V.me}; V.log.forEach((x, i)=>{ const q = sgOne(g, V.log, i); if(q) M[i] = q; }); const w = Object.values(M).map(q=>q.txt).join(' '); afs = [/Romeins-Lavinthal:/.test(w) ? 'oneven = die kleur, even = een andere (hoog de hoogste, laag de laagste)' : /Lavinthal:/.test(w) ? 'hoog = de hoogste andere kleur, laag = de laagste' : '', /\baan\b|af:/.test(w) ? sgAskTxt('att') : '', /lengte/.test(w) ? sgAskTxt('cnt') : ''].filter(Boolean).join(' · '); };
   try{ if(sv) withSysObj(sv, f, true); else withSys(!!z, f); }catch(err){} return {M, afs}; }
 // de echte plaats van een speler: bood partner het contract, dan speelde jij zijn hand en zijn de plaatsen gedraaid
 function gaSlPl(V){ const ct = V.b && V.b.ct, k = ct ? (2-ct[2]+4)%4 : 0; return ct ? s => (s-k+4)%4 : V.def ? s => (s-V.me+6)%4 : s => s; }
@@ -27334,7 +27358,7 @@ pvBoot();
 function nt2cTxt(hint, key){ const B = bidHTML; const one = k=>{ const wat = k==='nt2k' ? 'Na hun '+B('2C')+' als conventie op jullie 1SA' : 'Na hun echte '+B('2C')+' op jullie 1SA';
     return state[k]==='geldt' ? wat+' blijft alles gelden: het doublet neemt de plaats in van jullie '+B('2C')+'.' : state[k]==='vervalt' ? wat+' vervallen Stayman en Jacoby: een nieuwe kleur is dan echt.' : hint ? 'Nog niet gekozen.' : ''; };
   return key ? one(key) : [one('nt2c'), one('nt2k')].filter(Boolean).join(' '); }
-function nt2cSet(v, key){ key = key || 'nt2c'; state[key] = v; if(key==='nt2c'){ try{ document.documentElement.dataset.nt2c = v; }catch(e){} } save(); }
+function nt2cSet(v, key){ key = key || 'nt2c'; state[key] = v; try{ document.documentElement.dataset[key] = v; }catch(e){} save(); }
 function nt2cNeed(){ if(!['stayman','jacoby','puppet1'].some(k=>(state.card || []).includes(k))) return null; return ['nt2c','nt2k'].find(k=>state[k]!=='geldt' && state[k]!=='vervalt') || (state.nt2xAsked ? null : 'nt2x'); }
 let NT2C_LATER = false;
 function ntxAsk(){      // v481: één keer vragen wat jullie spelen na 1SA – doublet
