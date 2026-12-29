@@ -369,4 +369,5 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Na een lage kleur toont het beide hoge kleuren, 4-4.', '1D X 2D', h=>h.len[S]===4 && h.len[H]===4 && tus(h.hcp, 8, 10), ['X'], {kaart:['responsive']});
   r('Doublet: 13–15 punten en evenwichtig, óf 19 punten of meer met elke verdeling.', '2D', h=>bal(h) && geen5(h) && tus(h.hcp, 13, 15), ['X'], {st:{tmv:'bond'}, kaart:['tegenmulti'], multi:1});
   r('2♥ = kort in harten, 10–15. Doublet = kort in schoppen, 10–15, of 18+ met elke verdeling.', '2D', h=>h.len[H]<=1 && h.len[S]===4 && mx(h)<=5 && tus(h.hcp, 12, 15), ['2H'], {st:{tmv:'bergen'}, kaart:['tegenmulti'], multi:1});
+  r('Redoubleert de tegenpartij, dan hoeft partner niet meer te bieden, maar met een vijfkaart doet hij het wel, ook zonder punten.', '1H X XX', h=>tus(h.hcp, 0, 5) && h.len[S]===5 && h.len[H]<=3 && mx(h)===5, ['1S']);
   return {R, K}; })();
