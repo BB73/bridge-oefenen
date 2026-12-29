@@ -51,7 +51,8 @@ const L = require('./lib'), fs = require('fs'), path = require('path');
         const k = (2-ct.decl+4)%4, H = []; for(let s=0;s<4;s++) H[(s+k)%4] = HB[s];
         const st = {hands:H, trump:ct.trump, turn:3, trick:[], played:[], voids:[{}, {}, {}, {}], defSuit:null, ns:0, ew:0, over:false, level:ct.level, contract:ct.level+'SHDC'[ct.trump], need:6+ct.level, dbl:ct.dbl, auc:{calls:x.calls, dealer:dl, k, vul:'', sys:(d, f)=>f()}}, c = gAI(st, 3), h = H[3], su = gSuit(c), cs = h.filter(y=>gSuit(y)===su);
         if(su===ct.trump || cs.length<3 || !cs.every(y=>gRank(y)<10) || su===gPartnerSuit(st, 3)) continue;      // partners geboden kleur heeft zijn eigen afspraak
-        const kr = [0, 1, 2, 3].filter(s=>s!==su && s!==ct.trump), wd = s=>h.filter(y=>gSuit(y)===s).reduce((a, y)=>a+Math.max(0, gRank(y)-10)+.01, 0), best = wd(kr[1])>wd(kr[0]) ? 1 : 0; if(wd(kr[best])<=2.9) continue;
+        const kr = [0, 1, 2, 3].filter(s=>s!==su && s!==ct.trump), wd = s=>h.filter(y=>gSuit(y)===s).reduce((a, y)=>a+Math.max(0, gRank(y)-10)+.01, 0), best = wd(kr[1])>wd(kr[0]) ? 1 : 0; if(wd(kr[best])<=2.9 || Math.abs(wd(kr[1])-wd(kr[0]))<.001) continue;      // twee kleuren even sterk en even lang: beide zijn goed, dus niets te toetsen (v898; hiervoor besliste een afrondingsverschil)
+       
         const goed = cs.filter(y=>gRank(y)%2===0 && (gRank(y)>=6)===(best===0)); if(!goed.length) continue; const ok = goed.includes(c), w = String(gWhy(st, 3, c)).replace(/<[^>]*>|\uFE0E/g, ''); tel('uitkomst wijst sterke kleur aan', ok);
         if(!ok) fout('uitkomst wijst de sterke kleur niet aan', kn(c)+' uit '+h.map(kn).join(' ')+', troef '+NM[ct.trump]); else if(!w.includes('je wilt '+'♠♥♦♣'[kr[best]]+' terug')) fout('uitleg bij de uitkomst noemt de sterke kleur niet', kn(c)+': '+w); }
       return uit; }, [Math.ceil(N/W), zaad*10+w]).catch(e=>({F:['loopt vast: '+e.message.slice(0, 200)], n:{}, spellen:0, kost:0})); };
