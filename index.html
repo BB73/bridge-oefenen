@@ -6561,7 +6561,7 @@ function newUQ(stepKey){
   const DE = r => (r>=11 ? 'de '+NM(r) : 'de '+r);
   const sa = stepKey===1 || stepKey==='1' ? true : stepKey===2 || stepKey==='2' ? false : rnd(2)===1;
   LEAD_LEN = sa ? LEAD_SA : LEAD_SUIT; LEAD_RL = LEAD_LEN==='rl'; if(LEAD_RL) LEAD_LEN = 'rom';      // de afspraak die bij dit contract hoort
-  const TK = ['tserie','tserie','single','single','tpartner','tpuitz','tniets','tbinnen','ttroef','tvierde','tslem','tah2'].concat(ak5V()==='A' && ltGet().AH[1]==='H' ? ['tak5'] : []);
+  const TK = ['tserie','tserie','single','single','tpartner','tpuitz','tniets','tbinnen','ttroef','tvierde','tslem','tah2'].concat(ligOn() ? ['tlig'] : [], ak5V()==='A' && ltGet().AH[1]==='H' ? ['tak5'] : []);
   const kind = sa ? ['serie','serie','vierde','vierde','partner','puitz','niets'][rnd(7)] : TK[rnd(TK.length)];
   const order = shuffle([0,1,2,3]);            // willekeurige toewijzing van kleuren
   const hold = [[],[],[],[]];
@@ -6715,6 +6715,13 @@ function newUQ(stepKey){
         why = 'West bood '+SNAME[SUITS[minors[0]]]+' en '+SNAME[SUITS[minors[1]]]+', Oost speelt in '+SNAME[T]+'. '+SNAME[SUITS[u]][0].toUpperCase()+SNAME[SUITS[u]].slice(1)+' is de enige ongeboden kleur: daar zit de verdediging het best, en jij hebt er een serie. In de kleuren van West heb je losse plaatjes; die maak je eerder als de leider ze zelf moet aanspelen. Kom uit met '+DE(lead)+(lead!==seq[0] ? ' (Rusinow)' : ', de hoogste van de serie')+'.';
         prompt = 'West opende 1<span class="'+SUITS[minors[1]]+'">'+SYM[SUITS[minors[1]]]+'</span> en bood later ook '+SNAME[SUITS[minors[0]]]+'; Oost speelt 4<span class="'+T+'">'+SYM[T]+'</span>. Jij komt uit. Tik de kaart aan.';
       }
+    }else if(kind==='tlig'){      // v899: partner doubleert hun slem (Lightner)
+      contract = '6'+T;
+      hold[ti] = pick(2, [2,3,4,5,6,7,8]); hold[side[0]] = pick(4, [2,3,4,5,6,7,8,9]).sort((a,b)=>b-a);
+      hold[side[1]] = [13,12,11].concat(pick(1, [2,3,4,5,6])); hold[side[2]] = pick(3, [2,3,4,5,6,7,8,9]);
+      answer = SUITS[side[0]]+hold[side[0]][hold[side[0]].length-1]; acc = hold[side[0]].map(r=>SUITS[side[0]]+r);
+      why = 'Jullie spelen het Lightner-doublet: partners doublet op hun vrijwillige slem vraagt om een bijzondere uitkomst, de eerste kleur die de dummy bood. Dat is '+SNAME[SUITS[side[0]]]+'. Partner kan die kleur meestal meteen troeven en heeft ergens nog een aas. Je serie in '+SNAME[SUITS[side[1]]]+' laat je dus liggen. Welke kaart je in die kleur kiest, maakt hier niet uit.';
+      prompt = 'West bood 2<span class="'+SUITS[side[0]]+'">'+SYM[SUITS[side[0]]]+'</span>, Oost speelt 6<span class="'+T+'">'+SYM[T]+'</span> en partner doubleerde. Jij komt uit. Tik de kaart aan.';
     }else if(kind==='tslem'){      // v464: tegen slem de aas
       contract = '6'+T;
       hold[ti] = pick(2, [2,3,4,5,6,7,8]);
@@ -24490,6 +24497,8 @@ function sgDisc(tr, c, led){
 const sgAsk = r => FIRST==='cnt' || (FIRST==='ak' && r===13) ? 'cnt' : 'att';
 const sgAskTxt = k => k==='cnt' ? 'lengte: '+(CNT==='rev' ? 'laag-hoog' : 'hoog-laag')+' is even' : 'aan of af: '+({hoog:'hoog is aan, laag is af', laag:'laag is aan, hoog is af', oneven:'oneven is aan, even is af'}[ATT]);
 // één kaart uit het logboek: is het een signaal, en wat zegt hij?
+// v899: welke kleur vroeg partners Lightner-doublet (keuze op de systeemkaart), los van de plaatsen aan tafel. auc = {calls, dealer} of e.b van een bewaard spel
+function sgLig(auc){ try{ if(!ligOn() || !auc) return -1; const c = Array.isArray(auc.calls) ? auc.calls : String(auc.c||'').split(' '), dl = auc.dealer!==undefined ? auc.dealer : auc.dl||0, ct = brContract(c, dl); return ct ? ligVan(c, dl, (ct.decl+1)%4) : -1; }catch(e){ return -1; } }
 function sgOne(g, L, i){
   const e = L[i], seat = e.seat, c = e.card, r = gRank(c), tr = g.trump===undefined ? 4 : g.trump;
   if(seat%2!==1) return null;      // alleen de tegenspelers (de leider en de dummy signaleren niet)
@@ -24497,6 +24506,7 @@ function sgOne(g, L, i){
   const first = s => !L.slice(0, t0).some((x, k)=>k%4===0 && gSuit(x.card)===s);      // de eerste ronde van een kleur
   if(!T.length){      // uitkomen
     if(!first(gSuit(c))) return null;
+    if(i===0 && g.auc && sgLig(g.auc)===gSuit(c)) return {txt:'uitkomst in de kleur die partners doublet vroeg (Lightner)'};      // v899
     const T2 = ltGet(), col = tr===4 ? 0 : 1, vijf = tr!==4 && (LEAD5 || g.level>=5) && ak5V()==='A' && T2.AH[1]==='H';      // v899: ook de keuzes Uit een serie en Aas-heer op 5-niveau
     if(r===14 || r===13){ const k = sgAsk(r), ahH = T2.AH[col]==='H' && !vijf, hv = T2.HVX[col]==='H' || T2.HVB[col]==='H', ak = r===14 ? (ahH ? 'aas zonder heer' : 'van aas-heer'+(vijf ? ' (op 5-niveau en hoger altijd de aas)' : '')) : ahH ? 'van aas-heer'+(hv ? ' of heer-vrouw' : '') : 'van heer-vrouw';
       return {ask:k, txt:'uitkomst '+ak+': vraagt om '+(k==='cnt' ? 'lengte' : 'aan of af')}; }
@@ -25107,7 +25117,7 @@ function gaScore(o, X, head){ const {e, p, b, V} = o, f = v => v>0 ? '+'+v : v<0
 let GA_SL = null;      // het spel waarvan het slagenoverzicht openstaat
 const gaSlId = V => (V.e && V.e.id) || 'nu';
 function gaSlSig(V){ const e = V.e, z = V.def ? 0 : 1, sv = e && (z ? gaSkv(e, 1) : gaSkv(e, 0) || (e.sk && e.sk!==glSk() ? (pg().skv && pg().skv[e.sk] || {}).s : null)), M = {}; let afs = '';      // met de kaart van de kant die signaleert, zoals bij de uitleg van de biedingen
-  const f = () => { const g = {log:V.log, trump:V.tr, level:V.level||(V.e && V.e.p && V.e.p.lv)||0, role:V.def ? 'tegen' : 'leider', me:V.me}; V.log.forEach((x, i)=>{ const q = sgOne(g, V.log, i); if(q) M[i] = q; }); const w = Object.values(M).map(q=>q.txt).join(' '); afs = [/Romeins-Lavinthal:/.test(w) ? 'oneven = die kleur, even = een andere (hoog de hoogste, laag de laagste)' : /Lavinthal:/.test(w) ? 'hoog = de hoogste andere kleur, laag = de laagste' : '', /\baan\b|af:/.test(w) ? sgAskTxt('att') : '', /lengte/.test(w) ? sgAskTxt('cnt') : ''].filter(Boolean).join(' · '); };
+  const f = () => { const g = {log:V.log, trump:V.tr, level:V.level||(V.e && V.e.p && V.e.p.lv)||0, role:V.def ? 'tegen' : 'leider', me:V.me, auc:V.e && V.e.b}; V.log.forEach((x, i)=>{ const q = sgOne(g, V.log, i); if(q) M[i] = q; }); const w = Object.values(M).map(q=>q.txt).join(' '); afs = [/Romeins-Lavinthal:/.test(w) ? 'oneven = die kleur, even = een andere (hoog de hoogste, laag de laagste)' : /Lavinthal:/.test(w) ? 'hoog = de hoogste andere kleur, laag = de laagste' : '', /\baan\b|af:/.test(w) ? sgAskTxt('att') : '', /lengte/.test(w) ? sgAskTxt('cnt') : ''].filter(Boolean).join(' · '); };
   try{ if(sv) withSysObj(sv, f, true); else withSys(!!z, f); }catch(err){} return {M, afs}; }
 // de echte plaats van een speler: bood partner het contract, dan speelde jij zijn hand en zijn de plaatsen gedraaid
 function gaSlPl(V){ const ct = V.b && V.b.ct, k = ct ? (2-ct[2]+4)%4 : 0; return ct ? s => (s-k+4)%4 : V.def ? s => (s-V.me+6)%4 : s => s; }
