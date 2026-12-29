@@ -22717,7 +22717,7 @@ async function rlCalc(H, b, prog){ const jobs = [], st = [0,1].map(sd=>rlStrains
       prog.done++; if(Date.now()-last>1500){ last = Date.now(); try{ gAnaDraw(); }catch(e){} } } };
   await Promise.all(Array.from({length:DDS_LANES+1}, lane));
   if(bad>jobs.length/4) return null;
-  return {n:RL_N, f:1, fl:lv, s:st.map((a, sd)=>a.map((x, k)=>[x.tr, x.dc, hist[sd][k].join('.')]))}; }
+  return {n:RL_N, f:1, fl:lv, s:st.map((a, sd)=>a.map((x, k)=>[x.tr, x.dc, hist[sd][k].join('.'), rlTot(H, sd, x.tr), rlTop(H, sd)]))}; }      // v902: de punten en de topslagen van de kant erbij, voor de slemkans in rlX
 // het tabblad Realistisch: wat de handen beloven (vuistregels), de kans per contract en het realistische par
 const rlParTxt = R => R.pass ? 'par: rondpas' : 'par '+hsCt(R.lv, R.tr, R.dbl)+(R.sd ? ' (zij)' : '');
 // v781 (wensen Bas 24 dec: "er moet meer structuur in", "veel meer nadruk leggen waarom het realistische bod goed is. Ik mis bijv distributiepunten"): eerst waarom het contract
@@ -22846,7 +22846,24 @@ function rlX(b, sd, tr){ const r = b.rl && b.rl.s[sd] && b.rl.s[sd].find(x=>x[0]
   // v618 (wens Bas): nooit meer slagen dan er met open kaarten in zitten; wat de simulatie hoger heeft, telt als het DDS-aantal
   const cap = b.dd && b.dd.length===20 ? parseInt(b.dd[r[1]*5+tr], 16) : NaN;
   if(cap>=0 && cap<13) for(let t=cap+1; t<14; t++){ h[cap] += h[t]; h[t] = 0; }
-  return n ? {tr, dc:r[1], h:rlSD(h), n} : null; }
+  if(r[3]==null) return n ? {tr, dc:r[1], h:rlSD(h), n} : null;      // spellen van voor v902: de oude berekening
+  // v902 (Bas, 29 dec 2026: 7SA met 29 punten kreeg 70%): na de uitkomst raadt de leider met open kaarten elke snit goed. Gemeten met een leider die de tegenpartij niet ziet
+  // (143 slems die met open kaarten kansrijk zijn, par-puntentabel/slem29): met de punten voor het slem (33, groot 37) blijft 92% en 97% van de kans over. Zonder die punten hangt het af
+  // van de slagen die nog gemaakt moeten worden (nodig min de topslagen): tot twee 92% en 81%, drie of vier 80% en 70%, vijf of meer 67% en 58%.
+  const T = r[3], fS = (g, i) => T>=(i ? 37 : 33) ? RL_SL[i][0] : RL_SL[i][g-r[4]<=2 ? 1 : g-r[4]<=4 ? 2 : 3], a13 = h[13]*(1-fS(13, 1)); h[13] -= a13; h[12] += a13;
+  const c = (h[12]+h[13])*(1-fS(12, 0)), c12 = Math.min(h[12], c); h[12] -= c12; h[13] -= c-c12; h[11] += c;
+  const o = rlSD(h.map((v, t)=>t<12 ? v : 0)); o[12] += h[12]; o[13] += h[13];      // onder de twaalf slagen blijft de kleine correctie van v775
+  return n ? {tr, dc:r[1], h:o, n} : null; }
+const RL_SL = [[0.92, 0.92, 0.80, 0.67], [0.97, 0.81, 0.70, 0.58]];      // klein slem en groot slem: genoeg punten, en te weinig punten met tot 2, 3-4 of 5+ slagen te maken
+// topslagen van een kant: per kleur de honneurs van boven af zonder gat, hooguit de lengte van de langste hand (zoals de regel Topslagen in het tabblad Realistisch)
+function rlTop(H, sd){ const both = H[sd].concat(H[sd+2]); let n = 0;
+  for(let s=0; s<4; s++){ const mx = Math.max(...[sd, sd+2].map(q=>H[q].filter(x=>Math.floor(x/13)===s).length)); let run = 0; while(run<13 && both.includes(s*13+12-run)) run++; n += Math.min(run, mx); }
+  return n; }
+// de punten van een kant voor een contract in deze kleur, zoals in het tabblad Realistisch: honneurs, met een fit de korte kleuren van beide handen (3-2-1), een punt eraf per korte honneur, een punt erbij per troef boven de acht
+function rlTot(H, sd, tr){ const S = rlSide(H, sd); if(tr===4) return S.hcp; let dp = 0, k = 0;
+  [sd, sd+2].forEach(q=>[0,1,2,3].forEach(s=>{ if(s===tr) return; const r = H[q].filter(x=>Math.floor(x/13)===s).map(x=>x%13).sort((x, y)=>y-x);
+    if(S.len[tr]>=8 && r.length<3) dp += 3-r.length; if((r.length===1 && r[0]>=9 && r[0]<12) || (r.length===2 && (r[0]===10 || r[0]===9))) k++; }));
+  return S.hcp+dp-k+Math.max(0, S.len[tr]-8); }
 // v729 (Bas: "hoe realistisch is 6♥ als je 2 heren mist?"): met open kaarten raadt de leider altijd goed, dus manches en slems lijken te makkelijk.
 // Gemeten (81+120 spellen, iedereen zonder open kaarten, par-puntentabel/sd/): per aantal slagen met open kaarten (t) de kans dat er d slagen minder gehaald worden.
 // Die speler zonder open kaarten is te streng, dus maar een deel van de correctie (RL_SDW).
@@ -25010,7 +25027,7 @@ function gaTexts(V){ const e = V.e, p = V.p, b = V.b, def = V.def, d = V.ns - V.
     + (p ? ' Dat is <b>'+hsI(glImpOf(p.sc - ref))+' IMP</b> '+(RR ? '(kansgewogen) ' : '')+(b && b.pv!=null ? 'tegen het '+(RR ? 'realistische ' : '')+'par ('+(par ? par+', '+scoreTxt(pvR) : 'rondpas, 0')+').' : 'tegen de computer met open kaarten in hetzelfde contract ('+scoreTxt(ref)+').') : '');
   if(p && V.bid && b && b.pv!=null){ const ce = RR ? rlCtEv(b) : null, im = glImpOf(p.sc - ref), iB = ce!=null ? glImpOf(ce - RR.pv) : glImpOf(b.sd - b.pv), f = v => v>0 ? '+'+v : v<0 ? '−'+(-v) : '0';      // v596: zo tellen bieding en spel op
     T.score += ' Bieding '+f(iB)+(ce!=null ? ' (wat jullie contract gemiddeld oplevert, tegen het realistische par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging, inclusief de ligging)' : ' (jullie contract met open kaarten tegen het par) en spel '+f(im - iB)+' (wat er aan tafel bij of af ging)')+': samen <b>'+f(im)+' IMP</b>.'; }
-  if(RR) T.score += ' Het realistische par rekent met wat je zelf weet: alleen jullie eigen kaarten, de rest '+RL_N+' keer opnieuw verdeeld'+(b.rl && b.rl.f ? ' zoals past bij de bieding van de tegenpartij, met de uitkomst die een tegenspeler aan tafel kiest,' : ',')+' en nooit met meer slagen dan er met open kaarten in zitten. Omdat een leider aan tafel niet altijd goed raadt, telt een achtste van elke verdeling met de slagen die spelers zonder open kaarten gemiddeld halen.';
+  if(RR) T.score += ' Het realistische par rekent met wat je zelf weet: alleen jullie eigen kaarten, de rest '+RL_N+' keer opnieuw verdeeld'+(b.rl && b.rl.f ? ' zoals past bij de bieding van de tegenpartij, met de uitkomst die een tegenspeler aan tafel kiest,' : ',')+' en nooit met meer slagen dan er met open kaarten in zitten. Omdat een leider aan tafel niet altijd goed raadt, telt een achtste van elke verdeling met de slagen die spelers zonder open kaarten gemiddeld halen.'+(b.rl && b.rl.s.some(q=>q.some(r=>r[3]!=null)) ? ' Bij een slem raadt een leider met open kaarten elke snit goed: daarom telt de kans op twaalf slagen voor 92% mee als de punten er zijn (33), en de kans op dertien slagen voor 97% (37 punten). Zijn die punten er niet, dan telt de kans minder mee naarmate er meer slagen gemaakt moeten worden naast de topslagen: tot 67% bij een klein slem en 58% bij een groot slem.' : '');
   T.par = (b && b.pv!=null ? (par ? (RR ? 'Realistisch par is <b>' : 'Par is <b>')+par+'</b>: '+scoreTxt(pvR)+' voor jullie.' : 'Par is rondpas.')+(b.ct && b.td!=null ? ' '+(b.ct[2]%2 ? 'Het eindcontract' : 'Jullie eindcontract')+' '+hsCt(b.ct[0], b.ct[1], b.ct[3])+' door '+NM4[b.ct[2]]+' haalt met open kaarten '+mv(b.td, 'slag')+': '+scoreTxt(b.sd)+(b.sd>b.pv && !RR ? ', '+(b.sd-b.pv)+' beter dan par' : '')+'.' : '') : '')
     + (e && e.sy ? ' '+gaSysTxt(e.sy) : '');
   T.bied = V.bid && b ? 'Zo werd er geboden (jij was Zuid):'+gAucHTML({calls:b.c.split(' '), dealer:b.dl})+(b.n - b.ok ? 'Je kreeg '+(b.n - b.ok)+' tip'+(b.n - b.ok===1 ? '' : 's')+' bij je biedingen.' : 'Je bood steeds zoals je systeemkaart.')+gConvLine(e)
