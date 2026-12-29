@@ -257,6 +257,16 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   uitk('Tegen een troefcontract is een serie van twee hoge kaarten al genoeg: de heer van H V, de vrouw van V B.', {lp:{serie:'top'}}, 0, (L, R)=>hv(L, R) || L.length>2 && R[0]===12 && R[1]===11 ? L[0] : undefined);
   uitk('Rusinow: van een serie hoge kaarten kom je uit met de tweede: de heer van A H, de vrouw van H V, de boer van V B.', {lp:{serie:'rus'}, leadAK:'K'}, 0, (L, R)=>hv(L, R) || L.length>2 && R[0]===12 && R[1]===11 ? L[1] : ah(1)(L, R));
   // de losse beweringen die geen bod zijn: kansen, nagerekend in theorie.js
+  // --- v900 ---
+  { const kp = h=>h.hcp+h.len.reduce((t, l)=>t+Math.max(0, 3-l), 0);
+  r('Heeft partner al Stayman of een transfer geboden en komen zij daarna, dan blijft zijn bod gewoon gelden.', '1D 1N pas 2H X', h=>bal(h) && tus(h.hcp, 15, 17) && h.len[S]>=2 && h.len[S]<4 && stop(h, D), ['2S', '3S']);
+  r('2SA met 10 of 11 punten en te weinig kaarten voor het strafdoublet, 3SA vanaf 12.', '1S X XX pas pas 2D', h=>tus(h.hcp, 10, 11) && h.len[D]===2 && stop(h, D) && h.len[S]<=2 && h.len[H]===4, ['2N']);
+  r('Het is nooit een echte kleur, dus de openaar past niet: hij gaat terug naar de troefkleur.', '1S 2H 4H pas', h=>h.len[S]===5 && tus(h.hcp, 12, 15) && mx(h)===5, ['4S']);
+  r('antwoordt rechts 1SA, dan doubleer je met 12 of meer punten, hooguit twee kaarten in hun kleur en minstens drie in elke andere kleur.', '1C pas 1N', h=>tus(h.hcp, 12, 15) && h.len[C]<=2 && h.len[S]>=3 && h.len[H]>=3 && h.len[D]>=3 && mx(h)<6 && !(h.len[S]===5 && h.len[H]===5), ['X']);
+  r('dan toont 2 in hun kleur ook hier de hoge kleuren, minstens 5-5, vanaf 8 punten.', '1D pas 1N', h=>tus(h.hcp, 8, 14) && h.len[S]===5 && h.len[H]===5, ['2D'], {kaart:['uppercue']});
+  r('mag het doublet ook met precies drie kaarten in hun kleur, als je vier kaarten in de andere hoge kleur hebt en 11 of meer punten.', '1S pas pas', h=>tus(h.hcp, 11, 14) && h.len[S]===3 && h.len[H]===4 && h.len[D]===3 && !stop(h, S), ['X']);
+  r('dan vraag je met een vijfkaart en 18 of meer punten azen met 4SA.', '1D pas 1S pas 2S pas', h=>h.len[S]===5 && kp(h)>=18 && h.hcp<=18 && h.len[H]<4 && h.len[D]<4 && h.len[C]<5, ['4N']);
+  r('dan bied je met 18 of meer punten, korte kleuren meegeteld, meteen de manche.', '1S 2H 2S 3H', h=>tus(h.len[S], 5, 6) && h.len[H]<=2 && kp(h)>=18 && h.hcp<=17, ['4S']); }
   // --- v899: per keuze van de systeemkaart een zin die de robot naspeelt (afvinklijst). opt = de kaart (kaart/zonder) is zelf de keuze ---
   const tus4 = (h, i)=>h.len.every((n, j)=>j===i || n<=3), t3 = (h, i)=>hon(h, i, 12), so = h=>[...h.len].sort((a, b)=>b-a).join(''), hrn = (h, t)=>h.suits.filter((x, i)=>i!==t && x.includes(13)).length, W2 = ['zwak2a', 'zwak2h', 'muiderberg', 'multi', 'benji', 'acol2'], anders = (...k)=>W2.filter(x=>!k.includes(x)), MJ = [0, 1];
   // openen

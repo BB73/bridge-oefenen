@@ -330,4 +330,15 @@ module.exports = [
   {v:'v899', c:'1H 1S', hand:'3.AT53.Q864.QJT3', goed:['3H'], min:['steun','wet'], t:'steun na een tussenbod: 9 punten met een singleton en vier troeven zijn 11 steunpunten, dus uitnodigen'},
   {v:'v899', c:'1H 2S', hand:'K74.KQ4.T42.JT74', goed:['3H'], min:['steun','wet'], t:'over hun 2 schoppen is 3 harten geen sprong maar gewone steun, dus niet passen'},
   {v:'v899', c:'1H 1S', hand:'6.9854.KT853.Q92', goed:['2H'], min:['steun','wet'], t:'vier troeven en een singleton: ook met 5 punten 2 harten'},
+  // v900 (Bas, 29 dec 2026: "Ja, bouw en keur ze")
+  {v:'v900', c:'1S X XX 2D pas pas', hand:'2.AT84.Q64.A9865', goed:['X'], kaart:'app', t:'na mijn redoublet vluchten zij: 10 punten is geen 3SA maar een strafdoublet'},
+  {v:'v900', c:'1S X XX pas pas 2D', hand:'2.AT84.K6.QJ9865', goed:['2N', '3C'], kaart:'app', t:'na mijn redoublet vluchten zij: te kort voor straf en 10 punten, niet naar 3SA'},
+  {v:'v900', c:'1S 2H 4H pas', hand:'AJ874.AK.K874.T8', goed:['4S'], kaart:'app', t:'partner springt naar 4 in hun kleur: steun en kort, dus nooit passen'},
+  {v:'v900', c:'1H 1S 4S pas', hand:'A2.AJ874.K874.K8', goed:['5H'], kaart:'app', t:'partner springt naar 4 schoppen over hun 1 schoppen: steun en kort, dus nooit passen'},
+  {v:'v900', c:'1C pas 1N', hand:'KQ86.AJ93.Q962.4', goed:['X'], kaart:'app', t:'zij boden 1 klaveren en 1SA: doublet met 12 punten en steun voor de rest'},
+  {v:'v900', c:'1C pas 1N', hand:'KQ864.AJ973.62.4', goed:['2C'], kaart:'app', t:'zij boden 1 klaveren en 1SA: Upper cuebid met 5-5 hoog'},
+  {v:'v900', c:'1S pas pas', hand:'J85.AKJ7.JT73.A8', goed:['X'], kaart:'app', t:'uitpas met drie kaarten in hun kleur en vier harten: doublet'},
+  {v:'v900', c:'1C pas 1S pas 2S pas', hand:'KQT942.9.KQJ3.A7', goed:['4N'], kaart:'app', t:'fit en 18 punten met de korte kleuren: azen vragen in plaats van 4 schoppen'},
+  {v:'v900', c:'1S 2H 2S 3H', hand:'AKQ842.9.AQ73.42', goed:['4S'], kaart:'app', t:'18 punten met de korte kleuren: meteen de manche, 3 schoppen past partner'},
+  {v:'v900', c:'1D 1N pas 2H X', hand:'AK65.KJ7.A85.QT4', goed:['2S', '3S'], kaart:'app', t:'ons 1SA-volgbod, partner geeft een transfer en zij doubleren: de transfer blijft gelden'},
 ];
