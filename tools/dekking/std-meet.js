@@ -16,4 +16,4 @@ DK.std = function(sl, V, N, base){ const X = DKS[sl]; if(!X) return null; const 
   if(V){ const re = X.oef instanceof RegExp ? X.oef : new RegExp('^'+X.oef+'$'); const L = V.filter(q=>re.test(q.c) && (!X.oefA || X.oefA(q)) && (!X.oefB || q.a===X.oefB)); uit.oef = L.length; const o = {}; L.forEach(q=>{ o[q.k] = (o[q.k]||0)+1; }); uit.oefK = o; }
   return uit; };
 // alle biedvragen die de oefeningen stellen (voor: komt deze situatie in een oefening voor?)
-DK.vragen = function(K, n){ const uit = []; DK.zet('app', []); for(const k of K) for(let t=0;t<n;t++) DK.metZaad(31*t+7, ()=>{ try{ const q = newQuestion(k, 1+t%4, 'alles'); if(q && q.auction && q.me) uit.push({k, c:q.auction.calls.join(' '), a:q.answer, hcp:q.me.hcp, len:q.me.len}); }catch(e){} }); return uit; };
+DK.vragen = function(K, n){ const uit = []; DK.zet('app', []); for(const k of K) for(let t=0;t<n*(STDQ.some(x=>x.k===k) ? 5 : 1);t++) DK.metZaad(31*t+7, ()=>{ try{ const q = newQuestion(k, 1+t%4, 'alles'); if(q && q.auction && q.me) uit.push({k, c:q.auction.calls.join(' '), a:q.answer, hcp:q.me.hcp, len:q.me.len}); }catch(e){} }); return uit; };
