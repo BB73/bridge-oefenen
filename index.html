@@ -16904,7 +16904,7 @@ function brConv2(h, all, bids, calls, dealer){
   if(on('splinter') && /^2:1([HS]) 3:pas 0:(3S|4[CDH]) 1:pas 2:4\1 3:pas$/.test(key)) return {bid:'pas', why:'partner sloot af'};
   // --- RKC: antwoord op de troefvrouwvraag (de eerstvolgende kleur boven 5♣/5♦ die geen troef is) ---
   if(brAskConv()==='rkc' && (m = /2:4N 3:pas 0:(5[CD]) 1:pas 2:(5[DHS]) 3:pas$/.exec(key))){ const tr = brTrump(calls, dealer);
-    if(tr!=null && m[2][1]!==SUITS[tr] && bidRank(m[2])>bidRank(m[1])){ const den = SUITS[tr]; return h.suits[tr].includes(12) ? {bid:'6'+den, why:'troefvrouwvraag: troefvrouw ja'} : {bid:bidRank('5'+den)>bidRank(m[2]) ? '5'+den : '6'+den, why:'troefvrouwvraag: troefvrouw nee'}; } }
+    if(tr!=null && m[2][1]!==SUITS[tr] && bidRank(m[2])>bidRank(m[1])){ const den = SUITS[tr]; return h.suits[tr].includes(12) ? {bid:'6'+den, why:'RKC, troefvrouwvraag: troefvrouw ja'} : {bid:bidRank('5'+den)>bidRank(m[2]) ? '5'+den : '6'+den, why:'RKC, troefvrouwvraag: troefvrouw nee'}; } }
   // --- Exclusion: sprong naar 5 in je renoncekleur na de steun ---
   if(on('exclusion') && (m = /^0:1([HS]) 1:pas 2:(\S+) 3:pas$/.exec(key)) && m[2]===raiseSpec(m[1]).bid){
     const T = m[1], ti = SI[T], v = [0,1,2,3].filter(i=>i!==ti && L[i]===0);
@@ -19038,7 +19038,7 @@ function brKaart(h, calls, dealer, r){
       if(p>=10 && p<=12 && p+distPts(h)>=13 && r.bid!=='4'+os){ const z = zet('4'+os, 'steun '+SYM[os]+' | 13+ steunp → manche'); if(z) return z; }      // korte kleuren tellen mee, net als bij de oefening Steunen; anders bleven er manches liggen
       if(p>=10 && p<=12 && sup-extra<5 && r.bid!=='3'+os){ const z = zet('3'+os, 'steun '+SYM[os]+', uitnodigend zoals zonder tussenbod | 10–12p'); if(z) return z; }
       if(p>=13 && r.bid===brCheapest(m[3], tb)){ const z = zet('4'+os, 'steun '+SYM[os]+' | 13+p → manche'); if(z) return z; }
-      if(r.bid==='pas' && p<6 && p>=4 && sup-extra>=4 && p+distPts(h)>=6){ const z = zet('2'+os, 'steun '+SYM[os]+' | 6–9 steunp'); if(z) return z; }
+      if(r.bid==='pas' && p<6 && p>=4 && sup-extra>=4 && p+distPts(h)>=6){ const z = zet('2'+os, (extra ? '5' : '4')+'+k steun '+SYM[os]+' | 6–9 steunp'); if(z) return z; }
       if(p<10 && r.bid==='3'+os){ const z = (p>=6 || sup-extra>=4 && p>=4 && p+distPts(h)>=6) && zet('2'+os, 'steun '+SYM[os]+' (de sprong naar 3 nodigt uit) | 6–9p'); return z || {bid:'pas', why:'te weinig voor een uitnodigende sprong naar 3 → pas'}; } }
     if(hoog && on('steun') && p>=10 && sup>=steunMin()){ const cue = brCheapest(m[3], tb); if(+cue[0]<=3 && r.bid!==cue && r.bid!=='4N'){ const z = zet(cue, 'cuebid: steun '+SYM[os]+' | 10+p (de sprong is storend)'); if(z) return z; } }
     if(on('negatief') && r.bid==='X' && bidRank(tb)<=bidRank(ndlV())){      // één ongeboden hoge kleur die op 1-niveau kan, bied je gewoon
