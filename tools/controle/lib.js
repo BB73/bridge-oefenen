@@ -14,7 +14,8 @@ window.CT = {
 };
 CT.bal = h => { const L=h.len.slice().sort((a,b)=>a-b); return L[0]>=2 && L[1]>=2 ? true : false; };
 CT.modelOK = (m, h) => { const v=[]; if(h.hcp<m.lo) v.push('hcp<'+m.lo); if(h.hcp>m.hi) v.push('hcp>'+m.hi); m.len.forEach((n,i)=>{ if(h.len[i]<n) v.push('SHDC'[i]+'<'+n); }); if(m.bal && !CT.bal(h)) v.push('onevenwichtig'); return v; };
-CT.claims = (txt, h) => { const v=[]; const t=txt.replace(/\uFE0E/g,''); const S={'♠':0,'♥':1,'♦':2,'♣':3,'schoppen':0,'harten':1,'ruiten':2,'klaveren':3};
+CT.claims = (txt, h) => { const v=[]; let t=txt.replace(/\uFE0E/g,''); { const q=/^(Multi: een zwakke twee[^,]*), of (.*)$/.exec(t); if(q) t = h.hcp<=12 ? q[1] : q[2]; }      // v899: de alert noemt de zwakke én de sterke soort; toets de soort die bij de hand hoort
+  const S={'♠':0,'♥':1,'♦':2,'♣':3,'schoppen':0,'harten':1,'ruiten':2,'klaveren':3};
   let m; const rr=/(\d+)\s*[–-]\s*(\d+)\s*(punten|p\b)/g; while((m=rr.exec(t))){ const pre=t.slice(Math.max(0,m.index-14),m.index); if(/samen|steun|fit|±/.test(pre)) continue; if(/steunp|fitp/.test(t.slice(m.index, m.index+m[0].length+5))) continue; if(h.hcp<+m[1]-0) v.push('hcp '+h.hcp+'<'+m[1]); if(h.hcp>+m[2]) v.push('hcp '+h.hcp+'>'+m[2]); }
   const rp=/(\d+)\+\s*(punten|p\b)/g; while((m=rp.exec(t))){ const pre=t.slice(Math.max(0,m.index-14),m.index); if(/samen|steun|fit|±|na /.test(pre)) continue; if(h.hcp<+m[1]) v.push('hcp '+h.hcp+'<'+m[1]); }
   if(/minstens 5-5/.test(t)){ const L=h.len.slice().sort((a,b)=>b-a); if(L[1]<5) v.push('geen 5-5'); }
