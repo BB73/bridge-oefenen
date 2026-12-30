@@ -71,6 +71,7 @@ const PUNTEN = [
   ['signalen', 'Signalen van de robots kloppen met hun hand en systeemkaart', jaNee('tools/keuring/signalen.js', ()=>['240', String(U.zaad)])],
   ['theorie', 'Theorie klopt met de robot', jaNee('tools/keuring/theorie.js', ()=>['60', String(U.zaad)])],
   ['analyse', 'Analyse na het spelen klopt', jaNee('tools/keuring/analyse.js', ()=>['100', String(U.zaad)])],
+  ['bladen', 'Spellen uit bladen: kaarten, uitleg en uitslag kloppen', jaNee('tools/keuring/bladen.js', ()=>[])],
   ['kaartspel', '', eigen('tools/keuring/spel.js', ()=>['240', String(U.zaad)])],
   ['beeld', '', eigen('tools/keuring/beeld.js', ()=>[])],
   ['menu', 'Tien schermmaten: menu\'s', eigen('tools/keuring/scherm.js', ()=>['origin/main', 'menu'])],

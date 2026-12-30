@@ -349,11 +349,11 @@ module.exports = [
   {v:'v904', c:'1S X pas 2C', hand:'AQ864.KJ973.6.82', goed:['2H'], kaart:'app', t:'hetzelfde na hun doublet'},
   {v:'v904', c:'1H 1S pas 2C', hand:'53.KQJ84.AJ97.62', goed:['pas'], kaart:'app', t:'met een vierkaart als tweede kleur blijft het passen'},
   {v:'v904', c:'1D 1S pas 2C', hand:'53.KQJ8.AJ973.62', goed:['pas'], kaart:'app', t:'hogere tweede kleur zonder 16 punten: passen'},
-  // v905 (ja Bas op de vijf voorstellen, 30 dec 2026)
-  {v:'v905', c:'2S pas', hand:'T83.AK642.A94.QJ', goed:['4S'], kaart:'app', t:'na partners zwakke twee met drie troeven en 14 punten meteen de manche, geen storende 3 schoppen (Goren, 22 oktober 2012)'},
-  {v:'v905', c:'1S 2C X pas', hand:'K9762.AQJ7.AQ8.9', goed:['3H'], kaart:'app', t:'na het negatief doublet met vier harten en 16 punten plus een singleton springen naar 3 harten (Goren, 23 april 2012)'},
-  {v:'v905', c:'1C 1H 2C 2H', hand:'QJ53.A74.J2.A532', goed:['3C'], kaart:'app', t:'vier klaveren tegenover een vijfkaart: met negen troeven 3 klaveren in plaats van 2 harten laten spelen'},
-  {v:'v905', c:'1H 1N', hand:'843.Q74.K863.K72', goed:['2H'], kaart:'app', t:'na hun 1SA-volgbod steunen met drie harten en 8 punten'},
-  {v:'v905', c:'1H 1N', hand:'KQT743.7.K863.72', goed:['2S'], kaart:'app', t:'na hun 1SA-volgbod een eigen zeskaart schoppen bieden, niet forcing'},
-  {v:'v905', c:'1H 1N 2S pas', hand:'8.AKJ74.AQ63.K72', goed:['pas'], kaart:'app', t:'partners 2 schoppen na hun 1SA is zwak: de openaar past, geen 3SA'},
+  // v910 (ja Bas op de vijf voorstellen, 30 dec 2026)
+  {v:'v910', c:'2S pas', hand:'T83.AK642.A94.QJ', goed:['4S'], kaart:'app', t:'na partners zwakke twee met drie troeven en 14 punten meteen de manche, geen storende 3 schoppen (Goren, 22 oktober 2012)'},
+  {v:'v910', c:'1S 2C X pas', hand:'K9762.AQJ7.AQ8.9', goed:['3H'], kaart:'app', t:'na het negatief doublet met vier harten en 16 punten plus een singleton springen naar 3 harten (Goren, 23 april 2012)'},
+  {v:'v910', c:'1C 1H 2C 2H', hand:'QJ53.A74.J2.A532', goed:['3C'], kaart:'app', t:'vier klaveren tegenover een vijfkaart: met negen troeven 3 klaveren in plaats van 2 harten laten spelen'},
+  {v:'v910', c:'1H 1N', hand:'843.Q74.K863.K72', goed:['2H'], kaart:'app', t:'na hun 1SA-volgbod steunen met drie harten en 8 punten'},
+  {v:'v910', c:'1H 1N', hand:'KQT743.7.K863.72', goed:['2S'], kaart:'app', t:'na hun 1SA-volgbod een eigen zeskaart schoppen bieden, niet forcing'},
+  {v:'v910', c:'1H 1N 2S pas', hand:'8.AKJ74.AQ63.K72', goed:['pas'], kaart:'app', t:'partners 2 schoppen na hun 1SA is zwak: de openaar past, geen 3SA'},
 ];
