@@ -14242,7 +14242,7 @@ function renderModes(){
   else if(T==='bieden' && cardMode){ cr.push(['Mijn systeemkaart', 'k']); cr.push(['Eigen specifieke systeemkaart', 'e']); cr.push(['Bieden', 2]); }
   else if(T==='doel') cr.push([BSNAME, 1]);
   else if(T==='oef'){ cr.push([BSNAME, 'o']); cr.push(['Oefenen', 1]); }
-  else if(T==='blad'){ cr.push([BSNAME, 'o']); bladCrumbs().forEach(x=>cr.push(x)); }
+  else if(T==='blad'){ if(!bladAt().x) cr.push([BSNAME, 'o']); bladCrumbs().forEach(x=>cr.push(x)); }
   else if(T==='heel'){ cr.push([BSNAME, 'o']); cr.push(['Tegenstanders', 1]); if(nav[1]==='opp'){ cr.push(['Systeemkaart tegenstanders', 2]); if(PRESET_GROUPS[nav[2]]) cr.push([PRESET_GROUPS[nav[2]].name, 3]); } }
   else if(T==='regels') cr.push(['De afspraken', 1]);
   else if(T){ cr.push([BSNAME, 'o']); if(!state.learn.on) cr.push(['Oefenen', 'oe']); cr.push([(T==='bieden' ? 'Bieden oefenen' : 'Spelen oefenen')+(learnPage ? ': leerpad' : ''), 2]); }
@@ -21156,10 +21156,10 @@ function clubBid(nr){
     bidStart({hands, dealer:(b.dealer+k)%4, vul, club:'Spel '+b.nr, clubNr:b.nr, tables: tables || null});
   }
 }
-// ---------- Spellen uit bladen (v906, wens Bas 30 dec 2026): blad › uitgave › spel; zelf bieden en spelen, daarna naast de uitslag aan tafel ----------
+// ---------- Spellen uit bladen (v906, wens Bas 30 dec 2026; v907: tweede blad en jij als tegenspeler): blad › uitgave › spel; zelf bieden en spelen, daarna naast de uitslag aan tafel ----------
 // Alleen spellen uit een toernooiverslag (echt gespeeld), met eigen uitleg en de bron erbij; nooit tekst of beeld uit het blad, geen puzzels, verhalen, columns of bedachte spellen. Geen namen en geen oordelen: feiten en slagen (Bas, 30 dec 2026). tools/keuring/bladen.js rekent elk spel na.
 // Binnen een uitgave per soort oefening (Bas, 30 dec 2026): s is een van BLSOORT.
-// h: Noord Oost Zuid West, zo gedraaid dat jij (Zuid) de leider bent. d: gever. ct: contract en slagen aan tafel. play: vaste kaarten van de tegenspelers ('' = vrij).
+// h: Noord Oost Zuid West, zo gedraaid dat de leider Zuid is. me: jouw stoel als je tegenspeelt (1 of 3); zonder me ben jij de leider. Op het scherm zit jij altijd Zuid. d: gever. ct: contract en slagen aan tafel. play: vaste kaarten van de anderen, in volgorde (leider: de tegenspelers; tegenspeler: alle drie de anderen).
 // lijn/fout: het keuzemoment (kaarten tot dan toe, de goede kaart, de verkeerde kaart), alleen voor de toets.
 const BLADEN = [
   {id:'imp', naam:'Bridge Magazine IMP', kort:'IMP', uitg:[
@@ -21181,6 +21181,18 @@ const BLADEN = [
         plan:['Je mag drie slagen verliezen. Twee hartens zijn al weg, dus ♠V mag er één kosten.','Neem ♦B in je hand en geef ♠V af. Neem daarna ♣A en troef een klaveren in de dummy.','Troef de derde harten met ♠A en trek de laatste troeven. De ruitens zijn hoog: 10 slagen.'], pas:'Eerst nog ♠A spelen haalt een troef weg die je nodig hebt om te troeven: 9 slagen.',
         lijn:'HK H6 H5 H2 H4 HT HA H3 D2 DJ D8 D6 SJ S3 S4 SQ CQ CA C2 C8', goed:['C4',10], fout:['HK H6 H5 H2 H4 HT HA H3 D2 DJ D8 D6 SJ S3 S4 SQ CQ CA C2 C8 SA',9]}
     ]}
+  ]},
+  {id:'bridgenl', naam:'BridgeNL magazine', kort:'BridgeNL', uitg:[
+    {id:'2027-01', naam:'Januari 2027', bron:'januari 2027', sp:[
+      {id:'mk-uitkomst', s:'uitkomst', me:3, t:'Uitkomst tegen 1SA', h:['Q96.QT8.7642.J83','JT85.A652.T3.AK7','A74.KJ7.AQ5.QT54','K32.943.KJ98.962'], d:1, v:'Allen', ct:[1,4,7],
+        zo:'Partner opende 1♣, je rechtertegenstander bood 1SA en iedereen paste. Jij komt uit.', play:[],
+        plan:['De leider heeft ♦A V achter jouw ♦H B: ruiten uitkomen geeft hem een extra slag.','Harten of klaveren geeft niets weg: in deze verdeling hooguit 6 slagen voor de leider.','Aan tafel: uitkomst ♦9, 7 slagen.'], pas:'Na ruiten kan de leider in deze verdeling 8 slagen halen, na schoppen 7.',
+        lijn:'', goed:['H3',6], fout:['D9',8]},
+      {id:'mk-tegenspel', s:'tegenspel', me:1, t:'De dummy laten troeven', h:['K5.Q.KQJT2.AK875','Q732.AKJ43.9.943','A964.T752.A8.QJ6','JT8.986.76543.T2'], d:2, v:'OW', ct:[6,2,10],
+        zo:'Jij bood onderweg harten. Partner komt uit met ♥6 en de dummy legt ♥V.', play:[[3,'.6..'],[0,'.Q..'],[2,'.2..']],
+        plan:['Neem ♥V van de dummy met ♥H en speel ♥A na.','De dummy moet troeven en houdt vier troeven over. Partner heeft er vijf: zijn laatste troef wordt een slag.','Met open kaarten haalt de leider hooguit 11 slagen; aan tafel 10.'], pas:'Na elke andere kaart in slag twee trekt de leider troef en maakt hij de klaveren: 12 slagen.',
+        lijn:'H6 HQ HK H2', goed:['HA',11], fout:['H6 HQ HK H2 S2',12]}
+    ]}
   ]}
 ];
 const BLSOORT = [['bieden', 'Bieden'], ['uitkomst', 'Uitkomst'], ['afspelen', 'Afspelen'], ['tegenspel', 'Tegenspel']], bladSoorten = u => BLSOORT.filter(([k])=>u.sp.some(x=>x.s===k));
@@ -21191,12 +21203,16 @@ const bladRes = id => (state.blad && typeof state.blad==='object' && state.blad[
 const bladDone = L => L.filter(x=>bladRes(x.id)).length;
 const bladTxt = t => t.replace(/([♠♥♦♣])/g, m=>{ const su = {'♠':'S','♥':'H','♦':'D','♣':'C'}[m]; return '<span class="'+su+'">'+m+'\uFE0E</span>'; });
 const bladCt = (l, t) => l+(t===4 ? 'SA' : '<span class="'+SUITS[t]+'">'+SYM[SUITS[t]]+'</span>');
+// jij zit op het scherm altijd Zuid: k draait de stoelen van het spel naar die van het scherm
+const bladK = x => (2-(x.me||2)+4)%4, bladVul = x => bladK(x)%2 ? ({NZ:'OW', OW:'NZ'}[x.v]||x.v) : x.v, bladWie = x => ['Noord','Oost','Zuid','West'][(2+bladK(x))%4];
+const bladHands = x => { const k = bladK(x), H = [[],[],[],[]]; x.h.forEach((h, s)=>{ H[(s+k)%4] = DPH(h); }); return H; };
 // één blad, één uitgave of één soort: die stap slaan we over, tot er iets te kiezen valt
 function bladNav(n){ n = n.slice(); if(!n[1] && BLADEN.length===1) n[1] = BLADEN[0].id; const b = BLADEN.find(x=>x.id===n[1]); if(b && !n[2] && b.uitg.length===1) n[2] = b.uitg[0].id; const u = b && b.uitg.find(x=>x.id===n[2]), S = u ? bladSoorten(u) : []; if(u && !n[3] && S.length===1) n[3] = S[0][0]; return n; }
 function bladAt(){ const b = BLADEN.find(x=>x.id===nav[1]), u = b && b.uitg.find(x=>x.id===nav[2]), so = u && bladSoorten(u).find(z=>z[0]===nav[3]), sp = so ? u.sp.filter(y=>y.s===so[0]) : [], x = sp.find(y=>y.id===nav[4]); return {b, u, so, sp, x, na:nav[5]==='na', ct:nav[5]==='ct'}; }
-function bladCrumbs(){ const {b, u, so, sp, x, na, ct} = bladAt(), L = [];      // alleen de stappen waar iets te kiezen viel
-  if(BLADEN.length>1 || !b) L.push(['', 1]); if(b && (b.uitg.length>1 || !u)) L.push([b.kort, 2]); if(u && (bladSoorten(u).length>1 || !so)) L.push([u.naam, 3]); if(so) L.push([so[1], 4]);
-  L[0][0] = 'Uit bladen'; if(x) L.push(['Spel '+(sp.indexOf(x)+1), 5]); if(na) L.push(['Uitslag', 6]); if(ct) L.push(['Contract', 6]); return L; }
+function bladCrumbs(){ const {b, u, so, sp, x, na, ct} = bladAt(), L = [['Uit bladen', 1]];      // alleen de stappen waar iets te kiezen viel; bij een spel kort, zodat het op één of twee regels past
+  if(x){ if(!na && !ct) L.push([so[1], 4]); L.push(['Spel '+(sp.indexOf(x)+1), 5]); if(na) L.push(['Uitslag', 6]); if(ct) L.push(['Contract', 6]); return L; }
+  if(b && BLADEN.length>1) L.push([b.kort, 2]); if(u && b.uitg.length>1) L.push([u.naam, 3]); if(so && bladSoorten(u).length>1) L.push([so[1], 4]);
+  return L; }
 function bladTitle(){ const {b, u, so, x, na} = bladAt(); return na ? 'Jouw uitslag' : x ? x.t : u ? b.kort+', '+u.naam.toLowerCase() : b ? b.naam : 'Spellen uit bladen'; }
 function bladHomeBtn(){ const L = bladAll().map(o=>o.x), n = bladDone(L); return '<button class="homebtn'+(n ? ' has' : '')+'" data-go="blad" data-ic="📰"><b>Spellen uit bladen</b><small>'+(n ? '✓ '+n+' van '+L.length+' gespeeld' : 'Speel zelf en vergelijk de uitslag')+'</small></button>'; }
 function bladPage(){
@@ -21208,31 +21224,32 @@ function bladPage(){
   const bron = '<p class="blbron">Bron: '+b.naam+', '+u.bron+'. Uitleg: deze app.</p>';
   if(!so) return '<p class="hint">Wat wil je oefenen?</p>'+bladSoorten(u).map(([k, t])=>{ const L = u.sp.filter(y=>y.s===k), n = bladDone(L); return row([b.id, u.id, k].join('/'), t, n+' van '+L.length, n); }).join('')+bron;
   if(!x) return '<p class="hint"><b>'+so[1]+'.</b> Speel eerst zelf, daarna zie je de uitslag aan tafel.</p>'+lijst(sp.map(y=>{ const q = bladRes(y.id); return row([b.id, u.id, so[0], y.id].join('/'), y.t, q ? '✓ '+(q.p ? 'pas' : q.n+' sl.') : 'Nieuw', !!q); }), 'Meer spellen')+bron;
-  const V = x.ct, sc = bridgeScore(V[0], V[1], 0, sideVul(x.v, 0), V[2]), q = bladRes(x.id), hier = [b.id, u.id, so[0], x.id].join('/');
-  if(ct) return '<p class="blp"><b>'+bladCt(V[0], V[1])+' door jou.</b> '+bladTxt(x.zo)+'</p><p class="blp">Je hebt '+(V[0]+6)+' slagen nodig.</p><div class="blbt"><button class="gview prim" data-blspeel="'+x.id+'">Speel het</button></div>'+bron;
-  if(na && q){ const d = glImpOf(q.s-sc), v = q.n-V[2], mijn = q.p ? 'Pas' : bladCt(q.l, q.t)+(q.d===2 ? ' XX' : q.d ? ' X' : '')+(q.z ? ' (zij)' : ''), zelfde = !q.p && !q.z && q.l===V[0] && q.t===V[1];
-    const kop = !zelfde ? 'Een ander contract dan aan tafel.' : v ? Math.abs(v)+(Math.abs(v)===1 ? ' slag ' : ' slagen ')+(v>0 ? 'meer' : 'minder')+' dan aan tafel.' : 'Evenveel slagen als aan tafel.';
+  const V = x.ct, tg = !!x.me, sc = (tg ? -1 : 1)*bridgeScore(V[0], V[1], 0, sideVul(x.v, 0), V[2]), q = bladRes(x.id), hier = [b.id, u.id, so[0], x.id].join('/');
+  if(ct) return '<p class="blp"><b>'+bladCt(V[0], V[1])+' door '+(tg ? bladWie(x) : 'jou')+'.</b> '+bladTxt(x.zo)+'</p><p class="blp">'+(tg ? 'Jullie hebben '+(8-V[0])+(V[0]===7 ? ' slag' : ' slagen')+' nodig om het contract down te spelen.' : 'Je hebt '+(V[0]+6)+' slagen nodig.')+'</p><div class="blbt"><button class="gview prim" data-blspeel="'+x.id+'">'+(tg ? 'Verdedig het' : 'Speel het')+'</button></div>'+bron;
+  if(na && q){ const d = glImpOf(q.s-sc), v = tg ? V[2]-q.n : q.n-V[2], mijn = q.p ? 'Pas' : bladCt(q.l, q.t)+(q.d===2 ? ' XX' : q.d ? ' X' : '')+(q.z ? ' (zij)' : ''), zelfde = !q.p && !q.z===!tg && q.l===V[0] && q.t===V[1];
+    const kop = !zelfde ? 'Een ander contract dan aan tafel.' : v ? Math.abs(v)+(Math.abs(v)===1 ? ' slag ' : ' slagen ')+(v>0 ? 'meer' : 'minder')+(tg ? ' voor jullie' : '')+' dan aan tafel.' : 'Evenveel slagen als aan tafel.';
     const i = sp.indexOf(x), vv = sp[i+1];
-    return '<div class="bl2"><div><table class="blt"><tr><th></th><th>Contract</th><th>Slagen</th><th>Score</th></tr><tr class="me"><td>Jij</td><td>'+mijn+'</td><td>'+(q.p ? '–' : q.n)+'</td><td>'+(q.s>0 ? '+' : q.s<0 ? '−' : '')+Math.abs(q.s)+'</td></tr><tr><td style="white-space:nowrap">Aan tafel</td><td>'+bladCt(V[0], V[1])+'</td><td>'+V[2]+'</td><td>+'+sc+'</td></tr></table>'
-      + '<p class="blp"><b>'+kop+'</b> '+(d ? (d>0 ? '+' : '−')+Math.abs(d)+' IMP.' : '0 IMP.')+'</p></div><div><h3 class="blk">'+V[2]+' slagen in '+bladCt(V[0], V[1])+'</h3><ul class="bll">'+x.plan.map(z=>'<li>'+bladTxt(z)+'</li>').join('')+'</ul><h3 class="blk">Waar een slag verloren gaat</h3><p class="blp">'+bladTxt(x.pas)+'</p></div></div>'
+    return '<div class="bl2"><div><table class="blt"><tr><th></th><th>Contract</th><th>'+(tg ? 'Leider' : 'Slagen')+'</th><th>Score</th></tr><tr class="me"><td>Jij</td><td>'+mijn+'</td><td>'+(q.p ? '–' : q.n)+'</td><td>'+(q.s>0 ? '+' : q.s<0 ? '−' : '')+Math.abs(q.s)+'</td></tr><tr><td style="white-space:nowrap">Aan tafel</td><td>'+bladCt(V[0], V[1])+(tg ? ' (zij)' : '')+'</td><td>'+V[2]+'</td><td>'+(sc<0 ? '−' : '+')+Math.abs(sc)+'</td></tr></table>'
+      + '<p class="blp"><b>'+kop+'</b> '+(d ? (d>0 ? '+' : '−')+Math.abs(d)+' IMP.' : '0 IMP.')+'</p></div><div><h3 class="blk">'+(x.s==='uitkomst' ? 'De uitkomst tegen ' : tg ? 'Het tegenspel tegen ' : V[2]+' slagen in ')+bladCt(V[0], V[1])+'</h3><ul class="bll">'+x.plan.map(z=>'<li>'+bladTxt(z)+'</li>').join('')+'</ul><h3 class="blk">Waar een slag verloren gaat</h3><p class="blp">'+bladTxt(x.pas)+'</p></div></div>'
       + '<div class="blbt"><button class="gview" data-blgo="'+hier+'">Speel opnieuw</button><button class="gview prim" data-blgo="'+[b.id, u.id, so[0]].concat(vv ? vv.id : []).join('/')+'">'+(vv ? 'Volgend spel' : 'Alle spellen')+'</button></div>'+bron; }
-  const H = DPH(x.h[2]).sort((p, r)=>gRank(r)-gRank(p)), hand = ['S','H','D','C'].map((su, si)=>'<span><i class="'+su+'">'+SYM[su]+'</i> '+(H.filter(c=>gSuit(c)===si).map(c=>RANK[gRank(c)]||gRank(c)).join(' ')||'–')+'</span>').join('');
-  return '<div class="bl2"><div><p class="blp">'+(x.d===2 ? 'Jij bent gever' : ['Noord','Oost','','West'][x.d]+' is gever')+', '+({NZ:'jullie zijn kwetsbaar', OW:'zij zijn kwetsbaar', Allen:'allen kwetsbaar'}[x.v]||'niemand kwetsbaar')+'.</p><div class="blh"><b>Jouw hand (Zuid)</b>'+hand+'</div></div><div>'
-    + '<button class="navrow has" data-blbied="'+x.id+'"><span>Zelf bieden en spelen</span><small></small></button>'+row(hier+'/ct', 'Alleen spelen', '')+(q ? row(hier+'/na', 'Jouw uitslag', '') : '')+'</div></div>'+bron;
+  const kk = bladK(x), dd = (x.d+kk)%4, H = DPH(x.h[x.me||2]).sort((p, r)=>gRank(r)-gRank(p)), hand = ['S','H','D','C'].map((su, si)=>'<span><i class="'+su+'">'+SYM[su]+'</i> '+(H.filter(c=>gSuit(c)===si).map(c=>RANK[gRank(c)]||gRank(c)).join(' ')||'–')+'</span>').join('');
+  return '<div class="bl2"><div><p class="blp">'+(dd===2 ? 'Jij bent gever' : ['Noord','Oost','','West'][dd]+' is gever')+', '+({NZ:'jullie zijn kwetsbaar', OW:'zij zijn kwetsbaar', Allen:'allen kwetsbaar'}[bladVul(x)]||'niemand kwetsbaar')+'.</p><div class="blh"><b>Jouw hand (Zuid)</b>'+hand+'</div></div><div>'
+    + '<button class="navrow has" data-blbied="'+x.id+'"><span>Zelf bieden en spelen</span><small></small></button>'+row(hier+'/ct', tg ? 'Alleen tegenspelen' : 'Alleen spelen', '')+(q ? row(hier+'/na', 'Jouw uitslag', '') : '')+'</div></div>'+bron;
 }
 document.addEventListener('click', e=>{ const t = e.target.closest && e.target.closest('[data-blgo],[data-blmeer],[data-blbied],[data-blspeel]'); if(!t) return; const d = t.dataset;
   if(d.blgo){ nav = bladNav(['blad', ...d.blgo.split('/')]); renderModes(); $('dbody').scrollTop = 0; return; }
   if(d.blmeer){ BLP.p++; renderModes(); return; }
   bladStart(d.blbied || d.blspeel, !!d.blbied); });
-function bladStart(id, bied){ const o = bladFind(id); if(!o) return; const x = o.x, H = x.h.map(DPH), club = 'Uit '+o.b.kort+': spel '+(o.u.sp.filter(y=>y.s===x.s).indexOf(x)+1);
+function bladStart(id, bied){ const o = bladFind(id); if(!o) return; const x = o.x, H = x.h.map(DPH), kk = bladK(x), club = 'Uit '+o.b.kort+': spel '+(o.u.sp.filter(y=>y.s===x.s).indexOf(x)+1);
   if($('settings').open) $('settings').close(); lastNav = ['blad', o.b.id, o.u.id, x.s, x.id]; CS = null; IGN_CARRY = null; GAUC = null; state.conv = 'spel'; state.gonlybid = false;
-  if(bied){ save(); renderModes(); $('game').hidden = false; document.querySelector('main.table').hidden = true; $('feedback').hidden = true; bidStart({hands:H, dealer:x.d, vul:x.v, club, blad:id}); return; }
-  CLUB_PRESET = {hands:H, trump:x.ct[1], level:x.ct[0], dbl:0, dvul:sideVul(x.v, 0), ovul:sideVul(x.v, 1), label:club, blad:id};
+  if(bied){ save(); renderModes(); $('game').hidden = false; document.querySelector('main.table').hidden = true; $('feedback').hidden = true; bidStart({hands:bladHands(x), dealer:(x.d+kk)%4, vul:bladVul(x), club, blad:id}); return; }
+  CLUB_PRESET = {hands:H, trump:x.ct[1], level:x.ct[0], dbl:0, dvul:sideVul(x.v, 0), ovul:sideVul(x.v, 1), label:club, blad:id, rk:(4-kk)%4};
   if(x.auc) GAUC = {calls:x.auc.slice(), dealer:x.d, vul:x.v, fresh:1, k:0};
-  state.grole = 'leider'; save(); renderModes(); next(true); }
-// de tegenspelers beginnen zoals aan tafel, zolang jij het contract van het blad speelt; daarna spelen ze zelf
-function bladForced(seat){ const o = G && bladFind(G.blad), x = o && o.x; if(!x || G.role==='tegen' || (G.rk||0)!==0 || G.trump!==x.ct[1] || !x.play) return null;
-  const n = x.play.length; let i = 0; for(const q of G.log) if(q.seat%2===1) i++; if(i>=n) return null;
+  state.grole = x.me ? 'tegen' : 'leider'; save(); renderModes(); next(true); }
+// de anderen beginnen zoals aan tafel, zolang het contract en de leider die van het blad zijn; daarna spelen ze zelf
+function bladForced(seat){ const o = G && bladFind(G.blad), x = o && o.x; if(!x || !x.play || !G.start || G.trump!==x.ct[1] || (x.me ? G.role!=='tegen' || G.me!==x.me : G.role==='tegen')) return null;
+  if(x.h.some((h, i)=>DPH(h).slice().sort((a, b)=>a-b).join()!==G.start[i].slice().sort((a, b)=>a-b).join())) return null;      // alleen als de leider dezelfde is als aan tafel
+  const vast = s => x.me ? s!==x.me : s%2===1, n = x.play.length; let i = 0; for(const q of G.log) if(vast(q.seat)) i++; if(i>=n || !vast(seat)) return null;
   const p = x.play[i]; if(p[0]!==seat) return null; const c = DPH(p[1])[0]; return gLegal(G, seat).includes(c) ? c : null; }
 // het resultaat bewaren, altijd gezien vanaf jouw kant
 function bladSave(g, pas){ const id = pas || (g && g.blad); if(!id || !bladFind(id)) return; if(!state.blad || typeof state.blad!=='object') state.blad = {};
@@ -24044,7 +24061,7 @@ document.addEventListener('click', e=>{
   if(where==='th' && b.dataset.rb==='fwd'){ const st = clubFwd.pop(); if(st){ CV.i = st.i; CV.view = st.view; clubArrow = true; clubDraw(); $('theorybody').scrollTop = 0; } return; }
   if(where==='th'){ theoryBack(); return; }
   if(where==='set' && b.dataset.rb==='fwd'){ const n = navFwd.pop(); if(n){ nav = n; navArrow = true; renderModes(); $('dbody').scrollTop = 0; } return; }
-  if(where==='set'){ const v = b.dataset.to; navFwd.push(nav.slice()); navArrow = true; nav = v==='k' ? ['kaart'] : v==='e' ? ['kaart','eigen'] : v==='o' ? ['doel'] : v==='oe' ? ['oef'] : nav.slice(0, +v); renderModes(); $('dbody').scrollTop = 0; return; }
+  if(where==='set'){ const v = b.dataset.to; navFwd.push(nav.slice()); navArrow = true; nav = v==='k' ? ['kaart'] : v==='e' ? ['kaart','eigen'] : v==='o' ? ['doel'] : v==='oe' ? ['oef'] : nav.slice(0, +v); if(nav[0]==='blad') nav = bladNav(nav); renderModes(); $('dbody').scrollTop = 0; return; }
   // vanaf het speelscherm: terug naar de pagina waar je je oefening koos
   nav = lastNav.slice(); renderModes(); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); $('dbody').scrollTop = 0;
 });
@@ -26766,7 +26783,7 @@ $('menu').addEventListener('click', openMenu);
 $('crumbs').addEventListener('click', e=>{
   const b = e.target.closest('button');
   if(!b) return;
-  nav = b.dataset.crumb==='k' ? ['kaart'] : b.dataset.crumb==='e' ? ['kaart','eigen'] : b.dataset.crumb==='o' ? ['doel'] : b.dataset.crumb==='oe' ? ['oef'] : nav.slice(0, +b.dataset.crumb);
+  nav = b.dataset.crumb==='k' ? ['kaart'] : b.dataset.crumb==='e' ? ['kaart','eigen'] : b.dataset.crumb==='o' ? ['doel'] : b.dataset.crumb==='oe' ? ['oef'] : nav.slice(0, +b.dataset.crumb); if(nav[0]==='blad') nav = bladNav(nav);
   renderModes(); $('dbody').scrollTop = 0;
 });
 // Staat er niets meer aan, dan is er niets te oefenen: bij het sluiten komt de standaardkeuze terug.
