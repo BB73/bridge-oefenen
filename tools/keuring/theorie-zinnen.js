@@ -243,8 +243,10 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   k('Hoog is aan: een hoge kaart vraagt partner de kleur door te spelen, een lage kaart wijst hem af.', {dis:'aanaf', att:'hoog'}, 4, af((h, s, q, w)=>[0, 1, 2, 3].filter(i=>i!==q && i!==w).every(i=>beide(klein(h, i)) && !in_(h, i).some(c=>rg(c)>=10))), (c, h, x)=>hoog(c)===(kl(c)===doel(h, x)));
   // Uitkomen: de robot (West) kiest kleur en kaart zelf. Alleen de uitkomst uit de soort kleur waar de zin over gaat telt mee: f krijgt de kaarten van hoog naar laag en geeft de kaart die het moet zijn (undefined = hier gaat de zin niet over)
   const uitk = (z, st, tr, f, lv)=>k(z, st, tr, d=>{ const x = stand(d, tr); if(lv){ x.level = lv; x.contract = lv+x.contract.slice(1); x.need = 6+lv; } return {st:x, tr}; }, (c, h)=>{ if(tr===0 && kl(c)===0) return null; const L = in_(h, kl(c)).sort((a, b)=>b-a), m = f(L, L.map(rg)); return m===undefined ? null : c===m; });
-  const heeftPl = R=>R.length>=3 && (R[0]===11 && R[1]!==10 || R[0]===12 && R[1]<11 || R[0]===13 && R[1]<12), niks = R=>R.length>=3 && R[0]<10, onev = (L, R)=>L.filter((c, i)=>R[i]<=9 && R[i]%2===1).pop();
+  const heeftPl = R=>R.length>=3 && (R[0]===11 && R[1]!==10 || R[0]===12 && R[1]<11 || R[0]===13 && R[1]<12 && !(R[1]===11 && R[2]===10)), niks = R=>R.length>=3 && R[0]<10, onev = (L, R)=>L.filter((c, i)=>R[i]<=9 && R[i]%2===1).pop();
   for(const [f, trs] of [['leadLen', 4], ['leadSuit', 0]]){ const x = trs===4 ? 'xs' : 'xt';
+    uitk('Een binnenste serie telt ook: van heer, boer, 10 kom je uit met de boer.', {}, trs, (L, R)=>R.length>=3 && R[0]===13 && R[1]===11 && R[2]===10 ? L[1] : undefined);      // v905
+    uitk('Van boer, 10, 9 kom je uit met de boer.', {}, trs, (L, R)=>R.length>=3 && R[0]===11 && R[1]===10 && R[2]===9 ? L[0] : undefined);      // v905
     uitk('Welke kleine kaart hangt af van jullie afspraak: de vierde van boven', {[f]:'4'}, trs, (L, R)=>heeftPl(R) && L.length>3 ? L[3] : undefined);
     uitk('derde of vijfde (uit een even aantal de derde van boven, uit een oneven aantal de laagste)', {[f]:'35'}, trs, (L, R)=>heeftPl(R) ? L.length%2 ? L[L.length-1] : L[2] : undefined);
     uitk('Eerste, derde of vijfde: uit een oneven aantal de laagste, uit een vierkaart de vierde.', {[f]:'135'}, trs, (L, R)=>heeftPl(R) && (L.length%2 || L.length===4) ? L[L.length-1] : undefined);
