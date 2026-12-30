@@ -21030,7 +21030,7 @@ function bidSummary(){
     // v534 (tip): altijd een knop verder, ook als het spel werd uitgepast of je het niet wilt spelen
     const dct = brContract(B.calls, B.dealer);
     h += '<div class="clubplay">'+(dct ? '<button class="gview prim" data-abplay="1">'+(DAILY[B.daily].type==='uitkomen' ? 'Kies je uitkomst' : DAILY[B.daily].type==='tegenspel' || dct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+'<button class="gview'+(dct ? '' : ' prim')+'" data-abnew="1">Terug naar het hoofdscherm</button></div>'; el.innerHTML = h; return; }
-  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1" data-ablab="'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'"'+(B.kvq && B.kvp==null ? ' aria-disabled="true">Eerst de vraag' : '>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het'))+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : B.blad ? (ct ? 'Terug naar dit spel' : 'Vergelijk met aan tafel') : 'Nieuw spel')+'</button></div>';
+  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1" data-ablab="'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'"'+(B.kvq && B.kvp==null ? ' aria-disabled="true">Eerst de vraag' : '>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het'))+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : B.blad ? (ct ? 'Terug naar dit spel' : 'Vergelijk de uitslag') : 'Nieuw spel')+'</button></div>';
   el.innerHTML = h;
   const run = gRun;
   ddsLoad().then(()=>{
@@ -21179,7 +21179,7 @@ function bladCrumbs(){ const {b, u, x, na, ct} = bladAt(), c = []; if(BLADEN.len
   if(b && (b.uitg.length>1 || !u)) c.push([BLADEN.length>1 ? b.kort : 'Uit bladen', 2]); if(u) c.push([b.uitg.length>1 ? u.naam : BLADEN.length>1 ? b.kort : 'Uit bladen', 3]);
   if(x) c.push(['Spel '+(u.sp.indexOf(x)+1), 4]); if(na) c.push(['Uitslag', 5]); if(ct) c.push(['Contract', 5]); return c; }
 function bladTitle(){ const {b, u, x, na} = bladAt(); return na ? 'Jouw uitslag' : x ? x.t : u ? b.kort+', '+u.naam.toLowerCase() : b ? b.naam : 'Spellen uit bladen'; }
-function bladHomeBtn(){ const L = bladAll().map(o=>o.x), n = bladDone(L); return '<button class="homebtn'+(n ? ' has' : '')+'" data-go="blad" data-ic="📰"><b>Spellen uit bladen</b><small>'+(n ? '✓ '+n+' van '+L.length+' gespeeld' : 'Speel zelf, vergelijk met aan tafel')+'</small></button>'; }
+function bladHomeBtn(){ const L = bladAll().map(o=>o.x), n = bladDone(L); return '<button class="homebtn'+(n ? ' has' : '')+'" data-go="blad" data-ic="📰"><b>Spellen uit bladen</b><small>'+(n ? '✓ '+n+' van '+L.length+' gespeeld' : 'Speel zelf en vergelijk de uitslag')+'</small></button>'; }
 function bladPage(){
   const {b, u, x, na, ct} = bladAt(), row = (go, t, sm, has) => '<button class="navrow'+(has ? ' has' : '')+'" data-blgo="'+go+'"><span>'+t+'</span><small>'+sm+'</small></button>';
   // hooguit vijf knoppen: bij meer staat er een knop naar de rest
@@ -26669,7 +26669,7 @@ async function gSysCalc(g){
   }catch(err){ window.__sysErr = String(err && err.stack || err); }
   if(g) g.sysBusy = 0;
 }
-{ const gf0 = gFinish; gFinish = function(){ const r = gf0.apply(this, arguments); try{ const g = G; Promise.resolve(selfChkGame(g)).catch(()=>{}).finally(()=>{ setTimeout(()=>gSysCalc(g), 300); setTimeout(()=>dblGame(g), 900); }); }catch(e){} $('gnew').textContent = G && G.daily ? 'Terug naar het hoofdscherm' : G && clubSerActive('speel', G.clubNr) ? clubSerNextLab() : G && G.blad ? 'Vergelijk met aan tafel' : 'Nieuw spel'; try{ bladSave(G); }catch(e){} return r; }; }
+{ const gf0 = gFinish; gFinish = function(){ const r = gf0.apply(this, arguments); try{ const g = G; Promise.resolve(selfChkGame(g)).catch(()=>{}).finally(()=>{ setTimeout(()=>gSysCalc(g), 300); setTimeout(()=>dblGame(g), 900); }); }catch(e){} $('gnew').textContent = G && G.daily ? 'Terug naar het hoofdscherm' : G && clubSerActive('speel', G.clubNr) ? clubSerNextLab() : G && G.blad ? 'Vergelijk de uitslag' : 'Nieuw spel'; try{ bladSave(G); }catch(e){} return r; }; }
 // v593: het spel direct bewaren, vóór het overzicht wordt getekend; dat leest daarna uit het bewaarde spel
 { const gf4 = gFinish; gFinish = function(){ try{ glPlay0(G); }catch(e){} return gf4.apply(this, arguments); }; }
 setTimeout(()=>{ try{ gDefRender(); }catch(e){} }, 0);
