@@ -55,7 +55,7 @@ const T = [
   {v:'v837', dl:3, vul:'Allen', c:'1C 1S 2C 2S'.split(' '), hand:'KQT.K942.AK9.K82', goed:['3N'], t:'18 punten na partners steun in een lage kleur: 3SA, geen 4SA (echt spel 25 dec)'},
   {v:'v837', dl:0, vul:'', c:'1C pas 2C pas'.split(' '), hand:'432.AK4.AQ9.KQJ2', goed:['3N'], t:'evenwichtig met 18+ na enkele steun in een lage kleur: 3SA'},
   {v:'v786', dl:2, vul:'', c:'pas pas 1S 2C 2N pas 3S pas'.split(' '), hand:'82.AKJ.Q84.J8652', goed:['pas'], t:'na natuurlijk 2SA is 3 in partners kleur een minimum'},
-  {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas'.split(' '), hand:'J84.KJ963.63.AQ3', goed:['1N'], k:{t1:1}, t:'steun met 10–12 na een eigen pas: 1SA forcing, 4 harten is 0–5 (echt spel 25 dec)'},
+  {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas'.split(' '), hand:'J84.KJ963.63.AQ3', goed:['3H'], k:{t1:1}, t:'steun met 10–12 na een eigen pas: meteen 3 harten, want 1SA is dan niet forcing (echt spel 25 dec; tot v909 via 1SA, gewijzigd met akkoord van Bas, 30 dec 2026)'},
   {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas 1N pas 2H pas'.split(' '), hand:'J84.KJ963.63.AQ3', goed:['3H'], k:{t1:1}, t:'na 1SA forcing de steun tonen'},
   {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas 1N pas 2H pas 3H pas'.split(' '), hand:'KQ.A87542.AK7.84', goed:['4H'], k:{t1:1}, t:'openaar neemt de uitnodiging aan vanaf 14'},
   {v:'v787', dl:1, vul:'', c:'pas pas pas 1H pas'.split(' '), hand:'84.KJ963.6532.93', goed:['4H'], k:{t1:1}, t:'4 in partners kleur: vijfkaart, 0–5, ook na een eigen pas'},
