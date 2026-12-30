@@ -378,5 +378,5 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('De antwoorder vraagt azen met 12 of meer punten buiten zijn heer, vrouw en boer in de korte kleur', '1D pas 1H pas 4C pas', h=>h.len[H]===4 && h.len[S]<4 && tus(h.hcp, 13, 15) && h.len[C]>=2 && h.suits[C].every(x=>x<11 || x===14), ['4N']);
   r('Met minder biedt hij de manche, en dan past de openaar.', '1D pas 1H pas 4C pas', h=>h.len[H]===4 && h.len[S]<4 && tus(h.hcp, 6, 8) && mx(h)<6, ['4H']);
   r('De openaar past met een minimale 5-3-3-2 (tot en met 13 punten)', 'pas pas 1S pas 1N pas', h=>h.len[S]===5 && bal(h) && tus(h.hcp, 12, 13), ['pas'], {kaart:['twee1']});
-  r('Met 4-5-2-2 past hij ook, want hij heeft geen kleur om te noemen.', 'pas pas 1H pas 1N pas', h=>h.len[S]===4 && h.len[H]===5 && h.len[D]===2 && tus(h.hcp, 12, 15), ['pas'], {kaart:['twee1']}); }
+  r('Met 4-5-2-2 en tot en met 13 punten past hij ook, want hij heeft geen kleur om te noemen.', 'pas pas 1H pas 1N pas', h=>h.len[S]===4 && h.len[H]===5 && h.len[D]===2 && tus(h.hcp, 12, 13), ['pas'], {kaart:['twee1']}); }
   return {R, K}; })();
