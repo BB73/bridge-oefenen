@@ -23203,8 +23203,9 @@ function hsBR(e){ const b = e.b; if(!b) return null; const R = rlParC(b); if(R){
 const rlPct = (x, lv) => Math.round(100*x.h.reduce((a, c, t)=>a+(t>=lv+6 ? c : 0), 0)/x.n);
 const rlEV = (x, lv, dbl, vul) => x.h.reduce((a, c, t)=>a+c*bridgeScore(lv, x.tr, dbl, vul, t), 0)/x.n;
 // v915 (Bas, 31 dec 2026: "In de app moet de score van de user vergeleken worden met de realistische impen"; 4 harten plus 2 met samen 24 punten kreeg min 5 IMP):
-// een slem hoort alleen in het realistische par als de kant er de punten voor heeft (33, groot slem 37, korte kleuren meegeteld zoals in rlTot). Wie het toch biedt en maakt, wint tegenover het par.
-const rlBiedbaar = (x, lv) => lv<6 || x.T==null || x.T>=(lv===7 ? 37 : 33);
+// een slem hoort alleen in het realistische par als de kant er bijna de punten voor heeft: hooguit 4 onder de grens (keuze Bas, 31 dec 2026: "Vanaf 4 punten eronder"), dus klein slem vanaf 29 en groot slem vanaf 33,
+// korte kleuren meegeteld zoals in rlTot. Wie het toch biedt en maakt, wint tegenover het par.
+const rlBiedbaar = (x, lv) => lv<6 || x.T==null || x.T>=(lv===7 ? 33 : 29);
 function rlBest(b, sd){ let m = null; ((b.rl && b.rl.s[sd]) || []).forEach(r=>{ const x = rlX(b, sd, r[0]); if(!x) return;
     for(let lv=1; lv<=7; lv++){ if(!rlBiedbaar(x, lv)) continue; const ev = rlEV(x, lv, 0, sideVul(b.vul, sd)); if(!m || ev>m.ev+0.5) m = {lv, tr:x.tr, dc:x.dc, sd, ev, pct:rlPct(x, lv)}; } }); return m; }
 // het realistische par, voor jullie (Noord-Zuid) gerekend; null zolang het niet berekend is. Zoals het DDS-par (clubPar) een strijd over
