@@ -345,4 +345,8 @@ module.exports = [
   {v:'v903', c:'1D pas 1H pas', hand:'AK9.KT65.AK872.T', goed:['4C'], kaart:'app', t:'tip (met de heer in plaats van de boer): vier harten mee, één klaveren en manchekracht is de splinter 4 klaveren'},
   {v:'v903', c:'1D pas 1H pas 4C pas', hand:'Q42.KQ732.95.J86', goed:['4H'], kaart:'app', t:'4 klaveren van de openaar is een splinter, geen klaveren: terug naar harten, nooit naar 5 ruiten'},
   {v:'v903', c:'pas pas pas 1S pas 1N pas', hand:'AQ864.K73.QJ4.82', goed:['pas'], kaart:'us21', t:'tip: partner paste eerst, dus 1SA is niet forcing: pas met een minimale 5-3-3-2'},
+  {v:'v904', c:'1H 1S pas 2C', hand:'5.KQJ84.AJ973.62', goed:['2D'], kaart:'app', t:'openaar met 5-5: tweede vijfkaart, lager dan de eerste, ook met een gewone opening'},
+  {v:'v904', c:'1S X pas 2C', hand:'AQ864.KJ973.6.82', goed:['2H'], kaart:'app', t:'hetzelfde na hun doublet'},
+  {v:'v904', c:'1H 1S pas 2C', hand:'53.KQJ84.AJ97.62', goed:['pas'], kaart:'app', t:'met een vierkaart als tweede kleur blijft het passen'},
+  {v:'v904', c:'1D 1S pas 2C', hand:'53.KQJ8.AJ973.62', goed:['pas'], kaart:'app', t:'hogere tweede kleur zonder 16 punten: passen'},
 ];
