@@ -1001,6 +1001,8 @@ button.mk:active{transform:translateY(1px)}
 .tavr .tao[aria-pressed="true"]{border-color:var(--felt);font-weight:700;box-shadow:0 0 0 1px var(--felt)}
 .tavr textarea[hidden], .tavr .tao[hidden]{display:none} #tipansand{border:2px solid var(--felt)} .tavr textarea{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:.45rem .55rem;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:2.6rem}
 #tipansfoot .close:disabled{opacity:.45;cursor:default}
+@media (min-width:700px){ #tipans:has(.tavr.veel){width:min(100vw - 1.5rem, 46rem)} .tavr.veel{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem;align-items:stretch} .tavr.veel>p, .tavr.veel>textarea{grid-column:1/-1} }
+@media (max-width:699px){ .tavr.veel .tao{padding:.26rem .6rem;margin:.16rem 0;font-size:.9rem} #tipans:has(.tavr.veel) .tiprq{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #tipans details.tatoets summary{font-weight:700;cursor:pointer} #tipans details.tatoets:not([open]){padding:.3rem .6rem} }
 @media (max-height:700px){ #tipans{max-height:calc(100dvh - .8rem)} #tipans .dhead{padding-top:.6rem} #tipans .dfoot{padding:.45rem 1rem .6rem} #tipans .tatoets{padding:.35rem .6rem;margin:.3rem 0} .tavr .tao{padding:.32rem .6rem;margin:.22rem 0} #tipans .tiprep{margin-bottom:.3rem} #tipans .tipstat:empty{display:none} #tipans .dbody{padding-bottom:.4rem} #tipansand{min-height:0;height:2.5rem} #tipansbody:has(#tipansand:not([hidden])) .tatoets{display:none} }
 a.ta-btn{text-decoration:none;display:inline-block}
 [data-tipform][hidden]{display:none!important}
@@ -27854,13 +27856,13 @@ setTimeout(()=>{ try{ if(clubData()) clubBG(); }catch(e){} }, 2500);
 // v890 (Bas, 28 dec 2026): met wat er gemeten is, de bronnen en een vraag terug. Het antwoord daarop komt binnen als nieuwe tip (re = de eerste tip).
 const TANS = {rij:[], x:null, v:null, keus:-1, bezig:false};
 const tipBron = v => (Array.isArray(v.bronnen) ? v.bronnen : []).filter(b=>b && /^https:\/\//.test(b.url||'') && b.naam);
-const tipOpties = v => (Array.isArray(v.opties) ? v.opties : []).filter(o=>typeof o==='string' && o.trim()).slice(0, 3);
+const tipOpties = v => (Array.isArray(v.opties) ? v.opties : []).filter(o=>typeof o==='string' && o.trim()).slice(0, 5);      // v910 (Bas, 30 dec 2026): 3 tot 5 keuzes
 const tipAntKop = v => v.kop || (v.status==='verwerkt' ? 'Verwerkt in de app.' : v.status==='vraag' ? 'We willen dit graag uitzoeken.' : 'Daar doen we (nog) niets mee.');
 const tipVraagt = v => !!(v.vraag || v.open);
-function tipAnsHTML(x, v){ const B = tipBron(v), O = tipOpties(v);
+function tipAnsHTML(x, v){ const B = tipBron(v), O = tipOpties(v), veel = O.length>=4, klap = veel && innerWidth<700;      // v910 (Bas, 30 dec 2026: 3 tot 5 keuzes): met vier of vijf keuzes op de laptop twee kolommen, op de telefoon de toets als uitklapper
   return '<div class="tiprep"><p class="tiprq">“'+esc(x.msg)+'”</p><p><b>'+esc(tipAntKop(v))+'</b>'+(v.note ? ' '+esc(v.note) : '')+'</p></div>'
-    + (v.toets || B.length ? '<div class="tatoets"><h3>Zo hebben we het getoetst</h3>'+(v.toets ? '<p>'+esc(v.toets)+'</p>' : '')+(B.length ? '<p>'+(B.length===1 ? 'Bron: ' : 'Bronnen: ')+B.map(b=>'<a href="'+esc(b.url)+'" target="_blank" rel="noopener">'+esc(b.naam)+'</a>').join(' · ')+'</p>' : '')+'</div>' : '')
-    + (tipVraagt(v) ? '<div class="tavr">'+(v.vraag ? '<p><b>'+esc(v.vraag)+'</b></p>'+O.map((o, i)=>'<button class="tao" data-tao="'+i+'" aria-pressed="false">'+esc(o)+'</button>').join('')+(O.length ? '<button class="tao" data-tao="'+O.length+'" aria-pressed="false">Anders, namelijk…</button><textarea id="tipansand" rows="2" maxlength="1000" placeholder="Jouw vraag of uitzoekpunt" aria-label="Anders, namelijk" hidden></textarea>' : '') : '')
+    + (v.toets || B.length ? (klap ? '<details class="tatoets"><summary>Zo hebben we het getoetst</summary>' : '<div class="tatoets"><h3>Zo hebben we het getoetst</h3>')+(v.toets ? '<p>'+esc(v.toets)+'</p>' : '')+(B.length ? '<p>'+(B.length===1 ? 'Bron: ' : 'Bronnen: ')+B.map(b=>'<a href="'+esc(b.url)+'" target="_blank" rel="noopener">'+esc(b.naam)+'</a>').join(' · ')+'</p>' : '')+(klap ? '</details>' : '</div>') : '')
+    + (tipVraagt(v) ? '<div class="tavr'+(veel ? ' veel' : '')+'">'+(v.vraag ? '<p><b>'+esc(v.vraag)+'</b></p>'+O.map((o, i)=>'<button class="tao" data-tao="'+i+'" aria-pressed="false">'+esc(o)+'</button>').join('')+(O.length ? '<button class="tao" data-tao="'+O.length+'" aria-pressed="false">Anders, namelijk…</button><textarea id="tipansand" rows="2" maxlength="1000" placeholder="Jouw vraag of uitzoekpunt" aria-label="Anders, namelijk" hidden></textarea>' : '') : '')
       + (v.open || !O.length ? (v.open ? '<p><b>'+esc(v.open)+'</b></p>' : '')+'<textarea id="tipanstxt" rows="2" maxlength="1000" placeholder="Mag kort" aria-label="'+esc(v.open||v.vraag)+'"></textarea>' : '')+'</div>' : '')
     + '<p class="tipstat" id="tipansstat" aria-live="polite"></p>'; }
 // Bas, 28 dec 2026: de tipgever mag het ook oneens zijn met de keuzes en zelf een vraag of uitzoekpunt invullen ("Anders, namelijk…"). Versturen kan zodra er iets gekozen of geschreven is
