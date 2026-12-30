@@ -3686,7 +3686,7 @@ if(APP_DICHT){
         <li>Liever geen splinter met een aas of heer sec in de korte kleur.</li>
         <li>Ook na hun volgbod: partners sprong naar 4 in hun kleur (1<span class="S">♠︎</span> – (2<span class="H">♥︎</span>) – 4<span class="H">♥︎</span>) toont vier troeven, manchekracht en hooguit één kaart in hun kleur. Het is nooit een echte kleur, dus de openaar past niet: hij gaat terug naar de troefkleur.</li>
         <li>Ook de openaar kan splinteren. Na 1<span class="D">♦︎</span> – 1<span class="H">♥︎</span> is 2<span class="C">♣︎</span> een gewone tweede kleur en 3<span class="C">♣︎</span> een sprong, dus 4<span class="C">♣︎</span> is kunstmatig: vier harten mee, hooguit één klaveren en manchekracht. Dat zijn 18–22 punten met de korte kleuren meegeteld (renonce 3, singleton 2, doubleton 1). Met minder steun je gewoon. Kan de kleur op 2-niveau als reverse, dan is de sprong naar 3 al een splinter: 1<span class="C">♣︎</span> – 1<span class="S">♠︎</span> – 3<span class="D">♦︎</span>.</li>
-        <li>De antwoorder vraagt azen met 10 of meer punten buiten zijn heer, vrouw en boer in de korte kleur; een vijfkaart telt voor 1 extra. Met minder biedt hij de manche, en dan past de openaar.</li>
+        <li>De antwoorder vraagt azen met 12 of meer punten buiten zijn heer, vrouw en boer in de korte kleur; een vijfkaart telt voor 1 extra. Met minder biedt hij de manche, en dan past de openaar.</li>
         <li>De openaar weegt zijn hand opnieuw. Heer, vrouw en boer tegenover partners korte kleur zijn weinig waard; honneurs in de andere kleuren juist meer.</li>
         <li>Met verspilde honneurs en een minimum sluit hij af in de manche. Zonder verspilde honneurs en met extra kracht zoekt hij slem, bijvoorbeeld met 4SA.</li>
         <li>De prijs: je bent die sprongen kwijt als natuurlijk bod. Je moet een splinter alerteren, behalve boven 3SA na de eerste biedronde: 1<span class="D">♦︎</span> – 1<span class="H">♥︎</span> – 4<span class="C">♣︎</span> alerteer je dus niet, 1<span class="C">♣︎</span> – 1<span class="S">♠︎</span> – 3<span class="D">♦︎</span> wel.</li>
@@ -3724,7 +3724,7 @@ if(APP_DICHT){
         <li>Na een eigen pas geldt hetzelfde: 2, 3 en 4 in partners kleur zijn zwak tot 9 punten, en met meer bied je eerst 1SA. Alleen met Drury op de kaart toon je die hand met 2<span class="C">♣︎</span>.</li>
         <li>Spelen jullie Bergen-raises, dan gaat die structuur voor. Met Jacoby 2SA op de kaart bied je met een sterke vierkaart steun 2SA; met drie troeven en manchekracht eerst een nieuwe kleur (desnoods een driekaart) en daarna steun.</li>
         <li>1SA is 1 ronde forcing of semi-forcing. Bij semi-forcing mag de openaar passen met een minimale 5-3-3-2 (12–13 punten). De structuur met de wet van de troeven vraagt een volledig forcing 1SA.</li>
-        <li>Heeft de antwoorder al gepast, dan heeft hij geen opening en is zijn 1SA niet forcing. De openaar past met een minimale 5-3-3-2 (tot en met 13 punten) en biedt anders door zoals na het forcing 1SA. Dit 1SA hoef je niet te alerteren.</li>
+        <li>Heeft de antwoorder al gepast, dan heeft hij geen opening en is zijn 1SA niet forcing. De openaar past met een minimale 5-3-3-2 (tot en met 13 punten) en biedt anders door zoals na het forcing 1SA. Met 4-5-2-2 past hij ook, want hij heeft geen kleur om te noemen. Dit 1SA hoef je niet te alerteren.</li>
         <li>Na 1<span class="D">♦︎</span> kies je of 2<span class="C">♣︎</span> ook mancheforcing is, of 10 punten of meer belooft.</li>
         <li>Na een 2-over-1-antwoord is de bieding mancheforcing. Steun je daarna partners hoge kleur, dan geldt fast arrival: meteen 4 is een minimum, 3 toont steun met sleminteresse.</li>
         <li>Biedt de 1SA-bieder daarna op 2-niveau een nieuwe kleur (1<span class="S">♠︎</span> – 1SA – 2<span class="C">♣︎</span> – 2<span class="H">♥︎</span>), dan heeft hij een lange kleur en een zwakke hand. Dat is niet forcing: de openaar past. Alleen met steun en 16 of meer punten nodigt hij uit.</li>
@@ -18950,7 +18950,7 @@ function brNegen(h, calls, dealer, r){
   return r;
 }
 // v903 (tips Bas, 29 dec 2026): splinter van de openaar, en 1SA van een gepaste hand is niet forcing. Gemeten op vier kaarten, bronnen in tools/keuring/bronnen.json
-const SPLINTER_OP = 18, SPLINTER_AW = 10;      // openaar: punten met de korte kleuren mee; antwoorder: punten buiten zijn heer, vrouw en boer in de korte kleur
+const SPLINTER_OP = 18, SPLINTER_AW = 12;      // openaar: punten met de korte kleuren mee; antwoorder: punten buiten zijn heer, vrouw en boer in de korte kleur
 function brDrie(h, calls, dealer, r){
   const n = calls.length, f = calls.findIndex(c=>c!=='pas'); if((dealer+n)%4!==0 || f<0 || !r) return r;
   const c = calls.slice(f), k = c.length, L = h.len, p = h.hcp, w = p+L.reduce((t, l)=>t+Math.max(0, 3-l), 0), o = c[0], ik = (dealer+f)%4===0, zij = (dealer+f)%2===1, S = d=>SYM[d];
@@ -18959,6 +18959,7 @@ function brDrie(h, calls, dealer, r){
   // partner paste al en biedt 1SA (2 over 1): met een minimale 5-3-3-2 mag de openaar passen
   if(ik && k===4 && f>=2 && calls[f-2]==='pas' && oi<2 && c[2]==='1N' && onCardK('twee1')){
     if(p<=13 && BR.bal(h) && L[oi]===5) return {bid:'pas', why:'partner paste eerst: 1SA is dan niet forcing | evenwichtig, minimum → pas'};
+    if(/^2[CD]$/.test(r.bid) && L[SI[r.bid[1]]]<3 && p<=16) return {bid:'pas', why:'partner paste eerst: 1SA is dan niet forcing | geen tweede kleur → pas'};      // 4-5-2-2: geen kleur verzinnen
     if(/1SA forcing/.test(r.why||'')) return Object.assign({}, r, {why:'2/1: tweede bod na 1SA'}); }
   // splinter van de openaar
   if(k<4 || !/^1[HS]$/.test(c[2]) || c[2][1]===o[1] || o==='1C' && onCardK('twalsh')) return r;
