@@ -3521,6 +3521,7 @@ if(APP_DICHT){
       <ul>
         <li>Goede zeskaart en 6–10 punten: bied met een sprong naar 2-niveau. Dit zwakke sprongvolgbod lijkt op een zwakke twee. Zijn jullie niet kwetsbaar en zij wel, dan mag het al met 5 punten.</li>
         <li>Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk. </li>
+        <li>Opent de tegenpartij 1SA en spelen jullie daar geen conventie tegen, dan bied je een goede zeskaart op 2-niveau met 11–15 punten. Zijn jullie niet kwetsbaar, dan mag dat in harten of schoppen al vanaf 8 punten als je ook een singleton of renonce hebt.</li>
         <li>Heb je openingskracht volgens de regel van 20 (punten plus de lengte van je twee langste kleuren is 20 of meer), dan is één honneur in je kleur genoeg voor een volgbod. Voorbeeld: ♠H63 ♥A1064 ♦A87542 met 11 punten is 21: bied 2♦ op hun 1♠.</li>
         <li>Zou de sprong op 3-niveau uitkomen, dan heb je daar een zevenkaart voor nodig. Met een zwakke zeskaart pas je dan.</li>
         <li>Spelen jullie het sterke sprongvolgbod, dan is elke enkele sprong sterk: een goede zeskaart en 16–18 punten, ook op 3-niveau (1<span class="D">♦︎</span> – 3<span class="C">♣︎</span>). Partner biedt de manche vanaf ongeveer 8 punten; heeft hij geen dekking in hun kleur, dan vraagt hij daarom met hun kleur op 3-niveau. Storend spring je dan dubbel: niet kwetsbaar met een zevenkaart, kwetsbaar met een achtkaart.</li>
@@ -4365,7 +4366,7 @@ if(APP_DICHT){
         <li>Weinig geboden? Tel dan eerst wat partner heeft: 40 punten min die van jou en wat de anderen met hun biedingen beloofden.</li>
         <li>Heeft een tegenstander geopend en paste zijn partner, dan zitten bijna alle ontbrekende heren en vrouwen bij de openaar.</li>
         <li>Speel je SA, dan komt de tegenpartij meestal uit in de kleur die niemand bood.</li>
-        <li>Als de dummy ligt, krijgt de leider een tweede vraag: in SA tel je je vaste slagen, met een troefkleur je verliezers.</li>
+        <li>Als de dummy ligt, krijgt de leider in een troefcontract een tweede vraag: hoeveel verliezers tel je? In SA krijg je daar geen vraag.</li>
       </ul>
       <h3>Spelen: snijden</h3>
       <ul>
@@ -18561,9 +18562,11 @@ function saLang(h, calls, dealer, r){
   const L = h.len, p = h.hcp, len = Math.max(...L), i = L.indexOf(len), K = SUITS[i], landy = onCardK('landy'), multi = !landy && onCardK('mlandy');
   if(p<8 || p>15 || len<6 || L.some((x, j)=>j!==i && x>=5) || !goodSuit(h, i)) return r;
   // gemeten (576 handen): een zevenkaart wint 1 tot 2 IMP; een zeskaart op 2-niveau zonder conventie wint alleen vanaf 11 punten duidelijk (ongeveer 1 IMP); 3 in een lage kleur met een zeskaart levert bij Landy en Multi-Landy niets op
-  if(len===6 && (landy || multi || p<11)) return r;      // de zeskaarten van Landy en Multi-Landy staan in landyShape
+  // v913 (tip Bas, 30 dec 2026: "Ja, met een korte kleur vanaf 8 punten"): zonder conventie, niet kwetsbaar, een goede zeskaart hoog met een singleton of renonce al vanaf 8 punten. Gemeten op vier kaarten: +0,93 ±0,09 IMP (2.645 keer); kwetsbaar +0,32 ±0,10 en de bronnen vragen daar meer, dus dat blijft 11
+  const licht = len===6 && !landy && !multi && p<11 && i<=1 && L.some(x=>x<=1) && !(BRV && BRV.we===true);
+  if(len===6 && (landy || multi || p<11) && !licht) return r;      // de zeskaarten van Landy en Multi-Landy staan in landyShape
   const drie = len>=7 && (i>=2 || multi);
-  return {bid:(drie ? '3' : '2')+K, why:'natuurlijk: goede '+(len>=7 ? 7 : 6)+'+k '+SYM[K]+' tegen hun 1SA | '+(len>=7 ? 8 : 11)+'–15p'};
+  return {bid:(drie ? '3' : '2')+K, why:'natuurlijk: goede '+(len>=7 ? 7 : 6)+'+k '+SYM[K]+' tegen hun 1SA | '+(len>=7 || licht ? 8 : 11)+'–15p'+(licht ? ', niet kwetsbaar met een korte kleur' : '')};
 }
 // v841: partner (of ik) opende 1SA en zij volgen op 3-niveau. De app paste daar zelfs met 14 punten. Doublet 8+ met een vierkaart hoog, een nieuwe hoge kleur 5+k en 10+ mancheforcing, 3SA 10+ met of zonder stop
 function saNaDrie(h, calls, dealer, r){
@@ -21092,6 +21095,7 @@ function kvHTML(Q, pick, attr){
 // De tweede vraag aan de leider, als de dummy ligt: SA vaste slagen tellen, troef verliezers tellen
 function kvDummy(){
   if(!G || G.role==='tegen' || G.daily || !kvOn() || !G.start) return null;
+  if(G.trump===4) return null;      // v913 (tip Bas, 30 dec 2026: tellen bij de dummy "alleen bij een troefcontract")
   if(G.kvd) return G.kvd;
   const hS = makeHand(G.start[2]), hN = makeHand(G.start[0]), need = G.need, NMs = ['♠','♥','♦','♣'];
   let n, parts;
