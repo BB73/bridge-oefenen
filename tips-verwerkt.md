@@ -177,3 +177,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -PA2vTKtoksi-5ewM0mh (waarom is 4♣ na 1♦ – 1♥ geen splinter): klopt. Partner las echte klaveren. Nu een splinter in robot, lezing, theorie en oefening; de robot biedt hem vanaf 18 punten met korte kleuren mee.
 - -PA2z9d74kMVpA55UnpE (1SA na een eigen pas is niet forcing): klopt. Uitleg aangepast, de openaar past met een minimale 5-3-3-2.
 - -PA3FfL8RZ26TrH6cGG1 (moet Noord een zeskaart hebben voor de sprong naar 2♠): ja. De uitleg noemde 5+k, nu 6k.
+
+## v905 (30 dec 2026, ochtend)
+- -PA5PGHjs17tJ_PO_NLc (uitkomst met de 7 van ♣B10987): klopt. De robot kwam klein uit; nu de boer, en ook de andere rijen van de uitkomsttabel (A V B, H B 10, B 10, 10 9).
+- -PA5JHBEzlKSaeTF37E9 (waarom biedt West zijn schoppen niet na 1SA): deels. Zonder conventie biedt de robot een zeskaart vanaf 11 punten; met de renonce was 2♠ hier beter. Niets veranderd; voorstel volgt.

@@ -4380,7 +4380,7 @@ if(APP_DICHT){
             <li>Boden zij alleen SA, zoals 1SA – 3SA? Dan kies je bij gelijke lengte de hoge kleur, ook als de lage sterker is. De dummy heeft geen hoge kleur gezocht en heeft er meestal geen vierkaart. Heb je in de lage kleur een serie, zoals V B 10, dan kom je daar toch in uit.</li>
             <li>Heeft de leider al je lange kleuren geboden, kom dan toch uit in je langste.</li>
           </ol></li>
-        <li>Heb je daar een serie van drie hoge kaarten (H V B, V B T) of bijna een serie (H V T), kom dan uit met de hoogste van de serie.</li>
+        <li>Heb je daar een serie van drie hoge kaarten (H V B, V B T, B T 9) of bijna een serie (H V T), kom dan uit met de hoogste van de serie.</li>
         <li>Zonder serie kom je klein uit. Welke kleine kaart hangt af van jullie afspraak: de vierde van boven, of derde of vijfde (uit een even aantal de derde van boven, uit een oneven aantal de laagste). Je stelt dit in bij het kiezen van de oefening, apart voor SA-contracten en voor troefcontracten.</li>
         <li>Tegen een troefcontract is een serie van twee hoge kaarten al genoeg: de heer van H V, de vrouw van V B. Van A H kom je uit met de aas of met de heer, afhankelijk van jullie afspraak; ook dat stel je in.</li>
         <li>Tegen een troefcontract zonder bod van partner, in deze volgorde:
@@ -7301,6 +7301,11 @@ function gLeadCard(cards, sa){
     if(n===2) return (L.twee==='laag' && R[0]<11) ? cs[1] : cs[0];
     const row = has(14,13) ? 'AH' : has(13,12,11) ? 'HVB' : has(13,12,10) ? 'HV10' : has(12,11,10) ? 'VB10' : has(13,12) ? 'HVX' : null;
     if(row){ const v = T2[row] ? T2[row][col] : null; if(v==='x') return low(); if(v && CV[v] && R.includes(CV[v])) return of(CV[v]); return cs[0]; }
+    // v905 (tip: de robot kwam uit met de 7 van B 10 9 8 7): de overige rijen van de uitkomsttabel golden wel in de oefening, niet voor de robot.
+    // A V B, H B 10, B 10 en 10 9 volgens de tabel; tegen SA is een serie van drie (B 10 9, 10 9 8, V B 9) de hoogste
+    { const r2 = has(14,12,11) ? 'AVB' : has(13,11,10) ? 'HB10' : R[0]===11 && R[1]===10 ? 'B10' : R[0]===10 && R[1]===9 ? 'T9' : null;
+      if(r2){ const v = sa && (r2==='B10' && has(9) || r2==='T9' && has(8)) ? (r2==='B10' ? 'B' : '10') : T2[r2][col]; if(v==='x') return low(); if(v==='9' && has(9)) return of(9); if(CV[v] && R.includes(CV[v])) return of(CV[v]); }
+      if(sa && has(12,11,9)) return of(12); }
     if(!sa && R[0]===12 && R[1]===11){ const v = T2.VB10[1]; return v==='x' ? low() : of(v==='B' ? 11 : 12); }      // v749 (tip): tegen troef is V B genoeg, zoals theorie en oefening Uitkomen (de vrouw van V B)
     if(R[0]>=11 || (R[0]===10 && R[1]===9)) return low();
     try{ const r = smallLead(R, (sa ? state.xs : state.xt) || 'laag'); if(R.includes(r)) return of(r); }catch(e){}
@@ -19016,7 +19021,8 @@ function brVijf(h, calls, dealer, r){
     if(!ik && k===2 && r.bid==='pas' && p>=5 && p<=8){ const j = [0,1,2,3].find(i=>i!==oi && L[i]>=6);
       if(oi<2 && L[oi]>=3) return {bid:'2'+o[1], why:'na hun 1SA: steun '+S(o[1])+', 3+k mee | 5–8p, niet forcing'};
       if(j!==undefined) return {bid:'2'+SUITS[j], why:'na hun 1SA: eigen 6+k '+S(SUITS[j])+' | 5–8p, niet forcing'};
-      if(oi>1 && L[oi]>=5 && p<=7) return {bid:'2'+o[1], why:'na hun 1SA: steun '+S(o[1])+', 5+k mee | 5–7p, niet forcing'}; }
+      if(oi>1 && L[oi]>=5 && p<=7) return {bid:'2'+o[1], why:'na hun 1SA: steun '+S(o[1])+', 5+k mee | 5–7p, niet forcing'};
+      if(oi>1 && L[oi]>=5) return {bid:'pas', why:'na hun 1SA: te veel voor zwakke steun in een lage kleur, te weinig voor doublet → pas'}; }      // gemeten: met precies 8 punten verliest 2 laag (-0,66 ±0,32 IMP)
     if(k>=4 && /^2[CDHS]$/.test(c[2])){ const y = c[2][1], i = SI[y], b = '3'+y, last = [...c].reverse().find(x=>/^[1-7]/.test(x)), vrij = c[3]==='pas';
       if(ik && k===4 && L[i]>=(y===o[1] ? 6 : vrij ? 3 : 4) && w>=(vrij ? 18 : 16) && bidRank(b)>bidRank(last)) return {bid:b, why:(y===o[1] ? 'partner steunt zwak, eigen 6+k '+S(y) : 'partner heeft een zeskaart '+S(y)+', ik steun')+' | extra kracht'};
       return {bid:'pas', why:'partners bod na hun 1SA is zwak → pas'}; } }
