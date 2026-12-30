@@ -21082,7 +21082,7 @@ function bidSummary(){
     // v534 (tip): altijd een knop verder, ook als het spel werd uitgepast of je het niet wilt spelen
     const dct = brContract(B.calls, B.dealer);
     h += '<div class="clubplay">'+(dct ? '<button class="gview prim" data-abplay="1">'+(DAILY[B.daily].type==='uitkomen' ? 'Kies je uitkomst' : DAILY[B.daily].type==='tegenspel' || dct.decl%2 ? 'Verdedig het' : 'Speel het')+'</button>' : '')+'<button class="gview'+(dct ? '' : ' prim')+'" data-abnew="1">Terug naar het hoofdscherm</button></div>'; el.innerHTML = h; return; }
-  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1" data-ablab="'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'"'+(B.kvq && B.kvp==null ? ' aria-disabled="true">Eerst de vraag' : '>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het'))+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : B.blad ? (ct ? 'Terug naar dit spel' : 'Vergelijk de uitslag') : 'Nieuw spel')+'</button></div>';
+  h += '<div class="clubplay">'+(ct && !(state.gonlybid && !B.clubNr) ? '<button class="gview prim" data-abplay="1" data-ablab="'+(ct.decl%2 ? 'Verdedig het' : 'Speel het')+'"'+(B.kvq && B.kvp==null ? ' aria-disabled="true">Eerst de vraag' : '>'+(ct.decl%2 ? 'Verdedig het' : 'Speel het'))+'</button>' : '')+(later && !play ? '<button class="gview" data-aball="1">Alle handen</button>' : '')+'<button class="gview" data-abnew="1">'+(clubSerActive('bied', B.clubNr) ? clubSerNextLab() : B.clubNr ? 'Terug naar de clubavond' : B.blad ? (ct && (bladFind(B.blad)||{x:{}}).x.s!=='bieden' ? 'Terug naar dit spel' : 'Vergelijk de uitslag') : 'Nieuw spel')+'</button></div>';
   el.innerHTML = h;
   const run = gRun;
   ddsLoad().then(()=>{
@@ -21165,7 +21165,7 @@ document.addEventListener('click', e=>{
   }
   if(x.dataset.abnew!==undefined){
     if(BIDS && BIDS.daily){ dailyHome(); return; }
-    if(BIDS && BIDS.blad){ bladBack(BIDS.blad, !brContract(BIDS.calls, BIDS.dealer)); return; }
+    if(BIDS && BIDS.blad){ const o = bladFind(BIDS.blad), c = brContract(BIDS.calls, BIDS.dealer); if(c && o && o.x.s==='bieden'){ bladSaveBid(BIDS, c); bladBack(BIDS.blad, 'bod'); } else bladBack(BIDS.blad, !c); return; }
     if(BIDS && clubSerActive('bied', BIDS.clubNr)){ clubSerNext(); return; }
     const nr = BIDS && BIDS.clubNr; BIDS = null; bidRender();
     if(nr){ CV.i = nr; gStart(); clubOpen(); } else gStart();
@@ -21195,6 +21195,7 @@ function clubBid(nr){
 // Alleen spellen uit een toernooiverslag (echt gespeeld), met eigen uitleg en de bron erbij; nooit tekst of beeld uit het blad, geen puzzels, verhalen, columns of bedachte spellen. Geen namen en geen oordelen: feiten en slagen (Bas, 30 dec 2026). tools/keuring/bladen.js rekent elk spel na.
 // Binnen een uitgave per soort oefening (Bas, 30 dec 2026): s is een van BLSOORT.
 // h: Noord Oost Zuid West, zo gedraaid dat de leider Zuid is. me: jouw stoel als je tegenspeelt (1 of 3); zonder me ben jij de leider. Op het scherm zit jij altijd Zuid. d: gever. ct: contract en slagen aan tafel. play: vaste kaarten van de anderen, in volgorde (leider: de tegenspelers; tegenspeler: alle drie de anderen).
+// s:'bieden' (v911): alleen bieden; ct en top (beste contract) met het aantal slagen met open kaarten, by: de leider aan tafel. th bij een uitgave: thema's van het nummer, met de eigen oefening van de app (geen spel uit het blad).
 // lijn/fout: het keuzemoment (kaarten tot dan toe, de goede kaart, de verkeerde kaart), alleen voor de toets.
 const BLADEN = [
   {id:'imp', naam:'Bridge Magazine IMP', kort:'IMP', uitg:[
@@ -21218,7 +21219,16 @@ const BLADEN = [
     ]}
   ]},
   {id:'bridgenl', naam:'BridgeNL magazine', kort:'BridgeNL', uitg:[
-    {id:'2027-01', naam:'Januari 2027', bron:'januari 2027', sp:[
+    {id:'2027-01', naam:'Januari 2027', bron:'januari 2027', th:[['doublet','Informatiedoublet'],['kwant4','Kwantitatief 4SA'],['troef','Troef trekken'],['combi','Kansen combineren'],['handen','Tweede hand']], sp:[
+      {id:'lv-7-5', s:'bieden', t:'Zevenkaart en vijfkaart', h:['AKT6.QJ532.3.A52','4.AK864.KQ.K7643','QJ932..AJT9872.9','875.T97.654.QJT8'], d:2, v:'-', ct:[5,2,12], top:[7,0,13],
+        zo:'De kwetsbaarheid staat niet in het blad.',
+        plan:['Je hebt zeven ruitens en vijf schoppens. Partner heeft ♠A H 10 6: samen negen schoppens.','Met schoppen als troef zijn er met open kaarten 13 slagen, met ruiten 12.','De schoppenfit komt alleen in beeld als de schoppens geboden worden.'], pas:'Geopend met 3♦, eindcontract 5♦: 12 slagen.'},
+      {id:'lv-straf', s:'bieden', t:'Slem in de tweede kleur', h:['.KQJ652.A62.K865','QJ972.A4.KQJ.JT9','AK54.83.983.AQ42','T863.T97.T754.73'], d:3, v:'OW', ct:[4,1,12], by:0, top:[6,1,12],
+        zo:'Aan tafel volgde oost met schoppen.',
+        plan:['Partner heeft zes hartens, vier klaveren en geen schoppen; jij hebt ♣A V 4 2.','Jouw ♠A H nemen twee ruitenverliezers van partner weg; alleen ♥A gaat verloren.','Met open kaarten zijn er 12 slagen in harten en ook 12 in klaveren: klein slem.'], pas:'1♥, 1♠, 1SA; 2♥, 2♠, doublet; 3♣, pas, 4♥. Eindcontract 4♥ door partner.'},
+      {id:'ar-manche', s:'bieden', t:'Manche na hun tussenbod', h:['AQT43.T2.KJ8.A98','J8.AQJ95.QT2.QT4','K75.43.A943.K532','962.K876.765.J76'], d:0, v:'NZ', ct:[3,0,10], by:0, top:[4,0,10],
+        zo:'Aan tafel volgde oost met harten.',
+        plan:['Jij hebt 10 punten met ♠H 7 5: een fit van acht schoppens.','Partner heeft 14 punten. Samen 24 punten met een achtkaartfit.','Met open kaarten zijn er 10 slagen in schoppen: 4♠ is te maken.'], pas:'1♠, 2♥, 2♠, 3♥; pas, pas, 3♠. Eindcontract 3♠ door partner.'},
       {id:'mk-uitkomst', s:'uitkomst', me:3, t:'Uitkomst tegen 1SA', h:['Q96.QT8.7642.J83','JT85.A652.T3.AK7','A74.KJ7.AQ5.QT54','K32.943.KJ98.962'], d:1, v:'Allen', ct:[1,4,7],
         zo:'Partner opende 1♣, je rechtertegenstander bood 1SA en iedereen paste. Jij komt uit.', play:[],
         plan:['De leider heeft ♦A V achter jouw ♦H B: ruiten uitkomen geeft hem een extra slag.','Harten of klaveren geeft niets weg: in deze verdeling hooguit 6 slagen voor de leider.','Aan tafel: uitkomst ♦9, 7 slagen.'], pas:'Na ruiten kan de leider in deze verdeling 8 slagen halen, na schoppen 7.',
@@ -21230,7 +21240,7 @@ const BLADEN = [
     ]}
   ]}
 ];
-const BLSOORT = [['bieden', 'Bieden'], ['uitkomst', 'Uitkomst'], ['afspelen', 'Afspelen'], ['tegenspel', 'Tegenspel']], bladSoorten = u => BLSOORT.filter(([k])=>u.sp.some(x=>x.s===k));
+const BLSOORT = [['bieden', 'Bieden'], ['uitkomst', 'Uitkomst'], ['afspelen', 'Afspelen'], ['tegenspel', 'Tegenspel']], bladSoorten = u => BLSOORT.filter(([k])=>u.sp.some(x=>x.s===k)).concat(u.th ? [['thema', 'Thema\'s']] : []);
 let BLP = {k:'', p:0};      // welk deel van een lange lijst je ziet: hooguit vijf knoppen per pagina
 const bladAll = () => BLADEN.flatMap(b=>b.uitg.flatMap(u=>u.sp.map(x=>({b, u, x}))));
 const bladFind = id => bladAll().find(o=>o.x.id===id) || null;
@@ -21257,10 +21267,16 @@ function bladPage(){
   if(!b) return '<p class="hint">Echte spellen uit bridgebladen. Speel eerst zelf, daarna zie je de uitslag aan tafel.</p>'+lijst(BLADEN.map(m=>{ const L = m.uitg.flatMap(q=>q.sp), n = bladDone(L); return row(m.id, m.naam, n+' van '+L.length, n); }), 'Andere bladen');
   if(!u) return '<p class="hint">Kies een uitgave. De nieuwste staat bovenaan.</p>'+lijst(b.uitg.slice().sort((p, q)=>p.id<q.id ? 1 : -1).map(q=>{ const n = bladDone(q.sp); return row(b.id+'/'+q.id, q.naam, n+' van '+q.sp.length, n); }), 'Eerdere uitgaven');
   const bron = '<p class="blbron">Bron: '+b.naam+', '+u.bron+'. Uitleg: deze app.</p>';
-  if(!so) return '<p class="hint">Wat wil je oefenen?</p>'+bladSoorten(u).map(([k, t])=>{ const L = u.sp.filter(y=>y.s===k), n = bladDone(L); return row([b.id, u.id, k].join('/'), t, n+' van '+L.length, n); }).join('')+bron;
-  if(!x) return '<p class="hint"><b>'+so[1]+'.</b> Speel eerst zelf, daarna zie je de uitslag aan tafel.</p>'+lijst(sp.map(y=>{ const q = bladRes(y.id); return row([b.id, u.id, so[0], y.id].join('/'), y.t, q ? '✓ '+(q.p ? 'pas' : q.n+' sl.') : 'Nieuw', !!q); }), 'Meer spellen')+bron;
+  if(!so) return '<p class="hint">Wat wil je oefenen?</p>'+bladSoorten(u).map(([k, t])=>{ const L = u.sp.filter(y=>y.s===k), n = bladDone(L); return row([b.id, u.id, k].join('/'), t, k==='thema' ? u.th.length+' onderwerpen' : n+' van '+L.length, n); }).join('')+bron;
+  if(so[0]==='thema') return '<p class="hint">Onderwerpen uit dit nummer. De spellen maakt de app zelf.</p>'+u.th.map(([k, t])=>'<button class="navrow" data-blth="'+k+'"><span>'+t+'</span><small>'+(PLAYABLE.includes(k) ? 'spelen' : 'bieden')+'</small></button>').join('')+bron;
+  if(!x) return '<p class="hint"><b>'+so[1]+'.</b> '+(so[0]==='bieden' ? 'Bied eerst zelf, daarna zie je het contract aan tafel.</p>' : 'Speel eerst zelf, daarna zie je de uitslag aan tafel.</p>')+lijst(sp.map(y=>{ const q = bladRes(y.id); return row([b.id, u.id, so[0], y.id].join('/'), y.t, q ? '✓ '+(q.p ? 'pas' : q.b ? q.l+(q.t===4 ? 'SA' : SYM[SUITS[q.t]]) : q.n+' sl.') : 'Nieuw', !!q); }), 'Meer spellen')+bron;
   const V = x.ct, tg = !!x.me, sc = (tg ? -1 : 1)*bridgeScore(V[0], V[1], 0, sideVul(x.v, 0), V[2]), q = bladRes(x.id), hier = [b.id, u.id, so[0], x.id].join('/');
   if(ct) return '<p class="blp"><b>'+bladCt(V[0], V[1])+' door '+(tg ? bladWie(x) : 'jou')+'.</b> '+bladTxt(x.zo)+'</p><p class="blp">'+(tg ? 'Jullie hebben '+(8-V[0])+(V[0]===7 ? ' slag' : ' slagen')+' nodig om het contract down te spelen.' : 'Je hebt '+(V[0]+6)+' slagen nodig.')+'</p><div class="blbt"><button class="gview prim" data-blspeel="'+x.id+'">'+(tg ? 'Verdedig het' : 'Speel het')+'</button></div>'+bron;
+  if(na && q && x.s==='bieden'){ const T = x.top, by = x.by===undefined ? 2 : x.by, scT = bridgeScore(T[0], T[1], 0, sideVul(x.v, 0), T[2]), sg = v => (v>0 ? '+' : v<0 ? '−' : '')+Math.abs(v), mijn = q.p ? 'Pas' : bladCt(q.l, q.t)+(q.d===2 ? ' XX' : q.d ? ' X' : '')+(q.z ? ' (zij)' : ''), zelfde = !q.p && !q.z && q.l===V[0] && q.t===V[1];
+    const i = sp.indexOf(x), vv = sp[i+1], d = q.n==null && !q.p ? null : glImpOf(q.s-sc);
+    return '<div class="bl2"><div><table class="blt"><tr><th></th><th>Contract</th><th>Slagen</th><th>Score</th></tr><tr class="me"><td>Jij</td><td>'+mijn+'</td><td>'+(q.p || q.n==null ? '–' : q.n)+'</td><td>'+(q.n==null && !q.p ? '–' : sg(q.s))+'</td></tr><tr><td style="white-space:nowrap">Aan tafel</td><td>'+bladCt(V[0], V[1])+'</td><td>'+V[2]+'</td><td>'+sg(sc)+'</td></tr><tr><td>Beste</td><td>'+bladCt(T[0], T[1])+'</td><td>'+T[2]+'</td><td>'+sg(scT)+'</td></tr></table>'
+      + '<p class="blp"><b>'+(zelfde ? 'Hetzelfde contract als aan tafel.' : 'Een ander contract dan aan tafel.')+'</b> '+(d==null ? '' : d ? sg(d)+' IMP.' : '0 IMP.')+' Slagen en scores met open kaarten.</p></div><div><h3 class="blk">De handen samen</h3><ul class="bll">'+x.plan.map(z=>'<li>'+bladTxt(z)+'</li>').join('')+'</ul><h3 class="blk">De bieding aan tafel</h3><p class="blp">'+bladTxt(x.pas)+'</p></div></div>'
+      + '<div class="blbt"><button class="gview" data-blgo="'+hier+'">Bied opnieuw</button><button class="gview prim" data-blgo="'+[b.id, u.id, so[0]].concat(vv ? vv.id : []).join('/')+'">'+(vv ? 'Volgend spel' : 'Alle spellen')+'</button></div>'+bron; }
   if(na && q){ const d = glImpOf(q.s-sc), v = tg ? V[2]-q.n : q.n-V[2], mijn = q.p ? 'Pas' : bladCt(q.l, q.t)+(q.d===2 ? ' XX' : q.d ? ' X' : '')+(q.z ? ' (zij)' : ''), zelfde = !q.p && !q.z===!tg && q.l===V[0] && q.t===V[1];
     const kop = !zelfde ? 'Een ander contract dan aan tafel.' : v ? Math.abs(v)+(Math.abs(v)===1 ? ' slag ' : ' slagen ')+(v>0 ? 'meer' : 'minder')+(tg ? ' voor jullie' : '')+' dan aan tafel.' : 'Evenveel slagen als aan tafel.';
     const i = sp.indexOf(x), vv = sp[i+1];
@@ -21268,15 +21284,22 @@ function bladPage(){
       + '<p class="blp"><b>'+kop+'</b> '+(d ? (d>0 ? '+' : '−')+Math.abs(d)+' IMP.' : '0 IMP.')+'</p></div><div><h3 class="blk">'+(x.s==='uitkomst' ? 'De uitkomst tegen ' : tg ? 'Het tegenspel tegen ' : V[2]+' slagen in ')+bladCt(V[0], V[1])+'</h3><ul class="bll">'+x.plan.map(z=>'<li>'+bladTxt(z)+'</li>').join('')+'</ul><h3 class="blk">Waar een slag verloren gaat</h3><p class="blp">'+bladTxt(x.pas)+'</p></div></div>'
       + '<div class="blbt"><button class="gview" data-blgo="'+hier+'">Speel opnieuw</button><button class="gview prim" data-blgo="'+[b.id, u.id, so[0]].concat(vv ? vv.id : []).join('/')+'">'+(vv ? 'Volgend spel' : 'Alle spellen')+'</button></div>'+bron; }
   const kk = bladK(x), dd = (x.d+kk)%4, H = DPH(x.h[x.me||2]).sort((p, r)=>gRank(r)-gRank(p)), hand = ['S','H','D','C'].map((su, si)=>'<span><i class="'+su+'">'+SYM[su]+'</i> '+(H.filter(c=>gSuit(c)===si).map(c=>RANK[gRank(c)]||gRank(c)).join(' ')||'–')+'</span>').join('');
-  return '<div class="bl2"><div><p class="blp">'+(dd===2 ? 'Jij bent gever' : ['Noord','Oost','','West'][dd]+' is gever')+', '+({NZ:'jullie zijn kwetsbaar', OW:'zij zijn kwetsbaar', Allen:'allen kwetsbaar'}[bladVul(x)]||'niemand kwetsbaar')+'.</p><div class="blh"><b>Jouw hand (Zuid)</b>'+hand+'</div></div><div>'
-    + '<button class="navrow has" data-blbied="'+x.id+'"><span>Zelf bieden en spelen</span><small></small></button>'+row(hier+'/ct', tg ? 'Alleen tegenspelen' : 'Alleen spelen', '')+(q ? row(hier+'/na', 'Jouw uitslag', '') : '')+'</div></div>'+bron;
+  return '<div class="bl2"><div><p class="blp">'+(dd===2 ? 'Jij bent gever' : ['Noord','Oost','','West'][dd]+' is gever')+', '+({NZ:'jullie zijn kwetsbaar', OW:'zij zijn kwetsbaar', Allen:'allen kwetsbaar'}[bladVul(x)]||'niemand kwetsbaar')+'.'+(x.s==='bieden' ? ' '+bladTxt(x.zo) : '')+'</p><div class="blh"><b>Jouw hand (Zuid)</b>'+hand+'</div></div><div>'
+    + '<button class="navrow has" data-blbied="'+x.id+'"><span>'+(x.s==='bieden' ? 'Zelf bieden' : 'Zelf bieden en spelen')+'</span><small></small></button>'+(x.s==='bieden' ? '' : row(hier+'/ct', tg ? 'Alleen tegenspelen' : 'Alleen spelen', ''))+(q ? row(hier+'/na', 'Jouw uitslag', '') : '')+'</div></div>'+bron;
 }
-document.addEventListener('click', e=>{ const t = e.target.closest && e.target.closest('[data-blgo],[data-blmeer],[data-blbied],[data-blspeel]'); if(!t) return; const d = t.dataset;
+document.addEventListener('click', e=>{ const t = e.target.closest && e.target.closest('[data-blgo],[data-blmeer],[data-blbied],[data-blspeel],[data-blth]'); if(!t) return; const d = t.dataset;
+  if(d.blth){ bladThema(d.blth); return; }
   if(d.blgo){ nav = bladNav(['blad', ...d.blgo.split('/')]); renderModes(); $('dbody').scrollTop = 0; return; }
   if(d.blmeer){ BLP.p++; renderModes(); return; }
   bladStart(d.blbied || d.blspeel, !!d.blbied); });
+// een thema uit het nummer: de eigen oefening van de app. Een biedafspraak die niet op je kaart staat, zetten we er niet stil op: dan krijg je de theorie.
+function bladThema(k){ lastNav = nav.slice(); if(state.prog) state.prog.herk = null;
+  if(PLAYABLE.includes(k)){ state.playSet = [k]; state.conv = k; PLAY_SET = [k]; }
+  else if(BIDDABLE.includes(k) && onCardK(k)){ state.bidSet = [k]; state.conv = k; }
+  else { showTheory(false, k); return; }
+  state.step = 'alles'; save(); renderModes(); if($('settings').open) $('settings').close(); next(true); }
 function bladStart(id, bied){ const o = bladFind(id); if(!o) return; const x = o.x, H = x.h.map(DPH), kk = bladK(x), club = 'Uit '+o.b.kort+': spel '+(o.u.sp.filter(y=>y.s===x.s).indexOf(x)+1);
-  if($('settings').open) $('settings').close(); lastNav = ['blad', o.b.id, o.u.id, x.s, x.id]; CS = null; IGN_CARRY = null; GAUC = null; state.conv = 'spel'; state.gonlybid = false;
+  if($('settings').open) $('settings').close(); lastNav = ['blad', o.b.id, o.u.id, x.s, x.id]; CS = null; IGN_CARRY = null; GAUC = null; state.conv = 'spel'; state.gonlybid = x.s==='bieden'; if(x.s==='bieden'){ bied = true; ddsLoad(); }
   if(bied){ save(); renderModes(); $('game').hidden = false; document.querySelector('main.table').hidden = true; $('feedback').hidden = true; bidStart({hands:bladHands(x), dealer:(x.d+kk)%4, vul:bladVul(x), club, blad:id}); return; }
   CLUB_PRESET = {hands:H, trump:x.ct[1], level:x.ct[0], dbl:0, dvul:sideVul(x.v, 0), ovul:sideVul(x.v, 1), label:club, blad:id, rk:(4-kk)%4};
   if(x.auc) GAUC = {calls:x.auc.slice(), dealer:x.d, vul:x.v, fresh:1, k:0};
@@ -21290,7 +21313,11 @@ function bladForced(seat){ const o = G && bladFind(G.blad), x = o && o.x; if(!x 
 function bladSave(g, pas){ const id = pas || (g && g.blad); if(!id || !bladFind(id)) return; if(!state.blad || typeof state.blad!=='object') state.blad = {};
   if(pas) state.blad[id] = {p:1, s:0, t0:Date.now()};
   else { const l = gLevel(g), z = g.role==='tegen' ? 1 : 0, s = bridgeScore(l, g.trump, g.dbl||0, !!g.dvul, g.ns); state.blad[id] = {l, t:g.trump, d:g.dbl||0, z, n:g.ns, s:z ? -s : s, t0:Date.now()}; } save(); }
-function bladBack(id, na){ const o = bladFind(id); if(!o) return; if(na && BIDS && BIDS.blad===id) bladSave(null, id); gRun++; if(BIDS){ BIDS = null; bidRender(); } nav = ['blad', o.b.id, o.u.id, o.x.s, id].concat(na && bladRes(id) ? ['na'] : []); renderModes(); if(!dlg.open){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); } $('dbody').scrollTop = 0; }
+// alleen geboden: het contract, met de slagen met open kaarten als de rekenaar klaar is
+function bladSaveBid(B, c){ let n = null; try{ if(ddsOK()) n = 13-window.DDS.solve(B.hands.map(h=>h.slice()), c.trump, (c.decl+1)%4, []); }catch(e){}
+  const z = c.decl%2, s = n==null ? 0 : bridgeScore(c.level, c.trump, c.dbl||0, sideVul(B.vul, z), n); if(!state.blad || typeof state.blad!=='object') state.blad = {};
+  state.blad[B.blad] = {b:1, l:c.level, t:c.trump, d:c.dbl||0, z, n, s:z ? -s : s, t0:Date.now()}; save(); }
+function bladBack(id, na){ const o = bladFind(id); if(!o) return; if(na===true && BIDS && BIDS.blad===id) bladSave(null, id); gRun++; if(BIDS){ BIDS = null; bidRender(); } nav = ['blad', o.b.id, o.u.id, o.x.s, id].concat(na && bladRes(id) ? ['na'] : []); renderModes(); if(!dlg.open){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); } $('dbody').scrollTop = 0; }
 function bidStartRandomOrGame(){ if(state.gbid==='ja') bidStartRandom(); else gStart(); }
 const THEORY = {lebzw:['Doublet op hun zwakke twee'], kwant4:['Kwantitatief 4SA'], ingooi:['Spelen: elimineren'], promotie:['Tegenspel: troefpromotie'], goodbad:['Good-Bad 2SA'], gsf:['Grand Slam Force'], ntx:['Ontsnappen na 1SA'], responsive:['Responsief doublet'], cappelletti:['Cappelletti'], dopi:['DOPI en ROPI'], verdeel:['Spelen: kaarten onthouden'], aftel:['Spelen: kaarten onthouden'], inpren:['Spelen: een hand onthouden', 'Spelen: kaarten onthouden'], biedmem:['Spelen: kaarten onthouden'], controle:['Controlebiedingen'], lebensohl:['Lebensohl'], tegenmulti:['Verdediging tegen de Multi'], smolen:['Smolen'], drury:['Drury'], steundbl:['Steundoublet'], meetel:['Spelen: meetellen tijdens het spelen'], michaels:['Michaels cuebid'], ntnat:['Natuurlijk na hun volgbod op 1SA'], puppet2:['Puppet Stayman'], puppet1:['Puppet Stayman'], zwak2h:['Zwakke twee','Antwoorden op de zwakke twee'], zwak2a:['Zwakke twee','Antwoorden op de zwakke twee'], openen:['Openen'], stayman:['Opening','Stayman','Uitnodigingen'], jacoby:['Opening','Jacoby','Uitnodigingen'],
   geen:['Opening','Stayman','Jacoby','Uitnodigingen'], doublet:['Informatiedoublet','Doublet op hun slem'], volgbod:['Volgbod'], negatief:['Negatief doublet'], wet:['Wet van de troeven'], steun:['Steunen: storend'], rkcb:['RKC'], exclusion:['Exclusion'], gerber:['Gerber'], acol2:['Acol-tweeën'], benji:['Benjamin'], leaping:['Wereldconventie'], bergen:['Bergen-raises'], jac2n:['Jacoby 2SA'], splinter:['Splinters'], montreal:['Montreal relay'], walsh:['Walsh'], twalsh:['Transfer Walsh'], bart:['Bart'], gazzilli:['Gazzilli'], bijbod:['Bijbod'], tellen:['Spelen: vaste'], snijden:['Spelen: snijden'], uitkomst:['Tegenspel: uitkomen'], doorsterk:['Tegenspel: door sterk'], handen:['Tegenspel: tweede hand'], signaal:['Tegenspel: signaleren'], ontwikkel:['Spelen: slagen ontwikkelen'], verliezers:['Spelen: verliezers tellen'], troef:['Spelen: troef trekken'], antw2:['Antwoorden op'], twee1:['2 over 1'], gambling:['Gambling'], inverted:['Inverted'], uppercue:['Upper cuebid'], unusual:['Upper cuebid'], rubensohl:['Rubensohl'], ballumer:['Ballumer'], checkback:['Checkback'], blackwood:['Blackwood'], nadbl:['Na een informatiedoublet'], ophouden:['Spelen: ophouden'], gevaar:['Spelen: de gevaarlijke'], entree:['Spelen: entrees'], veilig:['Spelen: veiligheidsspel'], dekken:['Tegenspel: honneur'], regel11:['Tegenspel: de regel van 11'], dsnit:['Spelen: dubbele snit'], combi:['Spelen: kansen combineren'], vrij:['Spelen: lange kleur'], weggooi:['Spelen: weggooien'], telhand:['Spelen: de hand uittellen'], lezen:['Spelen: de tegenpartij lezen'], biedlees:['Spelen: van bieding naar speelplan'], terug:['Tegenspel: terugspelen'], lengte:['Tegenspel: lengtesignaal'], ophoudt:['Tegenspel: je aas ophouden'], actief:['Tegenspel: actief of passief'], landy:['Landy'], mlandy:['Multi-Landy'], multi:['Multi 2'], flannery:['Flannery'], nmf:['New Minor'], vierde:['Vierde kleur'], reverse:['Reverse'], herhaal:['Tweede bod van de openaar'], texas:['Texas'], na2sa:['Na een 2SA-opening'], dont:['DONT'], muiderberg:['Muiderberg'], spel:['Spelen: een heel spel']};
