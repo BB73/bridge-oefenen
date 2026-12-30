@@ -26,4 +26,5 @@ module.exports = [
   {v:'v903', soort:'bod', c:'1H', hand:'QT9742.T54.A762.', bod:'2S', moet:['zwak sprongvolgbod', '6k ♠'], niet:['5\\+k'], oud:'cdc772e', echt:1, t:'tip: de sprong belooft een zeskaart, niet vijf'},
   {v:'v903', soort:'bod', kaart:'us21', c:'pas pas pas 1S pas', hand:'K5.QT7.T9752.KT5', bod:'1N', moet:['niet forcing'], niet:['1SA forcing'], oud:'cdc772e', echt:1, t:'tip: 1SA van een gepaste hand is niet forcing'},
   {v:'v903', soort:'bod', kaart:'us21', c:'pas pas pas 1S pas 1N pas', hand:'AQ963.AJ943..Q32', bod:'2H', moet:['4\\+k ♥'], niet:['1SA forcing'], oud:'cdc772e', echt:1, t:'tip: tweede bod na 1SA van een gepaste hand, zonder het woord forcing'},
+  {v:'v905', soort:'bod', kaart:'us21', c:'pas pas 1S pas', hand:'75.Q84.AJ62.K953', bod:'1N', moet:['geen steun', 'niet forcing'], niet:['3\\+?k steun', '10–12'], oud:'32aa98c', echt:1, t:'Bas: 1SA na een eigen pas belooft geen steun'},
 ];
