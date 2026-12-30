@@ -379,4 +379,15 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Met minder biedt hij de manche, en dan past de openaar.', '1D pas 1H pas 4C pas', h=>h.len[H]===4 && h.len[S]<4 && tus(h.hcp, 6, 8) && mx(h)<6, ['4H']);
   r('De openaar past met een minimale 5-3-3-2 (tot en met 13 punten)', 'pas pas 1S pas 1N pas', h=>h.len[S]===5 && bal(h) && tus(h.hcp, 12, 13), ['pas'], {kaart:['twee1']});
   r('Met 4-5-2-2 en tot en met 13 punten past hij ook, want hij heeft geen kleur om te noemen.', 'pas pas 1H pas 1N pas', h=>h.len[S]===4 && h.len[H]===5 && h.len[D]===2 && tus(h.hcp, 12, 13), ['pas'], {kaart:['twee1']}); }
+  // --- v904 ---
+  { const kp = h=>h.hcp+h.len.reduce((t, l)=>t+Math.max(0, 3-l), 0);
+  r('drie kaarten mee en 13–14 punten, of 18 of meer punten met steun.', '2S pas', h=>h.len[S]===3 && tus(h.hcp, 13, 14) && mx(h)<6 && h.len[H]<5, ['4S']);
+  r('zoals 1♦ – (2♣) – doublet, dan spring je naar 3 vanaf 17 punten met de korte kleuren meegeteld.', '1D 2C X pas', h=>h.len[H]===4 && h.len[S]<4 && h.len[D]===5 && h.hcp<18 && tus(kp(h), 17, 19), ['3H']);
+  r('Als openaar bied je 3 in jullie kleur met vier kaarten, als antwoorder met vijf: 1♣ – (1♥) – 2♣ – (2♥) – 3♣.', '1C 1H 2C 2H', h=>h.len[C]===4 && bal(h) && tus(h.hcp, 12, 14), ['3C']);
+  r('Als openaar bied je 3 in jullie kleur met vier kaarten, als antwoorder met vijf: 1♣ – (1♥) – 2♣ – (2♥) – 3♣.', '1C 1H 2C 2H pas pas', h=>h.len[C]===5 && mx(h)===5 && h.len[H]<4 && h.len[S]<4 && tus(h.hcp, 6, 9), ['3C']);
+  r('Volgen zij 1SA op partners opening, dan is je doublet voor straf, vanaf 9 punten.', '1H 1N', h=>bal(h) && h.len[H]<4 && tus(h.hcp, 9, 12), ['X']);
+  r('Met 5–8 punten steun je partners hoge kleur op 2-niveau met drie kaarten mee', '1S 1N', h=>h.len[S]===3 && mx(h)<6 && tus(h.hcp, 5, 8), ['2S']);
+  r('of je biedt een eigen zeskaart op 2-niveau: 1♥ – (1SA) – 2♠.', '1H 1N', h=>h.len[S]===6 && h.len[H]<3 && mx(h)===6 && tus(h.hcp, 5, 8), ['2S']);
+  r('Partners lage kleur steun je met een vijfkaart en 5–7 punten.', '1D 1N', h=>h.len[D]===5 && mx(h)===5 && tus(h.hcp, 5, 7), ['2D']);
+  r('Partner past, behalve met steun en 18 of meer punten, korte kleuren meegeteld.', '1H 1N 2S pas', h=>h.len[H]===5 && h.len[S]<3 && tus(h.hcp, 12, 17), ['pas']); }
   return {R, K}; })();
