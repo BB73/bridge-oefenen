@@ -171,3 +171,9 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -P9xJImps-YAOSvfEKqP ("Speel het" doet niets bij het probleem van de dag): het biedscherm hertekende zich eindeloos na een eigen bod zonder afspraak op de systeemkaart, dus de knop verdween tussen indrukken en loslaten. Hersteld voor alle problemen van de dag en hele spellen; nieuwe toets rust.js.
 - -P9xIEiwqmyhSUBl1WEA (1SA of doublet na 1♣ (1♠) met vier harten en een stop): doublet blijft beter (1SA -0,95 ±0,15 IMP op 1.062 soortgelijke handen). De oefening legt nu uit waarom 1SA niet goed is.
 - -P9xIS2Qizy7nZJ0YVxX (bang dat partner ruiten biedt, zelfde hand): op 4.000 verdelingen kwam dat niet voor.
+
+## v903 (30 dec 2026)
+- -PA2qqlIMuV_rHSR_3HN en -PA2rpBTltTNR8Cgdpyd (kernvragen "waar zitten de heren en vrouwen" en "hoeveel slagen mag je verliezen"): klopt, het antwoord zat al in de vraag. Beide weg.
+- -PA2vTKtoksi-5ewM0mh (waarom is 4♣ na 1♦ – 1♥ geen splinter): klopt. Partner las echte klaveren. Nu een splinter in robot, lezing, theorie en oefening; de robot biedt hem vanaf 18 punten met korte kleuren mee.
+- -PA2z9d74kMVpA55UnpE (1SA na een eigen pas is niet forcing): klopt. Uitleg aangepast, de openaar past met een minimale 5-3-3-2.
+- -PA3FfL8RZ26TrH6cGG1 (moet Noord een zeskaart hebben voor de sprong naar 2♠): ja. De uitleg noemde 5+k, nu 6k.

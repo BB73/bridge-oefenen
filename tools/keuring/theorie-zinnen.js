@@ -371,4 +371,11 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('2♥ = kort in harten, 10–15. Doublet = kort in schoppen, 10–15, of 18+ met elke verdeling.', '2D', h=>h.len[H]<=1 && h.len[S]===4 && mx(h)<=5 && tus(h.hcp, 12, 15), ['2H'], {st:{tmv:'bergen'}, kaart:['tegenmulti'], multi:1});
   r('Redoubleert de tegenpartij, dan hoeft partner niet meer te bieden, maar met een vijfkaart doet hij het wel, ook zonder punten.', '1H X XX', h=>tus(h.hcp, 0, 5) && h.len[S]===5 && h.len[H]<=3 && mx(h)===5, ['1S']);
   r('Past partner toch, dan bied jij je beste kleur, ook op 3-niveau, tenzij je zelf hun troeven hebt.', '3S X XX pas pas', h=>h.len[S]<=2 && h.len[H]===5 && h.len[D]<=4 && h.len[C]<=4 && tus(h.hcp, 12, 16), ['4H']);
+  // --- v903 ---
+  { const kp = h=>h.hcp+h.len.reduce((t, l)=>t+Math.max(0, 3-l), 0);
+  r('dus 4♣ is kunstmatig: vier harten mee, hooguit één klaveren en manchekracht.', '1D pas 1H pas', h=>h.len[H]===4 && h.len[C]===1 && h.suits[C][0]<13 && h.len[S]<4 && h.len[D]===5 && tus(kp(h), 18, 21), ['4C']);
+  r('dan is de sprong naar 3 al een splinter: 1♣ – 1♠ – 3♦.', '1C pas 1S pas', h=>h.len[S]===4 && h.len[D]===1 && h.suits[D][0]<13 && h.len[C]===5 && tus(kp(h), 18, 21), ['3D']);
+  r('De antwoorder vraagt azen met 10 of meer punten buiten zijn heer, vrouw en boer in de korte kleur', '1D pas 1H pas 4C pas', h=>h.len[H]===4 && h.len[S]<4 && tus(h.hcp, 11, 13) && h.len[C]>=2 && h.suits[C].every(x=>x<11 || x===14), ['4N']);
+  r('Met minder biedt hij de manche, en dan past de openaar.', '1D pas 1H pas 4C pas', h=>h.len[H]===4 && h.len[S]<4 && tus(h.hcp, 6, 8) && mx(h)<6, ['4H']);
+  r('De openaar past met een minimale 5-3-3-2 (tot en met 13 punten)', 'pas pas 1S pas 1N pas', h=>h.len[S]===5 && bal(h) && tus(h.hcp, 12, 13), ['pas'], {kaart:['twee1']}); }
   return {R, K}; })();

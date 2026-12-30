@@ -1,7 +1,7 @@
 // Historische set 1c: de uitleg bij een bod, de tips tijdens het spelen en de analyse na afloop. Elke herstelde fout in een tekst krijgt hier een voorbeeld (Bas, 27 dec 2026: ja op "historische set ook voor spelen en uitleg").
 // moet = stukjes tekst die er moeten staan, niet = stukjes die er niet mogen staan (reguliere expressies, zonder kleursymbool-varianten). oud = de laatste commit waarin het nog fout ging (nagemeten). echt = uit een gespeeld spel of tip.
 // soort 'bod': c = bieding tot nu toe (Noord begint), hand = van wie aan de beurt is, bod = wat hij biedt; 'eigen': je eigen bod dat de robot niet zou doen; 'alert': het alertkaartje bij het bod;
-// 'tip': dl, H, L zoals in spelen.js, kaart = de kaart die de leider wil spelen, rule = de tip die er wel ('') of niet (niet:[…]) mag komen; 'analyse': een heel spel met H, dl, vul, c, L; scherm = welk scherm.
+// kaart bij 'bod', 'eigen' en 'alert' = een andere standaardkaart dan app; 'tip': dl, H, L zoals in spelen.js, kaart = de kaart die de leider wil spelen, rule = de tip die er wel ('') of niet (niet:[…]) mag komen; 'analyse': een heel spel met H, dl, vul, c, L; scherm = welk scherm.
 module.exports = [
   {v:'v826', soort:'bod', c:'1D', hand:'AJ.AQT8765.K4.52', bod:'1H', moet:['5\\+k ♥'], niet:['(?<!\\+)\\b[5-9]k', 'zevenkaart'], oud:'46e9fbe^', echt:1, t:'volgbod belooft vijf harten, niet de echte zevenkaart'},
   {v:'v843', soort:'eigen', c:'pas 1S 2H pas pas 2S', bod:'3C', moet:['5\\+k ♥', '5\\+k ♣'], niet:['6\\+k'], oud:'9666240^', echt:1, t:'3 klaveren na 2 harten past bij het eerdere bod'},
@@ -23,4 +23,7 @@ module.exports = [
   {v:'v883', soort:'eigen', o:{lig:'lig'}, c:'1H pas 2S pas 3N pas 6S pas pas', bod:'X', moet:['Lightner', 'vraagt ♥', 'aas'], niet:[], t:'eigen Lightner-doublet: de uitleg zegt welke kleur het vraagt en wat het belooft'},
   {v:'v899', soort:'alert', o:{d2:'multib'}, c:'', bod:'2D', moet:['Multi', '22–23 punten evenwichtig'], niet:[], oud:'dc2850b', t:'alert bij Multi noemt ook de sterke soort die op de kaart staat'},
   {v:'v899', soort:'alert', c:'1D', bod:'2D', moet:['schoppen en harten'], niet:[], oud:'dc2850b', t:'alert bij de cuebid zegt welke kleuren'},
+  {v:'v903', soort:'bod', c:'1H', hand:'QT9742.T54.A762.', bod:'2S', moet:['zwak sprongvolgbod', '6k ♠'], niet:['5\\+k'], oud:'cdc772e', echt:1, t:'tip: de sprong belooft een zeskaart, niet vijf'},
+  {v:'v903', soort:'bod', kaart:'us21', c:'pas pas pas 1S pas', hand:'K5.QT7.T9752.KT5', bod:'1N', moet:['niet forcing'], niet:['1SA forcing'], oud:'cdc772e', echt:1, t:'tip: 1SA van een gepaste hand is niet forcing'},
+  {v:'v903', soort:'bod', kaart:'us21', c:'pas pas pas 1S pas 1N pas', hand:'AQ963.AJ943..Q32', bod:'2H', moet:['4\\+k ♥'], niet:['1SA forcing'], oud:'cdc772e', echt:1, t:'tip: tweede bod na 1SA van een gepaste hand, zonder het woord forcing'},
 ];

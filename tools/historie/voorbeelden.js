@@ -341,4 +341,8 @@ module.exports = [
   {v:'v900', c:'1C pas 1S pas 2S pas', hand:'KQT942.9.KQJ3.A7', goed:['4N'], kaart:'app', t:'fit en 18 punten met de korte kleuren: azen vragen in plaats van 4 schoppen'},
   {v:'v900', c:'1S 2H 2S 3H', hand:'AKQ842.9.AQ73.42', goed:['4S'], kaart:'app', t:'18 punten met de korte kleuren: meteen de manche, 3 schoppen past partner'},
   {v:'v900', c:'1D 1N pas 2H X', hand:'AK65.KJ7.A85.QT4', goed:['2S', '3S'], kaart:'app', t:'ons 1SA-volgbod, partner geeft een transfer en zij doubleren: de transfer blijft gelden'},
+  // v903 (tips van Bas, 29 en 30 dec 2026)
+  {v:'v903', c:'1D pas 1H pas', hand:'AK9.KT65.AK872.T', goed:['4C'], kaart:'app', t:'tip (met de heer in plaats van de boer): vier harten mee, één klaveren en manchekracht is de splinter 4 klaveren'},
+  {v:'v903', c:'1D pas 1H pas 4C pas', hand:'Q42.KQ732.95.J86', goed:['4H'], kaart:'app', t:'4 klaveren van de openaar is een splinter, geen klaveren: terug naar harten, nooit naar 5 ruiten'},
+  {v:'v903', c:'pas pas pas 1S pas 1N pas', hand:'AQ864.K73.QJ4.82', goed:['pas'], kaart:'us21', t:'tip: partner paste eerst, dus 1SA is niet forcing: pas met een minimale 5-3-3-2'},
 ];
