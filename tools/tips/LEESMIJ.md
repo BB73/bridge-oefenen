@@ -30,7 +30,7 @@ Bij een meerkeuzevraag staat altijd "Anders, namelijk…": de tipgever mag het o
 | `bewijs` | bij uitleg, scherm en wens: wat is er nagekeken |
 | `kop`, `antwoord` | de vette kop (bijvoorbeeld "Bekeken: de app houdt 1♦.") en de tekst aan de tipgever, zonder e-mailadres of andere persoonlijke gegevens |
 | `toetszin` | alleen bij spelen, uitleg en scherm: in één zin wat er getoetst is; bij bieden maakt `klaar.js` die uit de meting |
-| `vervolg` | `vraag` met eventueel `opties` (2 of 3), en eventueel `open`: een open vraag eronder |
+| `vervolg` | `vraag` met eventueel `opties` (3 tot 5; Bas, 30 dec 2026: "de multiple choice vragen moeten dan meer dan 3 antwoorden hebben, dus 3 tot 5 antwoorden"; "Anders, namelijk…" komt er nog bij), en eventueel `open`: een open vraag eronder |
 
 `node tools/tips/toets.js <poort> herkeuring` toont ook elf tips van vóór 28 dec die achteraf langs dezelfde lat zijn gelegd. Die houden een versie niet tegen. De handen daarvan zijn nagemaakt naar de omschrijving in `tips-verwerkt.md`, want het echte spel is na het afsluiten weg.
 

@@ -52,4 +52,6 @@ module.exports = [
   {v:'v898', wie:'gewoon', dl:2, c:'1N pas 2C pas 2D pas 3N pas pas pas', hand:'Q842.K93.65.KJ63', kleur:'C', t:'zocht de dummy met Stayman een hoge kleur, dan blijft het bij gelijke lengte de sterkste'},
   {v:'v899', wie:'gewoon', dl:2, o:{leadAK:'K', ak5:'A', leadLen:'4', leadSuit:'4'}, c:'1S pas 3S pas 5S pas pas pas', hand:'84.AK83.J62.T754', L:'', goed:['HA'], oud:'dc2850b', t:'aas-heer op 5-niveau: dan altijd de aas'},
   {v:'v899', wie:'gewoon', dl:2, o:{xs:'laag', xt:'laag', leadLen:'4', leadSuit:'4'}, c:'1N pas 3N pas pas pas', hand:'KQ4.98532.62.J54', L:'', goed:['H2'], oud:'dc2850b', t:'uit kleintjes de laagste, ook uit een vijfkaart'},
+  // v910 (tip, 30 dec 2026): de robot kwam tegen 4 schoppen uit met de 7 van B 10 9 8 7; de uitkomsttabel zegt de boer
+  {v:'v910', wie:'gewoon', dl:0, vul:'', c:'pas pas 1S pas 1N pas 2H pas 3S pas 4S pas pas pas', H:'Q96.A74.KQ632.52 7.JT865.AT9.K643 AKT43.K932.74.AQ J852.Q.J85.JT987', L:'', goed:['CJ'], oud:'32aa98c', t:'uitkomst van B 10 9 8 7 tegen een troefcontract: de boer, de top van de serie'},
 ];

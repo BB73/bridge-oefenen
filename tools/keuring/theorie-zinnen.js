@@ -252,8 +252,10 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   k('Hoog is aan: een hoge kaart vraagt partner de kleur door te spelen, een lage kaart wijst hem af.', {dis:'aanaf', att:'hoog'}, 4, af((h, s, q, w)=>[0, 1, 2, 3].filter(i=>i!==q && i!==w).every(i=>beide(klein(h, i)) && !in_(h, i).some(c=>rg(c)>=10))), (c, h, x)=>hoog(c)===(kl(c)===doel(h, x)));
   // Uitkomen: de robot (West) kiest kleur en kaart zelf. Alleen de uitkomst uit de soort kleur waar de zin over gaat telt mee: f krijgt de kaarten van hoog naar laag en geeft de kaart die het moet zijn (undefined = hier gaat de zin niet over)
   const uitk = (z, st, tr, f, lv)=>k(z, st, tr, d=>{ const x = stand(d, tr); if(lv){ x.level = lv; x.contract = lv+x.contract.slice(1); x.need = 6+lv; } return {st:x, tr}; }, (c, h)=>{ if(tr===0 && kl(c)===0) return null; const L = in_(h, kl(c)).sort((a, b)=>b-a), m = f(L, L.map(rg)); return m===undefined ? null : c===m; });
-  const heeftPl = R=>R.length>=3 && (R[0]===11 && R[1]!==10 || R[0]===12 && R[1]<11 || R[0]===13 && R[1]<12), niks = R=>R.length>=3 && R[0]<10, onev = (L, R)=>L.filter((c, i)=>R[i]<=9 && R[i]%2===1).pop();
+  const heeftPl = R=>R.length>=3 && (R[0]===11 && R[1]!==10 || R[0]===12 && R[1]<11 || R[0]===13 && R[1]<12 && !(R[1]===11 && R[2]===10)), niks = R=>R.length>=3 && R[0]<10, onev = (L, R)=>L.filter((c, i)=>R[i]<=9 && R[i]%2===1).pop();
   for(const [f, trs] of [['leadLen', 4], ['leadSuit', 0]]){ const x = trs===4 ? 'xs' : 'xt';
+    uitk('Een binnenste serie telt ook: van heer, boer, 10 kom je uit met de boer.', {}, trs, (L, R)=>R.length>=3 && R[0]===13 && R[1]===11 && R[2]===10 ? L[1] : undefined);      // v910
+    uitk('Van boer, 10, 9 kom je uit met de boer.', {}, trs, (L, R)=>R.length>=3 && R[0]===11 && R[1]===10 && R[2]===9 ? L[0] : undefined);      // v910
     uitk('Welke kleine kaart hangt af van jullie afspraak: de vierde van boven', {[f]:'4'}, trs, (L, R)=>heeftPl(R) && L.length>3 ? L[3] : undefined);
     uitk('derde of vijfde (uit een even aantal de derde van boven, uit een oneven aantal de laagste)', {[f]:'35'}, trs, (L, R)=>heeftPl(R) ? L.length%2 ? L[L.length-1] : L[2] : undefined);
     uitk('Eerste, derde of vijfde: uit een oneven aantal de laagste, uit een vierkaart de vierde.', {[f]:'135'}, trs, (L, R)=>heeftPl(R) && (L.length%2 || L.length===4) ? L[L.length-1] : undefined);
@@ -391,4 +393,15 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Met minder biedt hij de manche, en dan past de openaar.', '1D pas 1H pas 4C pas', h=>h.len[H]===4 && h.len[S]<4 && tus(h.hcp, 6, 8) && mx(h)<6, ['4H']);
   r('De openaar past met een minimale 5-3-3-2 (tot en met 13 punten)', 'pas pas 1S pas 1N pas', h=>h.len[S]===5 && bal(h) && tus(h.hcp, 12, 13), ['pas'], {kaart:['twee1']});
   r('Met 4-5-2-2 en tot en met 13 punten past hij ook, want hij heeft geen kleur om te noemen.', 'pas pas 1H pas 1N pas', h=>h.len[S]===4 && h.len[H]===5 && h.len[D]===2 && tus(h.hcp, 12, 13), ['pas'], {kaart:['twee1']}); }
+  // --- v910 ---
+  { const kp = h=>h.hcp+h.len.reduce((t, l)=>t+Math.max(0, 3-l), 0);
+  r('drie kaarten mee en 13–14 punten, of 18 of meer punten met steun.', '2S pas', h=>h.len[S]===3 && tus(h.hcp, 13, 14) && mx(h)<6 && h.len[H]<5, ['4S']);
+  r('zoals 1♦ – (2♣) – doublet, dan spring je naar 3 vanaf 17 punten met de korte kleuren meegeteld.', '1D 2C X pas', h=>h.len[H]===4 && h.len[S]<4 && h.len[D]===5 && h.hcp<18 && tus(kp(h), 17, 19), ['3H']);
+  r('Als openaar bied je 3 in jullie kleur met vier kaarten, als antwoorder met vijf: 1♣ – (1♥) – 2♣ – (2♥) – 3♣.', '1C 1H 2C 2H', h=>h.len[C]===4 && bal(h) && tus(h.hcp, 12, 14), ['3C']);
+  r('Als openaar bied je 3 in jullie kleur met vier kaarten, als antwoorder met vijf: 1♣ – (1♥) – 2♣ – (2♥) – 3♣.', '1C 1H 2C 2H pas pas', h=>h.len[C]===5 && mx(h)===5 && h.len[H]<4 && h.len[S]<4 && tus(h.hcp, 6, 9), ['3C']);
+  r('Volgen zij 1SA op partners opening, dan is je doublet voor straf, vanaf 9 punten.', '1H 1N', h=>bal(h) && h.len[H]<4 && tus(h.hcp, 9, 12), ['X']);
+  r('Met 5–8 punten steun je partners hoge kleur op 2-niveau met drie kaarten mee', '1S 1N', h=>h.len[S]===3 && mx(h)<6 && tus(h.hcp, 5, 8), ['2S']);
+  r('of je biedt een eigen zeskaart op 2-niveau: 1♥ – (1SA) – 2♠.', '1H 1N', h=>h.len[S]===6 && h.len[H]<3 && mx(h)===6 && tus(h.hcp, 5, 8), ['2S']);
+  r('Partners lage kleur steun je met een vijfkaart en 5–7 punten.', '1D 1N', h=>h.len[D]===5 && mx(h)===5 && tus(h.hcp, 5, 7), ['2D']);
+  r('Partner past, behalve met steun en 18 of meer punten, korte kleuren meegeteld.', '1H 1N 2S pas', h=>h.len[H]===5 && h.len[S]<3 && tus(h.hcp, 12, 17), ['pas']); }
   return {R, K}; })();

@@ -353,4 +353,11 @@ module.exports = [
   {v:'v909', c:'pas pas 1S pas', hand:'K975.K84.AJ632.5', goed:['4S'], kaart:B, o:{t1r:'wet'}, t:'vanaf 13 steunpunten de manche'},
   {v:'v909', c:'pas pas 1S pas', hand:'75.Q84.AJ62.K953', goed:['1N'], kaart:B, o:{t1r:'wet'}, t:'zonder steun blijft het 1SA'},
   {v:'v909', c:'pas pas 1H pas', hand:'Q75.K84.AJ62.J53', goed:['3H'], kaart:'app', t:'hetzelfde op de gewone kaart: geen omweg via een nieuwe kleur'},
+  // v910 (ja Bas op de vijf voorstellen, 30 dec 2026)
+  {v:'v910', c:'2S pas', hand:'T83.AK642.A94.QJ', goed:['4S'], kaart:'app', t:'na partners zwakke twee met drie troeven en 14 punten meteen de manche, geen storende 3 schoppen (Goren, 22 oktober 2012)'},
+  {v:'v910', c:'1S 2C X pas', hand:'K9762.AQJ7.AQ8.9', goed:['3H'], kaart:'app', t:'na het negatief doublet met vier harten en 16 punten plus een singleton springen naar 3 harten (Goren, 23 april 2012)'},
+  {v:'v910', c:'1C 1H 2C 2H', hand:'QJ53.A74.J2.A532', goed:['3C'], kaart:'app', t:'vier klaveren tegenover een vijfkaart: met negen troeven 3 klaveren in plaats van 2 harten laten spelen'},
+  {v:'v910', c:'1H 1N', hand:'843.Q74.K863.K72', goed:['2H'], kaart:'app', t:'na hun 1SA-volgbod steunen met drie harten en 8 punten'},
+  {v:'v910', c:'1H 1N', hand:'KQT743.7.K863.72', goed:['2S'], kaart:'app', t:'na hun 1SA-volgbod een eigen zeskaart schoppen bieden, niet forcing'},
+  {v:'v910', c:'1H 1N 2S pas', hand:'8.AKJ74.AQ63.K72', goed:['pas'], kaart:'app', t:'partners 2 schoppen na hun 1SA is zwak: de openaar past, geen 3SA'},
 ];
