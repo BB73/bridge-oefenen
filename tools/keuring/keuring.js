@@ -105,4 +105,5 @@ const SAMEN = [
     const g = l.some(y=>y.goed===false) ? false : l.some(y=>y.goed===null) ? null : true, ja = l.map(y=>y.goed===false && O.geaccepteerd(versie, y.punt)).filter(Boolean); regels++; if(g===false) fout++; else if(g===null) open++;
     regel(g, s ? s[0] : x.punt, (!s ? x.tekst : l.every(y=>y.tekst===l[0].tekst) ? l[0].tekst : l.map(y=>(y.goed===false ? '✗ ' : '')+y.kort+': '+y.tekst).join('; '))+ja.map(a=>'\n  Door Bas geaccepteerd voor deze versie ('+a.datum+'): '+a.wat).join('')); }
   console.log(''); O.schuld(U.r, versie, liveNr, PUNTEN);
+  try{ console.log(require('child_process').execFileSync('node', [path.join(__dirname, 'grafiek.js')], {encoding:'utf8'}).trim()); }catch(e){}      // grafiek van het verloop (Bas, 30 dec 2026): meesturen met de checklist
   console.log((fout ? fout+' punten niet goed: niet live zetten' : open ? 'Nog niet compleet: '+open+' punten niet gedraaid' : 'Alle '+regels+' punten goed; live zetten mag na een ja van Bas op deze versie')); process.exit(fout || open ? 1 : 0); })();
