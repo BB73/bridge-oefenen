@@ -10,7 +10,7 @@ function live(ref){ ref = ref || 'origin/main'; const sha = execFileSync('git', 
 async function browser(){ const {chromium} = require('playwright'); return chromium.launch(); }
 // vast toeval: Math.random met een zaadje, zodat beide versies dezelfde vragen en spellen krijgen
 const zaai = z => { let s = z>>>0; Math.random = ()=>{ s = (s+0x6D2B79F5)>>>0; let t = s; t = Math.imul(t^(t>>>15), t|1); t ^= t+Math.imul(t^(t>>>7), t|61); return ((t^(t>>>14))>>>0)/4294967296; }; };
-async function pagina(ctx, port, maat){ const p = await ctx.newPage(); if(maat) await p.setViewportSize({width:maat[0], height:maat[1]}); p.fouten = []; p.on('pageerror', e=>p.fouten.push(e.message)); await p.addInitScript(()=>{ window.__geenvenster = 1; });
+async function pagina(ctx, port, maat){ const p = await ctx.newPage(); if(maat) await p.setViewportSize({width:maat[0], height:maat[1]}); p.fouten = []; p.on('pageerror', e=>p.fouten.push(process.env.STAPEL ? e.stack : e.message)); await p.addInitScript(()=>{ window.__geenvenster = 1; });
   await p.goto('http://localhost:'+port+'/index.html?samentest'); await p.waitForFunction(()=>typeof state!=='undefined' && typeof renderModes==='function' && typeof smSuggest==='function', null, {timeout:20000}); await p.waitForTimeout(700); await p.addScriptTag({content:'window.zaai = '+zaai.toString()});
   await p.evaluate(()=>{ state.welcomed = 1; state.ntxAsked = true; state.gonlybid = false; state.gbid = 'ja'; save(); document.querySelectorAll('dialog[open]').forEach(d=>d.close()); }); return p; }
 async function context(b){ const c = await b.newContext({serviceWorkers:'block', deviceScaleFactor:1}); await c.route('**', r=>/^http:\/\/(localhost|127\.0\.0\.1):/.test(r.request().url()) ? r.continue() : r.abort()); return c; }

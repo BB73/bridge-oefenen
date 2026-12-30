@@ -5077,7 +5077,7 @@ function promptText0(q){
   if(q.conv==='troef') return q.d.prompt;
   if(q.conv==='ontwikkel') return q.d.prompt || 'Je speelt 3SA en hebt te weinig vaste slagen. Welke kleur speel je om er slagen bij te maken?';
   if(q.conv==='tellen') return q.d.prompt || 'Je speelt '+q.d.contract+'. Hoeveel vaste slagen tel je in beide handen samen?';
-  if(q.conv==='bijbod') return 'Partner opent '+bidHTML(q.d.open)+' en Oost past. Wat bied je?';
+  if(q.conv==='bijbod') return q.d.prompt || 'Partner opent '+bidHTML(q.d.open)+' en Oost past. Wat bied je?';
   if(q.conv==='rkcb') return promptR(q);
   if(q.conv==='negatief') return 'Partner opent '+bidHTML(q.d.open)+' en Oost biedt '+bidHTML(q.d.over)+'. Wat doe je?';
   if(q.conv==='volgbod') return 'Oost opent '+bidHTML(q.d.open)+'. Wat doe je?';
@@ -12504,7 +12504,7 @@ function newVRY(sk){      // v407: vijf holdings/verdelingen, en naast entrees o
     {N:[14,13,sm[0],sm[1],sm[2],sm[3]], S:[sm[4]], split:'4-2', ent:2, rounds:4, key:'ah6-42', opp:6,
      why:'De tegenpartij heeft zes kaarten, 4-2 verdeeld. Speel aas en heer en troef de derde ronde. Eén tegenstander heeft dan nog een kaart: ga terug naar de dummy en troef nog een keer. Daarna heb je nog een entree nodig om de twee vrije kaarten te spelen: twee entrees.'}];
   const c = C[+sk===1 ? 0 : +sk===2 ? 1+rnd(2) : rnd(5)], mode = (+sk===1 || +sk===2) ? 'ent' : ['ent','ent','ent','rondes','vrij','kans'][rnd(6)];
-  const intro = 'Je speelt 4'+SP+' en wilt de lange kleur van de dummy vrijspelen door te troeven. ', nL = c.N.length, free = nL-c.rounds, NW = ['nul','één','twee','drie','vier','vijf','zes'];
+  const intro = 'Je speelt 4'+SP+' en wilt de lange kleur van de dummy vrijspelen door te troeven. ', nL = c.N.length, free = nL-c.rounds, NW = ['nul','één','twee','drie','vier','vijf','zes','zeven'];
   let q0;
   if(mode==='kans'){
     const opts = c.opp===7 ? [{title:'4-3', sub:'Zo gelijk mogelijk'}, {title:'5-2', sub:'Eén tegenstander heeft er vijf'}, {title:'6-1', sub:'Bijna alles bij één tegenstander'}] : [{title:'3-3', sub:'Precies gelijk', tip:'Dat lijkt logisch, maar 3-3 komt maar in 36% van de gevallen voor. 4-2 is met 48% waarschijnlijker.'}, {title:'4-2', sub:'Eén tegenstander heeft er vier'}, {title:'5-1', sub:'Eén tegenstander heeft er vijf'}];
@@ -18959,7 +18959,7 @@ function brDrie(h, calls, dealer, r){
   // partner paste al en biedt 1SA (2 over 1): met een minimale 5-3-3-2 mag de openaar passen
   if(ik && k===4 && f>=2 && calls[f-2]==='pas' && oi<2 && c[2]==='1N' && onCardK('twee1')){
     if(p<=13 && BR.bal(h) && L[oi]===5) return {bid:'pas', why:'partner paste eerst: 1SA is dan niet forcing | evenwichtig, minimum → pas'};
-    if(o==='1H' && L.join('')==='4522' && /^2[CD]$/.test(r.bid) && !/gazzilli/i.test(r.why||'')) return p<=13 ? {bid:'pas', why:'partner paste eerst: 1SA is dan niet forcing | geen tweede kleur → pas'} : {bid:r.bid, why:'2/1: laagste kleur na 1SA, kan een doubleton zijn'};      // 4-5-2-2: gemeten op 5.101 spellen: t/m 13p passen +0,9, vanaf 14p doorbieden +0,4 IMP
+    if(o==='1H' && L.join('')==='4522' && /^2[CD]$/.test(r.bid) && !/gazzilli/i.test(r.why||'')) return p<=13 ? {bid:'pas', why:'partner paste eerst: 1SA is dan niet forcing | geen tweede kleur → pas'} : {bid:r.bid, why:'2/1: laagste kleur na 1SA, 2+k '+S(r.bid[1])};      // 4-5-2-2: gemeten op 5.101 spellen: t/m 13p passen +0,9, vanaf 14p doorbieden +0,4 IMP
     if(/1SA forcing/.test(r.why||'')) return Object.assign({}, r, {why:'2/1: tweede bod na 1SA'}); }
   // splinter van de openaar
   if(k<4 || !/^1[HS]$/.test(c[2]) || c[2][1]===o[1] || o==='1C' && onCardK('twalsh')) return r;
@@ -20198,7 +20198,7 @@ function brBid(h, calls, dealer){
           if(vk && h.len[vb]>=(vk[0]==='2' ? 4 : 5)) return legal({bid:vk, why:'vrij bod na partners doublet: '+(vk[0]==='2' ? 4 : 5)+'+k '+SYM[SUITS[vb]]+' | 6–8p'}); }
         // v901 (nacontrole 3♠ X XX pas pas pas): na hun redoublet hoef je niet meer te bieden, maar met een lange kleur doe je het wel: anders spelen zij het geredoubleerd
         if(lastC.seat===3 && lastC.b==='XX' && p<9 && last && /^[1-3][CDHS]$/.test(last)){ const ths = new Set(their.filter(x=>/^[1-7][CDHS]$/.test(x.b)).map(x=>SI[x.b[1]])), ls = [0,1,2,3].filter(i=>!ths.has(i) && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a] || a-b)[0];
-          if(ls!==undefined){ const lb = brCheapest(SUITS[ls], last); if(lb && +lb[0]<=4) return {bid:lb, why:'na hun redoublet: eigen '+h.len[ls]+'k '+SYM[SUITS[ls]]+', geen kracht beloofd'}; } }
+          if(ls!==undefined){ const lb = brCheapest(SUITS[ls], last); if(lb && +lb[0]<=4) return {bid:lb, why:'na hun redoublet: eigen 5+k '+SYM[SUITS[ls]]+', geen kracht beloofd'}; } }
         if(lastC.seat===3 && lastC.b!=='pas' && p<9) return {bid:'pas', why:'zwak, tegenpartij bood → pas'};
         // v757 (nacontrole tussenbiedingen): zij boden twee kleuren vóór partners doublet (1♣ – pas – 1♠ – X): kies uit de andere kleuren, niet hun tweede kleur
         const thS = [...new Set(their.filter(x=>x.i<S[0].i && /^[1-3][CDHS]$/.test(x.b)).map(x=>x.b[1]))], a0 = open[0]==='1' && open[1]!=='N' && p<=16 ? dblAnswer(h, open) : null;
@@ -20726,6 +20726,7 @@ function abLeest(B, i, call, adv){
   const C = Object.assign({}, B, {calls:B.calls.slice(0, i).concat(call)});
   try{ if(abCueTxt(C, i) || alertDeal(C.calls, B.dealer).has(i)) return '';
     const m = brModel(C.calls, B.dealer), L = [0,1,2,3].filter(k=>m.len[k]>=4); if(!L.includes(SI[call[1]])) return '';
+    if(L.reduce((t, k)=>t+m.len[k], 0)>13) return AB_NOAFS+'; het past niet bij wat je eerder bood';      // v903: samen meer dan dertien kaarten
     return AB_NOAFS+'; partner leest '+L.map(k=>m.len[k]+'+k '+SYM[SUITS[k]]).join(' en ')+(m.lo>0 ? ' | '+(m.hi>=30 ? m.lo+'+' : m.lo===m.hi ? m.lo : m.lo+'–'+m.hi)+'p' : ''); }catch(e){ return ''; }
 }
 // v659 (Bas): bij de uitleg ook het aantal punten. Slim: de app trekt honderden handen en houdt alleen die waarmee de biedrobot (volgens de systeemkaart van die speler)
