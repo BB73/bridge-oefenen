@@ -8288,7 +8288,12 @@ function gDeclAI(st, seat){
     try{
       const ev = gEvalDDS(st, seat, 1, 3, 12, 300);
       if(ev){ let best = -1; legal.forEach(c=>{ if(ev[c]>best) best = ev[c]; });
-        const top = legal.filter(c=>ev[c]>=best-1e-9), c = top.reduce((a,b)=>gRank(b)<gRank(a) ? b : a), o = legal.filter(x=>ev[x]<best-0.05).sort((a,b)=>ev[b]-ev[a])[0]; return hkPlay(c, 'b', ev, o); }
+        // v914: liggen de beste kaarten dicht bij elkaar (andere kleur, of plaatje tegen kleintje), dan eerst meer verdelingen: twaalf zien een scheve verdeling of een introever te zelden
+        { const grp = c => gSuit(c)*2+(gRank(c)>=11 ? 1 : 0); if(new Set(legal.filter(c=>ev[c]>=best-0.2).map(grp)).size>1){ const e2 = gEvalDDS(st, seat, 1, 3, 30, 450);
+            if(e2){ const n1 = ev.n||12, n2 = e2.n||30; legal.forEach(c=>{ ev[c] = (ev[c]*n1+e2[c]*n2)/(n1+n2); }); ev.n = n1+n2; best = -1; legal.forEach(c=>{ if(ev[c]>best) best = ev[c]; }); } } }
+        // v914: maakt het volgens de berekening niet uit, dan de vuistregel van de tip: eerst troef trekken (was: de laagste kaart, dus vaak een zijkleur)
+        const top0 = legal.filter(c=>ev[c]>=best-1e-9), tr = st.trump===undefined ? 4 : st.trump, trek = !st.trick.length && tr!==4 && st.hands[1].concat(st.hands[3]).some(x=>gSuit(x)===tr) && !gCantDraw(st) ? top0.filter(x=>gSuit(x)===tr) : [];
+        const top = trek.length ? trek : top0, c = top.reduce((a,b)=>gRank(b)<gRank(a) ? b : a), o = legal.filter(x=>ev[x]<best-0.05).sort((a,b)=>ev[b]-ev[a])[0]; return hkPlay(c, 'b', ev, o); }
     }catch(e){}
   }
   return gAI(st, seat);
@@ -21314,7 +21319,7 @@ const BLADEN = [
       {id:'ar-manche', s:'bieden', t:'Manche na hun tussenbod', h:['AQT43.T2.KJ8.A98','J8.AQJ95.QT2.QT4','K75.43.A943.K532','962.K876.765.J76'], d:0, v:'NZ', ct:[3,0,10], by:0, top:[4,0,10],
         zo:'Aan tafel volgde oost met harten.',
         plan:['Jij hebt 10 punten met ♠H 7 5: een fit van acht schoppens.','Partner heeft 14 punten. Samen 24 punten met een achtkaartfit.','Met open kaarten zijn er 10 slagen in schoppen: 4♠ is te maken.'], pas:'1♠, 2♥, 2♠, 3♥; pas, pas, 3♠. Eindcontract 3♠ door partner.'},
-      {id:'mk-uitkomst', s:'uitkomst', me:3, t:'Uitkomst tegen 1SA', h:['Q96.QT8.7642.J83','JT85.A652.T3.AK7','A74.KJ7.AQ5.QT54','K32.943.KJ98.962'], d:1, v:'Allen', ct:[1,4,7],
+      {id:'mk-uitkomst', s:'uitkomst', me:3, t:'Uitkomst tegen 1SA', h:['Q96.QT8.7642.J83','JT85.A652.T3.AK7','A74.KJ7.AQ5.QT54','K32.943.KJ98.962'], d:1, v:'Allen', ct:[1,4,7], auc:['1C','1N','pas','pas','pas'],
         zo:'Partner opende 1♣, je rechtertegenstander bood 1SA en iedereen paste. Jij komt uit.', play:[],
         plan:['De leider heeft ♦A V achter jouw ♦H B: ruiten uitkomen geeft hem een extra slag.','Harten of klaveren geeft niets weg: in deze verdeling hooguit 6 slagen voor de leider.','Aan tafel: uitkomst ♦9, 7 slagen.'], pas:'Na ruiten kan de leider in deze verdeling 8 slagen halen, na schoppen 7.',
         lijn:'', goed:['H3',6], fout:['D9',8]},
