@@ -153,6 +153,9 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('na 1♣ – 1♦ bied je met vier harten 1♥ en met vier schoppen 1♠, ook met een evenwichtige hand', '1C pas 1D pas', h=>h.len[H]===4 && tus(h.hcp, 12, 14) && h.len[D]<4, ['1H'], {zonder:['walsh', 'twalsh', 'montreal']});
   r('na 1♣ – 1♦ bied je met vier harten 1♥ en met vier schoppen 1♠, ook met een evenwichtige hand', '1C pas 1D pas', h=>h.len[S]===4 && h.len[H]<4 && tus(h.hcp, 12, 14) && h.len[D]<4, ['1S'], {zonder:['walsh', 'twalsh', 'montreal']});
   r('Met een evenwichtige hand zonder zeskaart herbied je 1SA.', '1D pas 1S pas', h=>bal(h) && h.len[S]<4 && h.len[H]<5 && tus(h.hcp, 12, 14) && h.len[C]<4 && mx(h)<6, ['1N']);
+  r('Een gewone opening is genoeg. Met een vierkaart pas je tot en met 15 punten.', '1H 1S pas 2C', h=>h.len[H]===5 && h.len[D]===5 && tus(h.hcp, 11, 15), ['2D']);
+  r('Een gewone opening is genoeg. Met een vierkaart pas je tot en met 15 punten.', '1H 1S pas 2C', h=>h.len[H]===5 && h.len[D]===4 && tus(h.hcp, 11, 15), ['pas']);
+  r('Volgden zij met 1SA, dan geldt dit niet.', '1H 1N pas 2C', h=>h.len[H]===5 && h.len[D]===5 && tus(h.hcp, 11, 15), ['pas']);
   r('Daarom belooft het 16 of meer punten, met een eerste kleur die langer is dan de tweede.', '1D pas 1S pas', h=>h.len[D]===5 && h.len[H]===4 && h.len[S]<3 && tus(h.hcp, 17, 19), ['2H'], {kaart:['reverse']});
   r('Antwoordt partner zwak met 2SA, dan biedt de openaar 3SA met 18 of meer punten.', '1D pas 1S pas 2H pas 2N pas', h=>h.len[D]===5 && h.len[H]===4 && h.len[S]<3 && tus(h.hcp, 18, 19), ['3N'], {kaart:['reverse']});
   r('dan biedt hij met 18 of meer en een dekking in de vierde kleur 3SA.', '1D pas 1S pas 2H pas 3D pas', h=>h.len[D]===5 && h.len[H]===4 && h.len[S]<3 && h.len[C]===2 && h.suits[C][0]===14 && tus(h.hcp, 18, 19), ['3N'], {kaart:['reverse']});
@@ -379,7 +382,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Met minder biedt hij de manche, en dan past de openaar.', '1D pas 1H pas 4C pas', h=>h.len[H]===4 && h.len[S]<4 && tus(h.hcp, 6, 8) && mx(h)<6, ['4H']);
   r('De openaar past met een minimale 5-3-3-2 (tot en met 13 punten)', 'pas pas 1S pas 1N pas', h=>h.len[S]===5 && bal(h) && tus(h.hcp, 12, 13), ['pas'], {kaart:['twee1']});
   r('Met 4-5-2-2 en tot en met 13 punten past hij ook, want hij heeft geen kleur om te noemen.', 'pas pas 1H pas 1N pas', h=>h.len[S]===4 && h.len[H]===5 && h.len[D]===2 && tus(h.hcp, 12, 13), ['pas'], {kaart:['twee1']}); }
-  // --- v904 ---
+  // --- v905 ---
   { const kp = h=>h.hcp+h.len.reduce((t, l)=>t+Math.max(0, 3-l), 0);
   r('drie kaarten mee en 13–14 punten, of 18 of meer punten met steun.', '2S pas', h=>h.len[S]===3 && tus(h.hcp, 13, 14) && mx(h)<6 && h.len[H]<5, ['4S']);
   r('zoals 1♦ – (2♣) – doublet, dan spring je naar 3 vanaf 17 punten met de korte kleuren meegeteld.', '1D 2C X pas', h=>h.len[H]===4 && h.len[S]<4 && h.len[D]===5 && h.hcp<18 && tus(kp(h), 17, 19), ['3H']);
