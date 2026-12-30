@@ -81,8 +81,9 @@
   // ---------- Zwakke twee, 3SA ----------
   const A4='Na partners zwakke twee';
   for(const i of [D,H,S]){ const na=pp('2'+K[i]+' pas');
-    r(A4,'verhogen volgens de Wet: driekaart → 3 ('+NM[i]+')',{bij:()=>w2(i), na, als:h=>h.len[i]===3&&tus(h.hcp,6,11)&&mx(h)<=5, moet:['3'+K[i]], belooft:{['3'+K[i]]:h=>h.len[i]===3&&h.hcp<=14}});
-    if(i!==D) r(A4,'verhogen volgens de Wet: vierkaart → 4 ('+NM[i]+')',{bij:()=>w2(i), na, als:h=>h.len[i]===4&&tus(h.hcp,6,11)&&mx(h)<=5, moet:['4'+K[i]], belooft:{['4'+K[i]]:h=>h.len[i]>=4||h.hcp>=15}});
+    r(A4,'verhogen volgens de Wet: driekaart → 3 ('+NM[i]+')',{bij:()=>w2(i), na, als:h=>h.len[i]===3&&tus(h.hcp,6,11)&&mx(h)<=5, moet:['3'+K[i]], belooft:{['3'+K[i]]:h=>h.len[i]===3&&h.hcp<=12}});
+    if(i!==D) r(A4,'verhogen volgens de Wet: vierkaart → 4 ('+NM[i]+')',{bij:()=>w2(i), na, als:h=>h.len[i]===4&&tus(h.hcp,6,11)&&mx(h)<=5, moet:['4'+K[i]], belooft:{['4'+K[i]]:h=>h.len[i]>=4||h.hcp>=15||h.len[i]===3&&h.hcp>=13}});
+    if(i!==D) r(A4,'driekaart en 13–14 punten → 4 ('+NM[i]+')',{bij:()=>w2(i), na, als:h=>h.len[i]===3&&tus(h.hcp,13,14)&&mx(h)<=5, moet:['4'+K[i]]});      // v904
     r(A4,'2SA vraagt: antwoord volgens Ogust ('+NM[i]+')',{bij:()=>w2(i)&&W2==='ogust', na:'2'+K[i]+' pas 2N pas', als:h=>true, moet:h=>[hon(h,i,12)===3?'3N':h.hcp<=8?(goed(h,i)?'3D':'3C'):(goed(h,i)?'3S':'3H')]});
     r(A4,'2SA is een sterke vraag: 15+ ('+NM[i]+')',{bij:()=>w2(i), na:'2'+K[i]+' pas', als:h=>tus(h.hcp,15,17)&&h.len[i]===2&&bal(h), moet:['2N'], belooft:{'2N':h=>h.hcp>=14}}); }
   r('Na partners Gambling 3SA','4 klaveren: pas of corrigeer',{bij:()=>on('gambling'), na:'3N pas', als:h=>h.hcp<=10&&h.len[C]<=3&&h.len[D]<=3&&[0,1,2,3].filter(i=>!stop(h,i)).length>=3, moet:['4C']});
