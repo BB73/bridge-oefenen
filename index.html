@@ -8233,7 +8233,9 @@ function gAIStrong(st, seat){
   let ev = null;
   try{ ev = gEvalDDS(st, seat, 2, (seat+2)%4, 24, 400); }catch(e){ ev = null; }
   if(!ev) return rule;
-  let best = -1; legal.forEach(c=>{ if(ev[c]>best) best = ev[c]; });
+  let best = -1, mag = legal; const zoek = () => { best = -1; mag.forEach(c=>{ if(ev[c]>best) best = ev[c]; }); }; zoek();
+  // v904: seinde partner een kleur af, dan speel je die alleen toch als dat duidelijk (een kwart slag) meer oplevert dan de beste andere kleur
+  if(!st.trick.length){ const weg = gVraag(st, seat).weg; if(weg.length && !weg.includes(gSuit(rule))){ const al = best; mag = legal.filter(c=>!weg.includes(gSuit(c))); zoek(); if(al>best+0.25){ mag = legal; best = al; } } }
   { const kaal = gAIRegel(st, seat); if(kaal!==rule && ev[rule]<ev[kaal]-1e-9) rule = kaal; }      // een signaal mag volgens de berekening niets kosten
   if(ev[rule]>=best-(ev.n>=12 ? 0.05 : 0.25)) return rule;      // v904: was altijd 0,25 op twaalf verdelingen, daardoor hield de robot te lang vast aan de vuistregel (3.065 uitgespeelde spellen: +11,6 ±4,6 IMP en +5,1 ±1,3 slagen per 100). Haalt een trage telefoon minder dan twaalf verdelingen, dan blijft de ruime marge
   // v854 (Bas, 27 dec: "daarna ook de punten 3 t/m 5"; robot speelde partners kleur niet altijd terug): in SA zijn twaalf verdelingen te weinig om daarvoor van partners kleur af te stappen.
@@ -8242,10 +8244,10 @@ function gAIStrong(st, seat){
   // v892: een afgooier, of een uitkomst die een andere kleur aanwijst, is een duidelijke vraag: ook dan pas afwijken bij een halve slag. Bij de andere signalen blijft het een kwart slag (een halve kostte daar 0,02 slag per keer); de verdelingen houden al rekening met partners plaatje (gEvalDDS).
   const vq = gVraag(st, seat); if(gPartnerTerug(st, seat)===gSuit(rule) && (vq.sig && (vq.k==='af' || (vq.k==='uit' && vq.s!==st.defSuit)) || ((st.trump===undefined || st.trump===4) && !(vq.sig && vq.s!==st.defSuit)))){
     let e2 = null; try{ e2 = gEvalDDS(st, seat, 2, (seat+2)%4, 18, 250); }catch(e){}
-    if(e2){ const n = ev.n+e2.n, z = {n}; legal.forEach(c=>{ z[c] = (ev[c]*ev.n+e2[c]*e2.n)/n; }); ev = z; best = Math.max(...legal.map(c=>ev[c])); }
+    if(e2){ const n = ev.n+e2.n, z = {n}; legal.forEach(c=>{ z[c] = (ev[c]*ev.n+e2[c]*e2.n)/n; }); ev = z; best = Math.max(...mag.map(c=>ev[c])); }
     if(ev[rule]>=best-0.5) return rule;
   }
-  const top = legal.filter(c=>ev[c]>=best-1e-9);
+  const top = mag.filter(c=>ev[c]>=best-1e-9);
   return hkPlay(gSig(st, seat, top.reduce((a,b)=>gRank(b)<gRank(a) ? b : a), top), 'w', ev, rule);
 }
 // De leider als computer (als jij tegenspeelt): rekent net als bij de tips over verdelingen van de twee handen die hij niet ziet
