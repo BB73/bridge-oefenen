@@ -181,3 +181,11 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 ## v910 (30 dec 2026, ochtend)
 - -PA5PGHjs17tJ_PO_NLc (uitkomst met de 7 van ♣B10987): klopt. De robot kwam klein uit; nu de boer, en ook de andere rijen van de uitkomsttabel (A V B, H B 10, B 10, 10 9).
 - -PA5JHBEzlKSaeTF37E9 (waarom biedt West zijn schoppen niet na 1SA): deels. Zonder conventie biedt de robot een zeskaart vanaf 11 punten; met de renonce was 2♠ hier beter. Niets veranderd; voorstel volgt.
+
+## 30 dec 2026, avond (antwoorden op de meerkeuzevragen, zonder nieuwe versie)
+- -PA6gx4PEi1kL-qu_CQJ (laat me een speelplan kiezen): nieuwe functie, eerst een mock-up.
+- -PA6h9yxG9TavZROL9qn (tellen bij de dummy alleen bij een troefcontract): de vraag in SA gaat eruit in v913.
+- -PA6hDfnEqhzERQBSEav (wanneer is een sprong geen splinter): enkele sprong is een echte kleur met 18+, de dubbele sprong is de splinter.
+- -PA6hLwHnwNh-6h7MTuu (wanneer biedt de openaar door na 1SA van een gepaste hand): past alleen met 5-3-3-2 en hooguit 13 punten.
+- -PA6hROyxQCihLZO31KR (hoe sterk mag de sprong zijn): zeskaart met twee honneurs, 5–10 punten.
+- -PA6hm973VNsVI-qmKo4 (zeskaart na 1SA met een korte kleur vanaf 8 punten): niet kwetsbaar +0,93 ±0,09 IMP, kwetsbaar +0,32 ±0,10; niet kwetsbaar komt in v913.
