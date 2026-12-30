@@ -23170,7 +23170,7 @@ function rlX(b, sd, tr){ const r = b.rl && b.rl.s[sd] && b.rl.s[sd].find(x=>x[0]
   // Daarna weer nooit meer slagen dan er met open kaarten in zitten (v618).
   h[11] -= c; const o = rlSD(h.map((v, t)=>t<12 ? v : 0), RL_SDN, 1); o[11] += c+o[12]+o[13]; o[12] = h[12]; o[13] = h[13];      // wat hier boven de elf uitkomt, zit al in de slemfactoren
   if(cap>=0 && cap<13) for(let t=cap+1; t<14; t++){ o[cap] += o[t]; o[t] = 0; }
-  return n ? {tr, dc:r[1], h:o, n} : null; }
+  return n ? {tr, dc:r[1], h:o, n, T} : null; }
 const RL_SL = [[0.92, 0.92, 0.80, 0.67], [0.97, 0.81, 0.70, 0.58]];      // klein slem en groot slem: genoeg punten, en te weinig punten met tot 2, 3-4 of 5+ slagen te maken
 // topslagen van een kant: per kleur de honneurs van boven af zonder gat, hooguit de lengte van de langste hand (zoals de regel Topslagen in het tabblad Realistisch)
 function rlTop(H, sd){ const both = H[sd].concat(H[sd+2]); let n = 0;
@@ -23202,13 +23202,16 @@ function hsBR(e){ const b = e.b; if(!b) return null; const R = rlParC(b); if(R){
   return b.pv!=null && b.sd!=null ? {sd:b.sd, pv:b.pv} : null; }
 const rlPct = (x, lv) => Math.round(100*x.h.reduce((a, c, t)=>a+(t>=lv+6 ? c : 0), 0)/x.n);
 const rlEV = (x, lv, dbl, vul) => x.h.reduce((a, c, t)=>a+c*bridgeScore(lv, x.tr, dbl, vul, t), 0)/x.n;
+// v915 (Bas, 31 dec 2026: "In de app moet de score van de user vergeleken worden met de realistische impen"; 4 harten plus 2 met samen 24 punten kreeg min 5 IMP):
+// een slem hoort alleen in het realistische par als de kant er de punten voor heeft (33, groot slem 37, korte kleuren meegeteld zoals in rlTot). Wie het toch biedt en maakt, wint tegenover het par.
+const rlBiedbaar = (x, lv) => lv<6 || x.T==null || x.T>=(lv===7 ? 37 : 33);
 function rlBest(b, sd){ let m = null; ((b.rl && b.rl.s[sd]) || []).forEach(r=>{ const x = rlX(b, sd, r[0]); if(!x) return;
-    for(let lv=1; lv<=7; lv++){ const ev = rlEV(x, lv, 0, sideVul(b.vul, sd)); if(!m || ev>m.ev+0.5) m = {lv, tr:x.tr, dc:x.dc, sd, ev, pct:rlPct(x, lv)}; } }); return m; }
+    for(let lv=1; lv<=7; lv++){ if(!rlBiedbaar(x, lv)) continue; const ev = rlEV(x, lv, 0, sideVul(b.vul, sd)); if(!m || ev>m.ev+0.5) m = {lv, tr:x.tr, dc:x.dc, sd, ev, pct:rlPct(x, lv)}; } }); return m; }
 // het realistische par, voor jullie (Noord-Zuid) gerekend; null zolang het niet berekend is. Zoals het DDS-par (clubPar) een strijd over
 // de biedladder, maar met verwachte scores: elke kant mag hoger bieden of passen, en de tegenpartij doublet als dat gemiddeld meer oplevert.
 function rlPar(b){ if(!b || !b.rl) return null;
   const DEN = [3,2,1,0,4], X = [0,1].map(sd=>[0,1,2,3,4].map(tr=>rlX(b, sd, tr)));
-  const res = (k, side) => { const l = Math.floor(k/5)+1, tr = DEN[k%5], x = X[side][tr]; if(!x) return {v:side===0 ? -1e9 : 1e9, k, side, no:1};
+  const res = (k, side) => { const l = Math.floor(k/5)+1, tr = DEN[k%5], x = X[side][tr]; if(!x || !rlBiedbaar(x, l)) return {v:side===0 ? -1e9 : 1e9, k, side, no:1};
     const vul = sideVul(b.vul, side), u = rlEV(x, l, 0, vul), d = rlEV(x, l, 1, vul), sc = Math.min(u, d);
     return {v:side===0 ? sc : -sc, k, side, dbl:d<u, lv:l, tr, dc:x.dc, pct:rlPct(x, l)}; };
   const memo = {};
