@@ -349,8 +349,8 @@ module.exports = [
   {v:'v904', c:'1S X pas 2C', hand:'AQ864.KJ973.6.82', goed:['2H'], kaart:'app', t:'hetzelfde na hun doublet'},
   {v:'v904', c:'1H 1S pas 2C', hand:'53.KQJ84.AJ97.62', goed:['pas'], kaart:'app', t:'met een vierkaart als tweede kleur blijft het passen'},
   {v:'v904', c:'1D 1S pas 2C', hand:'53.KQJ8.AJ973.62', goed:['pas'], kaart:'app', t:'hogere tweede kleur zonder 16 punten: passen'},
-  {v:'v905', c:'pas pas 1S pas', hand:'K75.Q84.AJ62.J53', goed:['3S'], kaart:B, o:{t1r:'wet'}, t:'Bas: na een eigen pas is 1SA niet forcing, dus met drie schoppen en 11 punten meteen 3 schoppen, ook als de sprong op de kaart zwak is'},
-  {v:'v905', c:'pas pas 1S pas', hand:'K975.K84.AJ632.5', goed:['4S'], kaart:B, o:{t1r:'wet'}, t:'vanaf 13 steunpunten de manche'},
-  {v:'v905', c:'pas pas 1S pas', hand:'75.Q84.AJ62.K953', goed:['1N'], kaart:B, o:{t1r:'wet'}, t:'zonder steun blijft het 1SA'},
-  {v:'v905', c:'pas pas 1H pas', hand:'Q75.K84.AJ62.J53', goed:['3H'], kaart:'app', t:'hetzelfde op de gewone kaart: geen omweg via een nieuwe kleur'},
+  {v:'v909', c:'pas pas 1S pas', hand:'K75.Q84.AJ62.J53', goed:['3S'], kaart:B, o:{t1r:'wet'}, t:'Bas: na een eigen pas is 1SA niet forcing, dus met drie schoppen en 11 punten meteen 3 schoppen, ook als de sprong op de kaart zwak is'},
+  {v:'v909', c:'pas pas 1S pas', hand:'K975.K84.AJ632.5', goed:['4S'], kaart:B, o:{t1r:'wet'}, t:'vanaf 13 steunpunten de manche'},
+  {v:'v909', c:'pas pas 1S pas', hand:'75.Q84.AJ62.K953', goed:['1N'], kaart:B, o:{t1r:'wet'}, t:'zonder steun blijft het 1SA'},
+  {v:'v909', c:'pas pas 1H pas', hand:'Q75.K84.AJ62.J53', goed:['3H'], kaart:'app', t:'hetzelfde op de gewone kaart: geen omweg via een nieuwe kleur'},
 ];

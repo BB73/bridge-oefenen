@@ -15,7 +15,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('met twee even lange kleuren de hoogste.', '', h=>tus(h.hcp, 12, 19) && h.len[S]===5 && h.len[H]===5, ['1S']);
   r('Is de som 20 of meer, dan open je op 1-niveau; anders pas je.', '', h=>tus(h.hcp, 10, 11) && top2(h)+h.hcp>=20 && mx(h)<7, ['1C', '1D', '1H', '1S']);
   r('2♣: sterk en kunstmatig, vanaf 23 punten', '', h=>h.hcp>=23, ['2C']);
-  // v905: steun van een gepaste hand
+  // v909: steun van een gepaste hand
   r('dan toon je steun meteen, met de korte kleuren meegeteld: 6–9 punten naar 2, 10–12 naar 3 (ook met drie troeven) en met vier troeven en 13 of meer naar 4.', 'pas pas 1S pas', h=>h.len[S]===3 && h.hcp===10 && h.len.every(n=>n>=2) && mx(h)<6, ['3S']);
   r('dan toon je steun meteen, met de korte kleuren meegeteld: 6–9 punten naar 2, 10–12 naar 3 (ook met drie troeven) en met vier troeven en 13 of meer naar 4.', 'pas pas 1H pas', h=>h.len[H]===4 && h.len[S]<4 && h.hcp===11 && h.len.includes(1) && mx(h)<6, ['4H']);
   r('Je steunt meteen, bij beide structuren: 2 met 6–9 steunpunten, 3 met 10–12 (ook met drie troeven) en 4 met vier troeven en 13 of meer, of zwak met vijf troeven.', 'pas pas 1S pas', h=>h.len[S]===3 && h.hcp===10 && h.len.every(n=>n>=2) && mx(h)<6, ['3S'], {kaart:['twee1'], st:{t1r:'wet'}});
