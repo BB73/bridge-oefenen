@@ -369,4 +369,8 @@ module.exports = [
   {v:'v917', c:'1D pas 1H pas 2C pas', hand:'A54.AQJ873.92.K7', goed:['3H'], kaart:'app', t:'zeskaart met 14 punten: sprong naar 3 harten, mancheforcing'},
   {v:'v917', c:'1D pas 1H pas 2C pas 3H pas', hand:'Q76..AKJ85.AQ954', goed:['3N'], kaart:'app', t:'na de mancheforcing sprong past de openaar niet: 3SA zonder harten'},
   {v:'v917', c:'1D pas 1H pas 2C pas', hand:'J73.T76532.AK4.J', goed:['2H'], kaart:'app', t:'zeskaart met 9 punten: geen sprong'},
+  {v:'v924', c:'1C pas 1D', hand:'QJ8763.A53.42.A9', goed:['1S'], kaart:'app', t:'zij boden allebei, zeskaart schoppen met 11 punten: 1 schoppen (dagverslag 31 dec 2026)'},
+  {v:'v924', c:'1D pas 1H', hand:'KQ9852.KJ83.5.T7', goed:['pas'], kaart:'app', t:'zij boden allebei, zeskaart met 9 punten: nog steeds pas (alleen 10 en 11 zijn afgesproken)'},
+  {v:'v924', c:'', hand:'AK.AK93.K2.AT964', goed:['2N'], kaart:'app', t:'21 punten en 5-4-2-2 met vijfkaart klaveren: 2SA (dagverslag 31 dec 2026)'},
+  {v:'v924', c:'', hand:'AK.AK932.K2.AT96', goed:['1H'], kaart:'app', t:'21 punten en 5-4-2-2 met vijfkaart harten: geen 2SA'},
 ];
