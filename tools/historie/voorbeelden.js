@@ -184,7 +184,7 @@ module.exports = [
   {v:'v841', c:'1N', hand:'KQJ9864.A3.Q42.3', goed:['2S'], kaart:'nbb', t:'zevenkaart schoppen en 12 punten tegen hun 1SA bij Landy: 2 schoppen'},
   {v:'v841', c:'1N', hand:'AQJ976.K3.Q42.32', goed:['2S'], kaart:'sayc', t:'goede zeskaart schoppen tegen hun 1SA zonder conventie: 2 schoppen'},
   {v:'v913', vul:'', c:'1N', hand:'AQJ832..J32.Q763', goed:['2S'], kaart:'sayc', t:'niet kwetsbaar, zeskaart schoppen met een renonce en 10 punten tegen hun 1SA zonder conventie: 2 schoppen (tip Bas 30 dec)'},
-  {v:'v913', vul:'Allen', c:'1N', hand:'KQJ832.4.J32.Q76', goed:['pas'], kaart:'sayc', t:'kwetsbaar blijft dat passen: 9 punten is te weinig'},
+  {v:'v913', vul:'Allen', c:'1N', hand:'KQJ832.4.J32.Q76', goed:['2S'], kaart:'sayc', t:'v915 (keuze Bas 30 dec: kwetsbaar ook vanaf 8 punten): kwetsbaar ook 2 schoppen; was pas in v913'},
   {v:'v841', c:'1N 3C', hand:'AQ832.AQJ.T97.54', goed:['3S'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 klaveren: vijfkaart schoppen en 13 punten is 3 schoppen, niet passen'},
   {v:'v841', c:'1N 3C', hand:'AQ83.K872.K73.T8', goed:['X'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 klaveren: twee vierkaarten hoog is een negatief doublet'},
   {v:'v841', c:'1N 3H', hand:'KJ8.72.AQJ64.K95', goed:['3N'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 harten: 14 punten zonder vierkaart schoppen is 3SA'},
