@@ -83,5 +83,5 @@ Grenzen: bij "uitleg" telt de toets honneurpunten, dus een uitleg met verdelings
 
 Uitleg, nog niet getoetst: theoriezinnen die niet in `theorie-zinnen.js` staan (vooral over spelen en tegenspel, en puntengrenzen op een andere kaart dan de standaardkaart), het scherm "Waarom kost deze kaart een slag", de kansberekening zelf en "pech, geen fout" in de analyse, en of een goede reden bij een speeltip ook de beste reden is.
 
-## Verloop van het spelen op vaste spellen (v922)
+## Verloop van het spelen op vaste spellen (v924)
 Bas, 31 dec 2026: "De grafieken laten nu een stijgend patroon zien". Dat kwam uit de meting: elke keuring trok nieuwe spellen en stapelde het verschil met live op, en een keuring die niet op de keten van main voortbouwde gaf een sprong. Het punt `vast` speelt daarom bij elke versie dezelfde 480 spellen (zaad 3112) met de bieding van v874 (`ddc53e6`) en zet uitkomst, tegenspel na de uitkomst en leider in het veld `vast` van `maatstaf.json`. De grafiek tekent die drie met het target van Bas als stippellijn (uitkomst 80, tegenspel 95, leider 210: hooguit twee derde van het verlies van de spelers). Het bieden in de grafiek komt nog uit de keten per keuring.

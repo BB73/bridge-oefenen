@@ -1,7 +1,7 @@
 // Grafiek met het verloop van de maatstaf per versie (Bas, 30 dec 2026: "Dit is super informatief, graag toevoegen"; uitkomst en verder tegenspel apart). node tools/keuring/grafiek.js [png]
 // Leest maatstaf.json; de keuring draait hem aan het eind en noemt het bestand. Stuur het plaatje mee met de checklist.
 const path=require('path'),m=require('./maatstaf.json'),{chromium}=require('playwright'),UIT=process.argv[2]||path.join(require('os').tmpdir(),'maatstaf-verloop.png'),NU=m[m.length-1].v;
-// v922: het spelen komt uit het veld vast (elke versie op dezelfde vaste spellen, met de bieding van v874), met het target van Bas als stippellijn
+// v924: het spelen komt uit het veld vast (elke versie op dezelfde vaste spellen, met de bieding van v874), met het target van Bas als stippellijn
 const V=k=>m.filter(x=>x.vast).map(x=>[x.v,x.vast[k]]);
 const P=[
  ['Bieden: IMP verlies per 100 spellen','sinds versie 877 (28 dec), lager is beter',m.filter(x=>x.bied).map(x=>[x.v,x.bied.totaal])],
