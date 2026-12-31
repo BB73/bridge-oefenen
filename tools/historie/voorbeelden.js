@@ -184,7 +184,7 @@ module.exports = [
   {v:'v841', c:'1N', hand:'KQJ9864.A3.Q42.3', goed:['2S'], kaart:'nbb', t:'zevenkaart schoppen en 12 punten tegen hun 1SA bij Landy: 2 schoppen'},
   {v:'v841', c:'1N', hand:'AQJ976.K3.Q42.32', goed:['2S'], kaart:'sayc', t:'goede zeskaart schoppen tegen hun 1SA zonder conventie: 2 schoppen'},
   {v:'v913', vul:'', c:'1N', hand:'AQJ832..J32.Q763', goed:['2S'], kaart:'sayc', t:'niet kwetsbaar, zeskaart schoppen met een renonce en 10 punten tegen hun 1SA zonder conventie: 2 schoppen (tip Bas 30 dec)'},
-  {v:'v913', vul:'Allen', c:'1N', hand:'KQJ832.4.J32.Q76', goed:['pas'], kaart:'sayc', t:'kwetsbaar blijft dat passen: 9 punten is te weinig'},
+  {v:'v913', vul:'Allen', c:'1N', hand:'KQJ832.4.J32.Q76', goed:['2S'], kaart:'sayc', t:'v915 (keuze Bas 30 dec: kwetsbaar ook vanaf 8 punten): kwetsbaar ook 2 schoppen; was pas in v913'},
   {v:'v841', c:'1N 3C', hand:'AQ832.AQJ.T97.54', goed:['3S'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 klaveren: vijfkaart schoppen en 13 punten is 3 schoppen, niet passen'},
   {v:'v841', c:'1N 3C', hand:'AQ83.K872.K73.T8', goed:['X'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 klaveren: twee vierkaarten hoog is een negatief doublet'},
   {v:'v841', c:'1N 3H', hand:'KJ8.72.AQJ64.K95', goed:['3N'], kaart:'nbb', t:'partner opent 1SA, zij volgen 3 harten: 14 punten zonder vierkaart schoppen is 3SA'},
@@ -362,4 +362,8 @@ module.exports = [
   {v:'v910', c:'1H 1N', hand:'843.Q74.K863.K72', goed:['2H'], kaart:'app', t:'na hun 1SA-volgbod steunen met drie harten en 8 punten'},
   {v:'v910', c:'1H 1N', hand:'KQT743.7.K863.72', goed:['2S'], kaart:'app', t:'na hun 1SA-volgbod een eigen zeskaart schoppen bieden, niet forcing'},
   {v:'v910', c:'1H 1N 2S pas', hand:'8.AKJ74.AQ63.K72', goed:['pas'], kaart:'app', t:'partners 2 schoppen na hun 1SA is zwak: de openaar past, geen 3SA'},
+  {v:'v917', c:'1D pas 1H pas 2C pas', hand:'J73.AQJ873.92.K7', goed:['2H'], kaart:'app', t:'zeskaart met 11 punten: zonder sprong herhalen, de sprong is mancheforcing (Bas, 30 dec 2026)'},
+  {v:'v917', c:'1D pas 1H pas 2C pas', hand:'A54.AQJ873.92.K7', goed:['3H'], kaart:'app', t:'zeskaart met 14 punten: sprong naar 3 harten, mancheforcing'},
+  {v:'v917', c:'1D pas 1H pas 2C pas 3H pas', hand:'Q76..AKJ85.AQ954', goed:['3N'], kaart:'app', t:'na de mancheforcing sprong past de openaar niet: 3SA zonder harten'},
+  {v:'v917', c:'1D pas 1H pas 2C pas', hand:'J73.T76532.AK4.J', goed:['2H'], kaart:'app', t:'zeskaart met 9 punten: geen sprong'},
 ];

@@ -15,6 +15,9 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('met twee even lange kleuren de hoogste.', '', h=>tus(h.hcp, 12, 19) && h.len[S]===5 && h.len[H]===5, ['1S']);
   r('Is de som 20 of meer, dan open je op 1-niveau; anders pas je.', '', h=>tus(h.hcp, 10, 11) && top2(h)+h.hcp>=20 && mx(h)<7, ['1C', '1D', '1H', '1S']);
   r('2♣: sterk en kunstmatig, vanaf 23 punten', '', h=>h.hcp>=23, ['2C']);
+  // v917: sprong in eigen kleur bij het tweede bod
+  r('Ook de sprong van de antwoorder in zijn eigen hoge kleur bij zijn tweede bod, nadat de openaar een nieuwe kleur bood: een zeskaart met 13 of meer punten (of NF met 9–12 punten, als dat zo op je kaart staat).', '1D pas 1H pas 2C pas', h=>h.len[H]===6 && mx(h)===6 && h.len[S]<4 && h.len[D]<4 && h.len[C]<4 && tus(h.hcp, 13, 15), ['3H'], {st:{sek:'mf'}});
+  r('Ook de sprong van de antwoorder in zijn eigen hoge kleur bij zijn tweede bod, nadat de openaar een nieuwe kleur bood: een zeskaart met 13 of meer punten (of NF met 9–12 punten, als dat zo op je kaart staat).', '1D pas 1H pas 2C pas', h=>h.len[H]===6 && mx(h)===6 && h.len[S]<4 && h.len[D]<4 && h.len[C]<4 && tus(h.hcp, 10, 11) && hon(h, H, 11)>=2, ['3H'], {st:{sek:'inv'}});
   // v909: steun van een gepaste hand
   r('dan toon je steun meteen, met de korte kleuren meegeteld: 6–9 punten naar 2, 10–12 naar 3 (ook met drie troeven) en met vier troeven en 13 of meer naar 4.', 'pas pas 1S pas', h=>h.len[S]===3 && h.hcp===10 && h.len.every(n=>n>=2) && mx(h)<6, ['3S']);
   r('dan toon je steun meteen, met de korte kleuren meegeteld: 6–9 punten naar 2, 10–12 naar 3 (ook met drie troeven) en met vier troeven en 13 of meer naar 4.', 'pas pas 1H pas', h=>h.len[H]===4 && h.len[S]<4 && h.hcp===11 && h.len.includes(1) && mx(h)<6, ['4H']);
@@ -95,8 +98,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Na 1SA van partner (8–10) past de doubleerder met 12–14 punten', '1D X pas 1N pas', h=>tus(h.hcp, 12, 14) && h.len[S]===4 && h.len[H]===4 && h.len[D]===2 && h.len[C]===3, ['pas']);
   r('Zeskaart en 11–15 punten: een gewoon volgbod, zo laag mogelijk.', '1D', h=>h.len[S]===6 && h.len[H]<5 && h.len[C]<6 && tus(h.hcp, 11, 15) && hon(h, S, 11)>=2, ['1S']);
   r('dan bied je een goede zeskaart op 2-niveau met 11–15 punten.', '1N', h=>h.len[S]===6 && h.len[H]<4 && h.len[D]<5 && h.len[C]<5 && tus(h.hcp, 11, 15) && hon(h, S, 12)>=2, ['2S'], {zonder:['landy', 'mlandy', 'dont', 'cappelletti']});      // v913
-  r('dan mag dat in harten of schoppen al vanaf 8 punten als je ook een singleton of renonce hebt.', '1N', h=>h.len[H]===6 && h.len[S]<4 && h.len[D]<5 && h.len[C]<5 && Math.min(...h.len)<=1 && tus(h.hcp, 8, 10) && hon(h, H, 12)>=2, ['2H'], {zonder:['landy', 'mlandy', 'dont', 'cappelletti'], kw:false});
-  r('dan bied je een goede zeskaart op 2-niveau met 11–15 punten.', '1N', h=>h.len[H]===6 && h.len[S]<4 && h.len[D]<5 && h.len[C]<5 && Math.min(...h.len)<=1 && tus(h.hcp, 8, 10) && hon(h, H, 12)>=2, ['pas'], {zonder:['landy', 'mlandy', 'dont', 'cappelletti'], kw:true});
+  r('In harten of schoppen mag dat al vanaf 8 punten als je ook een singleton of renonce hebt, ook kwetsbaar.', '1N', h=>h.len[H]===6 && h.len[S]<4 && h.len[D]<5 && h.len[C]<5 && Math.min(...h.len)<=1 && tus(h.hcp, 8, 10) && hon(h, H, 12)>=2, ['2H'], {zonder:['landy', 'mlandy', 'dont', 'cappelletti']});      // v915
   r('Goede zeskaart en 6–10 punten: bied met een sprong naar 2-niveau.', '1D', h=>h.len[S]===6 && h.len[H]<4 && h.len[C]<5 && tus(h.hcp, 6, 9) && hon(h, S, 12)>=2 && mx(h)===6 && azen(h)<2, ['2S']);
   r('1SA-volgbod: 15–18 punten, een evenwichtige hand en een dekking in hun kleur.', '1H', h=>bal(h) && tus(h.hcp, 15, 18) && stop(h, H) && h.len[H]>=3 && h.len[S]<4 && mx(h)<5, ['1N']);
   r('met ♠H63 ♥A1064 ♦A87542', '1S', null, ['2D'], {z:'♠H63 ♥A1064 ♦A87542 met 11 punten is 21: bied 2♦ op hun 1♠', hand:'H63 AT64 A87542 -'});
