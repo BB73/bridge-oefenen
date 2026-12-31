@@ -8561,6 +8561,18 @@ function gAltWhy2(st, seat, c){
       if(!def && tr!==4 && su===tr){ let theirs = 0; for(let k=2;k<=14;k++) if(!gone(k) && !ours(k)) theirs++; if(theirs && !gCantDraw(st)) return 'Troef trekken: haal de troeven van de tegenstanders weg.'; }
       if(!def && tr!==4 && su!==tr && !H(pa).length && st.hands[pa].some(x=>gSuit(x)===tr))
         return 'Introeven in de korte hand: '+(pa===DUM ? 'de dummy' : 'je hand')+' heeft deze kleur niet meer en wel troef. Zo wordt een kleine troef een extra slag.';
+      // v922: twee technieken voor de leider. Een snitkleur: wij hebben er een plaatje met een ontbrekende hogere kaart erboven (A V zonder H, of H zonder A)
+      if(!def){ const KL = ['schoppen','harten','ruiten','klaveren'], RN = k => cardHTML(SUITS[su]+k), wij = st.hands[0].concat(st.hands[2]), weg = x => st.played.includes(x);
+        const snit = x => { if(x===su || x===tr) return false; const a = st.hands[seat].filter(y=>gSuit(y)===x).map(gRank), b = st.hands[pa].filter(y=>gSuit(y)===x).map(gRank), o = k => !a.includes(k) && !b.includes(k) && !weg(x*13+k-2); if(!a.length || !b.length) return false;
+          return [a, b].some(h=>h.some(k=>k>=12 && k<14 && o(k+1) && !o(k) )) && [13, 14].filter(o).length===1; };
+        const zij = [0,1,2,3].filter(snit);
+        // eerst de kans die niets kost: aas en heer slaan in een kleur waar alleen de vrouw ontbreekt; valt ze, dan is de snit elders niet nodig
+        if(master && r>=13 && ours(14) && ours(13) && !ours(12) && !gone(12) && (tr===4 || su!==tr) && own.length+mate.length>=7 && own.length+mate.length<=8 && (ours(11) || own.length+mate.length>=8) && zij.length)
+          return 'Eerst de kans die niets kost: sla eerst '+RN(14)+' en '+RN(13)+'. Valt '+RN(12)+', dan heb je de snit in '+KL[zij[0]]+' niet meer nodig. Valt ze niet, dan snijd je alsnog.';
+        // ingooien: een verliezer afgeven in het eindspel, zodat de tegenstander een snitkleur moet aanspelen
+        const hoger = Array.from({length:14-r}, (_,i)=>r+1+i).some(k=>!gone(k) && !ours(k)), troefUit = tr===4 || ![1,3].some(z=>st.hands[z].some(y=>gSuit(y)===tr));
+        if(hoger && !master && st.hands[seat].length<=5 && troefUit && zij.length && !snit(su) && !mate.some(k=>k>r && Array.from({length:14-k}, (_,i)=>k+1+i).every(z=>gone(z) || ours(z))))
+          return 'Laat hen de kleur aanspelen: geef deze slag af. Moet de tegenstander daarna '+KL[zij[0]]+' aanspelen, dan levert dat jou een slag op.'; }
       if(master){      // v594: noem waaraan je het ziet, anders lijkt de regel niet te kloppen
         const hi = Array.from({length:14-r}, (_,i)=>r+1+i).reverse(), gn = hi.filter(gone), cc = k => cardHTML(SUITS[su]+k), lst = a => a.length>1 ? a.slice(0,-1).map(cc).join(', ')+' en '+cc(a[a.length-1]) : cc(a[0]);
         return 'Haal je vaste slag: '+(gn.length && gn.length===hi.length ? lst(gn)+(gn.length>1 ? ' zijn' : ' is')+' al gespeeld, dus '+cc(r)+' is nu de hoogste.' : hi.length ? cc(r)+' wint: de hogere kaarten '+(gn.length ? 'zijn al gespeeld of ' : '')+'zitten bij jullie.' : cc(r)+' is de hoogste kaart in de kleur.'); }
@@ -8618,7 +8630,7 @@ function gRulePick(st, seat, ev){
   if(!st.trick.length && !st.played.length){ const ls = gLigSuit(st, seat); if(ls>=0) return {card:gLigCard(st.hands[seat].filter(c=>gSuit(c)===ls).sort((a,b)=>gRank(b)-gRank(a))), why:GLIGWHY}; }      // v883: de berekening kent partners Lightner-doublet niet
   const L = gLegal(st, seat); let best = L[0]; L.forEach(x=>{ if(ev[x]>ev[best]+1e-9) best = x; });
   const ok = L.filter(x=>ev[x]!=null && ev[x]>=ev[best]-0.25).sort((a,b)=>ev[b]-ev[a]);
-  for(const x of ok){ const w = gAltWhy2(st, seat, x); if(/^(Snit herhalen|Bewaar je oversteek|Wie bood)/.test(w)) return {card:x, why:w}; }      // v918: een techniek gaat voor de algemene vuistregel
+  for(const x of ok){ const w = gAltWhy2(st, seat, x); if(/^(Snit herhalen|Bewaar je oversteek|Wie bood|Eerst de kans|Laat hen de kleur)/.test(w)) return {card:x, why:w}; }      // v918: een techniek gaat voor de algemene vuistregel
   const rc = gRuleOK(st, seat, ev, best); if(rc!=null && (gAltWhy(st, seat, rc) || gWhy(st, seat, rc))) return {card:rc, why:gAltWhy(st, seat, rc) || gWhy(st, seat, rc)};      // een specifieke vuistregel (deblokkeren e.d.) gaat voor de algemene
   for(const x of ok){ const w = gAltWhy(st, seat, x); if(w) return {card:x, why:w}; }
   return {card:ok.reduce((a,b)=>Math.abs(ev[a]-ev[b])<1e-9 ? (gRank(b)<gRank(a) ? b : a) : (ev[b]>ev[a] ? b : a)), why:''};
@@ -26968,6 +26980,8 @@ const TIP_KOP = [
   [/Ophouden: neem/, 'Ophouden om te breken', 'Neem', 'als jullie samen zeven kaarten in die kleur hebben: neem de aas dan meteen.'],
   [/Snijden: speel/, 'Snijden naar de kracht, niet er vandaan', 'Snijd: speel', 'als alleen de vrouw ontbreekt en jullie samen negen kaarten hebben: sla dan aas en heer.'],
   [/Je speelt [^.]* weg van je |Speel klein naar de hoge kaarten toe/, 'Snijden naar de kracht, niet er vandaan'],
+  [/Eerst de kans die niets kost: sla/, 'Eerst de kans die niets kost', 'Sla'],
+  [/Laat hen de kleur aanspelen: geef/, 'Laat hen de kleur aanspelen', 'Geef'],
   [/Snit herhalen: speel/, 'Snit herhalen: speel het plaatje voor', 'Speel', 'als je de kaart eronder mist: speel dan klein naar het plaatje toe.'],
   [/Bewaar je oversteek: neem/, 'Bewaar je oversteek', 'Neem'],
   [/Wie bood, heeft de punten: /, 'Wie bood, heeft de punten', ''],
