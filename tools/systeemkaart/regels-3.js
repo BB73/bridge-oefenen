@@ -150,7 +150,11 @@
   // v844: het doublet van de openaar hangt af van het negatief doublet en de grens op de kaart
   for(const [o,y,b] of [[H,S,'1S'],[D,S,'1S'],[D,H,'1H'],[S,C,'2C'],[H,D,'2D'],[D,S,'3S']]){ const na='1'+K[o]+' '+b+' pas pas', neg=()=>on('negatief')&&bidRank(b)<=bidRank(ndlV()), past=h=>h.len[y]===1&&[S,H,D,C].every(i=>i===o||i===y||h.len[i]>=3)&&h.len[o]===5&&mx(h)===5;
     r(V,'openaar doubleert kort in hun kleur al met een gewone opening ('+na+')',{bij:neg, na, als:h=>past(h)&&tus(h.hcp,12,15), moet:['X']});
-    r(V,'zonder negatief doublet of boven de grens: geen doublet met een gewone opening ('+na+')',{bij:()=>!neg(), na, als:h=>past(h)&&tus(h.hcp,12,14), moet:['pas']}); }
+    if(b[0]!=='3') r(V,'zonder negatief doublet of boven de grens: geen doublet met een gewone opening ('+na+')',{bij:()=>!neg(), na, als:h=>past(h)&&tus(h.hcp,12,14), moet:['pas']}); }      // v927: op 3-niveau geldt de regel hieronder
+  // v927: hun sprongvolgbod op 3-niveau boven de grens: de openaar heropent met een singleton vanaf 13, met een tweekaart pas vanaf 16
+  for(const [o,y] of [[C,S],[D,H],[H,C],[S,D]]){ const b='3'+K[y], na='1'+K[o]+' '+b+' pas pas', boven=()=>!(on('negatief')&&bidRank(b)<=bidRank(ndlV())), rest=h=>[S,H,D,C].every(i=>i===o||i===y||h.len[i]>=3)&&h.len[o]===5&&mx(h)===5;
+    r(V,'hun sprong naar 3 en partner past: openaar doubleert met een singleton en 13+ ('+na+')',{bij:boven, na, als:h=>rest(h)&&h.len[y]===1&&tus(h.hcp,13,15), moet:['X']});
+    r(V,'hun sprong naar 3 en partner past: met 12 en een singleton pas ('+na+')',{bij:boven, na, als:h=>rest(h)&&h.len[y]===1&&h.hcp===12, moet:['pas']}); }
   // v827: met 13+ niet passen op hun volgbod
   for(const [o,y] of [[D,S],[D,H],[C,S],[C,H]]) for(const n of (y===S||y===H)?[1,2]:[1]) r(V,'hun volgbod: met 13+ en vier kaarten steun niet passen (1'+K[o]+' '+n+K[y]+')',{bij:()=>on('negatief'), na:'1'+K[o]+' '+n+K[y], als:h=>h.hcp>=13&&h.len[o]>=4&&h.len[y]<=4, moet:['*niet pas']});
   r(V,'hun volgbod: 13+ met een eigen vijfkaart klaveren',{bij:()=>on('negatief')&&!on('rubensohl'), na:'1D 2S', als:h=>h.len[C]===5&&h.len[D]<=4&&mx(h)===5&&h.len[H]<=3&&h.len[S]<=3&&tus(h.hcp,13,15)&&stops(h,'S')===0, moet:['3C'], belooft:{'3C':h=>h.len[C]>=5&&h.hcp>=10}});
