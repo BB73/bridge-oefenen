@@ -7,7 +7,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   // openen
   r('15–17 punten, evenwichtig, geen vijfkaart hoog: 1SA.', '', h=>bal(h) && geen5(h) && tus(h.hcp, 15, 17), ['1N']);
   r('20–22 punten, evenwichtig: 2SA.', '', h=>bal(h) && geen5(h) && tus(h.hcp, 20, 22), ['2N']);
-  r('Met 20 of 21 punten en een 5-4-2-2 met een vijfkaart laag open je ook 2SA.', '', h=>tus(h.hcp, 20, 21) && geen5(h) && [...h.len].sort().join('')==='2245', ['2N']);      // v920
+  r('Met 20 of 21 punten en een 5-4-2-2 met een vijfkaart laag open je ook 2SA.', '', h=>tus(h.hcp, 20, 21) && geen5(h) && [...h.len].sort().join('')==='2245', ['2N']);      // v922
   r('dan bied je met een evenwichtige hand en 18 of meer punten 3SA.', '1C pas 2C pas', h=>bal(h) && geen5(h) && tus(h.hcp, 18, 19), ['3N'], {zonder:['inverted']});
   r('Met 4-4 open je 1♣ (te kiezen op de systeemkaart), met 3-3 open je 1♣.', '', h=>tus(h.hcp, 12, 14) && geen5(h) && h.len[D]===4 && h.len[C]===4, ['1C']);
   r('Met 4-4 open je 1♦ (te kiezen op de systeemkaart), met 3-3 open je 1♣.', '', h=>tus(h.hcp, 12, 14) && geen5(h) && h.len[D]===4 && h.len[C]===4, ['1D'], {st:{m44:'ruiten'}});
@@ -29,7 +29,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Dit 1SA belooft nooit steun.', 'pas pas 1S pas', h=>h.len[S]===2 && bal(h) && tus(h.hcp, 7, 10), ['1N'], {kaart:['twee1'], st:{t1r:'wet'}});
   r('Met steun en minder dan 10 punten steun je gewoon op 2-niveau, met vijf troeven op 4-niveau.', 'pas pas 1S pas', h=>h.len[S]===3 && tus(h.hcp, 7, 8) && h.len.every(n=>n>=2) && mx(h)<6, ['2S'], {kaart:['twee1', 'drury'], st:{t1r:'wet'}});
   r('Met een zeskaart of langer in een ongeboden kleur en 12 of meer punten bied je die kleur gewoon, ook na 1SA of steun van de tweede tegenstander.', '1D pas 1H', h=>h.len[S]===6 && h.len[C]<4 && tus(h.hcp, 12, 14), ['1S']);      // v868
-  r('Met een zeskaart in een hoge kleur met een aas, heer, vrouw of boer erin bied je na twee kleuren op 1-niveau al met 10 of 11 punten, als je kleur nog op 1-niveau past.', '1C pas 1D', h=>h.len[S]===6 && hon(h, S, 11)>=1 && h.len[H]<4 && tus(h.hcp, 10, 11), ['1S']);      // v920
+  r('Met een zeskaart in een hoge kleur met een aas, heer, vrouw of boer erin bied je na twee kleuren op 1-niveau al met 10 of 11 punten, als je kleur nog op 1-niveau past.', '1C pas 1D', h=>h.len[S]===6 && hon(h, S, 11)>=1 && h.len[H]<4 && tus(h.hcp, 10, 11), ['1S']);      // v922
   r('Met een zeskaart of langer in een ongeboden kleur en 12 of meer punten bied je die kleur gewoon, ook na 1SA of steun van de tweede tegenstander.', '1H pas 1N', h=>h.len[S]===6 && tus(h.hcp, 12, 17) && mx(h)===6, ['2S']);
   r('Na twee kleuren op 1-niveau toont een sprong 15 of meer punten.', '1C pas 1H', h=>h.len[S]===6 && h.len[D]<4 && tus(h.hcp, 15, 18) && mx(h)===6, ['2S']);
   r('Heb je ook vier kaarten in de andere ongeboden kleur en 12–16 punten, dan gaat het doublet voor.', '1D pas 1H', h=>h.len[S]===6 && h.len[C]===4 && h.len[H]<=2 && tus(h.hcp, 12, 16), ['X']);
