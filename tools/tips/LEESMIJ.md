@@ -15,6 +15,9 @@ Elke tip krijgt een dossier in `dossiers.json`, ook als de tipgever ongelijk hee
 ## Antwoord van de tipgever
 Bij een meerkeuzevraag staat altijd "Anders, namelijk…": de tipgever mag het oneens zijn met de keuzes en zelf een vraag of uitzoekpunt invullen (Bas, 28 dec 2026). Het antwoord komt binnen als nieuwe open tip in de rubriek `antwoord`, met in `tipspel/<id>` de eerdere tip en onze vraag. Behandel het als elke tip: eigen dossier, gemeten en met bronnen. Een keuze die met "Nee" begint sluit het af en komt niet terug als open tip. Bij een wedervraag (`onbekend`) blijft het spel van de eerste tip leesbaar tot het antwoord is afgesloten. Beantwoordt iemand de vraag niet, dan ziet hij hem nog één keer.
 
+## Waar ging dit over? (sinds v916)
+Bij het antwoord staat de knop "Waar ging dit over?": de eerdere discussie als gesprek en het spel (tafel, contract, bieding). Het toestel bewaart dat zelf in `state.myTips` (`sp` = het spel bij de tip, `a` = wat de app antwoordde, `re` = op welke tip het een antwoord was). Voor tips van vóór v916 en op een ander toestel komt de discussie uit `eerder` in het antwoord; het spel is er dan niet. `scherm.js` toetst het op tien maten.
+
 ## Velden
 | Veld | Wat |
 |---|---|
@@ -30,6 +33,7 @@ Bij een meerkeuzevraag staat altijd "Anders, namelijk…": de tipgever mag het o
 | `bewijs` | bij uitleg, scherm en wens: wat is er nagekeken |
 | `kop`, `antwoord` | de vette kop (bijvoorbeeld "Bekeken: de app houdt 1♦.") en de tekst aan de tipgever, zonder e-mailadres of andere persoonlijke gegevens |
 | `toetszin` | alleen bij spelen, uitleg en scherm: in één zin wat er getoetst is; bij bieden maakt `klaar.js` die uit de meting |
+| `re`, `tekst` | bij een antwoord op een eerdere tip: het id van die tip en wat de tipgever nu letterlijk schreef of koos. `klaar.js` stuurt dan de eerdere discussie mee (`eerder`), zodat de tipgever achter "Waar ging dit over?" terugleest wat hij schreef en wat de app antwoordde (Bas, 30 dec 2026: "Die historie moet je hem wel meegeven"). Verplicht vanaf v916 als `wat` met "antwoord op" begint |
 | `vervolg` | `vraag` met eventueel `opties` (3 tot 5; Bas, 30 dec 2026: "de multiple choice vragen moeten dan meer dan 3 antwoorden hebben, dus 3 tot 5 antwoorden"; "Anders, namelijk…" komt er nog bij), en eventueel `open`: een open vraag eronder |
 
 `node tools/tips/toets.js <poort> herkeuring` toont ook elf tips van vóór 28 dec die achteraf langs dezelfde lat zijn gelegd. Die houden een versie niet tegen. De handen daarvan zijn nagemaakt naar de omschrijving in `tips-verwerkt.md`, want het echte spel is na het afsluiten weg.
