@@ -54,4 +54,8 @@ module.exports = [
   {v:'v899', wie:'gewoon', dl:2, o:{xs:'laag', xt:'laag', leadLen:'4', leadSuit:'4'}, c:'1N pas 3N pas pas pas', hand:'KQ4.98532.62.J54', L:'', goed:['H2'], oud:'dc2850b', t:'uit kleintjes de laagste, ook uit een vijfkaart'},
   // v910 (tip, 30 dec 2026): de robot kwam tegen 4 schoppen uit met de 7 van B 10 9 8 7; de uitkomsttabel zegt de boer
   {v:'v910', wie:'gewoon', dl:0, vul:'', c:'pas pas 1S pas 1N pas 2H pas 3S pas 4S pas pas pas', H:'Q96.A74.KQ632.52 7.JT865.AT9.K643 AKT43.K932.74.AQ J852.Q.J85.JT987', L:'', goed:['CJ'], oud:'32aa98c', t:'uitkomst van B 10 9 8 7 tegen een troefcontract: de boer, de top van de serie'},
+  // v916 (tip, 31 dec 2026: "Waarom komt mijn partner met klaveren uit als ik een doublet heb gegeven ... Dan wil ik toch harten hebben?")
+  {v:'v916', wie:'gewoon', dl:1, c:'pas pas pas 1D X 1S pas 2C pas 2N pas 3N pas pas pas', hand:'K63.T43.865.QJ62', kleur:'H', oud:'cf6c4fe', echt:1, t:'na partners informatiedoublet de ongeboden kleur (harten), niet de klaveren van de dummy'},
+  {v:'v916', wie:'gewoon', dl:0, c:'1C X 1N pas pas pas', hand:'J5.QT84.97.T9652', kleur:'H', oud:'cf6c4fe', t:'na partners informatiedoublet de langste ongeboden kleur (harten), niet de vijfkaart klaveren die de dummy opende'},
+  {v:'v916', wie:'gewoon', dl:0, c:'1D pas 1S pas 1N pas 3N pas pas pas', hand:'63.KJ84.QT742.J3', kleur:'H', t:'zonder doublet van partner blijft de oude regel: de eigen vierkaart die de leider niet bood'},
 ];
