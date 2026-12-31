@@ -376,4 +376,6 @@ module.exports = [
   {v:'v926', dl:1, c:'1C pas pas 2H pas', hand:'A6.42.KQT3.KQ876', goed:['4H','3N'], kaart:'app', echt:1, t:'partner springt in de uitpas (goede zeskaart, 12–14): met 14 punten de manche, niet passen (vraag Bas 31 dec 2026)'},
   {v:'v926', dl:1, c:'1C pas pas 2H pas', hand:'A62.4.KQT3.KQ876', goed:['3N'], kaart:'app', t:'partner springt in de uitpas, singleton mee en een stop: 3SA'},
   {v:'v926', dl:1, c:'1C pas pas 2H pas', hand:'J62.42.KJ73.Q876', goed:['pas'], kaart:'app', t:'partner springt in de uitpas, 8 punten: pas'},
+  {v:'v926', dl:1, c:'1C 2H', hand:'743.AJ43.A5432.J', goed:['pas'], kaart:'app', plus:['rubensohl'], echt:1, t:'Rubensohl na 1 klaveren en hun 2 harten: 2SA is de transfer naar klaveren, dus geen natuurlijk 2SA met 10 punten en een stop (spel Bas 31 dec 2026)'},
+  {v:'v926', dl:1, c:'1C 2H', hand:'743.AJ43.AQ432.J', goed:['3N'], kaart:'app', plus:['rubensohl'], t:'Rubensohl na 1 klaveren en hun 2 harten: met een stop en 11 punten zelf 3SA'},
 ];
