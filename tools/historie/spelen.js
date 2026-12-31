@@ -58,4 +58,7 @@ module.exports = [
   {v:'v917', wie:'gewoon', dl:1, c:'pas pas pas 1D X 1S pas 2C pas 2N pas 3N pas pas pas', hand:'K63.T43.865.QJ62', kleur:'H', oud:'cf6c4fe', echt:1, t:'na partners informatiedoublet de ongeboden kleur (harten), niet de klaveren van de dummy'},
   {v:'v917', wie:'gewoon', dl:0, c:'1C X 1N pas pas pas', hand:'J5.QT84.97.T9652', kleur:'H', oud:'cf6c4fe', t:'na partners informatiedoublet de langste ongeboden kleur (harten), niet de vijfkaart klaveren die de dummy opende'},
   {v:'v917', wie:'gewoon', dl:0, c:'1D pas 1S pas 1N pas 3N pas pas pas', hand:'63.KJ84.QT742.J3', kleur:'H', t:'zonder doublet van partner blijft de oude regel: de eigen vierkaart die de leider niet bood'},
+  // v918 (Bas, 30 dec 2026: "Alle zes, in twee stappen"): snit herhalen. Bij een gelijke berekening speelt de leider het plaatje voor in plaats van een kleintje (verse spellen, niet uit een blad)
+  {v:'v918', wie:'leider', keer:6, max:1, dl:3, vul:'', c:'pas 1N 2D 3C pas 3N pas pas pas', H:'J64.AT7.AQJ.K732 92.K982.KT974.A9 A853.QJ3.653.QJT KQT7.654.82.8654', L:'D7 D3 D8 DJ C2 C9 CT C8 CJ C4 C3 CA D4 D5 D2 DQ C7 H9 CQ C5', goed:['HQ'], oud:'07c3efb', t:'vrouw voorspelen van V B 3 naar A 10 7: houdt ze de slag, dan snijd je opnieuw'},
+  {v:'v918', wie:'leider', keer:6, max:1, dl:1, vul:'', c:'pas pas 1C 1D pas 1S pas 2N pas 3N X pas pas pas', H:'7.JT4.AKQ86.K984 QT4.Q873.T94.732 J9862.AK6.J5.JT5 AK53.952.732.AQ6', L:'C7 C5 CA C4 CQ CK C2 CT', goed:['HJ'], oud:'07c3efb', t:'boer voorspelen van B 10 4 naar A H 6'},
 ];

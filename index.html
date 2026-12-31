@@ -8308,7 +8308,7 @@ function gDeclAI(st, seat){
             if(e2){ const n1 = ev.n||12, n2 = e2.n||30; legal.forEach(c=>{ ev[c] = (ev[c]*n1+e2[c]*n2)/(n1+n2); }); ev.n = n1+n2; best = -1; legal.forEach(c=>{ if(ev[c]>best) best = ev[c]; }); } } }
         // v914: maakt het volgens de berekening niet uit, dan de vuistregel van de tip: eerst troef trekken (was: de laagste kaart, dus vaak een zijkleur)
         const top0 = legal.filter(c=>ev[c]>=best-1e-9), tr = st.trump===undefined ? 4 : st.trump, trek = !st.trick.length && tr!==4 && st.hands[1].concat(st.hands[3]).some(x=>gSuit(x)===tr) && !gCantDraw(st) ? top0.filter(x=>gSuit(x)===tr) : [];
-        const top = trek.length ? trek : top0, c = top.reduce((a,b)=>gRank(b)<gRank(a) ? b : a), o = legal.filter(x=>ev[x]<best-0.05).sort((a,b)=>ev[b]-ev[a])[0]; return hkPlay(c, 'b', ev, o); }
+        const top = trek.length ? trek : top0, snh = top.filter(x=>/^Snit herhalen/.test(gAltWhy2(st, seat, x) || '')), c = snh.length ? snh[0] : top.reduce((a,b)=>gRank(b)<gRank(a) ? b : a), o = legal.filter(x=>ev[x]<best-0.05).sort((a,b)=>ev[b]-ev[a])[0]; return hkPlay(c, 'b', ev, o); }
     }catch(e){}
   }
   return gAI(st, seat);
@@ -8571,6 +8571,15 @@ function gAltWhy2(st, seat, c){
         if(seat===3 && dm.some(k=>k>=12 && k<14) && !dm.includes(14)) return 'Door sterk naar zwak: de dummy zit links van je met een honneur in deze kleur. Speel er doorheen, dan moet de dummy kiezen voordat je partner speelt.';
         if(seat===1 && dm.length && dm[0]<=10) return 'Door sterk naar zwak: de dummy zit rechts van je en is zwak in deze kleur. Speel ernaartoe, dan maakt de dummy hier geen slag.';
       }
+      // v918 (Bas, 30 dec 2026: "Alle zes, in twee stappen"): twee technieken uit de bladspellen als vuistregel. Ook hier: alleen als de berekening hem bevestigt (gRulePick).
+      if(!def && !master && own.length>=2 && mate.length>=2){ const th = k => !gone(k) && !ours(k), boven = []; for(let k=r+1;k<=14;k++) if(th(k)) boven.push(k);
+        const uit = 13-own.length-mate.length-Array.from({length:13}, (_,i)=>i+2).filter(gone).length;
+        // snit herhalen: het plaatje voorspelen naar de hogere kaart aan de overkant; alleen met de kaart eronder erbij, en als één keer snijden niet genoeg is
+        if(r>=10 && r===own[0] && boven.length===1 && mate[0]>boven[0] && ours(r-1) && uit>=3) return 'Snit herhalen: speel '+cardHTML(SUITS[su]+r)+' voor en laat hem lopen. Houdt hij de slag, dan ben je nog aan dezelfde kant en snijd je opnieuw.';
+        // wie bood, heeft de punten: alleen de tegenstander vóór de hoge kaart bood, zijn partner paste steeds
+        const q = mate.find(k=>k>=11 && k<14 && k>r && th(k+1)), a = st.auc;
+        if(q && r<=10 && a && a.calls){ const wie = i => ((a.dealer+i)%4+(a.k||0))%4, bood = z => a.calls.some((x, i)=>wie(i)===z && /^[1-7X]/.test(x)), voor = (seat+1)%4;
+          if(bood(voor) && !bood((seat+3)%4)) return 'Wie bood, heeft de punten: '+['Noord','Oost','Zuid','West'][voor]+' bood en de partner paste. '+cardHTML(SUITS[su]+(q+1))+' zit dus eerder bij '+['Noord','Oost','Zuid','West'][voor]+': speel klein naar '+cardHTML(SUITS[su]+q)+' toe.'; } }
       if(!def && (tr===4 || su!==tr)){ const len = x => st.hands[0].concat(st.hands[2]).filter(y=>gSuit(y)===x).length, L = len(su);
         if(L>=7 && [0,1,2,3].every(x=>x===tr || len(x)<=L)) return 'Speel jullie lange kleur: na een paar rondes worden de kleintjes vrij.'; }
       return '';
@@ -8588,6 +8597,12 @@ function gAltWhy2(st, seat, c){
       return '';
     }
     if(def && own.length>1){ const o = gOphouden(st, seat); if(o && o.neem===(r===14)) return gOphTxt(st, o); }
+    // v918: bewaar je oversteek. Beide handen kunnen de slag nemen; neem hem aan de kant die zijn hoge kaart niet nodig heeft om bij een lange kleur te komen
+    if(!def && !trick.some(t=>t.seat===pa) && mate.length && own.length>1 && mate[0]>wr && winners.length && (tr===4 || ws!==tr || su===tr)){
+      const KL = ['schoppen','harten','ruiten','klaveren'], lang = z => { const h = st.hands[z]; if(h.some(x=>gSuit(x)!==su && gRank(x)>=13)) return -1; for(let x=0;x<4;x++) if(x!==su && x!==tr && h.filter(y=>gSuit(y)===x).length>=4 && st.hands[0].concat(st.hands[2]).filter(y=>gSuit(y)===x).length>=7) return x; return -1; };
+      const hier = own[0]>=13 ? lang(seat) : -1, daar = mate[0]>=13 ? lang(pa) : -1, cc = k => cardHTML(SUITS[su]+k);
+      if(lowest && hier>=0 && daar<0) return 'Bewaar je oversteek: neem deze slag aan de overkant. '+cc(own[0])+' heb je straks nodig om bij de lange '+KL[hier]+' '+(seat===DUM ? 'van de dummy' : 'in je hand')+' te komen.';
+      if(beats(c) && winners[0]===c && daar>=0 && hier<0) return 'Bewaar je oversteek: neem deze slag hier. '+cc(mate[0])+' heb je straks nodig om bij de lange '+KL[daar]+' '+(pa===DUM ? 'van de dummy' : 'in je hand')+' te komen.'; }
     if(pw && lowest) return 'Partner heeft de slag al: speel laag bij.';
     if(!winners.length && lowest) return 'Je wint de slag toch niet: speel je laagste kaart en bewaar de hogere.';
     if(pos===4 && beats(c) && winners[0]===c) return 'Als laatste speler win je zo goedkoop mogelijk.';
@@ -8603,6 +8618,7 @@ function gRulePick(st, seat, ev){
   if(!st.trick.length && !st.played.length){ const ls = gLigSuit(st, seat); if(ls>=0) return {card:gLigCard(st.hands[seat].filter(c=>gSuit(c)===ls).sort((a,b)=>gRank(b)-gRank(a))), why:GLIGWHY}; }      // v883: de berekening kent partners Lightner-doublet niet
   const L = gLegal(st, seat); let best = L[0]; L.forEach(x=>{ if(ev[x]>ev[best]+1e-9) best = x; });
   const ok = L.filter(x=>ev[x]!=null && ev[x]>=ev[best]-0.25).sort((a,b)=>ev[b]-ev[a]);
+  for(const x of ok){ const w = gAltWhy2(st, seat, x); if(/^(Snit herhalen|Bewaar je oversteek|Wie bood)/.test(w)) return {card:x, why:w}; }      // v918: een techniek gaat voor de algemene vuistregel
   const rc = gRuleOK(st, seat, ev, best); if(rc!=null && (gAltWhy(st, seat, rc) || gWhy(st, seat, rc))) return {card:rc, why:gAltWhy(st, seat, rc) || gWhy(st, seat, rc)};      // een specifieke vuistregel (deblokkeren e.d.) gaat voor de algemene
   for(const x of ok){ const w = gAltWhy(st, seat, x); if(w) return {card:x, why:w}; }
   return {card:ok.reduce((a,b)=>Math.abs(ev[a]-ev[b])<1e-9 ? (gRank(b)<gRank(a) ? b : a) : (ev[b]>ev[a] ? b : a)), why:''};
@@ -26958,6 +26974,9 @@ const TIP_KOP = [
   [/Ophouden: neem/, 'Ophouden om te breken', 'Neem', 'als jullie samen zeven kaarten in die kleur hebben: neem de aas dan meteen.'],
   [/Snijden: speel/, 'Snijden naar de kracht, niet er vandaan', 'Snijd: speel', 'als alleen de vrouw ontbreekt en jullie samen negen kaarten hebben: sla dan aas en heer.'],
   [/Je speelt [^.]* weg van je |Speel klein naar de hoge kaarten toe/, 'Snijden naar de kracht, niet er vandaan'],
+  [/Snit herhalen: speel/, 'Snit herhalen: speel het plaatje voor', 'Speel', 'als je de kaart eronder mist: speel dan klein naar het plaatje toe.'],
+  [/Bewaar je oversteek: neem/, 'Bewaar je oversteek', 'Neem'],
+  [/Wie bood, heeft de punten: /, 'Wie bood, heeft de punten', ''],
   [/Troef trekken: haal/, 'Eerst troef trekken', 'Haal', 'als je nog in de dummy wilt introeven: wacht dan nog even.'],
   [/Meestal trek je eerst troef\. Alleen als de dummy nog moet introeven, wacht je daarmee\./, 'Eerst troef trekken', '', 'als de dummy nog moet introeven: wacht dan nog even.'],
 ];
