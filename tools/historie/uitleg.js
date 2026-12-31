@@ -8,6 +8,7 @@ module.exports = [
   {v:'v846', soort:'bod', c:'1C', hand:'KQJ84.A73.K42.73', bod:'1S', moet:['5\\+k ♠'], niet:[], oud:'dad9434^', t:'volgbod noemt het aantal kaarten'},
   {v:'v846', soort:'bod', c:'1C 1S pas', hand:'Q84.K73.J9842.62', bod:'2S', moet:['3\\+k ♠', '6–9p'], niet:[], oud:'dad9434^', t:'steun na een volgbod noemt het aantal kaarten'},
   {v:'v739', soort:'eigen', c:'pas pas 1N pas 2H', bod:'X', moet:['uitkomstdoublet', '♥'], niet:[], oud:'e470424^', echt:1, t:'eigen doublet op een transfer vraagt een uitkomst'},
+  {v:'v919', soort:'eigen', c:'pas pas 1H pas 4D', bod:'X', kaart:'berryC', moet:['uitkomstdoublet', '♦'], niet:['geen afspraak'], oud:'cf6c4fe', echt:1, t:'eigen doublet op een splinter vraagt die uitkomst'},
   {v:'v740', soort:'eigen', c:'1H pas 2H pas', bod:'3C', moet:['hulpkleur', '♣'], niet:['geen afspraak', 'fast arrival'], oud:'3e93add^', echt:1, t:'3 klaveren na steun is een hulpkleur'},
   {v:'v749', soort:'bod', c:'1H X pas', hand:'AQ84.7.KQ742.A73', bod:'2H', moet:['cuebid op partners doublet', 'geen Michaels'], niet:[], oud:'fbbb80c^', echt:1, t:'cuebid op partners doublet is geen Michaels'},
   {v:'v726', soort:'alert', c:'1C', bod:'2D', moet:['[Zz]wak sprongvolgbod', 'zeskaart'], niet:[], oud:'761902d^', echt:1, t:'zwak sprongvolgbod krijgt een alert'},

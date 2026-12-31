@@ -1015,7 +1015,8 @@ button.mk:active{transform:translateY(1px)}
 .thpraat p{margin:.25rem 0;padding:.3rem .55rem;border-radius:10px;font-size:.88rem;line-height:1.3;max-width:88%} .thpraat em{display:block;font-style:normal;font-size:.7rem;color:var(--muted)}
 .thpraat .jij{margin-left:auto;background:color-mix(in srgb, var(--felt) 22%, var(--surface));border:1px solid var(--felt)} .thpraat .app{background:var(--panel);border:1px solid var(--line)} .thpraat .app i{display:block;font-style:normal;font-weight:700;margin-top:.15rem} .thpraat .nu{outline:2px solid var(--felt)} .thpraat p{cursor:pointer} .thpraat p:not(.open) .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .thpraat p:not(.open) .tn{display:none} .thpraat p:not(.open) b{display:block} .thtik{margin:.1rem 0;font-size:.78rem;color:var(--muted)}
 @media (min-width:700px){ #tipans:has(.tavr.veel){width:min(100vw - 1.5rem, 46rem)} .tavr.veel{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem;align-items:stretch} .tavr.veel>p, .tavr.veel>textarea{grid-column:1/-1} }
-@media (max-width:699px){ .tavr.veel .tao{padding:.26rem .6rem;margin:.16rem 0;font-size:.9rem} #tipans:has(.tavr.veel) .tiprq{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #tipans details.tatoets summary{font-weight:700;cursor:pointer} #tipans details.tatoets:not([open]){padding:.3rem .6rem} }
+@media (max-width:699px){ .tavr.veel .tao{padding:.26rem .6rem;margin:.16rem 0;font-size:.9rem} #tipans:has(.tavr.veel) .tiprq{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} }
+#tipans details.tatoets summary{font-weight:700;cursor:pointer} #tipans details.tatoets:not([open]){padding:.3rem .6rem}
 @media (max-height:700px){ #tipans{max-height:calc(100dvh - .8rem)} #tipans .dhead{padding-top:.6rem} #tipans .dfoot{padding:.45rem 1rem .6rem} #tipans .tatoets{padding:.35rem .6rem;margin:.3rem 0} .tavr .tao{padding:.32rem .6rem;margin:.22rem 0} #tipans .tiprep{margin-bottom:.3rem} #tipans .tipstat:empty{display:none} #tipans .dbody{padding-bottom:.4rem} #tipansand{min-height:0;height:2.5rem} #tipansbody:has(#tipansand:not([hidden])) .tatoets{display:none} }
 a.ta-btn{text-decoration:none;display:inline-block}
 [data-tipform][hidden]{display:none!important}
@@ -4400,6 +4401,7 @@ if(APP_DICHT){
       <ul>
         <li>Heeft partner een kleur geboden, kom dan uit in partners kleur. Met twee kaarten de hoogste; met drie kleintjes de hoogste; met drie of meer en een plaatje erbij een kleintje. Tegen troef met de aas zonder de heer: de aas.</li>
         <li>Een doublet op een kunstmatig bod van de tegenpartij (Stayman, een transfer) vraagt partner om die kleur uit te komen: 1SA – pas – 2<span class="H">♥︎</span> (transfer) – doublet toont harten, met een vijfkaart en twee van de drie hoogste honneurs. Dat telt als partners geboden kleur.</li>
+        <li>Hetzelfde geldt hoger in de bieding: een doublet op hun splinter, hun controlebod of hun antwoord op de azenvraag toont die kleur en vraagt om die uitkomst. Het is geen informatiedoublet: partner past. Het loont vooral op een antwoord op de azenvraag, met het aas in die kleur.</li>
         <li class="lig-lig">Doubleert partner hun slem in een kleur (Lightner), kom dan uit in de eerste kleur van de dummy, niet de troefkleur. Dit gaat voor alle andere regels.</li>
         <li>Uitzonderingen: met een sterke eigen serie (A H V, H V B, V B 10 of H V 10; tegen SA met minstens vier kaarten) kom je daarin uit. Tegen troef met een singleton in een andere kleur en één tot drie troeven: de singleton. Tegen SA met maar één kaart in partners kleur en zelf een vijfkaart met twee honneurs: je eigen kleur.</li>
         <li>Tegen SA zonder bod van partner, in deze volgorde:
@@ -10439,6 +10441,7 @@ const STDQ = (() => { const S = 0, H = 1, D = 2, C = 3, tus = (x, a, b)=>x>=a &&
   {k:'doublet', n:'Vrij bod', c:'1D X 1S', box:'dbl', f:h=>tus(h.len[H], 4, 5) && tus(h.hcp, 3, 10) && h.len[S]<4 && h.len[C]<5 && h.len[D]<5, pf:h=>h.len[H]>=3 && h.len[S]>=3 && h.len[C]>=3 && h.len[D]<=2 && tus(h.hcp, 12, 15), w:(h, a)=>'Rechts bood over partners doublet, dus je hoeft niet te bieden. Doe je het toch, dan is dat een vrij bod: '+G('2H')+' met een vijfkaart en 5–8 punten, of met een vierkaart en 9–11. '+n(h)+'Dus '+B(a)+'.'},
   {k:'volgbod', n:'Nieuwe kleur na partners volgbod', c:'1C 1H pas 1S pas', box:'open', f:h=>h.len[H]===5 && tus(h.hcp, 8, 11) && h.len[S]<3 && h.len[C]<5 && h.len[D]<5, pf:h=>h.len[S]>=5 && tus(h.hcp, 9, 13) && h.len[H]<3, w:(h, a)=>'Partner biedt een nieuwe kleur na jouw volgbod. Op jullie systeemkaart staat: '+nkvZin()+'. '+(a==='pas' ? 'Je hebt een minimum en geen steun: pas.' : 'Dus '+B(a)+'.')},
   {k:'volgbod', n:'Nieuwe kleur na partners volgbod', c:'1D 1S pas 2C pas', box:'open', f:h=>h.len[S]===5 && tus(h.hcp, 8, 11) && h.len[C]>=2 && h.len[C]<4 && h.len[D]<5 && h.len[H]<5, pf:h=>h.len[C]>=5 && tus(h.hcp, 10, 13) && h.len[S]<3, w:(h, a)=>'Partner biedt een nieuwe kleur na jouw volgbod. Op jullie systeemkaart staat: '+nkvZin()+'. '+(a==='pas' ? 'Je hebt een minimum: pas.' : 'Dus '+B(a)+'.')},
+  {k:'doublet', n:'Uitkomstdoublet', ok:['X', 'pas'], c:'1S pas 2S pas 4N pas 5H', box:'dbl', f:h=>h.hcp<=9 && h.len[H]>=2 && h.len[S]<=2 && mx(h)<6 && (h.suits[H][0]===14 || rnd(5)===0), pf:h=>h.hcp<=6 && mx(h)<6, voor:'Hun 5♥︎ is het antwoord op de azenvraag.', w:(h, a)=>'Hun '+G('5H')+' is een antwoord op de azenvraag en zegt niets over harten. Een doublet daarop toont die kleur en vraagt partner erin uit te komen; partner past. Dat doe je met het aas in die kleur. '+(h.suits[H][0]===14 ? 'Je hebt hartenaas' : 'Hartenaas heb je niet')+'. Dus '+B(a)+'.'},      // v919
   {k:'jacoby', n:'Na hun 2 klaveren', c:'1N 2C', box:'dbl', opp:'p:berryC', f:h=>tus(h.hcp, 3, 11) && (h.len[H]===5 || h.len[S]===5 || h.len[H]===4 && h.hcp>=8) && mx(h)<6, pf:h=>vlak(h) && tus(h.hcp, 15, 17), voor:'Hun 2♣︎ is een conventie: hij toont twee kleuren, geen klaveren alleen.', w:(h, a)=>'Zij bieden een kunstmatige 2♣︎ na partners 1SA. Op jullie systeemkaart staat: '+(nt2V()==='vervalt' ? 'Stayman en Jacoby vervallen, elke kleur op 2-niveau is echt' : 'alles blijft gelden, dus '+G('2D')+' en '+G('2H')+' zijn transfers en een doublet is Stayman')+'. '+n(h)+'Dus '+B(a)+'.'},
   {k:'doublet', n:'Zij 1 laag en 1SA', ok:['X', 'pas'], c:'1C pas 1N', box:'dbl', f:h=>tus(h.hcp, 9, 15) && h.len[C]<=3 && h.len[S]>=3 && h.len[H]>=3 && h.len[D]>=3 && mx(h)<6 && !(h.len[S]>=5 && h.len[H]>=5), pf:h=>tus(h.hcp, 5, 11) && mx(h)<6, w:(h, a)=>'Zij boden '+G('1C')+' en 1SA, partner heeft dus niet veel. Een doublet vraagt hier om de andere drie kleuren: 12 of meer punten, hooguit twee klaveren en minstens drie kaarten in de rest. '+n(h)+'Dus '+B(a)+'.'},
   {k:'volgbod', n:'Uitpas op 1', ok:['X', 'pas'], c:'1S pas pas', box:'dbl', f:h=>h.len[S]===3 && tus(h.len[H], 3, 4) && tus(h.hcp, 8, 14) && h.len[D]<5 && h.len[C]<5 && h.len[D]>=2 && h.len[C]>=2, pf:h=>tus(h.hcp, 7, 11) && h.len[H]<5 && mx(h)<6, w:(h, a)=>'Pas je, dan is het bieden voorbij. Met drie kaarten in hun kleur doubleer je hier alleen met vier kaarten in de andere hoge kleur en 11 of meer punten. '+n(h)+(h.len[H]===4 ? 'Je hebt vier harten. ' : 'Je hebt geen vier harten. ')+'Dus '+B(a)+'.'},
@@ -19632,6 +19635,10 @@ function brGepast(h, calls, dealer, r){
   if(r.bid==='1N') return ber && !dru ? {bid:'1N', why:'geen 4k steun | '+(t1 ? '6–11p, niet forcing' : '6–10p'), bron} : t1 ? {bid:'1N', why:'geen steun | 6–11p, niet forcing', bron} : r;
   return r; }
 { const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ return brGepast(h, calls, dealer, f0(vul, h, calls, dealer)); }; }
+// v919: doubleren zij ons kunstmatige bod (splinter, controlebod, antwoord op de azenvraag) om de uitkomst, dan bieden wij verder alsof er gepast is. Dit staat om alle andere regels heen.
+{ const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ const n = calls.length; let c = null;
+    if((dealer+n)%4===0 && calls.includes('X')) for(let i=1; i<n; i++) if(calls[i]==='X' && (dealer+i)%2===1 && xKunst(calls, dealer, i-1) && xLeadSuit(calls, dealer, i)>=0){ c = c || calls.slice(); c[i] = 'pas'; }
+    return f0(vul, h, c || calls, dealer); }; }
 { const met = (f0, i) => Object.assign(function(){ const oud = T1_GEP; T1_GEP = gepSteun(arguments[i]); try{ return f0.apply(this, arguments); } finally{ T1_GEP = oud; } }, f0); brBid = met(brBid, 1); brBidV = met(brBidV, 2); brModel = met(brModel, 0); }
 function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, calls, dealer); if(!r) return r; return Object.assign({}, r, {src:brSrcOf(r)}); }
 // v790: een oefening spreekt de systeemkaart van de speler nooit tegen. Vraagt een oefening een bod dat op deze kaart iets anders betekent (bijvoorbeeld een sprong naar 3 met vier troeven
@@ -20016,6 +20023,7 @@ const STD_AFSPR = [
     ['Twee keer hun kleur', '14+, vraagt een stop voor 3SA.', 'v877'],
     ['Strafdoublet laag', '3-niveau, geen fit: 4k met 2 honneurs, 8+p.', 'v899'],
     ['Hun manche', 'X vanaf 2½ snelle slagen; ons spel: X of door.', 'v738'],
+    ['Uitkomstdoublet', 'X op hun kunstmatige bod toont die kleur; partner past.', 'v919'],
     ['Tien schoppen samen', 'over hun {4H}: {4S}.', 'v880'] ]],
   ['Doublet: het vervolg', [
     ['Na negatief X', '{1D} – {1H} – X – {2H} – pas – pas – X: 10+ (kort 9).', 'v822'],
@@ -20025,7 +20033,7 @@ const STD_AFSPR = [
     ['Vrij bod', '{1D} – X – {1S} – {2H}: 5k 5–8p, of 4k 9–11p.', 'v825'],
     ['X, dan eigen kleur', '{3H} – X – pas – {4C}: {4S} = 5k, 18+.', 'v877'],
     ['Zij op 4', '17+: goede 6k of X. Partners X: weg met renonce of 6-5.', 'v822'] ]] ];
-const STD_NIEUW = 'v910';
+const STD_NIEUW = 'v919';
 const STD_OPEN = STD_AFSPR.findIndex(([, M])=>M.length<=4 && M.some(x=>x[2]===STD_NIEUW));      // alleen een korte groep met iets nieuws staat meteen open, anders scrolt de lijst; 'nieuw' staat er altijd bij
 function stdAfsprHTML(){
   const fx = t => t.replace(/\{([1-7][CDHSN])\}/g, (m, b)=>bidHTML(b));
@@ -20184,7 +20192,7 @@ function brFP(h, calls, dealer){
 }
 // v739 (Bas): een doublet op een kunstmatig bod van de tegenpartij (Stayman, een transfer, direct na hun SA-opening) is een uitkomstdoublet: het toont die kleur.
 // Geeft de kleur (index) als calls[i] zo'n doublet is, anders -1. Gebruikt door de robot (bieden en uitkomen) en de uitleg.
-function xLeadSuit(calls, dealer, i){
+function xLeadSuit0(calls, dealer, i){
   if(calls[i]!=='X' || i<1) return -1; const a = calls[i-1], s = (dealer+i)%4;
   if(!/^[23][CDHS]$/.test(a) || (dealer+i-1)%4%2===s%2) return -1;
   let o = -1; for(let j=i-2; j>=0; j--) if(calls[j]!=='pas'){ o = j; break; }
@@ -20192,6 +20200,32 @@ function xLeadSuit(calls, dealer, i){
   if(calls.slice(0, i).some((b, j)=>b!=='pas' && (dealer+j)%4%2===s%2)) return -1;
   let AL; try{ AL = alertSet(calls.slice(0, i), ''); }catch(e){ return -1; }
   return AL && AL.has(i-1) ? SI[a[1]] : -1;
+}
+// v919 (keuze Bas, 30 dec 2026: "Hier is toch een afspraak over?"): hetzelfde geldt hoger in de bieding. Een splinter, een controlebod en een antwoord op de azenvraag zeggen niets over lengte in die kleur;
+// een doublet erop toont de kleur en vraagt partner die uit te komen (kwbridge.com/leaddbl.htm). Een algemene regel voor alle kaarten, geen alert.
+// xKunst geeft {s: de kleur, t: hun troefkleur, d: wie die het eerst bood (de leider), k: 'spl', 'ctl' of 'azen'} als calls[j] zo'n kunstmatig kleurbod is, anders null.
+function xKunst(calls, dealer, j){
+  const b = calls[j]; if(!/^[3-6][CDHS]$/.test(b || '')) return null;
+  const s = (dealer+j)%4, zij = k => (dealer+k)%4%2===s%2;
+  let AL; try{ AL = alertDeal(calls.slice(0, j+1), dealer); }catch(e){ AL = new Map(); }
+  const echt = k => /^[1-7][CDHS]$/.test(calls[k]) && (!AL.has(k) || alNat(AL, k));
+  const van = [new Set(), new Set()], eerst = {}; let steun = false;
+  for(let k=0; k<j; k++){ if(!zij(k)) continue; const ik = (dealer+k)%4===s ? 0 : 1;
+    if(echt(k)){ van[ik].add(calls[k][1]); if(eerst[calls[k][1]]===undefined) eerst[calls[k][1]] = (dealer+k)%4; }
+    else if(/^(Splinter|Bergen|Fit in)/.test(AL.get(k) || '')) steun = true; }
+  if(van[0].has(b[1]) || van[1].has(b[1])) return null;
+  const uit = (t, k) => ({s:SI[b[1]], t:SI[t], d:eerst[t], k});
+  if(/^Splinter/.test(AL.get(j) || '')){ let t = null; for(let k=j-2; k>=0 && !t; k-=4) if(echt(k)) t = calls[k][1]; return t ? uit(t, 'spl') : null; }
+  const T = 'SHDC'.split('').find(t=>van[0].has(t) && van[1].has(t)) || (steun ? 'SH'.split('').find(t=>van[0].has(t) || van[1].has(t)) : null);
+  if(!T || T===b[1]) return null;
+  if(calls[j-2]==='4N') return +b[0]===5 ? uit(T, 'azen') : null;      // antwoord op de azenvraag
+  return /[HS]/.test(T) && +b[0]>=4 && bidRank(b)<bidRank('5'+T) && calls.slice(0, j).every((c, k)=>!zij(k) || c!=='4N') ? uit(T, 'ctl') : null;      // controlebod: nieuwe kleur vanaf 4-niveau nadat de hoge kleur vaststaat
+}
+const xUitWhy = s => 'uitkomstdoublet: vraagt '+SYM[SUITS[s]]+' uit te komen';
+function xLeadSuit(calls, dealer, i){
+  const v = xLeadSuit0(calls, dealer, i); if(v>=0 || calls[i]!=='X' || i<1) return v;
+  if(calls.slice(0, i).some((b, j)=>b!=='pas' && (dealer+j)%4%2===(dealer+i)%4%2)) return -1;
+  const x = xKunst(calls, dealer, i-1); return x ? x.s : -1;
 }
 // v883 (keuze Bas, 28 dec 2026): Lightner-doublet, een keuze op de systeemkaart. De partner van de uitkomer doubleert hun vrijwillige slem in een kleur en vraagt de eerste bijkleur van de dummy (anders die van de leider).
 // Geeft de gevraagde kleur (index) als calls[i] zo'n doublet kan zijn, anders -1. Los van de keuze op de kaart: vraag eerst ligOn(). Gebruikt door de robot (bieden en uitkomen) en de vraag na het bieden.
@@ -20239,8 +20273,12 @@ function brBid(h, calls, dealer){
       const bb = cand.length ? brCheapest(SUITS[cand[0]], last) : null;
       if(bb && +bb[0]<=+last[0]+1) return {bid:bb, why:'na X – XX – pas – pas: je beste kleur zo laag mogelijk'}; } }
   // v739: uitkomstdoublet op hun kunstmatige bod na hun SA-opening: vijfkaart met twee van de drie hoogste honneurs
-  if(canX && !our.length && xLeadSuit(calls.concat('X'), dealer, calls.length)>=0){ const xs = SI[lastAct.b[1]], top = (h.suits[xs]||[]).filter(r=>r>=12).length;
+  if(canX && !our.length && xLeadSuit0(calls.concat('X'), dealer, calls.length)>=0){ const xs = SI[lastAct.b[1]], top = (h.suits[xs]||[]).filter(r=>r>=12).length;
     if(h.len[xs]>=5 && top>=2) return {bid:'X', why:'uitkomstdoublet: vraagt '+SYM[lastAct.b[1]]+' uit te komen (5k, twee hoge honneurs)'}; }
+  // v919: op hun antwoord op de azenvraag doubleert de robot met het aas in die kleur, als partner moet uitkomen (meting: +1,2 ±0,15 IMP per keer, drie kaarten).
+  // Op een splinter of een controlebod doubleert hij zelf niet: daar leverde het in de meting niets op (0,0 en -0,1 ±0,2). De betekenis geldt wel als de speler het doet.
+  if(canX && !our.length && lastAct.seat===3){ const xk = xKunst(calls, dealer, calls.length-1);
+    if(xk && xk.k==='azen' && xk.d===1 && (h.suits[xk.s]||[]).includes(14)) return {bid:'X', why:xUitWhy(xk.s)+' (het aas in de kleur)'}; }
   // v739: partner deed een uitkomstdoublet (geen informatiedoublet): met vier kaarten in die kleur verhoog je zo laag mogelijk tot 3-niveau, anders pas
   { const px = S.length===1 && S[0].b==='X' && !N.some(x=>x.i>S[0].i) && our.length===1 ? xLeadSuit(calls, dealer, S[0].i) : -1;
     if(px>=0){ const bb = brCheapest(SUITS[px], last);
@@ -20888,7 +20926,7 @@ const abIsOp = (B, i) => /^1[CDHS]$/.test(B.calls[i]||'') && B.calls.slice(0, i)
 function abOpen(B, i){ const s = (B.dealer+i)%4; if(B.done || s===2 || !B.why[i] || !abIsOp(B, i)) return ''; return withSys(s%2===1, ()=>abOpTxt(B.calls[i])); }
 function abOpTxt(c){ return (/[HS]/.test(c) ? (BASE==='4h' ? 4 : 5) : BASE==='4h' ? 4 : BASE==='5h2' ? (c==='1D' ? 4 : 2) : 3)+'+k '+SYM[c[1]]; }
 function abWhy(B, i){ const c = B.calls[i]; if(c!=='pas') return suitTxtHTML(abOpen(B, i) || abBelofte(B, i)) || (q4N(B.calls, B.dealer, i) ? '4SA kwantitatief: een uitnodiging voor 6SA, geen azenvraag (er is geen troefkleur afgesproken). Partner past met een minimum en biedt 6SA met een maximum.' : ab4N(B, i));      // v657 (Bas): de kleursymbolen in de uitleg in hun eigen kleur
-  return abPenPas(B, i) ? 'laat partners doublet staan: nu voor straf' : ''; }
+  return !abPenPas(B, i) ? '' : xLeadSuit(B.calls, B.dealer, i-2)>=0 ? 'partners doublet vroeg alleen om de uitkomst: pas' : 'laat partners doublet staan: nu voor straf'; }
 // v739 (Bas): ook je eigen bod krijgt uitleg. Past het bij je systeemkaart, dan de uitleg van de biedrobot bij jouw hand. Wijkt het af, dan wat het bod volgens je systeemkaart betekent:
 // de app trekt handen waarmee de robot op deze plek precies dit bod doet en neemt de uitleg die het vaakst voorkomt. Doet de robot dit bod hier nooit, dan staat er dat er geen afspraak voor is.
 // v843 (vraag Bas over 1♠–2♥–2♠–3♣, "6+k klaveren klopt niet"): die handen moeten ook je eerdere biedingen hebben gedaan. Bestaat zo'n hand niet, dan staat er hoe partner het bod leest.
@@ -20898,6 +20936,7 @@ function abOwnWhy(B, i, call, adv){
   if(call==='pas') return '';
   if(adv && adv.why && adv.bid===call) return adv.why;
   if(call==='X' && ligOn()){ const s = ligSuit(B.calls.slice(0, i).concat('X'), B.dealer, i); if(s>=0) return ligWhy(s); }      // v883: zeldzame hand, dus niet zoeken maar meteen zeggen wat het belooft
+  if(call==='X'){ const s = xLeadSuit(B.calls.slice(0, i).concat('X'), B.dealer, i); if(s>=0) return xUitWhy(s)+' (toont die kleur; geen informatiedoublet)'; }      // v919: ook op een splinter, een controlebod of een antwoord op de azenvraag
   const vul = {we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, pre = B.calls.slice(0, i), rel = (B.dealer+2)%4, cnt = {}, t0 = performance.now(), eerder = pre.map((x, j)=>j).filter(j=>(B.dealer+j)%4===2);
   const past = h => { try{ return eerder.every(j=>(brBidV(vul, h, pre.slice(0, j), rel)||{bid:'pas'}).bid===pre[j]); }catch(e){ return false; } };
   let seed = (i+1)*7919 + B.dealer*104729, n = 0, ok = 0;
@@ -28043,7 +28082,7 @@ const tipBron = v => (Array.isArray(v.bronnen) ? v.bronnen : []).filter(b=>b && 
 const tipOpties = v => (Array.isArray(v.opties) ? v.opties : []).filter(o=>typeof o==='string' && o.trim()).slice(0, 5);      // v910 (Bas, 30 dec 2026): 3 tot 5 keuzes
 const tipAntKop = v => v.kop || (v.status==='verwerkt' ? 'Verwerkt in de app.' : v.status==='vraag' ? 'We willen dit graag uitzoeken.' : 'Daar doen we (nog) niets mee.');
 const tipVraagt = v => !!(v.vraag || v.open);
-function tipAnsHTML(x, v){ const B = tipBron(v), O = tipOpties(v), veel = O.length>=3, klap = veel && innerWidth<700;      // v910 (Bas, 30 dec 2026: 3 tot 5 keuzes): vanaf drie keuzes op de laptop twee kolommen, op de telefoon de toets als uitklapper
+function tipAnsHTML(x, v){ const B = tipBron(v), O = tipOpties(v), veel = O.length>=3, klap = veel && (innerWidth<700 || innerHeight<600);      // lage laptop (1280x551): ook daar de toets als uitklapper, anders past een lang antwoord met vijf knoppen niet      // v910 (Bas, 30 dec 2026: 3 tot 5 keuzes): vanaf drie keuzes op de laptop twee kolommen, op de telefoon de toets als uitklapper
   return '<div class="tiprep"><p class="tiprq">“'+esc(x.msg)+'”</p>'+(tipHistIs(x, v) ? '<button class="tahist" data-tahist="'+esc(x.id)+'">Waar ging dit over?<b>›</b></button>' : '')+'<p><b>'+esc(tipAntKop(v))+'</b>'+(v.note ? ' '+esc(v.note) : '')+'</p></div>'
     + (v.toets || B.length ? (klap ? '<details class="tatoets"><summary>Zo hebben we het getoetst</summary>' : '<div class="tatoets"><h3>Zo hebben we het getoetst</h3>')+(v.toets ? '<p>'+esc(v.toets)+'</p>' : '')+(B.length ? '<p>'+(B.length===1 ? 'Bron: ' : 'Bronnen: ')+B.map(b=>'<a href="'+esc(b.url)+'" target="_blank" rel="noopener">'+esc(b.naam)+'</a>').join(' · ')+'</p>' : '')+(klap ? '</details>' : '</div>') : '')
     + (tipVraagt(v) ? '<div class="tavr'+(veel ? ' veel' : '')+'">'+(v.vraag ? '<p><b>'+esc(v.vraag)+'</b></p>'+O.map((o, i)=>'<button class="tao" data-tao="'+i+'" aria-pressed="false">'+esc(o)+'</button>').join('')+(O.length ? '<button class="tao" data-tao="'+O.length+'" aria-pressed="false">Anders, namelijk…</button><textarea id="tipansand" rows="2" maxlength="1000" placeholder="Jouw vraag of uitzoekpunt" aria-label="Anders, namelijk" hidden></textarea>' : '') : '')
