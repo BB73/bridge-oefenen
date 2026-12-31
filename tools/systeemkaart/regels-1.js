@@ -58,7 +58,7 @@ window.SK = (() => {
     r(A,'2 over 1: mancheforcing (12+)',{bij:t21, na:[o+' pas'], als:h=>h.hcp>=13&&h.hcp<=18&&h.len[M]<3&&(M===S||h.len[S]<4)&&[D,C].some(i=>h.len[i]>=5)&&!(h.hcp>=16&&mx(h)>=6), moet:h=>['2C','2D'].filter(b=>h.len[K.indexOf(b[1])]>=4).concat(M===S&&h.len[H]>=5?['2H']:[]),
       belooft:Object.fromEntries((M===S?[H,D,C]:[D,C]).map(i=>['2'+K[i],h=>(h.hcp>=12||(h.hcp>=10&&h.len[i]>=6))&&h.len[i]>=(i===H?5:3)]))});
     r(A,'2 over 1 na een eigen pas belooft geen manche, wel een vijfkaart',{bij:()=>t21()&&!on('drury'), na:['pas pas '+o+' pas'], belooft:Object.fromEntries((M===S?[H,D,C]:[D,C]).map(i=>['2'+K[i],h=>h.len[i]>=5&&h.hcp>=9]))});
-    r(A,'1SA: 6–11, forcing',{bij:t21, na, als:h=>tus(h.hcp,6,11)&&h.len[M]<3&&(M===S||h.len[S]<4)&&mx(h)<=5, moet:h=>['1N'], belooft:{'1N':h=>tus(h.hcp,5,12)&&(h.len[M]<(BASE==="4h"?4:3)||sp(h)>=10)}});
+    r(A,'1SA: 6–11, forcing',{bij:t21, na, als:h=>tus(h.hcp,6,11)&&h.len[M]<3&&(M===S||h.len[S]<4)&&mx(h)<=5, moet:h=>['1N'], belooft:{'1N':h=>(tus(h.hcp,5,12)&&(h.len[M]<(BASE==="4h"?4:3)||sp(h)>=10))||(on('jac2n')&&jacBerry()&&h.len[M]>=3&&jacFp(h)<16&&tus(h.hcp,12,15))}});      // v920: bij Jacoby 2SA vanaf 16 steunpunten gaat de steun met minder via 1SA forcing en daarna de manche
   }
   r('Herbod openaar','1SA is forcing: openaar past niet',{bij:()=>t21()&&state.t1n!=='semi', na:['1H pas 1N pas','1S pas 1N pas'], als:h=>true, moet:['*niet pas']});
   r('Herbod openaar','1SA van een gepaste hand is niet forcing: openaar past alleen met een minimale 5-3-3-2',{bij:()=>t21(), na:['pas pas 1H pas 1N pas','pas pas 1S pas 1N pas'], als:h=>bal(h)&&Math.max(h.len[S],h.len[H])===5&&tus(h.hcp,12,13), moet:['pas']});      // v903 (tip Bas)
