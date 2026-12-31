@@ -373,4 +373,7 @@ module.exports = [
   {v:'v924', c:'1D pas 1H', hand:'KQ9852.KJ83.5.T7', goed:['pas'], kaart:'app', t:'zij boden allebei, zeskaart met 9 punten: nog steeds pas (alleen 10 en 11 zijn afgesproken)'},
   {v:'v924', c:'', hand:'AK.AK93.K2.AT964', goed:['2N'], kaart:'app', t:'21 punten en 5-4-2-2 met vijfkaart klaveren: 2SA (dagverslag 31 dec 2026)'},
   {v:'v924', c:'', hand:'AK.AK932.K2.AT96', goed:['1H'], kaart:'app', t:'21 punten en 5-4-2-2 met vijfkaart harten: geen 2SA'},
+  {v:'v926', dl:1, c:'1C pas pas 2H pas', hand:'A6.42.KQT3.KQ876', goed:['4H','3N'], kaart:'app', echt:1, t:'partner springt in de uitpas (goede zeskaart, 12–14): met 14 punten de manche, niet passen (vraag Bas 31 dec 2026)'},
+  {v:'v926', dl:1, c:'1C pas pas 2H pas', hand:'A62.4.KQT3.KQ876', goed:['3N'], kaart:'app', t:'partner springt in de uitpas, singleton mee en een stop: 3SA'},
+  {v:'v926', dl:1, c:'1C pas pas 2H pas', hand:'J62.42.KJ73.Q876', goed:['pas'], kaart:'app', t:'partner springt in de uitpas, 8 punten: pas'},
 ];

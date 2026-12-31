@@ -3566,6 +3566,7 @@ if(APP_DICHT){
         <li>Links opent 1 in een kleur en partner en rechts passen. Pas jij ook, dan is het afgelopen. Partner kan best punten hebben: hij kon na de opening vaak niets bieden. Daarom leen je ongeveer 3 punten van partner.</li>
         <li>Volgbod op 1-niveau: vijfkaart met een honneur en 7–14 punten. Op 2-niveau: 10–14 punten met een goede vijfkaart, of een zeskaart vanaf 8.</li>
         <li>Een sprong is hier niet zwak: een goede zeskaart en 12–14 punten. Met een zwakke lange kleur doe je een gewoon volgbod.</li>
+        <li>Springt partner in de uitpaspositie, dan heeft hij een opening met een goede zeskaart. Met 12 of meer punten bied je de manche: 4 in zijn hoge kleur met twee kaarten mee, anders 3SA met een stop in hun kleur.</li>
         <li>1SA: 11–14 punten, evenwichtig, met een stop in hun kleur. Doublet: 10+ punten, kort in hun kleur. Met 15 of meer doubleer je altijd eerst. Na hun 1 in een hoge kleur mag het doublet ook met precies drie kaarten in hun kleur, als je vier kaarten in de andere hoge kleur hebt en 11 of meer punten.</li>
         <li>Zij vinden een fit en stoppen op 2-niveau, zoals 1<span class="H">♥︎</span> – pas – 2<span class="H">♥︎</span> – pas – pas: laat ze daar niet spelen. Doublet met 8+ punten, kort in hun kleur en steun voor de rest, of een eigen vijfkaart op 2-niveau. Partner heeft de punten die zij missen.</li>
         <li>Met drie kaarten in hun kleur doubleer je daar vanaf 12 punten, met een vierkaart in een ongeboden hoge kleur. Na 1<span class="C">♣︎</span> – pas – 1<span class="H">♥︎</span> – pas – 2<span class="H">♥︎</span> – pas – pas is een vierkaart schoppen en 8 punten genoeg (kwetsbaar 10), of een eigen vijfkaart op 2-niveau vanaf 11 punten.</li>
@@ -3589,7 +3590,7 @@ if(APP_DICHT){
         <li>Zonder steun en zonder eigen vijfkaart is de hand vaak niet helemaal evenwichtig: 5-4-2-2, of een singleton in partners kleur. Met een stop in hun kleur bied je dan 3SA: na een volgbod op 2-niveau met 13 of meer punten, na een volgbod op 1-niveau met 14 of meer.</li>
         <li>Met een singleton in partners kleur en iets minder nodig je uit: 2SA met 11–12 punten na een volgbod op 2-niveau, 1SA met 12–13 punten na een volgbod op 1-niveau.</li>
         <li>Met twee kaarten in partners kleur pas je dan: uitnodigen mag ook, maar levert gemiddeld evenveel op. Voorbeeld: 1<span class="S">♠︎</span> – 2<span class="H">♥︎</span> – pas met <span class="S">♠︎</span>AV976 <span class="H">♥︎</span>62 <span class="D">♦︎</span>B7 <span class="C">♣︎</span>HB87.</li>
-        <li>Volgde partner in de uitpaspositie, dan kan hij 3 punten minder hebben. Met zo'n hand pas je dan tot en met 15 punten.</li>
+        <li>Volgde partner in de uitpaspositie zonder sprong, dan kan hij 3 punten minder hebben. Met zo'n hand pas je dan tot en met 15 punten. Na zijn sprong (goede zeskaart, 12–14 punten) bied je de manche al met 12.</li>
         <li>Zonder steun, met een eigen vijfkaart en 10–12 punten, of een zeskaart en 8–12 punten: je eigen kleur. Dat is niet forcing; partner past of nodigt uit, en springt niet zomaar naar de manche.</li>
         <li>Dat niet forcing is de standaardinstelling van de systeemkaart (Volgbod › Nieuwe kleur na partners volgbod). Kies je 1 ronde forcing, dan belooft de nieuwe kleur een vijfkaart en 10 of meer punten zonder bovengrens, en moet partner nog één keer bieden: steun, zijn eigen kleur nog eens, of SA met een stop. Bij 1 ronde forcing op 1-niveau geldt dat alleen op 1-niveau. Een gepaste hand biedt nooit forcing, en als de tegenpartij na het volgbod ook bood is de nieuwe kleur niet forcing.</li>
         <li>Na die nieuwe kleur: met een hoge kleur die bovenin vaste slagen heeft (een vijfkaart met A-H-V, of een zeskaart met twee van de drie hoogste) en 15–17 punten springt de volgbieder in zijn kleur, bijvoorbeeld 1<span class="C">♣︎</span>–1<span class="H">♥︎</span>–pas–2<span class="D">♦︎</span>–pas–3<span class="H">♥︎</span>. Dat nodigt uit: met twee kaarten mee en 10 punten (9 met een eigen zeskaart) bied je de manche. Met A-H-V heb je drie vaste slagen: zit de kleur bij de tegenpartij 3-3, dan is een tweekaart mee genoeg. En voor 4 in een hoge kleur heb je een slag minder nodig dan voor 5 in een lage kleur.</li>
@@ -16398,6 +16399,11 @@ function brModel(calls, dealer){
   return m;
 }
 // v615 (idee Bas): na partners niet-forcing nieuwe kleur op jouw volgbod in een hoge kleur toont een sprong in je eigen kleur een goede kleur (vijfkaart met A-H-V, of zeskaart met twee van de drie hoogste) en 15–17: uitnodiging. Partner biedt de manche met twee kaarten en 10+ (9 met een eigen zeskaart).
+// v926 (vraag Bas, 31 dec 2026): de sprong in de uitpaspositie (1x – pas – pas – sprong) belooft een goede zeskaart en 12–14 punten (v710). Partner biedt erop als op een opening met een zeskaart:
+// de manche vanaf BALJ_M (4 hoog met twee kaarten mee, anders 3SA met een stop). Uitnodigen met 10–11 leverde in de meting niets op en is niet gebouwd. at = de plaats van de sprong in calls.
+const BALJ_M = 12;
+function balSprong(calls, at){ const f = calls.findIndex(c=>c!=='pas'); if(f<0 || at!==f+3 || !/^1[CDHS]$/.test(calls[f]) || calls[f+1]!=='pas' || calls[f+2]!=='pas') return false;
+  const b = calls[at]; if(!/^[23][CDHS]$/.test(b) || b[1]===calls[f][1]) return false; const c = brCheapest(b[1], calls[f]); return !!c && +b[0]===+c[0]+1; }
 function brVolgSprong(h, all, N, S, calls, last){
   const bids = all.filter(x=>x.b!=='pas'); if(!bids.length || bids[0].seat%2!==1) return null;
   const open = bids[0].b, os = open[1];
@@ -20467,6 +20473,11 @@ function brBid(h, calls, dealer){
         const ys = sb[1], yi = SI[ys];
         const ch = brCheapest(ys, open), jump = ch && +sb[0]>+ch[0] && open[0]==='1' && S[0].i===bids[0].i+1;
         const j7 = jump && +sb[0]===3 && (jovV()!=='sterk' || +sb[0]-+ch[0]>=2);      // v732: 3-niveau-sprong = storend sprongvolgbod met een zevenkaart (brOverOpen)
+        if(balSprong(calls, S[0].i)){      // v926 (vraag Bas, 31 dec 2026): partners sprong in de uitpaspositie is een goede zeskaart met 12–14: bied er op als op een opening met een zeskaart
+          const M = ys==='H'||ys==='S', fit = h.len[yi], sp = p + (fit>=2 ? distPts(h) : 0), st = stops(h, os)>=1, w = 'sprong in de uitpas (6+k, 12–14p) + ';
+          if(M && fit>=2 && sp>=BALJ_M) return legal({bid:'4'+ys, ok:st && p>=BALJ_M && fit===2 ? ['3N'] : [], why:w+'2+k mee | '+BALJ_M+'+p → manche'});
+          if(p>=BALJ_M && st) return legal({bid:'3N', why:w+'stop in hun kleur | '+BALJ_M+'+p → manche'});
+        }
         if(jump && sprongSterk(sb, open)){      // v819: partners sterke sprongvolgbod, 16–18 en een goede zeskaart: met 8 of meer is de manche in zicht
           const M = ys==='H'||ys==='S', fit = h.len[yi], sp = p + (fit>=2 ? distPts(h) : 0), st = stops(h, os)>=1, w = 'sterk sprongvolgbod (6k, 16–18p) + ';
           if(M && fit>=2 && sp>=8) return legal({bid:'4'+ys, why:w+'2+k mee → manche'});
