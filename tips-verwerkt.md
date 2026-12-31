@@ -193,7 +193,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 ## v915 (31 dec 2026)
 - -PA6hm973VNsVI-qmKo4 (vervolg, keuze Bas): de lichte zeskaart hoog met een korte kleur tegen hun 1SA (zonder conventie) geldt nu ook kwetsbaar. Kwetsbaar +0,49 ±0,14 IMP op 1.219 handen. Historisch voorbeeld KQJ832.4.J32.Q76 kwetsbaar: nu 2♠.
 
-## v916 (31 dec 2026)
+## v917 (31 dec 2026)
 - -PA7xKvYZblFJBwVfT5k (waarom komt partner met klaveren uit na mijn doublet, ik wil toch harten): klopt. Na partners informatiedoublet komt de robot tegen SA nu uit in de langste ongeboden kleur, niet in een kleur van de dummy (+0,36 ±0,02 slag op 1.973 gevallen).
 - -PA7wz4O4N60Dp087QTO (is het niet slap om te passen na hun 1♦ met 10 punten en ♠T9): passen blijft. Een informatiedoublet belooft drie kaarten in elke andere kleur; gemeten doublet tegen pas −0,22 ±0,12 IMP op 1.600 soortgelijke handen.
 - -PA8JhIALuRl4nYgrA8P (sprongvolgbod is toch 6–10 punten): klopt. De alert zei 5–10; nu 6–10, met 5 alleen niet kwetsbaar tegen kwetsbaar, zoals de theorie.
