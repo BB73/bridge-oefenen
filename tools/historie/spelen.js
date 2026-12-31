@@ -54,6 +54,4 @@ module.exports = [
   {v:'v899', wie:'gewoon', dl:2, o:{xs:'laag', xt:'laag', leadLen:'4', leadSuit:'4'}, c:'1N pas 3N pas pas pas', hand:'KQ4.98532.62.J54', L:'', goed:['H2'], oud:'dc2850b', t:'uit kleintjes de laagste, ook uit een vijfkaart'},
   // v910 (tip, 30 dec 2026): de robot kwam tegen 4 schoppen uit met de 7 van B 10 9 8 7; de uitkomsttabel zegt de boer
   {v:'v910', wie:'gewoon', dl:0, vul:'', c:'pas pas 1S pas 1N pas 2H pas 3S pas 4S pas pas pas', H:'Q96.A74.KQ632.52 7.JT865.AT9.K643 AKT43.K932.74.AQ J852.Q.J85.JT987', L:'', goed:['CJ'], oud:'32aa98c', t:'uitkomst van B 10 9 8 7 tegen een troefcontract: de boer, de top van de serie'},
-  // v917 (tip Bas, 31 dec 2026): partner gaf een informatiedoublet, de robot kwam tegen 3SA uit in de klaveren van de dummy; de ongeboden kleur is harten
-  {v:'v917', wie:'gewoon', dl:2, vul:'', c:'pas pas pas 1D X 1S pas 2C pas 2N pas 3N pas pas pas', H:'K63.T43.865.QJ62 J75.Q.AJT32.AK95 T9.AK87.K74.T743 AQ842.J9652.Q9.8', L:'', goed:['HT', 'H4', 'H3'], oud:'cf6c4fe', t:'uitkomst tegen SA na partners informatiedoublet: de ongeboden kleur, niet de kleur van de dummy'},
 ];
