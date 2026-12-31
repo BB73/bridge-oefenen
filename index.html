@@ -3623,7 +3623,7 @@ if(APP_DICHT){
         <li>1SA: 6–10 punten, een stop in hun kleur en geen vierkaart in een ongeboden hoge kleur.</li>
         <li>Met 0–5 punten pas je.</li>
         <li>Je pas kan ook een strafpas zijn: je zit sterk in hun kleur, maar een doublet zou negatief zijn. Daarom krijgt die pas een alert, ook als je zwak bent. Je hoopt dat partner doubleert en laat dat staan voor straf. Dat doe je met een vijfkaart met drie plaatjes (de tien telt mee) en 9 tot 12 punten, of met een zeskaart vanaf 10, als je geen vierkaart hebt in een ongeboden hoge kleur.</li>
-        <li>Past partner en rechts, zoals 1<span class="H">♥︎</span> – (1<span class="S">♠︎</span>) – pas – pas, dan doubleert de openaar kort in hun kleur al met een gewone opening: 12 of meer punten met een singleton (11 met een renonce), en op 1-niveau 13 of meer met een tweekaart. Je hebt minstens drie kaarten in de andere kleuren. Spelen jullie het negatief doublet niet, of volgen zij hoger dan jullie afspraak, dan had partner zelf voor straf kunnen doubleren. Jouw doublet vraagt dan 16 of meer punten.</li>
+        <li>Past partner en rechts, zoals 1<span class="H">♥︎</span> – (1<span class="S">♠︎</span>) – pas – pas, dan doubleert de openaar kort in hun kleur al met een gewone opening: 12 of meer punten met een singleton (11 met een renonce), en op 1-niveau 13 of meer met een tweekaart. Je hebt minstens drie kaarten in de andere kleuren. Spelen jullie het negatief doublet niet, of volgen zij hoger dan jullie afspraak, dan had partner zelf voor straf kunnen doubleren. Jouw doublet vraagt dan 16 of meer punten. Springen zij naar 3-niveau, dan kan partner met een zwakke hand en een lange kleur niets bieden. Dan doubleer je al met 13 of meer punten en een singleton (11 met een renonce); met een tweekaart blijft het 16 of meer.</li>
         <li>De openaar na het doublet biedt verder alsof partner de hoge kleur zelf geboden had: met een vierkaart mee die kleur zo laag mogelijk (12–14 punten) of met een sprong (15–17). Volgden zij op 2-niveau, zoals 1<span class="D">♦︎</span> – (2<span class="C">♣︎</span>) – doublet, dan spring je naar 3 vanaf 17 punten met de korte kleuren meegeteld. Zonder fit 1SA met een stop in hun kleur, en anders de eigen kleur herhalen. Boden zij twee kleuren, dan heeft hij voor SA in allebei een stop.</li>
         <li>Doubleerde je met een zeskaart of langer in de ongeboden hoge kleur en minder dan 11 punten, en biedt partner die kleur niet, dan bied je hem daarna zelf, tot en met 3-niveau. Dat is niet forcing.</li>
         <li>Biedt de tegenpartij na het doublet nog door tot op 3-niveau, dan hoeft de openaar niets meer te zeggen. Met minder dan 15 punten, zonder vierkaart mee in de beloofde kleur en zonder zeskaart past hij.</li>
@@ -16139,7 +16139,7 @@ function lesModel(calls, dealer, S, N, x, k, theyOpen, theirOpen){
   if(k===0 && theyOpen && N.length===1 && N[0].b==='X' && N[0].i===x.i-2 && /^1[CDHS]$/.test(theirOpen) && /^[12][CDHS]$/.test(prev) && prev[1]!==theirOpen[1] && si!==undefined && b[1]!==theirOpen[1] && b[1]!==prev[1] && b===brCheapest(b[1], prev) && lvl<=2) return {pt:[5,11], len:[[si,4]]};      // vrij bod: 5–8 met een vijfkaart op 2-niveau, 9–11 ook met een vierkaart
   if(k===0 && theyOpen && N.length===1 && N[0].b==='X' && N[0].i===x.i-2 && /^1[CDHS]$/.test(theirOpen) && /^1[CDHS]$/.test(prev) && prev[1]!==theirOpen[1] && b==='2'+prev[1]) return {pt:[9,37], len:[]};      // hun nieuwe kleur: cuebid
   if(k===0 && !theyOpen && N.length===1 && !(N[0].b==='1C' && onCardK('rubensohl')) && N[0].i===x.i-2 && /^1[CDHS]$/.test(N[0].b) && /^2[CDHS]$/.test(prev) && si!==undefined && b[1]!==N[0].b[1] && b[1]!==prev[1] && lvl===3 && b===brCheapest(b[1], prev)) return {pt:[10,37], len:[[si,5]]};      // nieuwe kleur op 3-niveau
-  if(k===0 && !theyOpen && N.length===1 && N[0].b==='1C' && onCardK('rubensohl') && N[0].i===x.i-2 && /^2[DHS]$/.test(prev) && b==='2N') return {pt:[6,12], len:[[3,5]]};      // v926: 2SA is daar de Rubensohl-transfer naar klaveren
+  if(k===0 && !theyOpen && N.length===1 && N[0].b==='1C' && onCardK('rubensohl') && N[0].i===x.i-2 && /^2[DHS]$/.test(prev) && b==='2N') return {pt:[6,12], len:[[3,5]]};      // v928: 2SA is daar de Rubensohl-transfer naar klaveren
   if(k===0 && theyOpen && N.length===1 && N[0].b==='X' && N[0].i===x.i-2 && prev==='pas' && /^1[CDHS]$/.test(theirOpen) && calls.filter(c=>/^[1-7]/.test(c)).length===(calls.slice(x.i+1).filter(c=>/^[1-7]/.test(c)).length+2)){      // antwoord op partners doublet
     if(b==='3N') return {pt:[13,20], len:[], bal:true};
     if((b[1]==='C' || b[1]==='D') && b[1]!==theirOpen[1] && b===brCheapest(b[1], theirOpen)) return {pt:[0,12], len:[[si,4]]}; }      // een sprong in een lage kleur bestaat niet, dus ook 9–12
@@ -16211,6 +16211,7 @@ function brModel(calls, dealer){
     if(b==='X' && k===0 && theyOpen && !N.length && /^4[CDHS]$/.test(theirOpen) && bidRank(theirOpen)>bidRank(tdlV())){ set(15, 37); return; }      // v822, v858: vanaf 15
     if(k===1 && !theyOpen && zOpened && x.i===fi+4 && eigenSprong(calls.slice(fi, x.i+1))){ set(10, 21); atLeast(si, si<=1 && calls[fi+2]!=='X' ? 6 : 7); return; }      // v861: hoog ook met een sterke zeskaart
     if(k===0 && !theyOpen && !zOpened && x.i===fi+2 && calls[fi+1]==='1N' && /^1[CDHS]$/.test(N[0].b) && /^2[CDHS]$/.test(b)){ const st = d===N[0].b[1]; set(5, 8); atLeast(si, st ? (si<=1 ? 3 : 5) : 6); return; }      // v910: na hun 1SA-volgbod zwak
+    if(b==='X' && k===1 && !theyOpen && zOpened && x.i===fi+4 && /^1[CDHS]$/.test(S[0].b) && /^3[CDHS]$/.test(calls[fi+1]) && calls[fi+1][1]!==S[0].b[1] && calls[fi+2]==='pas' && calls[fi+3]==='pas' && !strafpasKan(calls.slice(fi, fi+3))){ const o = SI[S[0].b[1]], y = SI[calls[fi+1][1]]; set(11, 37); [0,1,2,3].forEach(i=>{ if(i!==y) atLeast(i, i===o ? 4 : 3); }); return; }      // v927: de openaar heropent na hun sprong naar 3: kort in hun kleur, steun voor de rest
     { const u = keuzeModel(calls, S, N, x, k); if(u){ set(...u.pt); if(u.bal) m.bal = true; u.len.forEach(([i, n])=>atLeast(i, n)); return; } }      // v899
     { const u = lesModel(calls, dealer, S, N, x, k, theyOpen, theirOpen); if(u){ if(u.pt) set(...u.pt); if(u.bal) m.bal = true; u.len.forEach(([i, n])=>atLeast(i, n)); return; } }      // v825
     if(b==='X' && k===1){ const u = dbl2At(calls.slice(0, x.i)); if(u && u.at===x.i){ set(DBL2_MIN(u.bod), 37); [0,1,2,3].forEach(i=>{ if(i!==u.x) atLeast(i, 3); }); return; } }      // v820: herhaald informatiedoublet
@@ -16400,7 +16401,7 @@ function brModel(calls, dealer){
   return m;
 }
 // v615 (idee Bas): na partners niet-forcing nieuwe kleur op jouw volgbod in een hoge kleur toont een sprong in je eigen kleur een goede kleur (vijfkaart met A-H-V, of zeskaart met twee van de drie hoogste) en 15–17: uitnodiging. Partner biedt de manche met twee kaarten en 10+ (9 met een eigen zeskaart).
-// v926 (vraag Bas, 31 dec 2026): de sprong in de uitpaspositie (1x – pas – pas – sprong) belooft een goede zeskaart en 12–14 punten (v710). Partner biedt erop als op een opening met een zeskaart:
+// v928 (vraag Bas, 31 dec 2026): de sprong in de uitpaspositie (1x – pas – pas – sprong) belooft een goede zeskaart en 12–14 punten (v710). Partner biedt erop als op een opening met een zeskaart:
 // de manche vanaf BALJ_M (4 hoog met twee kaarten mee, anders 3SA met een stop). Uitnodigen met 10–11 leverde in de meting niets op en is niet gebouwd. at = de plaats van de sprong in calls.
 const BALJ_M = 12;
 function balSprong(calls, at){ const f = calls.findIndex(c=>c!=='pas'); if(f<0 || at!==f+3 || !/^1[CDHS]$/.test(calls[f]) || calls[f+1]!=='pas' || calls[f+2]!=='pas') return false;
@@ -18552,6 +18553,10 @@ function brReeks2(h, calls, dealer, r){
   // 5c. met het negatief doublet op de kaart (tot en met de grens) kan partners pas een strafpas zijn: kort in hun kleur doubleert de openaar al met een gewone opening
   if((dealer+f)%4===0 && k===4 && r.bid==='pas' && /^1[CDHS]$/.test(o) && /^[123][CDHS]$/.test(c[1]) && c[1][1]!==o[1] && c[2]==='pas' && c[3]==='pas' && strafpasKan(c)){ const a = SI[o[1]], y = SI[c[1][1]];
     if(p>=(L[y]===0 ? 11 : L[y]===1 ? 12 : c[1][0]==='1' ? 13 : 99) && L[y]<=2 && [0,1,2,3].every(i=>i===a || i===y || L[i]>=3)) return {bid:'X', why:'partner kan een strafpas hebben: kort '+SYM[c[1][1]]+' en steun voor de rest → X'}; }
+  // 5d. v927: hun sprongvolgbod op 3-niveau, partner en rechts passen. Partner kan met een zwakke hand en een lange kleur niets bieden, dus de openaar houdt de bieding open:
+  // doublet met een singleton vanaf 13 (renonce 11), met een tweekaart vanaf 16, en drie kaarten in de andere kleuren. Gemeten op 210.000 spellen: +4,3 ±1,1 IMP met 13–15, +5,0 ±1,0 met 16+; met 12 en een singleton niets
+  if((dealer+f)%4===0 && k===4 && r.bid==='pas' && /^1[CDHS]$/.test(o) && /^3[CDHS]$/.test(c[1]) && c[1][1]!==o[1] && c[2]==='pas' && c[3]==='pas' && !strafpasKan(c)){ const a = SI[o[1]], y = SI[c[1][1]];
+    if(p>=(L[y]===0 ? 11 : L[y]===1 ? 13 : L[y]===2 ? 16 : 99) && [0,1,2,3].every(i=>i===a || i===y || L[i]>=3)) return {bid:'X', why:'hun sprong naar 3 en partner past: kort '+SYM[c[1][1]]+' en steun voor de rest → X'}; }
   // 6. partner heropent met een doublet, of doubleert opnieuw nadat zij steunden
   const x = heropX(c);
   // na de manche is het klaar, ook als zij doubleren
@@ -20474,7 +20479,7 @@ function brBid(h, calls, dealer){
         const ys = sb[1], yi = SI[ys];
         const ch = brCheapest(ys, open), jump = ch && +sb[0]>+ch[0] && open[0]==='1' && S[0].i===bids[0].i+1;
         const j7 = jump && +sb[0]===3 && (jovV()!=='sterk' || +sb[0]-+ch[0]>=2);      // v732: 3-niveau-sprong = storend sprongvolgbod met een zevenkaart (brOverOpen)
-        if(balSprong(calls, S[0].i)){      // v926 (vraag Bas, 31 dec 2026): partners sprong in de uitpaspositie is een goede zeskaart met 12–14: bied er op als op een opening met een zeskaart
+        if(balSprong(calls, S[0].i)){      // v928 (vraag Bas, 31 dec 2026): partners sprong in de uitpaspositie is een goede zeskaart met 12–14: bied er op als op een opening met een zeskaart
           const M = ys==='H'||ys==='S', fit = h.len[yi], sp = p + (fit>=2 ? distPts(h) : 0), st = stops(h, os)>=1, w = 'sprong in de uitpas (6+k, 12–14p) + ';
           if(M && fit>=2 && sp>=BALJ_M) return legal({bid:'4'+ys, ok:st && p>=BALJ_M && fit===2 ? ['3N'] : [], why:w+'2+k mee | '+BALJ_M+'+p → manche'});
           if(p>=BALJ_M && st) return legal({bid:'3N', why:w+'stop in hun kleur | '+BALJ_M+'+p → manche'});
@@ -20584,7 +20589,7 @@ function brBid(h, calls, dealer){
     const nw = [0,1,2,3].filter(i=>SUITS[i]!==o && SUITS[i]!==os && h.len[i]>=5).sort((a,b)=>h.len[b]-h.len[a])[0];
     if(nw!==undefined){ const b = brCheapest(SUITS[nw], last) || '';      // v786: boven 7 in hun kleur is er geen bod meer (de robot liep hier vast)
       if(+b[0]===1 && p>=6) return {bid:b, why:'nieuwe kleur'}; if(+b[0]===2 && p>=10) return legal({bid:b, why:'nieuwe kleur: 2-niveau | 10+p'}); }
-    // v926 (spel Bas, 31 dec 2026): met Rubensohl na partners 1♣ en hun sprong naar 2♦/2♥/2♠ is 2SA de transfer naar klaveren en elke kleur op 3-niveau een transfer; een natuurlijk bod bestaat daar niet.
+    // v928 (spel Bas, 31 dec 2026): met Rubensohl na partners 1♣ en hun sprong naar 2♦/2♥/2♠ is 2SA de transfer naar klaveren en elke kleur op 3-niveau een transfer; een natuurlijk bod bestaat daar niet.
     // Met een stop en 11–12 punten bied je dus 3SA zelf, met minder pas je (gemeten: 3SA vanaf 10 of 11 maakt geen verschil). Een zevenkaart gaat via de transfer.
     if(onCardK('rubensohl') && open==='1C' && /^2[DHS]$/.test(ob)){ const l7 = [0,1,2,3].find(i=>SUITS[i]!==os && h.len[i]>=7);
       if(l7!==undefined && p>=6 && p<=12) return legal({bid:{C:'2N', D:'3C', H:'3D', S:'3H'}[SUITS[l7]], why:'Rubensohl: transfer '+SYM[SUITS[l7]]+', 7+k'});

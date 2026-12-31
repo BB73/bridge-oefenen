@@ -128,7 +128,7 @@
   for(const [v,b,si] of [['2D','3D',H],['2H','3H',S]]){      // v891: de transfer die met hun kleur samenvalt
     r(T,'Rubensohl na 1 klaveren en '+v+': '+b+' toont een vijfkaart in de kleur erboven',{opp:'std', bij:()=>on('rubensohl'), na:'1C '+v, belooft:{[b]:h=>h.len[si]>=5}});
     r(T,'Rubensohl na 1 klaveren en '+v+': de openaar voert '+b+' uit',{opp:'std', bij:()=>on('rubensohl'), na:'1C '+v+' '+b+' pas', als:h=>tus(h.hcp,12,13)&&mx(h)<=5&&h.len[C]>=3, moet:[si===H?'3H':'3S']}); }
-  for(const v of ['2D','2H','2S']) r(T,'Rubensohl na 1 klaveren en '+v+': 2SA is de transfer naar klaveren, nooit natuurlijk',{opp:'std', bij:()=>on('rubensohl'), na:'1C '+v, belooft:{'2N':h=>h.len[C]>=5}});      // v926
+  for(const v of ['2D','2H','2S']) r(T,'Rubensohl na 1 klaveren en '+v+': 2SA is de transfer naar klaveren, nooit natuurlijk',{opp:'std', bij:()=>on('rubensohl'), na:'1C '+v, belooft:{'2N':h=>h.len[C]>=5}});      // v928
   // ---------- Volgbiedingen ----------
   const V='Volgbod', dr='pas pas pas ';
   for(const o of ['1C','1D','1H','1S']){ const oi='SHDC'.indexOf(o[1]), na=[o,dr+o], een=[S,H,D].filter(i=>i<oi), U=[0,1,2,3].filter(i=>i!==oi), un=U.filter(i=>i>oi);
