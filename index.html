@@ -13596,7 +13596,7 @@ if(state.d2!=='zwak') state.acold = false;
 ACOLD = !!state.acold;
 RKH = state.rkh;
 if(state.fkf!=='gf' && state.fkf!=='inv') state.fkf = 'gf';
-if(state.sek!=='inv') state.sek = 'mf';      // v915 (Bas, 30 dec 2026): de sprong in eigen kleur bij het tweede bod is standaard mancheforcing
+if(state.sek!=='inv') state.sek = 'mf';      // v917 (Bas, 30 dec 2026): de sprong in eigen kleur bij het tweede bod is standaard mancheforcing
 if(state.rux!=='tr' && state.rux!=='echt') state.rux = 'echt';
 if(state.rubd!=='neg' && state.rubd!=='straf') state.rubd = 'straf';      // Rubensohl: het doublet na hun tussenbod
 if(state.rubm!=='inv' && state.rubm!=='pec') state.rubm = 'pec';          // Rubensohl: transfer naar een hoge kleur: zwak of manche, of vanaf een uitnodiging      // na een doublet op 1SA: alles echt, of transfers vanaf het redoublet
@@ -16173,7 +16173,7 @@ function brModel(calls, dealer){
       if(d===(calls[N[1].i-1]||'')[1] && calls[N[1].i-1]!=='X'){ set(13,37); return; }      // cuebid
       if(lvl<=2){ set(6,10); atLeast(si, 4); return; } }
     brLengte(calls, S, N, x, k).forEach(([i, n])=>atLeast(i, n));      // v824
-    if(zOpened && k===2 && !theyOpen && lvl===5 && si>=2 && d===S[0].b[1] && N.length===2 && N[1].i===x.i-2 && !sekInv()){ const q = sekSit(calls.slice(0, N[1].i), dealer); if(q && N[1].b==='3'+q.M) atLeast(si, 6); }      // v915: na partners mancheforcing sprong met 5 in de openingskleur langs 3SA en 4 hoog: een zeskaart
+    if(zOpened && k===2 && !theyOpen && lvl===5 && si>=2 && d===S[0].b[1] && N.length===2 && N[1].i===x.i-2 && !sekInv()){ const q = sekSit(calls.slice(0, N[1].i), dealer); if(q && N[1].b==='3'+q.M) atLeast(si, 6); }      // v917: na partners mancheforcing sprong met 5 in de openingskleur langs 3SA en 4 hoog: een zeskaart
     { const e = brExtraLen(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst) return; } }      // v795
     { const e = brBetekenis(calls, S, N, x, k); if(e){ e.len.forEach(([i, n])=>atLeast(i, n)); if(e.pt) set(...e.pt); if(e.kunst){ if(b==='3N' || b==='6N' || (b==='2N' && N[0].b==='1N')) m.bal = true; return; } } }      // v800
     if(theyOpen && k===0 && /^(2[DHS]|3[CDHS])$/.test(theirOpen) && !hunMulti(theirOpen) && hunD2zwak(theirOpen) && calls.slice(fi+1, x.i).every(c=>c==='pas')){      // v864: volgbod of uitpasdoublet na hun storende opening
@@ -19730,7 +19730,7 @@ function fSoort(calls, dealer){
         if(sprH && goed && /^1[DHS]$/.test(ant.b) && (ob==='2N' || (ob==='3'+a))) return R('mf', 'De openaar toonde een sterke hand. Nu nog een kleur noemen is een zoektocht naar de beste manche.');
         if(!nieuw){
           if(sprH && b && zijn[1].b==='2'+zijn[1].b[1] && kl(ob) && ob[1]!==a && ob[1]!==b && rang(ob[1])>rang(a) && +ant.b[0]===1){ if(c==='2'+b) return R('r1', 'Na een reverse (16+p) toont dit een vijfkaart. De openaar biedt nog één keer.'); if(goed && g===b && sprong) return R('mf', 'De openaar toonde met de reverse 16+p. Deze sprong toont extra, dus er is genoeg voor de manche.'); }      // na de reverse
-          if(sprH && goed && sprong && g===b && 'HS'.includes(b) && /^1[CDH]$/.test(O) && ant.b==='1'+b && c==='3'+b && kl(ob) && ob[1]!==b && +ob[0]<=2 && (ob[1]!==a || ob==='2'+a) && !(ob[0]==='2' && rang(ob[1])>rang(a)) && !gepast && !(O==='1C' && has('twalsh'))) return sekInv() ? R('nf', 'Op de systeemkaart staat dat de sprong in je eigen kleur bij je tweede bod uitnodigend is. Partner mag passen.') : R('mf', 'De antwoorder springt bij zijn tweede bod in zijn eigen kleur: een zeskaart en manchekracht.');      // v915
+          if(sprH && goed && sprong && g===b && 'HS'.includes(b) && /^1[CDH]$/.test(O) && ant.b==='1'+b && c==='3'+b && kl(ob) && ob[1]!==b && +ob[0]<=2 && (ob[1]!==a || ob==='2'+a) && !(ob[0]==='2' && rang(ob[1])>rang(a)) && !gepast && !(O==='1C' && has('twalsh'))) return sekInv() ? R('nf', 'Op de systeemkaart staat dat de sprong in je eigen kleur bij je tweede bod uitnodigend is. Partner mag passen.') : R('mf', 'De antwoorder springt bij zijn tweede bod in zijn eigen kleur: een zeskaart en manchekracht.');      // v917
           return R('nf', c[1]==='N' ? 'SA is hier begrensd. Partner mag passen of verder gaan.' : eigenK.includes(g) && mijn.some(x=>x.b[1]===g) ? 'De eigen kleur herhalen is begrensd. Partner mag passen.' : 'Terug naar partners kleur is steun of voorkeur, en die is begrensd. Partner mag passen.'); }
         const drie = new Set(W.filter(x=>kl(x.b)).map(x=>x.b[1])).size===3, rv = kl(ob) && ob[0]==='2' && rang(ob[1])>rang(a) && ob[1]!==b;
         if(gepast) return drie && stil && rv ? R('mf', 'De openaar toonde met de reverse een sterke hand. De vierde kleur zoekt nu de beste manche.') : R('nf', 'De bieder paste eerder en heeft dus geen opening. Partner mag passen.');
@@ -19829,7 +19829,7 @@ document.addEventListener('click', e=>{ const l = e.target.closest && e.target.c
 ['scroll', 'resize'].forEach(n=>addEventListener(n, ()=>{ if(LB_OP) lbSluit(); }, true)); document.addEventListener('keydown', e=>{ if(LB_OP && e.key==='Escape'){ lbSluit(); e.preventDefault(); e.stopPropagation(); } }, true);
 function lbR(t){ return t ? '<span class="lbr">'+t.trim()+'</span>' : ''; }
 function brHelpLos(h, i){ const r = (h.suits[i]||[]).slice().sort((a,b)=>b-a).slice(0, 3); let l = 0; ['A','H','V'].slice(0, r.length).forEach((x, k)=>{ const want = 14-k; if(!r.includes(want)) l++; }); return l; }
-// v915 (Bas, 30 dec 2026: "Degene die de partner is van de opener, die springt naar 3 niveau. Dat is volgens mij mancheforcing"; "default mancheforcing, en een keuze op de systeemkaart om het uitnodigend te hebben"):
+// v917 (Bas, 30 dec 2026: "Degene die de partner is van de opener, die springt naar 3 niveau. Dat is volgens mij mancheforcing"; "default mancheforcing, en een keuze op de systeemkaart om het uitnodigend te hebben"):
 // 1x – 1M – nieuwe kleur zonder sprong of reverse – ?: de antwoorder met een zeskaart hoog. Standaard (Pavlicek): sprong naar 3 = 13+ mancheforcing, 10–12 nodigt uit met 2SA (stop in de vierde kleur) of herhaalt, tot 9 herhaalt.
 // Keuze 'inv' (Karen Walker): sprong = 9–12 uitnodigend, tot 8 herhalen.
 const sekInv = () => typeof state!=='undefined' && state.sek==='inv';
@@ -21019,7 +21019,7 @@ function ntLeadPick(cs, decl, slam, alleenSA, dbl){ decl = decl || new Set();
   const hoog = alleenSA && long.length && pool[0]>1 && !ser(pool[0]) ? pool.find(s=>s<=1 && by(s).length===by(pool[0]).length) : undefined, L = hoog!==undefined ? hoog : pool[0];
   const eq = pool.filter(s=>s!==L && by(s).length===by(L).length && (hoog===undefined || s<=1)), same = eq.filter(s=>hp(s)===hp(L) && (s<=1)===(L<=1) && ace(s)===ace(L));
   const hon = s => { const h = by(s).filter(c=>gRank(c)>=11).map(c=>RANK[gRank(c)]); return h.length ? h.join('') : ' geen honneur'; };
-  // v915 (tip Bas, 31 dec 2026): partner gaf een informatiedoublet en bood zelf geen kleur: hij belooft de ongeboden kleuren. Is mijn langste kleur er een van de tegenpartij, dan de langste ongeboden kleur (vanaf drie kaarten).
+  // v917 (tip Bas, 31 dec 2026): partner gaf een informatiedoublet en bood zelf geen kleur: hij belooft de ongeboden kleuren. Is mijn langste kleur er een van de tegenpartij, dan de langste ongeboden kleur (vanaf drie kaarten).
   if(dbl && dbl.has(L)){ const vrij = side.filter(s=>!dbl.has(s) && by(s).length>=3).sort(cmp)[0];
     if(vrij!==undefined) return {s:vrij, alt:[], why:'Partner gaf een informatiedoublet: hij belooft de ongeboden kleuren. Kom uit in de ongeboden kleur ('+nm(vrij)+'), niet in een kleur die de tegenpartij bood ('+nm(L)+').'}; }
   const skip = long.length ? side.filter(s=>decl.has(s) && by(s).length>=by(L).length).sort(cmp)[0] : undefined;
@@ -21030,7 +21030,7 @@ function ntLeadCtx(calls, dealer){ try{ const ct = brContract(calls, dealer); if
     const AL = (()=>{ try{ return alertDeal(calls, dealer); }catch(e){ return new Map(); } })();
     const seq = []; calls.forEach((b,i)=>{ if((dealer+i)%4===ct.decl && /^[1-7][SHDC]$/.test(b) && (!AL.has(i) || alNat(AL, i)) && !seq.includes(SI[b[1]])) seq.push(SI[b[1]]); });
     return {decl:new Set(seq), seq, slam:ct.level>=6, alleenSA:ct.bid==='3N' && calls.every(b=>b==='pas' || /^[1-3]N$/.test(b)), dbl:ntLeadDbl(calls, dealer, ct)}; }catch(e){ return {decl:new Set(), seq:[], slam:false}; } }
-// v915: de kleuren van de tegenpartij als de partner van de uitkomer direct een informatiedoublet gaf op hun opening van 1 in een kleur en daarna geen kleur bood, en de uitkomer zelf ook niet; anders null
+// v917: de kleuren van de tegenpartij als de partner van de uitkomer direct een informatiedoublet gaf op hun opening van 1 in een kleur en daarna geen kleur bood, en de uitkomer zelf ook niet; anders null
 function ntLeadDbl(calls, dealer, ct){ const l = (ct.decl+1)%4, pa = (l+2)%4, fi = calls.findIndex(x=>x!=='pas');
   if(ct.trump!==4 || ct.level>3 || fi<0 || !/^1[CDHS]$/.test(calls[fi]) || (dealer+fi)%2===l%2) return null;
   const his = calls.map((x, i)=>[x, i]).filter(([x, i])=>(dealer+i)%4===pa && x!=='pas');
@@ -23218,10 +23218,10 @@ function hsBR(e){ const b = e.b; if(!b) return null; const R = rlParC(b); if(R){
   return b.pv!=null && b.sd!=null ? {sd:b.sd, pv:b.pv} : null; }
 const rlPct = (x, lv) => Math.round(100*x.h.reduce((a, c, t)=>a+(t>=lv+6 ? c : 0), 0)/x.n);
 const rlEV = (x, lv, dbl, vul) => x.h.reduce((a, c, t)=>a+c*bridgeScore(lv, x.tr, dbl, vul, t), 0)/x.n;
-// v915 (Bas, 31 dec 2026: "In de app moet de score van de user vergeleken worden met de realistische impen"; 4 harten plus 2 met samen 24 punten kreeg min 5 IMP):
+// v917 (Bas, 31 dec 2026: "In de app moet de score van de user vergeleken worden met de realistische impen"; 4 harten plus 2 met samen 24 punten kreeg min 5 IMP):
 // een slem hoort alleen in het realistische par als de kant er bijna de punten voor heeft: hooguit 4 onder de grens (keuze Bas, 31 dec 2026: "Vanaf 4 punten eronder"), dus klein slem vanaf 29 en groot slem vanaf 33,
 // korte kleuren meegeteld zoals in rlTot. Wie het toch biedt en maakt, wint tegenover het par.
-// v915 (Bas, 31 dec 2026: "Waarom heb je een grens gedefinieerd ... en pas je het niet toe"): ook een manche telt alleen mee vanaf 2 punten onder de grens (hoog 23, SA 24, laag 26).
+// v917 (Bas, 31 dec 2026: "Waarom heb je een grens gedefinieerd ... en pas je het niet toe"): ook een manche telt alleen mee vanaf 2 punten onder de grens (hoog 23, SA 24, laag 26).
 // ev = de verwachte score: een offerbod (negatief) blijft altijd biedbaar.
 const rlManche = x => x.tr===4 ? [3, 24] : x.tr<=1 ? [4, 23] : [5, 26];
 const rlBiedbaar = (x, lv, ev) => x.T==null || (lv>=6 ? x.T>=(lv===7 ? 33 : 29) : lv<rlManche(x)[0] || !(ev>0) || x.T>=rlManche(x)[1]);

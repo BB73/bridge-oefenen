@@ -15,7 +15,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('met twee even lange kleuren de hoogste.', '', h=>tus(h.hcp, 12, 19) && h.len[S]===5 && h.len[H]===5, ['1S']);
   r('Is de som 20 of meer, dan open je op 1-niveau; anders pas je.', '', h=>tus(h.hcp, 10, 11) && top2(h)+h.hcp>=20 && mx(h)<7, ['1C', '1D', '1H', '1S']);
   r('2♣: sterk en kunstmatig, vanaf 23 punten', '', h=>h.hcp>=23, ['2C']);
-  // v915: sprong in eigen kleur bij het tweede bod
+  // v917: sprong in eigen kleur bij het tweede bod
   r('Ook de sprong van de antwoorder in zijn eigen hoge kleur bij zijn tweede bod, nadat de openaar een nieuwe kleur bood: een zeskaart met 13 of meer punten (of NF met 9–12 punten, als dat zo op je kaart staat).', '1D pas 1H pas 2C pas', h=>h.len[H]===6 && mx(h)===6 && h.len[S]<4 && h.len[D]<4 && h.len[C]<4 && tus(h.hcp, 13, 15), ['3H']);
   r('Ook de sprong van de antwoorder in zijn eigen hoge kleur bij zijn tweede bod, nadat de openaar een nieuwe kleur bood: een zeskaart met 13 of meer punten (of NF met 9–12 punten, als dat zo op je kaart staat).', '1D pas 1H pas 2C pas', h=>h.len[H]===6 && mx(h)===6 && h.len[S]<4 && h.len[D]<4 && h.len[C]<4 && tus(h.hcp, 10, 11) && hon(h, H, 11)>=2, ['3H'], {st:{sek:'inv'}});
   // v909: steun van een gepaste hand

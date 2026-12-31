@@ -362,8 +362,8 @@ module.exports = [
   {v:'v910', c:'1H 1N', hand:'843.Q74.K863.K72', goed:['2H'], kaart:'app', t:'na hun 1SA-volgbod steunen met drie harten en 8 punten'},
   {v:'v910', c:'1H 1N', hand:'KQT743.7.K863.72', goed:['2S'], kaart:'app', t:'na hun 1SA-volgbod een eigen zeskaart schoppen bieden, niet forcing'},
   {v:'v910', c:'1H 1N 2S pas', hand:'8.AKJ74.AQ63.K72', goed:['pas'], kaart:'app', t:'partners 2 schoppen na hun 1SA is zwak: de openaar past, geen 3SA'},
-  {v:'v915', c:'1D pas 1H pas 2C pas', hand:'J73.AQJ873.92.K7', goed:['2H'], kaart:'app', t:'zeskaart met 11 punten: zonder sprong herhalen, de sprong is mancheforcing (Bas, 30 dec 2026)'},
-  {v:'v915', c:'1D pas 1H pas 2C pas', hand:'A54.AQJ873.92.K7', goed:['3H'], kaart:'app', t:'zeskaart met 14 punten: sprong naar 3 harten, mancheforcing'},
-  {v:'v915', c:'1D pas 1H pas 2C pas 3H pas', hand:'Q76..AKJ85.AQ954', goed:['3N'], kaart:'app', t:'na de mancheforcing sprong past de openaar niet: 3SA zonder harten'},
-  {v:'v915', c:'1D pas 1H pas 2C pas', hand:'J73.T76532.AK4.J', goed:['2H'], kaart:'app', t:'zeskaart met 9 punten: geen sprong'},
+  {v:'v917', c:'1D pas 1H pas 2C pas', hand:'J73.AQJ873.92.K7', goed:['2H'], kaart:'app', t:'zeskaart met 11 punten: zonder sprong herhalen, de sprong is mancheforcing (Bas, 30 dec 2026)'},
+  {v:'v917', c:'1D pas 1H pas 2C pas', hand:'A54.AQJ873.92.K7', goed:['3H'], kaart:'app', t:'zeskaart met 14 punten: sprong naar 3 harten, mancheforcing'},
+  {v:'v917', c:'1D pas 1H pas 2C pas 3H pas', hand:'Q76..AKJ85.AQ954', goed:['3N'], kaart:'app', t:'na de mancheforcing sprong past de openaar niet: 3SA zonder harten'},
+  {v:'v917', c:'1D pas 1H pas 2C pas', hand:'J73.T76532.AK4.J', goed:['2H'], kaart:'app', t:'zeskaart met 9 punten: geen sprong'},
 ];
