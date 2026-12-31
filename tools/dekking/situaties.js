@@ -1,6 +1,8 @@
 // Extra situaties voor de omdraaiproef, naast het voorbeeld dat bij de vraag op de systeemkaart staat. na = biedingen tot nu toe (de speler is aan de beurt), oef = oefeningen die erbij horen, th = woorden waaraan de theorie per keuze te herkennen is (null = die keuze staat er niet).
 exports.CTX = {
   // lees = bij deze bieding is partner aan de beurt en moet hij de afspraak lezen
+  'Storend bieden': {na:['pas pas 1D 3C pas', 'pas 1D 3C pas', '1C 3D pas']},      // v917: vaste situaties, anders hangt het vinkje af van welke gewone spellen er toevallig tussen zitten
+  'RKC: heren': {na:['1S pas 3S pas 4N pas 5D pas 5N pas', '1H pas 3H pas 4N pas 5C pas 5N pas', '1S pas 3S pas 4N pas 5C pas 5N pas']},      // v917: de vraag stond alleen met een kale 4SA in de lijst; of er een gewoon spel met 5SA tussen zat was toeval
   'Blackwood: heren': {na:['1S pas 3S pas 4N pas 5C pas', '1S pas 3S pas 4N pas 5D pas', '1H pas 3H pas 4N pas 5D pas']}, 'Informatiedoublet: hoe hoog': {lees:['3S X pas', '3H X pas']}, 'Muiderberg: lage kleur': {lees:['2H pas 2N pas 3C pas', '2S pas 2N pas 3D pas']}, 'Multi: welke handen': {na:['', '2D pas 2H pas']}, 'DOPI of DEPO': {lees:['1S pas 3S pas 4N 5H X pas', '1S pas 3S pas 4N 5H pas pas']}, 'Multi gedoubleerd': {na:['2D X']},
   'Benjamin': {na:['', '2C pas', '2D pas']}, 'Exclusion': {N:12000, na:['1S pas 3S pas', '1H pas 3H pas', '1H pas', '1S pas']}, 'Wet van de troeven': {na:['1S 2H', '1H 1S 2H 2S', '1H X 2H', '1S X 2S 3H', '1D 1H 2D 2H']},
   'Rubensohl: transfer': {na:['1N 2H', '1N 2S', '1N 2D']}, 'Doublet op hun slem': {uitkomst:['1H 2S 3N 6S X pas pas pas', '1H pas 2C pas 3H pas 6H X pas pas pas']},
