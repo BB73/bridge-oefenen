@@ -2905,6 +2905,11 @@ body.vierh .alleen5,body:not(.vierh) .alleen4,body.m44r .m44c,body:not(.m44r) .m
 .sgal p{margin:0 0 .2rem}
 .sgal .sgdo{font-weight:600}
 .sgal .sgli + .sgli{border-top:1px solid #D3E0F4;padding-top:.2rem}
+/* v922 (Bas, 31 dec 2026): kompasje in plaats van het woord Noord, Oost, Zuid of West; de rode wijzer wijst naar de plek van die speler aan tafel */
+.kmp{width:1.8em;height:1.8em;vertical-align:-.54em;margin:0 -.05em}
+.kmp path{fill:#FF0000}
+.kmp circle{fill:#96A2B7;stroke:#5F6B80;stroke-width:1.3}
+.kmp text{font-size:20px;font-weight:800;fill:#fff}
 .sgal .sgc .card, .sgal .sgc{white-space:nowrap}
 .sgal .sghd{font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .sgal .sgnone{color:#5A6B7D;margin:0}
@@ -25116,7 +25121,12 @@ function sgList(g){
   return out;
 }
 const sgWho = s => G.role==='tegen' ? (s===G.me ? 'Jij' : 'Partner') : ['Noord','Oost','Zuid','West'][gOrig(s)];
-const sgLine = x => '<p class="sgli"><i class="alc vast">A</i> <b>'+sgWho(x.seat)+'</b> '+sgC(x.card)+' '+sgPunt(x.txt)+'</p>';
+// v922: het kompasje. s = de plaats in het spel (0 dummy, 2 leider); de wijzer wijst naar waar die speler op het scherm zit (boven, rechts, onder, links).
+const kmpPos = s => (G && G.role==='tegen' && G.me!=null) ? (s - G.me + 6) % 4 : s;
+const kmpHTML = s => { const w = gNm(s); return '<svg class="kmp" viewBox="-24 -24 48 48" role="img" aria-label="'+w+'"><g transform="rotate('+kmpPos(s)*90+')"><path d="M0 -24 L11.02 -7.26 H-11.02 Z"/></g><circle r="12.55"/><text y="7.2" text-anchor="middle">'+w[0]+'</text></svg>'; };
+// in een speeltip: elk los woord Noord, Oost, Zuid of West wordt een kompasje (niet binnen een tag, niet in Noord-Zuid)
+const kmpTekst = html => (!G || G.over || G.daily || (BIDS && !BIDS.done)) ? html : String(html).replace(/(<[^>]*>)|(?<![-\w\u00C0-\u00FF])(Noord|Oost|Zuid|West)(?![-\w\u00C0-\u00FF])/g, (m, tag, w)=>tag ? tag : kmpHTML((SEATNAME.indexOf(w) + (G.rk||0)) % 4));
+const sgLine = x => '<p class="sgli"><i class="alc vast">A</i> '+(G.role==='tegen' ? '<b>'+sgWho(x.seat)+'</b>' : kmpHTML(x.seat))+' '+sgC(x.card)+' '+sgPunt(x.txt)+'</p>';
 // wat moet jij nu signaleren? (alleen als tegenspeler, als je aan de beurt bent)
 function sgPrompt(g){
   if(!g || g.role!=='tegen' || g.over || g.daily || g.turn!==g.me || gBusy) return '';
@@ -26634,7 +26644,7 @@ function gDo(seat, card){
 // - spelen: met open kaarten haalt jouw kaart minstens evenveel slagen als de kaart van de tip (of de beste kaart), en je maakte je contract (als tegenspeler: het ging down);
 // - bieden: het eindcontract scoort met open kaarten minstens het par, en de echte score (na het spelen) ook.
 // Hooguit één melding per spel.
-const selfPlain = h => { const d = document.createElement('div'); d.innerHTML = String(h||''); return d.textContent.replace(/\s+/g, ' ').trim(); };
+const selfPlain = h => { const d = document.createElement('div'); d.innerHTML = String(h||''); d.querySelectorAll('svg.kmp').forEach(k=>k.replaceWith(k.getAttribute('aria-label')||'')); return d.textContent.replace(/\s+/g, ' ').trim(); };
 const selfCard = c => '♠♥♦♣'[gSuit(c)]+'23456789TJQKA'[gRank(c)-2];
 const selfHands = H => ['N','O','Z','W'].map((n, i)=>n+':'+[0,1,2,3].map(su=>H[i].filter(c=>gSuit(c)===su).sort((a,b)=>b-a).map(c=>'23456789TJQKA'[gRank(c)-2]).join('') || '-').join('.')).join(' ');
 const selfBid = b => b==='pas' || b==='X' || b==='XX' ? b : String(b).replace(/N$/, 'SA').replace(/S$/, '♠').replace(/H$/, '♥').replace(/D$/, '♦').replace(/C$/, '♣');
@@ -26960,7 +26970,7 @@ function gStart(){ GCL = null; demoClear(); if(GAUC && GAUC.fresh) GAUC.fresh = 
     gPending = {seat, card, tip};
     gBusy = true; gRender();
     G.tips = (G.tips||0)+1; G.tipL = (G.tipL||[]).concat({at:G.played.length, card, txt:tip.text, best:tip.best!=null ? tip.best : -1});      // v590: de tips bewaren voor het overzicht na het spel
-    $('gtiptext').innerHTML = tipKop(tip.text); gTipMode(false);
+    $('gtiptext').innerHTML = kmpTekst(tipKop(tip.text)); gTipMode(false);
     $('gtip').hidden = false;
   });
 });
@@ -27061,7 +27071,7 @@ function gLampText(){
 }
 $('glamp').addEventListener('click', ()=>{ if(gTipSwOn()){ gTipToggle(); return; } if(!$('gtip').hidden && $('gtipok').hidden) return; gTipShow(); });
 function gTipShow(){
-  { const t = '<b>Tip:</b> '+gLampText(); $('gtiptext').innerHTML = BIDS && !BIDS.done ? t : tipKop(t); } gTipMode(true); $('gtip').hidden = false;
+  { const t = '<b>Tip:</b> '+gLampText(); $('gtiptext').innerHTML = BIDS && !BIDS.done ? t : kmpTekst(tipKop(t)); } gTipMode(true); $('gtip').hidden = false;
   if(G) G.asked = (G.asked||0)+1; }
 $('gtipok').addEventListener('click', ()=>{ $('gtip').hidden = true; gTipMode(false); });
 $('gbidc').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; state.gbid = b.dataset.gbid; state.gonlybid = false; save(); gDefRender(); });
@@ -29159,7 +29169,7 @@ function smHdr(){ let h = $('smhdr'); if(!h){ h = document.createElement('span')
 // Het spelscherm rekent met jou op Zuid (bieden) of de leider op Zuid (spelen); de letters en windstreken op het scherm zetten we terug naar de echte plaatsen.
 const SMV_SEEN = new WeakSet();
 function smRelabel(){ const map = SMV.map; if(!SMV.on || !map || map.every((v, i)=>v===i)) return; const L = 'NOZW', FULL = ['Noord','Oost','Zuid','West'], todo = [];
-  const w = document.createTreeWalker($('game'), NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ if(!SMV_SEEN.has(n)){ SMV_SEEN.add(n); todo.push(n); } }
+  const w = document.createTreeWalker($('game'), NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ if(n.parentNode && n.parentNode.closest && n.parentNode.closest('.kmp')) continue; if(!SMV_SEEN.has(n)){ SMV_SEEN.add(n); todo.push(n); } }
   todo.forEach(t=>{ const o = t.nodeValue; let v = o.replace(/(^|[^A-Za-z\u00C0-\u00FF])([NOZW])(?=$|[^A-Za-z\u00C0-\u00FF])/g, (m, a, x)=>a+L[map[L.indexOf(x)]]);
     v = v.replace(/(Gever |[Gg]ever: |door )(Noord|Oost|Zuid|West)/g, (m, a, x)=>a+FULL[map[FULL.indexOf(x)]]); if(v!==o) t.nodeValue = v; }); }
 let SMV_MO = null;
