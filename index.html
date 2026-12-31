@@ -23211,15 +23211,19 @@ const rlEV = (x, lv, dbl, vul) => x.h.reduce((a, c, t)=>a+c*bridgeScore(lv, x.tr
 // v915 (Bas, 31 dec 2026: "In de app moet de score van de user vergeleken worden met de realistische impen"; 4 harten plus 2 met samen 24 punten kreeg min 5 IMP):
 // een slem hoort alleen in het realistische par als de kant er bijna de punten voor heeft: hooguit 4 onder de grens (keuze Bas, 31 dec 2026: "Vanaf 4 punten eronder"), dus klein slem vanaf 29 en groot slem vanaf 33,
 // korte kleuren meegeteld zoals in rlTot. Wie het toch biedt en maakt, wint tegenover het par.
-const rlBiedbaar = (x, lv) => lv<6 || x.T==null || x.T>=(lv===7 ? 33 : 29);
+// v915 (Bas, 31 dec 2026: "Waarom heb je een grens gedefinieerd ... en pas je het niet toe"): ook een manche telt alleen mee vanaf 2 punten onder de grens (hoog 23, SA 24, laag 26).
+// ev = de verwachte score: een offerbod (negatief) blijft altijd biedbaar.
+const rlManche = x => x.tr===4 ? [3, 24] : x.tr<=1 ? [4, 23] : [5, 26];
+const rlBiedbaar = (x, lv, ev) => x.T==null || (lv>=6 ? x.T>=(lv===7 ? 33 : 29) : lv<rlManche(x)[0] || !(ev>0) || x.T>=rlManche(x)[1]);
 function rlBest(b, sd){ let m = null; ((b.rl && b.rl.s[sd]) || []).forEach(r=>{ const x = rlX(b, sd, r[0]); if(!x) return;
-    for(let lv=1; lv<=7; lv++){ if(!rlBiedbaar(x, lv)) continue; const ev = rlEV(x, lv, 0, sideVul(b.vul, sd)); if(!m || ev>m.ev+0.5) m = {lv, tr:x.tr, dc:x.dc, sd, ev, pct:rlPct(x, lv)}; } }); return m; }
+    for(let lv=1; lv<=7; lv++){ const ev = rlEV(x, lv, 0, sideVul(b.vul, sd)); if(!rlBiedbaar(x, lv, ev)) continue; if(!m || ev>m.ev+0.5) m = {lv, tr:x.tr, dc:x.dc, sd, ev, pct:rlPct(x, lv)}; } }); return m; }
 // het realistische par, voor jullie (Noord-Zuid) gerekend; null zolang het niet berekend is. Zoals het DDS-par (clubPar) een strijd over
 // de biedladder, maar met verwachte scores: elke kant mag hoger bieden of passen, en de tegenpartij doublet als dat gemiddeld meer oplevert.
 function rlPar(b){ if(!b || !b.rl) return null;
   const DEN = [3,2,1,0,4], X = [0,1].map(sd=>[0,1,2,3,4].map(tr=>rlX(b, sd, tr)));
-  const res = (k, side) => { const l = Math.floor(k/5)+1, tr = DEN[k%5], x = X[side][tr]; if(!x || !rlBiedbaar(x, l)) return {v:side===0 ? -1e9 : 1e9, k, side, no:1};
+  const res = (k, side) => { const l = Math.floor(k/5)+1, tr = DEN[k%5], x = X[side][tr]; if(!x) return {v:side===0 ? -1e9 : 1e9, k, side, no:1};
     const vul = sideVul(b.vul, side), u = rlEV(x, l, 0, vul), d = rlEV(x, l, 1, vul), sc = Math.min(u, d);
+    if(!rlBiedbaar(x, l, u)) return {v:side===0 ? -1e9 : 1e9, k, side, no:1};
     return {v:side===0 ? sc : -sc, k, side, dbl:d<u, lv:l, tr, dc:x.dc, pct:rlPct(x, l)}; };
   const memo = {};
   const V = (k, side) => { const key = k+'|'+side; if(memo[key]) return memo[key]; const o = 1-side; let best = res(k, side);
