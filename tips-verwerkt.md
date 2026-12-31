@@ -196,5 +196,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 ## v917 (31 dec 2026)
 - -PA7xKvYZblFJBwVfT5k (waarom komt partner met klaveren uit na mijn doublet, ik wil toch harten): klopt. Na partners informatiedoublet komt de robot tegen SA nu uit in de langste ongeboden kleur, niet in een kleur van de dummy (+0,36 ±0,02 slag op 1.973 gevallen).
 - -PA7wz4O4N60Dp087QTO (is het niet slap om te passen na hun 1♦ met 10 punten en ♠T9): passen blijft. Een informatiedoublet belooft drie kaarten in elke andere kleur; gemeten doublet tegen pas −0,22 ±0,12 IMP op 1.600 soortgelijke handen.
-- -PA8JhIALuRl4nYgrA8P (sprongvolgbod is toch 6–10 punten): klopt. De alert zei 5–10; nu 6–10, met 5 alleen niet kwetsbaar tegen kwetsbaar, zoals de theorie.
+- -PA8JhIALuRl4nYgrA8P (sprongvolgbod is toch 6–10 punten): klopt. De alert zei kaal 5–10; die noemt nu ook: gewoonlijk 6–10, met 5 alleen niet kwetsbaar tegen kwetsbaar.
 - -PA8HtcD-NQxTy35rmld (vraag ook waar ik verliezers kwijt kan): nieuwe functie, eerst een mock-up.
+- -PA7rAT2IgpIvWT3yIAu (4 harten plus 2 met samen 24 punten, kop min 5 IMP en bij 3 harten geen vaste afspraak): klopt. Slem en manche tellen in het realistische par pas mee vlak onder de puntengrens (slem vanaf 4 eronder, manche vanaf 2 eronder); de sprong naar 3 in eigen kleur bij het tweede bod is standaard mancheforcing, met uitnodigend als keuze op de systeemkaart (v917).
