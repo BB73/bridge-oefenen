@@ -189,3 +189,6 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -PA6hLwHnwNh-6h7MTuu (wanneer biedt de openaar door na 1SA van een gepaste hand): past alleen met 5-3-3-2 en hooguit 13 punten.
 - -PA6hROyxQCihLZO31KR (hoe sterk mag de sprong zijn): zeskaart met twee honneurs, 5–10 punten.
 - -PA6hm973VNsVI-qmKo4 (zeskaart na 1SA met een korte kleur vanaf 8 punten): niet kwetsbaar +0,93 ±0,09 IMP, kwetsbaar +0,32 ±0,10; niet kwetsbaar komt in v913.
+
+## v915 (31 dec 2026)
+- -PA6hm973VNsVI-qmKo4 (vervolg, keuze Bas): de lichte zeskaart hoog met een korte kleur tegen hun 1SA (zonder conventie) geldt nu ook kwetsbaar. Kwetsbaar +0,49 ±0,14 IMP op 1.219 handen. Historisch voorbeeld KQJ832.4.J32.Q76 kwetsbaar: nu 2♠.
