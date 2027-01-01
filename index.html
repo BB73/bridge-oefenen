@@ -13197,7 +13197,7 @@ PRESETS.sef = {tag:'Frankrijk', name:'Frankrijk: SEF', short:'Met 2♦︎ manche
 // v454: standaardkaarten aangescherpt met de nieuwe conventies. Wie een oude versie van zo'n kaart had, krijgt de nieuwe vanzelf.
 const PRESET_V454 = {
   berryC:{add:['steundbl','controle','checkback','tegenmulti'], drop:[], opts:{rkc:'3014'}, old:{rkc:'1430'},
-    sub:'Berry5 voor Clubspelers, zoals op BIC: daarbij Berry\'s 2SA, splinters, vierde kleur, Checkback, negatief doublet, steundoublet, Landy, Unusual 2SA, upper cuebid, de WET, verdediging tegen de Multi, controlebiedingen en RKC 3014.'},
+    sub:'Berry5 voor Clubspelers, zoals op BIC: daarbij Berry\'s 2SA, splinters, vierde kleur, Checkback, negatief doublet tot en met 3♠︎, steundoublet, Landy, Unusual 2SA, upper cuebid, de WET, verdediging tegen de Multi, controlebiedingen en RKC 3014.'},
   sayc:{add:['michaels','dopi'], drop:['uppercue'],
     sub:'Standard American Yellow Card, de clubstandaard van de ACBL en BBO: vijfkaart hoog, 1♣︎/1♦︎ beter lage kleur (3+), 2 over 1 forcing voor één ronde (10+), 1SA-antwoord niet forcing, Jacoby 2SA, sterke 2♣︎ met 2♦︎ wachtbod, zwakke twee in ♦︎♥︎♠︎, Stayman, Jacoby, Gerber, gewone Blackwood met DOPI en ROPI, Michaels, Unusual 2SA en negatief doublet. Uitkomen vierde van boven, hoog is aan.'},
   us21:{add:['michaels','drury','steundbl','responsive','lebensohl','smolen','dopi','controle'], drop:['uppercue'],
@@ -13219,6 +13219,13 @@ function presetOldMatch(){
   return Object.keys(PRESET_OLD).find(id=>{ const P = PRESET_OLD[id]; return CARDKEYS.filter(k=>P.card.includes(k)).sort().join(',')===cur && Object.keys(P.opts).every(k=>k==='sigChosen' || k==='sig' || k==='lt' || state[k]===P.opts[k] || (P.opts[k]===false && state[k]==null)); }) || null;
 }
 Object.keys(PRESETS).forEach(k=>{ PRESETS[k].opts = Object.assign({}, PRESETS[k].opts, {nt5:k==='app'}); });      // v898 (keuze Bas): 1SA met een vijfkaart hoog is de beginstand op de App-kaart, op de andere standaardkaarten niet
+// v933: Berry clubspelers gelijk aan het boek Berry5 voor Clubspelers (bicbridge.nl): Berry's Jacoby 2SA (steun, 16+ fitpunten; 4 hoog = 13–15) en negatief doublet tot en met 3♠︎
+const PRESET_V933 = {berryC:{jacv:'berry', ndl:'3S'}};
+function presetV933Match(){      // wie de kaart van vóór v933 ongewijzigd speelt, krijgt de nieuwe vanzelf
+  const cur = [...state.card].sort().join(',');
+  return Object.keys(PRESET_V933).find(id=>{ const P = PRESETS[id], N = PRESET_V933[id]; return CARDKEYS.filter(k=>P.card.includes(k)).sort().join(',')===cur && state.jacv==null && (state.ndl==null || state.ndl==='2S') && Object.keys(P.opts).every(k=>k in N || k==='sigChosen' || k==='sig' || k==='lt' || state[k]===P.opts[k] || (P.opts[k]===false && state[k]==null)); }) || null;
+}
+Object.keys(PRESET_V933).forEach(id=>{ PRESETS[id].opts = Object.assign({}, PRESETS[id].opts, PRESET_V933[id]); });
 const PRESET_GROUPS = {nl:{name:'Nederlands', ids:['berryB','berryC','nbb','dd','app']}, int:{name:'Internationaal', ids:['sayc','us21','ita','nor','sef']}};
 function presetMatch(){
   const cur = [...state.card].sort().join(',');
@@ -13226,7 +13233,7 @@ function presetMatch(){
 }
 function presetApply(id){
   const P = PRESETS[id]; if(!P) return;
-  delete state.lt; delete state.lp; Object.assign(state, JSON.parse(JSON.stringify(P.opts)));
+  delete state.lt; delete state.lp; ['jacv','ndl'].forEach(k=>{ if(!(k in P.opts)) delete state[k]; }); Object.assign(state, JSON.parse(JSON.stringify(P.opts)));      // v933: keuzes die alleen bij Berry clubspelers horen, gaan niet mee naar een andere standaardkaart
   state.card = CARDKEYS.filter(k=>P.card.includes(k)); state.preInit = 1; state.navAfter = ['kaart'];
   save(); gcEvent('kaart-'+id); location.reload();
 }
@@ -27953,6 +27960,7 @@ document.documentElement.dataset.sto = stoV();      // v732: theorie toont de te
 if(!state.preInit){ state.preInit = 1; CARD_OPEN.forEach(k=>{ if(!state.card.includes(k)) state.card.push(k); }); }      // preëmptief openen stond er altijd al stilzwijgend op
 state.card = CARDKEYS.filter(k=>k!=='openen' && state.card.includes(k));
 if(!state.pv454 || !state.pv455){ try{ let id = presetOldMatch(); if(id && state.pv454 && PRESET_V454[id].flag!=='pv455') id = null; if(id){ const P = PRESETS[id]; state.card = CARDKEYS.filter(k=>k!=='openen' && P.card.includes(k)); if(PRESET_V454[id].opts) Object.assign(state, PRESET_V454[id].opts); RKC = state.rkc || RKC; } }catch(e){} state.pv454 = 1; state.pv455 = 1; try{ save(); }catch(e){} }      // v454/v455: oude standaardkaart stil bijwerken
+if(!state.pv933){ try{ const id = presetV933Match(); if(id) Object.assign(state, PRESET_V933[id]); }catch(e){} state.pv933 = 1; try{ save(); }catch(e){} }      // v933
 syncPractice();
 fixEmptySel();
 // ---------- Terugkijken: de laatste beantwoorde handen blijven bewaard, met je antwoord en de uitleg ----------
