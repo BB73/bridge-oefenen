@@ -8248,7 +8248,7 @@ function gEvalDDS(st, seat, hidA, hidB, samples, budget){
     while(A.length>nA) B.push(A.pop()); while(A.length<nA) A.push(B.pop());
     return [A, B]; };
   let fit = null; try{ fit = gAucDeals(st, hidA, hidB, deal, samples); }catch(e){}
-  // v931, beperkte keuze (alleen de leider): speelde een tegenspeler bij het bijspelen een plaatje (10 tot en met heer), dan telt een verdeling waarin hij ook de kaart ernaast heeft half.
+  // v933, beperkte keuze (alleen de leider): speelde een tegenspeler bij het bijspelen een plaatje (10 tot en met heer), dan telt een verdeling waarin hij ook de kaart ernaast heeft half.
   // Met beide had hij de ene net zo goed als de andere kunnen leggen; met één van de twee had hij geen keus.
   const rc = []; if(seat%2===0 && hidA%2===1 && hidB%2===1){ let ld = 3, tk = []; const tr0 = st.trump===undefined ? 4 : st.trump;
     for(const card of st.played){ const q = (ld+tk.length)%4; if(tk.length && q%2===1 && gRank(card)>=10 && gRank(card)<=13 && gSuit(card)===gSuit(tk[0].card)) rc.push({q, s:gSuit(card), r:gRank(card)}); tk.push({seat:q, card}); if(tk.length===4){ ld = gWinner(tk, tr0).seat; tk = []; } } }
@@ -8623,7 +8623,7 @@ function gAltWhy2(st, seat, c){
       return '';
     }
     if(def && own.length>1){ const o = gOphouden(st, seat); if(o && o.neem===(r===14)) return gOphTxt(st, o); }
-    // v931: beperkte keuze. De tegenstander achter je legde eerder in deze kleur een plaatje en de kaart ernaast ontbreekt nog: snijden wint twee van de drie keer
+    // v933: beperkte keuze. De tegenstander achter je legde eerder in deze kleur een plaatje en de kaart ernaast ontbreekt nog: snijden wint twee van de drie keer
     if(!def && pos===3 && own.length>1 && beats(c)){ const na = (seat+1)%4, NM = ['Noord','Oost','Zuid','West'], cc = k => cardHTML(SUITS[su]+k); let ld = 3, tk = [], val = 0;
       for(const card of st.played.slice(0, st.played.length-trick.length)){ const q = (ld+tk.length)%4; if(tk.length && q===na && gSuit(card)===su && gSuit(tk[0].card)===su && gRank(card)>=10 && gRank(card)<=13) val = gRank(card); tk.push({seat:q, card}); if(tk.length===4){ ld = gWinner(tk, tr).seat; tk = []; } }
       const y = val ? [val-1, val+1].find(k=>k>=10 && k<=13 && !gone(k) && !ours(k)) : 0, open = []; for(let k=r+1;k<=14;k++) if(!gone(k) && !ours(k)) open.push(k);
@@ -17871,10 +17871,10 @@ function brConv(h, all, bids, calls, dealer){
   // door de biedtest gevonden: de openaar of de volgbieder paste op partners cuebid in de kleur van de tegenpartij
   if((m = /^0:1([CDHS]) 1:[12]([CDHS]) 2:([23])\2 3:pas$/.exec(key)) && m[1]!==m[2]){ const x = m[1], cue = m[3]+m[2];
     if(p>=15 && M(x)) return {bid:'4'+x, why:'cuebid (steun, 10+p) + extra → manche'};
-    // v931 (dagverslag 1 jan 2027): een zeskaart of een korte kleur is ook extra; met 13–14 punten en zo'n verdeling de manche
+    // v933 (dagverslag 1 jan 2027): een zeskaart of een korte kleur is ook extra; met 13–14 punten en zo'n verdeling de manche
     if(p>=13 && M(x) && (h.len[SI[x]]>=6 || Math.min(...h.len)<=1)) return {bid:'4'+x, why:'cuebid (steun, 10+p) + extra in de verdeling → manche'};
     const lv = [2,3,4].find(l=>bidRank(l+x)>bidRank(cue)); return {bid:lv+x, why:'cuebid (steun, 10+p); met een minimum je kleur terug, partner beslist over de manche'}; }
-  // v931 (gespeeld spel 1 jan 2027): na het eigen sprongvolgbod in een hoge kleur en partners 2SA niet passen met een zevenkaart of een dichte zeskaart
+  // v933 (gespeeld spel 1 jan 2027): na het eigen sprongvolgbod in een hoge kleur en partners 2SA niet passen met een zevenkaart of een dichte zeskaart
   if((m = /^(?:3:1([CDHS])|1:1([CDHS]) 2:pas 3:pas) 0:2([HS]) 1:pas 2:2N 3:pas$/.exec(key)) && m[3]!==(m[1]||m[2])){ const y = m[3], k = SI[y];
     if(h.len[k]>=7 || h.len[k]===6 && h.suits[k].filter(r=>r>=12).length===3) return {bid:'4'+y, why:'partners 2SA na mijn sprongvolgbod | lange, zelfstandige kleur → manche in '+SYM[y]}; }
   // v665 (Bas): na partners cuebid (steun, 10+p) en hun verhoging is er geen 3M meer; niet 3SA zonder stop, maar 4M met openingskracht, anders pas
@@ -19181,7 +19181,7 @@ brPlace = brMerk(brPlace, 'i');
 brOpen = brMerk(brOpen, 'k'); brConv = brMerk(brConv, 'k'); brConv2 = brMerk(brConv2, 'k'); brResp1 = brMerk(brResp1, 'k'); brRespond = brMerk(brRespond, 'k'); brExcl = brMerk(brExcl, 'k');
 brU4 = brMerk(brU4, 'k'); brU2Open = brMerk(brU2Open, 'k'); brAnswer4N = brMerk(brAnswer4N, 'k'); brAfterAnswer = brMerk(brAfterAnswer, 'k'); brOverOpen = brMerk(brOverOpen, 'k');
 const HK_STD = /geen steun|over hun 3-niveau|partner sprong na hun volgbod|mijn cuebid was|na mijn redoublet|eigen kleur .*, 7\+k|geen stop in .* voor SA|partner heeft een 7k|sterk na hun|beide hoge kleuren|koos de hoge kleur|nieuwe kleur na hun sprong|nieuwe kleur is forcing|doorbieden: steun|meteen naar de manche|dichte \d|evenwichtig, stop|gaat voor een doublet|tegenover 2SA|partners informatiedoublet: |doublet met kracht|cuebid: genoeg voor|vraagt een stop|nieuwe kleur op 3-niveau|partners voorkeur|voorkeur: partner|na 1SA \| zwak|sprongsteun van partner|partner heeft een 8k|driekaart ♥︎ alsnog|licht antwoord|herhaalde? doublet|tweede doublet|laten staan voor straf|partners doublet is|te sterk om te passen|op hun 4-niveau|partner paste|partner heeft een stop|overwaarde is al verteld|vrij bod na|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /offer boven|wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
-function brSrcOf(r){ const t = BR_T, w = String(r && r.why || ''); if(!r) return ''; if(r.bron) return r.bron; if(t && t.n==='i' && t.bid===r.bid && !(t.why && t.why!==w && HK_STD.test(w))) return 'i'; if(HK_STD.test(w)) return 's'; return HK_KAART.test(w) || (t && t.n==='k' && t.bid===r.bid) ? 'k' : 's'; }
+function brSrcOf(r){ const t = BR_T, w = String(r && r.why || ''); if(!r) return ''; if(r.bron) return r.bron; if(/\| (1 ronde forcing|semi-forcing)$/.test(w)) return 'k';      /* v930 (Bas, 1 jan 2027: "Ik speel 2/1 MF waarbij 1SA 1 ronde forcing is"): 1SA na 1 hoog staat bij 2 over 1 op de kaart, ook zonder steun */ if(t && t.n==='i' && t.bid===r.bid && !(t.why && t.why!==w && HK_STD.test(w))) return 'i'; if(HK_STD.test(w)) return 's'; return HK_KAART.test(w) || (t && t.n==='k' && t.bid===r.bid) ? 'k' : 's'; }
 // v787 (Bas, 25 dec: "alles wat op de systeemkaart staat moet je uitvoeren"): 2 over 1 is mancheforcing, dus zonder tussenbod past niemand onder de manche
 function brGFDoor(h, calls, dealer, r){
   if(!r || r.bid!=='pas' || !brGF(calls, dealer)) return r;
@@ -19685,7 +19685,20 @@ function brGepast(h, calls, dealer, r){
     if((dealer+n)%4===0 && calls.includes('X')) for(let i=1; i<n; i++) if(calls[i]==='X' && (dealer+i)%2===1 && xKunst(calls, dealer, i-1) && xLeadSuit(calls, dealer, i)>=0){ c = c || calls.slice(); c[i] = 'pas'; }
     return f0(vul, h, c || calls, dealer); }; }
 { const met = (f0, i) => Object.assign(function(){ const oud = T1_GEP; T1_GEP = gepSteun(arguments[i]); try{ return f0.apply(this, arguments); } finally{ T1_GEP = oud; } }, f0); brBid = met(brBid, 1); brBidV = met(brBidV, 2); brModel = met(brModel, 0); }
-function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, calls, dealer); if(!r) return r; return Object.assign({}, r, {src:brSrcOf(r)}); }
+// v932 (Bas, 1 jan 2027, na "Ik speel 2/1 MF waarbij 1SA 1 ronde forcing is"): een bod dat de standaardregel gaf, krijgt toch SK als de kaart van de bieder er een regel voor heeft die echt voor dit bod geldt.
+// Alleen de soorten hieronder: de regel van de kaart (skRegel) en de reden van de robot moeten bij elkaar horen. Uitpas, reverse, manche en splinter blijven ST.
+function hkOpKaart(r, calls){ const b = r.bid, w = String(r.why||'').replace(/\uFE0E/g, ''); if(!/^[1-7][CDHSN]$/.test(b) || typeof DOMParser==='undefined' || /uitpas|zij boden allebei/.test(w)) return false;
+  let R = null; try{ R = skRegel({c:calls.concat(b), i:calls.length, w:r.why||''}); }catch(e){} if(!R) return false; const kaal = x => String(x||'').replace(/<[^>]+>/g, '').replace(/\uFE0E|&nbsp;/g, ''), l = kaal(R[0]), t = kaal(R[1]);
+  if(/^Herbod/.test(l)) return +b[0]<=3 && !/manche|splinter|^reverse|forcing reverse|speelslagen|limiet|afslaan|sprong nieuwe kleur \(|partner heeft|singleton/.test(w);
+  if(/Jacoby|transfer/i.test(t) && /^transfer uitvoeren/.test(w)) return true;
+  if(/Stayman/.test(t) && /^Stayman:/.test(w)) return true;
+  if(/Transfer Walsh|=/.test(t) && /^transfer afgemaakt/.test(w)) return true;
+  if(b==='1N' && /^1SA: 6/.test(t) && /^(1SA: )?geen steun/.test(w)) return true;
+  if(b==='1N' && /^1SA$/.test(l) && /^evenwichtig, stop/.test(w)) return true;
+  if(/^Nieuwe kleur na volgbod/.test(l) && /niet forcing/.test(w) && !/na hun/.test(w)) return true;
+  if(/^Nieuwe kleur na hun volgbod/.test(l) && /^nieuwe kleur: \d-niveau/.test(w)) return true;
+  return false; }
+function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, calls, dealer); if(!r) return r; const s = brSrcOf(r); return Object.assign({}, r, {src:s==='s' && hkOpKaart(r, calls) ? 'k' : s}); }
 // v790: een oefening spreekt de systeemkaart van de speler nooit tegen. Vraagt een oefening een bod dat op deze kaart iets anders betekent (bijvoorbeeld een sprong naar 3 met vier troeven
 // terwijl Bergen op de kaart staat), dan komt er een andere vraag. Alleen voor conventies die op de kaart staan; wie iets nieuws oefent, krijgt de gewone vragen.
 function oefBotst(q){
@@ -19862,9 +19875,10 @@ function lbData(x){ if(!x || !x.c || x.i==null) return ''; const k = [x.dl, x.i,
 function lbMet(x, f){ const k = FS_CONV; FS_CONV = x.cv||''; try{ return x.met ? x.met(f) : (x.dl+x.i)%2 && !SYS_OTHER && oppSysOf() ? withSys(true, f) : f(); } finally{ FS_CONV = k; } }
 function fsReden(x, s){ try{ return lbMet(x, ()=>{ const u = fSoort(x.c.slice(0, x.i+1), x.dl); return u[x.i]===s ? u.w[x.i] || '' : ''; }); }catch(e){ return ''; } }
 // de regels van de systeemkaart (uitgebreid), vanaf de openingen
-function skRijen(kort){ const d = new DOMParser().parseFromString(cardSheetHTML0(false, !!kort), 'text/html'), uit = []; let sect = ''; const kaal = h => h.replace(/<[^>]+>/g, '').replace(/\uFE0E|&nbsp;/g, '').replace(/&amp;/g, '&').trim();
+const SK_RIJ = new Map();      // v932: dezelfde kaart niet steeds opnieuw ontleden
+function skRijen(kort){ const html = cardSheetHTML0(false, !!kort), al = SK_RIJ.get(html); if(al) return al.slice(); if(SK_RIJ.size>40) SK_RIJ.clear(); const d = new DOMParser().parseFromString(html, 'text/html'), uit = []; let sect = ''; const kaal = h => h.replace(/<[^>]+>/g, '').replace(/\uFE0E|&nbsp;/g, '').replace(/&amp;/g, '&').trim();
   d.querySelectorAll('h4,tr').forEach(e=>{ if(e.tagName==='H4'){ sect = e.textContent; return; } if(/Uitkom|Signaler/.test(sect) || e.children.length<2) return; const [l, q] = [e.children[0].innerHTML, e.children[1].innerHTML];
-    uit.push({sect, l, lt:kaal(l), seg:q.split(/<br>| \| /).filter(kaal).map(h=>({h, t:kaal(h)}))}); }); return uit; }
+    uit.push({sect, l, lt:kaal(l), seg:q.split(/<br>| \| /).filter(kaal).map(h=>({h, t:kaal(h)}))}); }); SK_RIJ.set(html, uit); return uit.slice(); }
 // afspraken met een naam: [wat er in de alert of de uitleg staat, de rij op de kaart, het stuk van die rij]
 const SK_NAAM = [[/troefvrouw/i, /^Troefvrouw/], [/herenvraag|heren vragen|5SA|\bhe(er|ren)\b.*slem/i, /heren vragen/i], [/RKC|Blackwood|sleutelkaart|alle azen|azenvraag/i, /azen vragen/], [/kwantitatief/i, /^2SA/, /kwantitatief/], [/Unusual/, /^Unusual/], [/Michaels/i, /^Michaels/], [/Upper cuebid/i, /^Upper/], [/Wereldconventie|Leaping/i, /^Wereldconventie/],
   [/DONT|Landy|Cappelletti/, /^Tegen hun 1SA/], [/DONT/, /^Na 1SA – \(X\)/], [/Rubensohl/, /./, /Rubensohl/], [/Lebensohl/, /./, /Lebensohl/], [/Good-Bad/, /./, /Good-Bad/], [/steundoublet|steunredoublet/i, /^Steundoublet/], [/neg\. X|negatief doublet/i, /^Negatief/], [/responsief/i, /^Responsief/], [/X na pas/, /^Doublet na 1x/], [/informatiedoublet: kort|^\s*informatiedoublet|\| informatiedoublet/i, /^Informatiedoublet/],

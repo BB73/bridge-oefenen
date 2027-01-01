@@ -1,8 +1,15 @@
 // Historische set 1c: de uitleg bij een bod, de tips tijdens het spelen en de analyse na afloop. Elke herstelde fout in een tekst krijgt hier een voorbeeld (Bas, 27 dec 2026: ja op "historische set ook voor spelen en uitleg").
 // moet = stukjes tekst die er moeten staan, niet = stukjes die er niet mogen staan (reguliere expressies, zonder kleursymbool-varianten). oud = de laatste commit waarin het nog fout ging (nagemeten). echt = uit een gespeeld spel of tip.
-// soort 'bod': c = bieding tot nu toe (Noord begint), hand = van wie aan de beurt is, bod = wat hij biedt; 'eigen': je eigen bod dat de robot niet zou doen; 'alert': het alertkaartje bij het bod;
+// soort 'bod': c = bieding tot nu toe (Noord begint), hand = van wie aan de beurt is, bod = wat hij biedt, bron = het label dat erbij hoort (k = SK, s = ST, i = IN); 'eigen': je eigen bod dat de robot niet zou doen; 'alert': het alertkaartje bij het bod;
 // kaart bij 'bod', 'eigen' en 'alert' = een andere standaardkaart dan app; 'tip': dl, H, L zoals in spelen.js, kaart = de kaart die de leider wil spelen, rule = de tip die er wel ('') of niet (niet:[…]) mag komen; 'analyse': een heel spel met H, dl, vul, c, L; scherm = welk scherm.
 module.exports = [
+  {v:'v932', soort:'bod', c:'1N pas 2D pas', hand:'KQ4.82.AQ63.KJ42', bod:'2H', bron:'k', moet:['transfer'], niet:[], oud:'74946af', t:'de Jacoby-transfer uitvoeren krijgt het label SK: Jacoby staat op de kaart (Bas, 1 jan 2027)'},
+  {v:'v932', soort:'bod', c:'1N pas 2C pas', hand:'KQ42.82.AQ63.KJ4', bod:'2S', bron:'k', moet:['Stayman'], niet:[], oud:'74946af', t:'het antwoord op Stayman krijgt het label SK'},
+  {v:'v932', soort:'bod', c:'1D pas 1H pas', hand:'KQ42.82.AQ963.J4', bod:'1S', bron:'k', moet:['♠'], niet:[], oud:'74946af', t:'een nieuwe kleur als herbod van de openaar krijgt het label SK: het herbod staat op de kaart'},
+  {v:'v932', soort:'bod', c:'1S pas', hand:'82.KQ4.QT762.J84', bod:'1N', kaart:'berryC', bron:'k', moet:['geen steun'], niet:[], oud:'74946af', t:'1SA 6–10 na 1 schoppen krijgt ook zonder 2 over 1 het label SK'},
+  {v:'v932', soort:'bod', c:'1C pas pas', hand:'KQ942.82.A963.84', bod:'1S', bron:'s', moet:['uitpas'], niet:[], t:'een licht volgbod in de uitpaspositie blijft ST: de kaart zegt 8–15, dit mag lichter'},
+  {v:'v930', soort:'bod', c:'pas 1H pas', hand:'KQ4.82.A963.8742', bod:'1N', kaart:'us21', bron:'k', moet:['1 ronde forcing'], niet:[], oud:'46aa03e', echt:1, t:'1SA na 1 harten bij 2 over 1 krijgt het label SK, niet ST (Bas, 1 jan 2027)'},
+  {v:'v930', soort:'bod', c:'1S pas', hand:'82.KQ4.KT9762.84', bod:'1N', kaart:'dd', bron:'k', moet:['semi-forcing'], niet:[], oud:'46aa03e', t:'1SA na 1 schoppen bij 2 over 1 met een lange eigen kleur krijgt het label SK'},
   {v:'v826', soort:'bod', c:'1D', hand:'AJ.AQT8765.K4.52', bod:'1H', moet:['5\\+k ♥'], niet:['(?<!\\+)\\b[5-9]k', 'zevenkaart'], oud:'46e9fbe^', echt:1, t:'volgbod belooft vijf harten, niet de echte zevenkaart'},
   {v:'v843', soort:'eigen', c:'pas 1S 2H pas pas 2S', bod:'3C', moet:['5\\+k ♥', '5\\+k ♣'], niet:['6\\+k'], oud:'9666240^', echt:1, t:'3 klaveren na 2 harten past bij het eerdere bod'},
   {v:'v846', soort:'bod', c:'1C', hand:'KQJ84.A73.K42.73', bod:'1S', moet:['5\\+k ♠'], niet:[], oud:'dad9434^', t:'volgbod noemt het aantal kaarten'},
