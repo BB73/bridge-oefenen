@@ -3,8 +3,8 @@
 // soort 'bod': c = bieding tot nu toe (Noord begint), hand = van wie aan de beurt is, bod = wat hij biedt, bron = het label dat erbij hoort (k = SK, s = ST, i = IN); 'eigen': je eigen bod dat de robot niet zou doen; 'alert': het alertkaartje bij het bod;
 // kaart bij 'bod', 'eigen' en 'alert' = een andere standaardkaart dan app; 'tip': dl, H, L zoals in spelen.js, kaart = de kaart die de leider wil spelen, rule = de tip die er wel ('') of niet (niet:[…]) mag komen; 'analyse': een heel spel met H, dl, vul, c, L; scherm = welk scherm.
 module.exports = [
-  {v:'v929', soort:'bod', c:'pas 1H pas', hand:'KQ4.82.A963.8742', bod:'1N', kaart:'us21', bron:'k', moet:['1 ronde forcing'], niet:[], oud:'960fb5b', echt:1, t:'1SA na 1 harten bij 2 over 1 krijgt het label SK, niet ST (Bas, 1 jan 2027)'},
-  {v:'v929', soort:'bod', c:'1S pas', hand:'82.KQ4.KT9762.84', bod:'1N', kaart:'dd', bron:'k', moet:['semi-forcing'], niet:[], oud:'960fb5b', t:'1SA na 1 schoppen bij 2 over 1 met een lange eigen kleur krijgt het label SK'},
+  {v:'v930', soort:'bod', c:'pas 1H pas', hand:'KQ4.82.A963.8742', bod:'1N', kaart:'us21', bron:'k', moet:['1 ronde forcing'], niet:[], oud:'46aa03e', echt:1, t:'1SA na 1 harten bij 2 over 1 krijgt het label SK, niet ST (Bas, 1 jan 2027)'},
+  {v:'v930', soort:'bod', c:'1S pas', hand:'82.KQ4.KT9762.84', bod:'1N', kaart:'dd', bron:'k', moet:['semi-forcing'], niet:[], oud:'46aa03e', t:'1SA na 1 schoppen bij 2 over 1 met een lange eigen kleur krijgt het label SK'},
   {v:'v826', soort:'bod', c:'1D', hand:'AJ.AQT8765.K4.52', bod:'1H', moet:['5\\+k ♥'], niet:['(?<!\\+)\\b[5-9]k', 'zevenkaart'], oud:'46e9fbe^', echt:1, t:'volgbod belooft vijf harten, niet de echte zevenkaart'},
   {v:'v843', soort:'eigen', c:'pas 1S 2H pas pas 2S', bod:'3C', moet:['5\\+k ♥', '5\\+k ♣'], niet:['6\\+k'], oud:'9666240^', echt:1, t:'3 klaveren na 2 harten past bij het eerdere bod'},
   {v:'v846', soort:'bod', c:'1C', hand:'KQJ84.A73.K42.73', bod:'1S', moet:['5\\+k ♠'], niet:[], oud:'dad9434^', t:'volgbod noemt het aantal kaarten'},

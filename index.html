@@ -16825,7 +16825,7 @@ function brAnsTO(h, open, last){
   }
   const b = brCheapest(su, last);
   if(lvl===1 && last===open && major && L>=4 && p>=9 && p<=11) return {bid:(+b[0]+1)+su, why:'4+k '+SYM[su]+' | 9–11p'};      // v830: ook met een zevenkaart springen, zoals de theorie zegt
-  if(lvl>=2 && p<=5 && +b[0]>=4) return {bid:'pas', why:'te zwak → doublet laten staan'};
+  // v929: een informatiedoublet laat je nooit staan omdat je zwak bent, ook niet als je pas op 4-niveau kunt bieden (gemeten na 3 schoppen - doublet: passen kost 0,8 tot 4,5 IMP per keer)
   return {bid:b, why: p<=8 ? 'op X: beste kleur | 0–8p' : 'op X: beste kleur'};
 }
 // v757 (nacontrole tussenbiedingen): antwoord op partners informatiedoublet als zij al twee kleuren boden: de langste ongeboden kleur (bij gelijke lengte hoog).
@@ -16840,7 +16840,6 @@ function brAns2(h, thS, last, os){
   if(L<4 && p>=6 && p<=11 && BR.bal(h) && st && bidRank('1N')>bidRank(last)) return {bid:'1N', why:'op X: geen vierkaart in een ongeboden kleur, stop in hun kleuren | 6–11p'};      // v859: ook met 11 (gemeten: gelijk; 2SA met 11 kost 1,6 IMP)
   const jp = (+ch[0]+1)+su;
   if(p>=9 && L>=4 && +jp[0]<=3) return {bid:jp, why:'op X: sprong met 4+k '+SYM[su]+' | 9–11p'};
-  if(p<9 && +ch[0]>=4) return {bid:'pas', why:'te zwak → doublet laten staan'};
   return {bid:ch, why:'op X: beste ongeboden kleur'+(p<=8 ? ' | 0–8p' : '')};
 }
 // v757: partners cuebid (hun kleur, door ons nooit geboden) is forcing: niet passen zolang zij er niets boven bieden. Zelfde antwoorden als na partners cuebid op 2-niveau:
@@ -19165,7 +19164,7 @@ brPlace = brMerk(brPlace, 'i');
 brOpen = brMerk(brOpen, 'k'); brConv = brMerk(brConv, 'k'); brConv2 = brMerk(brConv2, 'k'); brResp1 = brMerk(brResp1, 'k'); brRespond = brMerk(brRespond, 'k'); brExcl = brMerk(brExcl, 'k');
 brU4 = brMerk(brU4, 'k'); brU2Open = brMerk(brU2Open, 'k'); brAnswer4N = brMerk(brAnswer4N, 'k'); brAfterAnswer = brMerk(brAfterAnswer, 'k'); brOverOpen = brMerk(brOverOpen, 'k');
 const HK_STD = /geen steun|over hun 3-niveau|partner sprong na hun volgbod|mijn cuebid was|na mijn redoublet|eigen kleur .*, 7\+k|geen stop in .* voor SA|partner heeft een 7k|sterk na hun|beide hoge kleuren|koos de hoge kleur|nieuwe kleur na hun sprong|nieuwe kleur is forcing|doorbieden: steun|meteen naar de manche|dichte \d|evenwichtig, stop|gaat voor een doublet|tegenover 2SA|partners informatiedoublet: |doublet met kracht|cuebid: genoeg voor|vraagt een stop|nieuwe kleur op 3-niveau|partners voorkeur|voorkeur: partner|na 1SA \| zwak|sprongsteun van partner|partner heeft een 8k|driekaart ♥︎ alsnog|licht antwoord|herhaalde? doublet|tweede doublet|laten staan voor straf|partners doublet is|te sterk om te passen|op hun 4-niveau|partner paste|partner heeft een stop|overwaarde is al verteld|vrij bod na|gepast|regel van (15|20)|reverse|uitpas|strafdoublet|snelle slagen|4e hand/i, HK_KAART = /offer boven|wet van de troeven|neg\. X|vierde kleur|4e kleur|2\/1|cuebid|volgbod|sprong \(|partner 5-5|hulpkleur|kwantitatief|RKC|Blackwood|Unusual/i;
-function brSrcOf(r){ const t = BR_T, w = String(r && r.why || ''); if(!r) return ''; if(r.bron) return r.bron; if(/\| (1 ronde forcing|semi-forcing)$/.test(w)) return 'k';      /* v929 (Bas, 1 jan 2027: "Ik speel 2/1 MF waarbij 1SA 1 ronde forcing is"): 1SA na 1 hoog staat bij 2 over 1 op de kaart, ook zonder steun */ if(t && t.n==='i' && t.bid===r.bid && !(t.why && t.why!==w && HK_STD.test(w))) return 'i'; if(HK_STD.test(w)) return 's'; return HK_KAART.test(w) || (t && t.n==='k' && t.bid===r.bid) ? 'k' : 's'; }
+function brSrcOf(r){ const t = BR_T, w = String(r && r.why || ''); if(!r) return ''; if(r.bron) return r.bron; if(/\| (1 ronde forcing|semi-forcing)$/.test(w)) return 'k';      /* v930 (Bas, 1 jan 2027: "Ik speel 2/1 MF waarbij 1SA 1 ronde forcing is"): 1SA na 1 hoog staat bij 2 over 1 op de kaart, ook zonder steun */ if(t && t.n==='i' && t.bid===r.bid && !(t.why && t.why!==w && HK_STD.test(w))) return 'i'; if(HK_STD.test(w)) return 's'; return HK_KAART.test(w) || (t && t.n==='k' && t.bid===r.bid) ? 'k' : 's'; }
 // v787 (Bas, 25 dec: "alles wat op de systeemkaart staat moet je uitvoeren"): 2 over 1 is mancheforcing, dus zonder tussenbod past niemand onder de manche
 function brGFDoor(h, calls, dealer, r){
   if(!r || r.bid!=='pas' || !brGF(calls, dealer)) return r;

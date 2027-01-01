@@ -381,4 +381,7 @@ module.exports = [
   {v:'v928', dl:1, c:'1C pas pas 2H pas', hand:'J62.42.KJ73.Q876', goed:['pas'], kaart:'app', t:'partner springt in de uitpas, 8 punten: pas'},
   {v:'v928', dl:1, c:'1C 2H', hand:'743.AJ43.A5432.J', goed:['pas'], kaart:'app', plus:['rubensohl'], echt:1, t:'Rubensohl na 1 klaveren en hun 2 harten: 2SA is de transfer naar klaveren, dus geen natuurlijk 2SA met 10 punten en een stop (spel Bas 31 dec 2026)'},
   {v:'v928', dl:1, c:'1C 2H', hand:'743.AJ43.AQ432.J', goed:['3N'], kaart:'app', plus:['rubensohl'], t:'Rubensohl na 1 klaveren en hun 2 harten: met een stop en 11 punten zelf 3SA'},
+  {v:'v929', c:'3S pas pas X pas', hand:'T9.KQ643.753.952', goed:['4H'], kaart:'app', t:'partners informatiedoublet op 3 schoppen, 5 punten en een vijfkaart harten: 4 harten, niet laten staan'},
+  {v:'v929', c:'3S X pas', hand:'6.T97632.864.JT9', goed:['4H'], kaart:'app', t:'partners informatiedoublet op 3 schoppen met 1 punt en een zeskaart harten: 4 harten'},
+  {v:'v929', c:'3S pas pas X pas', hand:'843.J62.T82.K954', goed:['4C'], kaart:'app', t:'partners informatiedoublet op 3 schoppen met een vlakke zwakke hand: de beste kleur, niet passen uit zwakte'},
 ];
