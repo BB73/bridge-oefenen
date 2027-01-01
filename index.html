@@ -19668,7 +19668,20 @@ function brGepast(h, calls, dealer, r){
     if((dealer+n)%4===0 && calls.includes('X')) for(let i=1; i<n; i++) if(calls[i]==='X' && (dealer+i)%2===1 && xKunst(calls, dealer, i-1) && xLeadSuit(calls, dealer, i)>=0){ c = c || calls.slice(); c[i] = 'pas'; }
     return f0(vul, h, c || calls, dealer); }; }
 { const met = (f0, i) => Object.assign(function(){ const oud = T1_GEP; T1_GEP = gepSteun(arguments[i]); try{ return f0.apply(this, arguments); } finally{ T1_GEP = oud; } }, f0); brBid = met(brBid, 1); brBidV = met(brBidV, 2); brModel = met(brModel, 0); }
-function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, calls, dealer); if(!r) return r; return Object.assign({}, r, {src:brSrcOf(r)}); }
+// v932 (Bas, 1 jan 2027, na "Ik speel 2/1 MF waarbij 1SA 1 ronde forcing is"): een bod dat de standaardregel gaf, krijgt toch SK als de kaart van de bieder er een regel voor heeft die echt voor dit bod geldt.
+// Alleen de soorten hieronder: de regel van de kaart (skRegel) en de reden van de robot moeten bij elkaar horen. Uitpas, reverse, manche en splinter blijven ST.
+function hkOpKaart(r, calls){ const b = r.bid, w = String(r.why||'').replace(/\uFE0E/g, ''); if(!/^[1-7][CDHSN]$/.test(b) || typeof DOMParser==='undefined' || /uitpas|zij boden allebei/.test(w)) return false;
+  let R = null; try{ R = skRegel({c:calls.concat(b), i:calls.length, w:r.why||''}); }catch(e){} if(!R) return false; const kaal = x => String(x||'').replace(/<[^>]+>/g, '').replace(/\uFE0E|&nbsp;/g, ''), l = kaal(R[0]), t = kaal(R[1]);
+  if(/^Herbod/.test(l)) return +b[0]<=3 && !/manche|splinter|^reverse|forcing reverse|speelslagen|limiet|afslaan|sprong nieuwe kleur \(|partner heeft|singleton/.test(w);
+  if(/Jacoby|transfer/i.test(t) && /^transfer uitvoeren/.test(w)) return true;
+  if(/Stayman/.test(t) && /^Stayman:/.test(w)) return true;
+  if(/Transfer Walsh|=/.test(t) && /^transfer afgemaakt/.test(w)) return true;
+  if(b==='1N' && /^1SA: 6/.test(t) && /^(1SA: )?geen steun/.test(w)) return true;
+  if(b==='1N' && /^1SA$/.test(l) && /^evenwichtig, stop/.test(w)) return true;
+  if(/^Nieuwe kleur na volgbod/.test(l) && /niet forcing/.test(w) && !/na hun/.test(w)) return true;
+  if(/^Nieuwe kleur na hun volgbod/.test(l) && /^nieuwe kleur: \d-niveau/.test(w)) return true;
+  return false; }
+function brBidS(vul, h, calls, dealer){ BR_T = null; const r = brBidV(vul, h, calls, dealer); if(!r) return r; const s = brSrcOf(r); return Object.assign({}, r, {src:s==='s' && hkOpKaart(r, calls) ? 'k' : s}); }
 // v790: een oefening spreekt de systeemkaart van de speler nooit tegen. Vraagt een oefening een bod dat op deze kaart iets anders betekent (bijvoorbeeld een sprong naar 3 met vier troeven
 // terwijl Bergen op de kaart staat), dan komt er een andere vraag. Alleen voor conventies die op de kaart staan; wie iets nieuws oefent, krijgt de gewone vragen.
 function oefBotst(q){
@@ -19845,9 +19858,10 @@ function lbData(x){ if(!x || !x.c || x.i==null) return ''; const k = [x.dl, x.i,
 function lbMet(x, f){ const k = FS_CONV; FS_CONV = x.cv||''; try{ return x.met ? x.met(f) : (x.dl+x.i)%2 && !SYS_OTHER && oppSysOf() ? withSys(true, f) : f(); } finally{ FS_CONV = k; } }
 function fsReden(x, s){ try{ return lbMet(x, ()=>{ const u = fSoort(x.c.slice(0, x.i+1), x.dl); return u[x.i]===s ? u.w[x.i] || '' : ''; }); }catch(e){ return ''; } }
 // de regels van de systeemkaart (uitgebreid), vanaf de openingen
-function skRijen(kort){ const d = new DOMParser().parseFromString(cardSheetHTML0(false, !!kort), 'text/html'), uit = []; let sect = ''; const kaal = h => h.replace(/<[^>]+>/g, '').replace(/\uFE0E|&nbsp;/g, '').replace(/&amp;/g, '&').trim();
+const SK_RIJ = new Map();      // v932: dezelfde kaart niet steeds opnieuw ontleden
+function skRijen(kort){ const html = cardSheetHTML0(false, !!kort), al = SK_RIJ.get(html); if(al) return al.slice(); if(SK_RIJ.size>40) SK_RIJ.clear(); const d = new DOMParser().parseFromString(html, 'text/html'), uit = []; let sect = ''; const kaal = h => h.replace(/<[^>]+>/g, '').replace(/\uFE0E|&nbsp;/g, '').replace(/&amp;/g, '&').trim();
   d.querySelectorAll('h4,tr').forEach(e=>{ if(e.tagName==='H4'){ sect = e.textContent; return; } if(/Uitkom|Signaler/.test(sect) || e.children.length<2) return; const [l, q] = [e.children[0].innerHTML, e.children[1].innerHTML];
-    uit.push({sect, l, lt:kaal(l), seg:q.split(/<br>| \| /).filter(kaal).map(h=>({h, t:kaal(h)}))}); }); return uit; }
+    uit.push({sect, l, lt:kaal(l), seg:q.split(/<br>| \| /).filter(kaal).map(h=>({h, t:kaal(h)}))}); }); SK_RIJ.set(html, uit); return uit.slice(); }
 // afspraken met een naam: [wat er in de alert of de uitleg staat, de rij op de kaart, het stuk van die rij]
 const SK_NAAM = [[/troefvrouw/i, /^Troefvrouw/], [/herenvraag|heren vragen|5SA|\bhe(er|ren)\b.*slem/i, /heren vragen/i], [/RKC|Blackwood|sleutelkaart|alle azen|azenvraag/i, /azen vragen/], [/kwantitatief/i, /^2SA/, /kwantitatief/], [/Unusual/, /^Unusual/], [/Michaels/i, /^Michaels/], [/Upper cuebid/i, /^Upper/], [/Wereldconventie|Leaping/i, /^Wereldconventie/],
   [/DONT|Landy|Cappelletti/, /^Tegen hun 1SA/], [/DONT/, /^Na 1SA – \(X\)/], [/Rubensohl/, /./, /Rubensohl/], [/Lebensohl/, /./, /Lebensohl/], [/Good-Bad/, /./, /Good-Bad/], [/steundoublet|steunredoublet/i, /^Steundoublet/], [/neg\. X|negatief doublet/i, /^Negatief/], [/responsief/i, /^Responsief/], [/X na pas/, /^Doublet na 1x/], [/informatiedoublet: kort|^\s*informatiedoublet|\| informatiedoublet/i, /^Informatiedoublet/],
