@@ -396,6 +396,11 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Je kunt afspreken dat het ook na een 3-opening geldt.', '3H', lm, lb, {st:{lm3:true}, kaart:['leaping']});
   r('een zwakke hand (0–7 punten) met een lange kleur die niet meer op 2-niveau kan.', '2S X pas', h=>h.hcp<=6 && [H, D, C].some(i=>h.len[i]>=5) && h.len[S]<=3 && h.len.filter(n=>n>=4).length===1, ['2N'], {kaart:['lebzw']});
   r('Met een zwakke hand (12–14 punten) bied je 2SA. Partner moet 3♣ bieden.', '1D pas 1S 2H', h=>(h.len[D]===6 || h.len[D]===7 && hon(h, D, 12)<2) && tus(h.hcp, 12, 14) && h.len[S]<=2 && h.len[H]<=3 && !(h.len[D]===7 && Math.min(...h.len)===0), ['2N'], {kaart:['goodbad'], zonder:['steundbl']});
+  { const dp = h=>h.len.reduce((a, n)=>a+Math.max(0, 3-n), 0), op = h=>h.len[S]>=5 && h.len[S]<=6 && h.len[H]<=2 && h.hcp>=13 && h.len.every((n, i)=>i===S || n<=4), st = h=>tus(h.hcp, 6, 9) && tus(h.len[S], 3, 4) && h.len[H]<=3 && mx(h)<=5;      // v936
+    r('Je hebt 16 of 17 punten, je korte kleuren meegeteld (renonce 3, singleton 2, doubleton 1).', '1S 2H 2S 3H', h=>op(h) && tus(h.hcp+dp(h), 16, 17), ['X'], {kaart:['maxdbl']});
+    r('Met 18 punten of meer bied je de manche zelf.', '1S 2H 2S 3H', h=>op(h) && h.hcp<=18 && tus(h.hcp+dp(h), 18, 20), ['4S'], {kaart:['maxdbl']});
+    r('Partner antwoordt op het doublet: met 9 punten of meer, zijn korte kleuren meegeteld, biedt hij de manche.', '1S 2H 2S 3H X pas', h=>st(h) && h.hcp+dp(h)>=9, ['4S'], {kaart:['maxdbl']});
+    r('Met minder biedt hij 3 in jullie kleur.', '1S 2H 2S 3H X pas', h=>st(h) && h.hcp+dp(h)<=8, ['3S'], {kaart:['maxdbl']}); }
   r('Na een lage kleur toont het beide hoge kleuren, 4-4.', '1D X 2D', h=>h.len[S]===4 && h.len[H]===4 && tus(h.hcp, 8, 10), ['X'], {kaart:['responsive']});
   r('Doublet: 13–15 punten en evenwichtig, óf 19 punten of meer met elke verdeling.', '2D', h=>bal(h) && geen5(h) && tus(h.hcp, 13, 15), ['X'], {st:{tmv:'bond'}, kaart:['tegenmulti'], multi:1});
   r('2♥ = kort in harten, 10–15. Doublet = kort in schoppen, 10–15, of 18+ met elke verdeling.', '2D', h=>h.len[H]<=1 && h.len[S]===4 && mx(h)<=5 && tus(h.hcp, 12, 15), ['2H'], {st:{tmv:'bergen'}, kaart:['tegenmulti'], multi:1});
