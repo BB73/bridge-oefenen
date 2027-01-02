@@ -5760,7 +5760,7 @@ const sprongSterk = (bid, open) => jovV()==='sterk' && +open[0]===1 && open[1]!=
 // v626 (keuze Bas): nieuwe kleur na partners volgbod: 'nf' niet forcing (standaard), 'f1' één ronde forcing, 'f1n' forcing op 1-niveau, niet op 2-niveau. Een gepaste hand biedt nooit forcing.
 // v634 (keuze Bas): 1M – 4M zonder 2 over 1: 'zwak' (standaard: vijf troeven, tot 8 punten, korte kleur; met 13+ eerst een nieuwe kleur) of 'manche' (13–15)
 const j4V = () => (typeof state!=='undefined' && state.j4==='manche') ? 'manche' : 'zwak';
-const berryG = () => typeof state!=='undefined' && state.bgr==='berry';      // v947: biedgrenzen uit Berry5 voor Clubspelers (1SA-volgbod 15–17, 2SA na 1SA met 9, 1♠–2♥ vanaf 10)
+const berryG = () => typeof state!=='undefined' && state.bgr==='berry';      // v949: biedgrenzen uit Berry5 voor Clubspelers (1SA-volgbod 15–17, 2SA na 1SA met 9, 1♠–2♥ vanaf 10)
 const jacBerry = () => typeof state!=='undefined' && state.jacv==='berry';      // v651 (Bas): Berry's Jacoby 2SA: steun en 16+ fitpunten (slem); met 13–15 direct de manche
 const jacNeed = () => (typeof state!=='undefined' && state.base==='4h') ? 4 : 3;      // bij vijfkaart hoog is een driekaart steun genoeg
 // v699 (vraag Bas): vierkaart hoog (Acol-stijl) overal gelijk. 1♥/1♠ belooft dan vier kaarten, steunen doe je met vier troeven, 1♣/1♦ belooft ook vier.
@@ -13388,7 +13388,7 @@ function presetV933Match(){      // wie de kaart van vóór v933 ongewijzigd spe
   return Object.keys(PRESET_V933).find(id=>{ const P = PRESETS[id], N = PRESET_V933[id]; return CARDKEYS.filter(k=>P.card.includes(k)).sort().join(',')===cur && state.jacv==null && (state.ndl==null || state.ndl==='2S') && Object.keys(P.opts).every(k=>k in N || k==='bgr' || k==='sigChosen' || k==='sig' || k==='lt' || state[k]===P.opts[k] || (P.opts[k]===false && state[k]==null)); }) || null;
 }
 Object.keys(PRESET_V933).forEach(id=>{ PRESETS[id].opts = Object.assign({}, PRESETS[id].opts, PRESET_V933[id]); });
-// v947: Berry clubspelers krijgt ook de biedgrenzen van het boek (keuze Bas, 2 jan 2027: "Alleen de biedgrenzen")
+// v949: Berry clubspelers krijgt ook de biedgrenzen van het boek (keuze Bas, 2 jan 2027: "Alleen de biedgrenzen")
 const PRESET_V943 = {berryC:{bgr:'berry'}};
 function presetV943Match(){      // wie de kaart van vóór v943 ongewijzigd speelt, krijgt de nieuwe vanzelf
   const cur = [...state.card].sort().join(',');
@@ -13877,7 +13877,7 @@ if(!N2R[state.n2]) state.n2 = '2022'; n2Set();
 if(state.tmv!=='bergen') state.tmv = 'bond';
 try{ document.documentElement.dataset.tmv = state.tmv; }catch(e){}
 if(state.drury!=='klassiek') state.drury = 'omgekeerd';
-if(state.bgr!=='berry') delete state.bgr;      // v947
+if(state.bgr!=='berry') delete state.bgr;      // v949
 if(state.jacv!=='berry') delete state.jacv;      // v651: Jacoby 2SA origineel (standaard) of Berry's variant
 try{ document.documentElement.dataset.drury = state.drury; }catch(e){}
 if(state.ctrl!=='klassiek') state.ctrl = 'gemengd';
@@ -19829,7 +19829,7 @@ function brKwManche(f0, vul, h, calls, dealer, r){
   if(!/^4[HS]$/.test(q.bid) || h.len[k]<6 && h.len[k]+brModel(calls, dealer).len[k]<8) return r;
   return r.bid==='pas' && x[n-1]==='3'+q.bid[1] && x[n-2]==='2'+q.bid[1] || n===3 && x[2]==='2'+x[1][1] && /^1[HS]$/.test(x[1]) ? r : w; }
 { const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ const r0 = f0(vul, h, calls, dealer), t0 = BR_T, r1 = brKwManche(f0, vul, h, calls, dealer, r0), r = brGedubbeld(h, calls, dealer, r1); BR_T = r===r0 ? t0 : {n:r===r1 ? 's' : 'i', bid:r.bid}; return r; }; }
-// v947: biedgrenzen uit Berry5 voor Clubspelers (keuze op de systeemkaart, beginstand op Berry clubspelers).
+// v949: biedgrenzen uit Berry5 voor Clubspelers (keuze op de systeemkaart, beginstand op Berry clubspelers).
 // 1SA-volgbod 15–17 (met 18 eerst doublet); na 1SA: 2SA met 9 (een vijfkaart laag telt een punt extra), na een transfer 2SA = 8 en 3SA = 9+; 1♠ – 2♥ vanaf 10.
 function brBerryG(h, calls, dealer, r){
   if(!r || !berryG()) return r; const o = calls.findIndex(b=>b!=='pas'); if(o<0) return r; const p = h.hcp, L = h.len, k = calls.slice(o), n = k.length, wie = (dealer+o)%4, stil = k.every((b, i)=>i%2===0 || b==='pas');
@@ -28279,7 +28279,7 @@ if(!state.pv454 || !state.pv455){ try{ let id = presetOldMatch(); if(id && state
 if(!state.pv935){ try{ const id = presetV935Match(); if(id){ const P = PRESETS[id]; state.card = CARDKEYS.filter(k=>k!=='openen' && P.card.includes(k)); Object.assign(state, PRESET_V935[id].opts); } }catch(e){} state.pv935 = 1; try{ save(); }catch(e){} }      // v935
 if((state.pvb||0)<PRESET_BIJ_V){ try{ presetBijLoop(); }catch(e){} state.pvb = PRESET_BIJ_V; try{ save(); }catch(e){} }      // v936
 if(!state.pv933){ try{ const id = presetV933Match(); if(id) Object.assign(state, PRESET_V933[id]); }catch(e){} state.pv933 = 1; try{ save(); }catch(e){} }      // v933
-if(!state.pv943){ try{ const id = presetV943Match(); if(id) Object.assign(state, PRESET_V943[id]); }catch(e){} state.pv943 = 1; try{ save(); }catch(e){} }      // v947
+if(!state.pv943){ try{ const id = presetV943Match(); if(id) Object.assign(state, PRESET_V943[id]); }catch(e){} state.pv943 = 1; try{ save(); }catch(e){} }      // v949
 syncPractice();
 fixEmptySel();
 // ---------- Terugkijken: de laatste beantwoorde handen blijven bewaard, met je antwoord en de uitleg ----------

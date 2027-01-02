@@ -16,7 +16,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('met twee even lange kleuren de hoogste.', '', h=>tus(h.hcp, 12, 19) && h.len[S]===5 && h.len[H]===5, ['1S']);
   r('Is de som 20 of meer, dan open je op 1-niveau; anders pas je.', '', h=>tus(h.hcp, 10, 11) && top2(h)+h.hcp>=20 && mx(h)<7, ['1C', '1D', '1H', '1S']);
   r('2♣: sterk en kunstmatig, vanaf 23 punten', '', h=>h.hcp>=23, ['2C']);
-  // v947: biedgrenzen van Berry5 voor Clubspelers
+  // v949: biedgrenzen van Berry5 voor Clubspelers
   r('Na 1SA zonder vierkaart hoog: met 9 punten bied je 2SA, met 8 punten pas je.', '1N pas', h=>bal(h) && geen4(h) && h.len[D]<5 && h.len[C]<5 && h.hcp===9, ['2N'], {st:{bgr:'berry'}});
   r('Na 1SA zonder vierkaart hoog: met 9 punten bied je 2SA, met 8 punten pas je.', '1N pas', h=>bal(h) && geen4(h) && h.len[D]<5 && h.len[C]<5 && h.hcp===8, ['pas'], {st:{bgr:'berry'}});
   r('Een vijfkaart klaveren of ruiten telt een punt extra: dan bied je met 8 punten 2SA en met 9 punten 3SA.', '1N pas', h=>bal(h) && geen4(h) && (h.len[D]===5 || h.len[C]===5) && h.hcp===8, ['2N'], {st:{bgr:'berry'}});
