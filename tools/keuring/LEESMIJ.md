@@ -86,3 +86,11 @@ Uitleg, nog niet getoetst: theoriezinnen die niet in `theorie-zinnen.js` staan (
 
 ## Verloop van het spelen op vaste spellen (v924)
 Bas, 31 dec 2026: "De grafieken laten nu een stijgend patroon zien". Dat kwam uit de meting: elke keuring trok nieuwe spellen en stapelde het verschil met live op, en een keuring die niet op de keten van main voortbouwde gaf een sprong. Het punt `vast` speelt daarom bij elke versie dezelfde 480 spellen (zaad 3112) met de bieding van v874 (`ddc53e6`) en zet uitkomst, tegenspel na de uitkomst en leider in het veld `vast` van `maatstaf.json`. De grafiek tekent die drie met het target van Bas als stippellijn (uitkomst 80, tegenspel 95, leider 210: hooguit twee derde van het verlies van de spelers). Het bieden in de grafiek komt nog uit de keten per keuring.
+
+## Drie lijnen per grafiek en nieuwe targets (2 jan 2027)
+Bas, 2 jan 2027: "Ik wil 3 lijnen per grafiek"; kaart "Drie niveaus": eenvoudig = Berry beginners (`berryB`), clubspeler = Berry clubspelers (`berryC`), gevorderd = VS 2/1 (`us21`). De App-standaard is geen eenvoudige kaart (even veel conventies als Berry clubspelers) en is daarom geen lijn.
+- Bieden en echte missers per kaart komen uit `vergelijk.js` (veld `kaart` in de cijfers; live op 4.000 spellen van die kaart plus het gemeten verschil, als keten op de vorige versie).
+- Spelen per kaart komt uit het punt `vastkaart`: `spel.js 480 3112 ddc53e6 <preset>`, dezelfde vaste spellen, alleen de nieuwe versie speelt. Ongeveer 11 minuten per kaart, alleen in de volledige keuring.
+- `maatstaf.json` bewaart het per versie in het veld `kaart`; `grafiek.js` tekent de drie lijnen in kleur en het gemiddelde over alle kaarten in grijs.
+- Targets (Bas, kaart "Ja, en de nieuwe targets"): bieden 85, uitkomst 55, tegenspel na de uitkomst 95, leider 135, echte missers 6,5%.
+- De verschillen tussen kaarten bij het spelen zijn op 474 spellen grotendeels toeval; het gaat om het verloop per lijn.

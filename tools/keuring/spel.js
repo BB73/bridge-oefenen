@@ -4,6 +4,8 @@
 // Live en nieuw krijgen dezelfde kaarten, dezelfde bieding (die van live) en hetzelfde toeval, zodat alleen het spelen verschilt. FOUT = duidelijk meer IMP's kwijt dan live (2x de foutmarge, minstens 10 spellen anders).
 const fs = require('fs'), path = require('path'), L = require('./lib');
 const N = +(process.argv[2]||240), zaad = +(process.argv[3]||1), ref = process.argv[4], DEEL = 10;
+// v933 (Bas, 2 jan 2027: "Ik wil 3 lijnen per grafiek"): een vijfde argument kiest één vaste kaart (preset); dan speelt alleen de nieuwe versie, op de bieding van de vergelijkversie
+const VASTK = process.argv[5];
 const inApp = () => { window.SP = {
   maak(g){ zaai(g); const HB = CT.deal(), dealer = g%4, vul = ['', 'NZ', 'OW', 'Allen'][(g>>2)%4]; return {g, HB, dealer, vul, calls:CK.on(HB, HB.map(h=>makeHand(h)), dealer, vul, [])}; },
   speel(d){ const {g, HB, dealer, vul, calls} = d, ct = brContract(calls, dealer); if(!ct) return null; const k = (2-ct.decl+4)%4, H = []; for(let s=0;s<4;s++) H[(s+k)%4] = HB[s];
@@ -23,8 +25,8 @@ const f2 = x => x.toFixed(2).replace('.', ','), f1 = x => (x>0 ? '+' : '')+x.toF
   const kaarten = [...ids.map(preset=>({preset})), ...fs.readdirSync(dir).filter(f=>/\.json$/.test(f)).map(f=>({sk:JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))}))], delen = [...Array(Math.ceil(N/DEEL)).keys()], P = [], RIJ = [];
   await L.parallel([0, 1, 2], 3, async w => { P[w] = await Promise.all([open(pn), open(po)]); });
   const app = d => ['index.html', 'dds.js'].map(f=>fs.readFileSync(path.join(d, f), 'utf8').replace(/bridge-v\d+/g, '')).join('\0'), gelijk = app(L.root)===app(L.live(ref));      // is de app niet veranderd, dan is dubbel naspelen zinloos
-  let volgende = 0; await Promise.all(P.map(async ([n, o])=>{ while(volgende<delen.length){ const i = volgende++, k = kaarten[(i+zaad)%kaarten.length], doe = (p, l) => p.evaluate(([k, l])=>{ K.kaart(k); return l.map(d=>SP.speel(d)); }, [k, l]);
-      const D = await o.evaluate(([k, van, m])=>{ K.kaart(k); return [...Array(m).keys()].map(q=>SP.maak(van+q)); }, [k, zaad*100003%1500000000+i*DEEL, DEEL]), O = await doe(o, D), U = gelijk ? O : await doe(n, D); U.forEach((u, q)=>{ if(u && O[q]) RIJ.push([u, O[q]]); }); } }));
+  let volgende = 0; await Promise.all(P.map(async ([n, o])=>{ while(volgende<delen.length){ const i = volgende++, k = VASTK ? {preset:VASTK} : kaarten[(i+zaad)%kaarten.length], doe = (p, l) => p.evaluate(([k, l])=>{ K.kaart(k); return l.map(d=>SP.speel(d)); }, [k, l]);
+      const D = await o.evaluate(([k, van, m])=>{ K.kaart(k); return [...Array(m).keys()].map(q=>SP.maak(van+q)); }, [k, zaad*100003%1500000000+i*DEEL, DEEL]), O = VASTK ? await doe(n, D) : await doe(o, D), U = gelijk || VASTK ? O : await doe(n, D); U.forEach((u, q)=>{ if(u && O[q]) RIJ.push([u, O[q]]); }); } }));
   await b.close(); const wie = {afspelen:['afspelen'], tegenspel:['uitkomst', 'tegenspel']}, som = (u, l, i) => l.reduce((a, w)=>a+u[w][i], 0), C = {}, slecht = []; let anders = 0; RIJ.forEach(([u, o])=>{ if(JSON.stringify(u)!==JSON.stringify(o)) anders++; });
   for(const [w, l] of Object.entries(wie)){ C[w] = [0, 1].map(v=>[0, 1].map(i=>stat(RIJ.map(r=>som(r[v], l, i))).m)); const d = RIJ.map(r=>som(r[0], l, 1)-som(r[1], l, 1)), v = stat(d), an = d.filter(x=>x).length, fout = an>=10 && v.m>2*v.se; if(fout) slecht.push(w);
     console.log((fout ? 'FOUT ' : '')+w+': '+f2(C[w][0][0])+' slagen en '+f2(C[w][0][1])+' IMP per spel (±'+f2(stat(RIJ.map(r=>som(r[0], l, 1))).se)+'); live '+f2(C[w][1][0])+' en '+f2(C[w][1][1])+'; verschil '+f1(100*v.m)+' ±'+f1(100*v.se).replace('+', '')+' IMP per 100 spellen, '+an+' spellen anders'); }
