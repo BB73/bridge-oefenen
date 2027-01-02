@@ -19784,7 +19784,7 @@ function brKwManche(f0, vul, h, calls, dealer, r){
 // Bron: bridgebum.com/wolff_signoff.php. WOLFF_MIN = lengte in de eigen hoge kleur vanaf waar de zwakke hand 3♣ biedt.
 const WOLFF_MIN = 5;
 function wolffPlek(calls){ const o = calls.findIndex(b=>b!=='pas'); if(o<0 || !onCardK('wolff')) return null; const k = calls.slice(o).join(' '), m = /^1([CDH]) pas 1([HS]) pas 2N pas(?: (.*))?$/.exec(k);
-  return m && m[1]!==m[2] ? {o, M:m[2], x:m[1], rest:m[3] ? m[3].split(' ') : []} : null; }
+  return m && m[1]!==m[2] && !(m[1]==='C' && onCardK('twalsh')) ? {o, M:m[2], x:m[1], rest:m[3] ? m[3].split(' ') : []} : null; }      // bij Transfer Walsh is 1♣ – 1♠ geen echte kleur
 function brWolff(h, calls, dealer, r){
   const w = r && wolffPlek(calls); if(!w) return r; const L = h.len, p = h.hcp, mi = SI[w.M], ik = (dealer+w.o)%4===0, pa = (dealer+w.o)%4===2, t = w.rest.join(' ');
   if(pa && t===''){ if(p<=5 && L[mi]>=WOLFF_MIN && r.bid==='pas') return {bid:'3C', why:'Wolff: zwak, wil onder de manche stoppen'};
