@@ -398,6 +398,13 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Je kunt afspreken dat het ook na een 3-opening geldt.', '3H', lm, lb, {st:{lm3:true}, kaart:['leaping']});
   r('een zwakke hand (0–7 punten) met een lange kleur die niet meer op 2-niveau kan.', '2S X pas', h=>h.hcp<=6 && [H, D, C].some(i=>h.len[i]>=5) && h.len[S]<=3 && h.len.filter(n=>n>=4).length===1, ['2N'], {kaart:['lebzw']});
   r('Met een zwakke hand (12–14 punten) bied je 2SA. Partner moet 3♣ bieden.', '1D pas 1S 2H', h=>(h.len[D]===6 || h.len[D]===7 && hon(h, D, 12)<2) && tus(h.hcp, 12, 14) && h.len[S]<=2 && h.len[H]<=3 && !(h.len[D]===7 && Math.min(...h.len)===0), ['2N'], {kaart:['goodbad'], zonder:['steundbl']});
+  { const zw = h=>tus(h.hcp, 4, 5) && h.len[S]===5 && h.len[H]<=3 && h.len[D]<=4 && h.len[C]<=4, op = n=>h=>tus(h.hcp, 18, 19) && bal(h) && geen5(h) && h.len[S]===n && h.len[H]<=3 && h.len[D]<=4 && h.len[C]>=4;      // v940: Wolff sign-off
+    r('Met een zwakke hand en een lange kleur kun je dan alleen passen.', '1C pas 1S pas 2N pas', zw, ['pas']);
+    r('Met Wolff bied je 3♣ met 5 punten of minder en een vijfkaart of langer in je hoge kleur.', '1C pas 1S pas 2N pas', zw, ['3C'], {kaart:['wolff']});
+    r('De openaar biedt 3 in jouw hoge kleur met een driekaart steun.', '1C pas 1S pas 2N pas 3C pas', op(3), ['3S'], {kaart:['wolff']});
+    r('Zonder driekaart biedt hij verplicht 3♦.', '1C pas 1S pas 2N pas 3C pas', op(2), ['3D'], {kaart:['wolff']});
+    r('Na 3♦ bied je 3 in je hoge kleur.', '1C pas 1S pas 2N pas 3C pas 3D pas', zw, ['3S'], {kaart:['wolff']});
+    r('Dat is het eindcontract: de openaar past.', '1C pas 1S pas 2N pas 3C pas 3D pas 3S pas', op(2), ['pas'], {kaart:['wolff']}); }
   { const vl = h=>['3334', '2344', '2335'].includes([...h.len].sort().join('')) && geen5(h);      // v938: Kokish-relay
     r('2♥ van de openaar is dan een relay: echte harten, of een evenwichtige hand met 25 punten of meer.', '2C pas 2D pas', h=>vl(h) && tus(h.hcp, 25, 27), ['2H'], {kaart:['kokish']});
     r('Partner biedt verplicht 2♠.', '2C pas 2D pas 2H pas', h=>h.hcp<=7, ['2S'], {kaart:['kokish']});

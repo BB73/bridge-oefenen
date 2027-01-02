@@ -147,6 +147,14 @@
   r(V,'nieuwe kleur na partners volgbod: niet forcing, vijfkaart 10–12 of zeskaart 8–12',{bij:()=>on('volgbod')&&!/^f/.test(nkvV()), na:['1C 1S pas','1D 1S pas','1C 1H pas','pas 1C 1H pas'], als:(h,na)=>{const w=na.split(' ').filter(x=>x!=='pas'),v='SHDC'.indexOf(w[1][1]),o='SHDC'.indexOf(w[0][1]);const i=[0,1,2,3].find(i=>i!==v&&i!==o&&h.len[i]>=5);return i!==undefined&&h.len[v]<=2&&(h.len[i]===5?tus(h.hcp,10,12):h.len[i]===6&&tus(h.hcp,8,12))&&!stop(h,o)&&h.len[o]<=4&&h.len.filter(n=>n>=5).length===1;}, moet:(h,na)=>{const w=na.split(' ').filter(x=>x!=='pas'),v='SHDC'.indexOf(w[1][1]),o='SHDC'.indexOf(w[0][1]),i=[0,1,2,3].find(i=>i!==v&&i!==o&&h.len[i]>=5);return [(bidRank('1'+K[i])>bidRank(w[1])?'1':'2')+K[i]];},
     belooft:{'2D':(h,na)=>/1D/.test(na)||h.len[D]>=6&&h.hcp>=8||h.len[D]>=5&&h.hcp>=10,'2H':(h,na)=>/1H/.test(na)||h.len[H]>=6&&h.hcp>=8||h.len[H]>=5&&h.hcp>=10,'1S':h=>h.len[S]>=6&&h.hcp>=8||h.len[S]>=5&&h.hcp>=10}});
   r(V,'responsief doublet na een lage kleur: punten, beide hoge kleuren',{bij:()=>on('responsive'), na:['1C X 2C','1D X 2D','pas 1C X 2C'], als:h=>h.len[S]===4&&h.len[H]===4&&tus(h.hcp,8,11), moet:['X'], belooft:{X:h=>h.hcp>=8&&(h.len[S]===h.len[H]||h.hcp>=12)}});
+  { const WF='Wolff sign-off', aan=()=>on('wolff')&&!on('twalsh'), zw=h=>tus(h.hcp,4,5)&&h.len[S]===5&&h.len[H]<=3&&h.len[D]<=4&&h.len[C]<=4, op=n=>h=>tus(h.hcp,18,19)&&bal(h)&&h.len[S]===n&&h.len[H]<=3&&h.len[D]<=4&&h.len[C]>=4;      // v940
+    r(WF,'3 klaveren met een zwakke hand en een vijfkaart schoppen',{bij:aan, na:'1C pas 1S pas 2N pas', als:zw, moet:['3C']});
+    r(WF,'de openaar steunt met een driekaart',{bij:aan, na:'1C pas 1S pas 2N pas 3C pas', als:op(3), moet:['3S']});
+    r(WF,'de openaar biedt verplicht 3 ruiten zonder driekaart',{bij:aan, na:'1C pas 1S pas 2N pas 3C pas', als:op(2), moet:['3D']});
+    r(WF,'de antwoorder biedt 3 schoppen om te spelen',{bij:aan, na:'1C pas 1S pas 2N pas 3C pas 3D pas', als:zw, moet:['3S']});
+    r(WF,'de openaar past op het eindcontract',{bij:aan, na:'1C pas 1S pas 2N pas 3C pas 3D pas 3S pas', als:op(2), moet:['pas']});
+    r(WF,'zonder Wolff past de zwakke hand op 2SA',{bij:()=>!on('wolff')&&!on('twalsh'), na:'1C pas 1S pas 2N pas', als:zw, moet:['pas']});
+    r(WF,'de antwoorder past na de steun',{bij:aan, na:'1C pas 1S pas 2N pas 3C pas 3S pas', als:zw, moet:['pas']}); }
   { const KK='Kokish-relay', aan=()=>on('kokish')&&kokishAan(), vl=h=>['3334','2344','2335'].includes([...h.len].sort().join(''))&&h.len[S]<5&&h.len[H]<5;      // v938
     r(KK,'2 harten = relay met de sterke evenwichtige hand',{bij:aan, na:'2C pas 2D pas', als:h=>vl(h)&&tus(h.hcp,N2HI+3,N2HI+5), moet:['2H']});
     r(KK,'direct 2SA met de hand net boven de 2SA-opening',{bij:aan, na:'2C pas 2D pas', als:h=>vl(h)&&tus(h.hcp,N2HI+1,N2HI+2), moet:['2N']});
