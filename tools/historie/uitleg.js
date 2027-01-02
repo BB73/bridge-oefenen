@@ -38,4 +38,6 @@ module.exports = [
   {v:'v903', soort:'bod', kaart:'us21', c:'pas pas pas 1S pas', hand:'K5.QT7.T9752.KT5', bod:'1N', moet:['niet forcing'], niet:['1SA forcing'], oud:'cdc772e', echt:1, t:'tip: 1SA van een gepaste hand is niet forcing'},
   {v:'v903', soort:'bod', kaart:'us21', c:'pas pas pas 1S pas 1N pas', hand:'AQ963.AJ943..Q32', bod:'2H', moet:['4\\+k ♥'], niet:['1SA forcing'], oud:'cdc772e', echt:1, t:'tip: tweede bod na 1SA van een gepaste hand, zonder het woord forcing'},
   {v:'v909', soort:'bod', kaart:'us21', c:'pas pas 1S pas', hand:'75.Q84.AJ62.K953', bod:'1N', moet:['geen steun', 'niet forcing'], niet:['3\\+?k steun', '10–12'], oud:'32aa98c', echt:1, t:'Bas: 1SA na een eigen pas belooft geen steun'},
+  // v963 (Bas, 2 jan 2027: "Allebei"; tip -PAKRz8c): kun je niet bekennen en wil je ruiten terug met aas-9-6, dan zegt de tip dat je met een andere kaart seint
+  {v:'v963', soort:'seinmis', dl:1, vul:'NZ', c:'pas 1N pas pas pas', H:'T76.QJT.T542.A63 52.AK87.QJ8.9874 AKQ93.542.K73.KT J84.963.A96.QJ52', L:'C2 C3 C7 CT SQ S4 S6 S5 SK S8 S7 S2 SA SJ ST H7 H2 H3 HT HK C4 CK C5 C6 S3', kaart:'H6', zelf:'D9', ev:{H9:4, H6:4, DA:2, D9:3, D6:3, CQ:4, CJ:4}, moet:['Sein met een kaart die je kunt missen: je wilt ruiten terug'], niet:[], t:'tip: ruiten 9 afgooien uit aas-9-6 kost een slag; sein met een kaart die je kunt missen'},
 ];

@@ -20,6 +20,16 @@ const fs = require('fs'), path = require('path'), L = require('./lib');
       try{ const B = {calls, dealer, vul, hands:HB, why:x.rec.filter(q=>!q.illegal).map(q=>q.why)}, Q = kvAsk(B, ct); if(Q){ uit.vragen++; const w = kaal(Q.q+' '+Q.why+' '+Q.opts.join(' ')); if(kapot(w)) fout('kernvraag: kapotte tekst', w, calls.join(' ')); if(!(Q.good>=0 && Q.good<Q.opts.length)) fout('kernvraag: geen goed antwoord', w, calls.join(' ')); if(new Set(Q.opts).size!==Q.opts.length) fout('kernvraag: twee keer hetzelfde antwoord', w, calls.join(' ')); } }catch(e){ fout('kernvraag: loopt vast '+e.message, '', calls.join(' ')); }
       const k = (2-ct.decl+4)%4, H = []; for(let s=0;s<4;s++) H[(s+k)%4] = HB[s];
       const st = {hands:H.map(h=>h.slice()), trump:ct.trump, turn:3, trick:[], played:[], voids:[{}, {}, {}, {}], defSuit:null, ns:0, ew:0, over:false, contract:calls.filter(c=>/^\d/.test(c)).pop(), need:6+ct.level, dbl:ct.dbl, auc:{calls, dealer, k, vul, sys:(d, f)=>f()}}, cs = [];
+      // v960 (Bas, 2 jan 2027: "de tip mag niet gebaseerd zijn op dds"): de waarschuwing bij de uitkomst volgt de volgorde bij het uitkomen: niets bij de regelkaart, anders de regelkaart met de reden, nooit een berekening
+      try{ const rc = gAI(Object.assign({}, st, {defSuit:null}), 3), lig = gLigSuit(st, 3)>=0, R = lig ? null : gLeadRegel(st, 3), exU = 'contract '+st.contract+', hand '+st.hands[3].map(kn).join(' ');
+        for(const kies of gLegal(st, 3)){ const T = gTip(st, 3, kies), w = T ? kaal(T.text) : ''; uit.beweringen++; uit.uitkomst = (uit.uitkomst||0)+1;
+          if(T && (T.rule==='berekend' || /Gemiddeld nog/.test(w))) fout('waarschuwing bij de uitkomst rekent', w, exU);
+          if(T && kapot(w)) fout('waarschuwing bij de uitkomst: kapotte tekst', w, exU);
+          if(lig) continue;
+          if(kies===rc && T) fout('waarschuwing bij de uitkomst op de regelkaart', w, exU);
+          if(T && T.best!==rc) fout('waarschuwing bij de uitkomst noemt niet de regelkaart', w, exU+', regelkaart '+kn(rc));
+          if(kies!==rc && !T && !(R && R.alt.includes(gSuit(kies)) && gSuit(kies)!==gSuit(rc))) fout('geen waarschuwing bij een kaart buiten de volgorde', kn(kies), exU);
+          if(T && gSuit(kies)!==gSuit(rc) && !/regel \d van de volgorde bij het uitkomen/.test(w)) fout('waarschuwing bij de uitkomst zonder regelnummer', w, exU); } }catch(e){ fout('waarschuwing bij de uitkomst loopt vast: '+e.message, '', ''); }
       while(!st.over){ const s = st.turn, legal = gLegal(st, s); let c = legal[0]; if(legal.length>1){ c = s%2===0 ? gDeclAI(st, s) : gAI(st, s); uit.kaarten++;
           for(const kies of [c, legal[(t+st.played.length)%legal.length]]){ let alt = '', w = ''; try{ alt = kaal(gAltWhy(st, s, kies)); w = kaal(gWhy(st, s, kies)); }catch(e){ fout('reden loopt vast: '+e.message, '', ''); }
             const su = gSuit(kies), rk = gRank(kies), tr = st.trump, h = st.hands[s], ex = 'contract '+st.contract+', '+'NOZW'[s]+' speelt '+kn(kies)+', slag '+st.trick.map(q=>kn(q.card)).join(' ')+', hand '+h.map(kn).join(' '), win = st.trick.length ? gWinner(st.trick, tr) : null, na = win ? gWinner(st.trick.concat({seat:s, card:kies}), tr).seat===s : null;
