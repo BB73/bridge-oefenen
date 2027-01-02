@@ -25792,14 +25792,19 @@ function gFit(){
 let gFitM = {key:null, vp:'', w:Infinity};
 // v965 (Bas, 2 jan 2027: bij 2SA stond alleen "2SA" en bij 3♥ alleen "sprong"; "Pnt en #k in de kleur is de basisinformatie"): de korte regel toont het deel met het aantal kaarten en de punten.
 // Het stuk na de laatste pijl alleen als daar zelf kaarten of punten in staan; een kop die de plek in de bieding noemt ("partner past:", "volgbod:", "sprong:") valt weg, en bij 1SA forcing ook ", soms met steun…" (keuze Bas)
-function abKortTxt(vol){ const kaal = t => String(t).replace(/<[^>]+>/g, '').replace(/\uFE0E/g, '').trim(), info = t => /\d\+?k(?![a-z])|\d\+?\s?p(?![a-z])|punten|steunp|kaart/.test(kaal(t)), dl = String(vol).split('→'), na = dl[dl.length-1].trim(), voor = dl.slice(0, -1).join('→').trim();
+function abKortTxt(vol, pil){ const kaal = t => String(t).replace(/<[^>]+>/g, '').replace(/\uFE0E/g, '').trim(), info = t => /\d\+?k(?![a-z])|\d\+?\s?p(?![a-z])|punten|steunp|kaart/.test(kaal(t)), dl = String(vol).split('→'), na = dl[dl.length-1].trim(), voor = dl.slice(0, -1).join('→').trim();
   let k = dl.length<2 || info(na) || !kaal(voor) ? na : info(voor) || /^(pas|doublet|redoublet|manche|slem|sprong|[1-7] ?(SA|[♠♥♦♣]))$/i.test(kaal(na)) ? voor : na;
-  const m = /^(partner past|sprong|volgbod|sprongvolgbod|herbod|uitpas): /i.exec(k); if(m && info(k.slice(m[0].length))) k = k.slice(m[0].length);
-  return k.replace(/, soms met steun[^|<]*$/, '').trim(); }
+  // v967 (Bas, 2 jan 2027, kaart "Ja, en kort de koppen verder in"): een kop die alleen de plek in de bieding noemt valt weg als er daarna kaarten of punten staan; de naam van een conventie blijft. Ook een toelichting tussen haakjes aan het eind gaat naar de hele uitleg
+  const KOP = /^(geen vaste afspraak, gekozen op punten en bieding|partner past|sprong|volgbod|sprongvolgbod|storend sprongvolgbod|herbod|uitpas|uitpaspositie|kleur herhalen|eigen kleur herhalen|op volgbod|steun volgbod|antwoord na volgbod|nieuwe kleur[^:|]*|2e kleur[^:|]*|voorkeur|X na pas|na [^:|]*|kwetsbaar|partners doublet is informatief|hun manche[^:|]*): /i;
+  for(let i=0;i<2;i++){ const m = KOP.exec(k); if(m && (info(k.slice(m[0].length)) || /^geen vaste/i.test(m[0]))) k = k.slice(m[0].length); }
+  { const z = k.replace(/\s*\([^()]*\)\s*$/, ''); if(z!==k && info(z)) k = z; }
+  k = k.replace(/, soms met steun[^|<]*$/, '').trim();
+  if(pil){ const d = k.split(' | '), r = d.filter(x=>!/^(\d+–\d+|\d+\+|hooguit \d+|≤ ?\d+) ?p$/.test(kaal(x))); if(r.length && r.length<d.length) k = r.join(' | '); }      // de punten staan al in het groene vakje ernaast
+  return k; }
 // v952: in het vak op de telefoon staat per bod alleen de belofte (de tekst na de laatste pijl); de hele uitleg zit achter een tik op de regel
 function abKort(){ document.querySelectorAll('#gbid .ablist > .aball').forEach(r=>{ const bd = r.querySelector(':scope > b'); if(!bd || r.querySelector('.abk1')) return;
   const al = r.querySelector(':scope > .alc'), pt = r.querySelector('.abpt'), lb = r.querySelector('.lbr'), kop = bd.outerHTML+(al ? ' '+al.outerHTML : ''), P = pt ? pt.outerHTML : '', Lb = lb ? lb.outerHTML : '';
-  [bd, al, pt, lb].forEach(e=>e && e.remove()); const vol = r.innerHTML.replace(/^\s*–\s*/, '').trim(), kort = abKortTxt(vol);
+  [bd, al, pt, lb].forEach(e=>e && e.remove()); const vol = r.innerHTML.replace(/^\s*–\s*/, '').trim(), kort = abKortTxt(vol, !!pt);
   r.innerHTML = '<span class="abk1">'+kop+' <span class="abkt">'+kort+'</span></span>'+P+Lb; r._vol = vol; r._kort = kort; }); }
 document.addEventListener('click', e=>{ const r = e.target.closest && e.target.closest('#gbid .ablist > .aball'); if(!r || e.target.closest('[data-lb]')) return; const t = r.querySelector('.abkt'); if(!t || r._vol===undefined) return; const op = r.classList.toggle('vol'); t.innerHTML = op ? r._vol : r._kort; });
 let ABOPEN = false, ABAT = -1, ABFOR = null;      // v945: staat de biedbox voor (true) of de uitleg (false); telt per bod opnieuw
