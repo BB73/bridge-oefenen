@@ -210,3 +210,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -PAKR7kKymyX2uXhMaHK (alert korter op één regel, visuele consistentie): gelijk; v952, elk bod op één korte regel, tik toont de hele uitleg.
 - -PAKSlXZr27g8HlsXSmN (de laatste uitleg verspringt): gelijk; v952, alle regels even hoog en even groot, knop Bieden blijft staan.
 - -PAKRz8c-YiLa2WRHVBc (partner speelde de boer ruiten terug uit vrouw-boer-8, v954): niet; de boer was goed (klein kost 0,61 ±0,04 IMP op 1.200 spellen), de slag ging weg bij het eigen signaal met ruiten 9 uit aas-9-6. Niets veranderd; mock-up voor een waarschuwing bij een signaal dat een slag kost.
+- -PAKHt6Ga7aqo4RR4Csf (pas met zes schoppen en renonce na partners sprong naar 3♠, met hun tussenbod 1♦): gelijk; v956, de manche vanaf 7 punten met korte kleuren mee geldt ook na één tussenbod of doublet (+2,6 ±0,4 IMP, 481 keer op 2,7 miljoen spellen).
+- -PAKT-PZRXa0r5HapEjM (waarom is 2♣ een 6k plus?): gelijk; v956, de uitleg bij een nieuwe kleur na partners volgbod noemt de belofte (vijfkaart, zwakker alleen een zeskaart), niet de echte lengte.
+- -PAKTlh8rrp2-7V1G1T3 (2♥ in plaats van advies 2SA na 1♠-volgbod en partners 2♣): smaak; 2♥ 0,6 IMP minder op soortgelijke handen. Kandidaat: passen is 0,6 ±0,2 beter dan 2SA, nog geen bron.
+- -PAKU2Z3Y5PqhsKb4oT_ (wat vind je zelf van de bieding, zelfde spel): smaak; tot 2♣ volgens de kaart, daarna is passen het best.
