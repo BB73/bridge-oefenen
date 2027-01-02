@@ -8338,6 +8338,7 @@ function hkCardHTML(c){ return '<span class="'+SUITS[gSuit(c)]+'">'+SYM[SUITS[gS
 function hkLine(nm, x){ return '<p class="hkl"><b>'+nm+' '+hkCardHTML(x.card)+'</b> '+(x.k==='v' ? '<span class="hk">Vuistregel</span> '+(x.why || '') : '<span class="hk hk-i">Berekening</span> '
   + (x.r==null ? 'verwacht '+hkN(x.a)+' slagen, elke kaart is even goed.' : 'verwacht '+hkN(x.a, x.r)+' slagen, '+(x.k==='w' ? 'volgens de vuistregel ' : '')+'met '+hkCardHTML(x.o)+' '+hkN(x.r, x.a)+'.'))+'</p>'; }
 // v854: welke kleur speelt deze tegenspeler terug als hij aan slag is? Partners wissel gaat voor, anders partners uitkomst. null = geen (niet aan slag, of partner koos nog geen kleur).
+const gMensUit = st => !!st && (st.mu===true || (st.role==='tegen' && st.me===3));      // de mens (of bij samen spelen: een mens) kwam uit
 function gPartnerTerug(st, seat){
   if(seat%2===0 || st.trick.length || !st.played.length) return null;
   const v = gVraag(st, seat);
@@ -8347,6 +8348,9 @@ function gPartnerTerug(st, seat){
 function gAIStrong(st, seat){
   let rule = gAI(st, seat); const legal = gLegal(st, seat);
   if(!ddsOK() || !st.played.length || legal.length<2) return rule;
+  // Bas, 2 jan 2027 ("Je moet terugkomen in de kleur ... tenzij er op de systeemkaart een andere afspraak wordt gemaakt"; kaart "Ja, als ik de uitkomer ben"): kwam de mens uit, dan speelt zijn robotpartner die kleur terug,
+  // of de kleur die een signaal van de mens vraagt (gPartnerTerug leest dat van de systeemkaart), zonder dat de berekening daar nog van af mag. Robots onderling blijven rekenen: altijd terug kostte daar 0,16 slag per keer in SA en 0,11 bij troef (600 spellen).
+  if(seat===1 && gMensUit(st)){ const pt = gPartnerTerug(st, seat); if(pt!=null && gSuit(rule)===pt) return rule; }
   let ev = null;
   try{ ev = gEvalDDS(st, seat, 2, (seat+2)%4, 24, 400); }catch(e){ ev = null; }
   if(!ev) return rule;
@@ -29212,8 +29216,8 @@ function smHostStep(){
   const wait = g.pause ? 1600 : 800, n0 = g.st.played.length;
   setTimeout(()=>{ SMH.busy = false; if(SMH.g!==g || g.phase!=='play' || !smIsHost() || g.st.played.length!==n0) return;
     const is = g.st.turn; let c;
-    try{ g.st.auc = smAuc(g);      // v756: ook hier uitkomen en rekenen met de bieding; niet bewaren
-      c = smWith(g, real%2, ()=>hkDo(SMHK[g.id] = SMHK[g.id] || {}, g.st, is, ()=>is%2===0 ? gDeclAI(g.st, is) : state.gdef!=='vuist' ? gAIStrong(g.st, is) : gAI(g.st, is))); }catch(e){ c = gAI(g.st, is); } finally{ delete g.st.auc; }      // v703: uitkomst en signalen met de kaart van dat paar; tegenspel Gewoon/Sterk zoals de gastheer het bij Heel spel heeft
+    try{ g.st.auc = smAuc(g); g.st.mu = smController(g, (3+g.rot)%4)!==null;      // v756: ook hier uitkomen en rekenen met de bieding; niet bewaren
+      c = smWith(g, real%2, ()=>hkDo(SMHK[g.id] = SMHK[g.id] || {}, g.st, is, ()=>is%2===0 ? gDeclAI(g.st, is) : state.gdef!=='vuist' ? gAIStrong(g.st, is) : gAI(g.st, is))); }catch(e){ c = gAI(g.st, is); } finally{ delete g.st.auc; delete g.st.mu; }      // v703: uitkomst en signalen met de kaart van dat paar; tegenspel Gewoon/Sterk zoals de gastheer het bij Heel spel heeft
     smPlayCard(real, c); }, wait);
 }
 // --- tekenen
