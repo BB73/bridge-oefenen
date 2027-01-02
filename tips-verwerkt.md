@@ -207,3 +207,5 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -PAGrmTlyZzaevl0NIyY (zelfde spel, 4♥ gemist): passen blijft; 2♥ verliest 3,5 IMP, samen 22 punten.
 - -PAGsOpG42UMo84XFXrI (4♠ in plaats van 2SA na reverse en 2♠): smaak; op soortgelijke handen is 2SA 1,8 IMP beter.
 - -PAGFjAdwB2AwBBwwb_G (robot bood 3SA met zevenkaart ruiten op een 2 over 1-kaart): smaak, gemeten geen verschil; kandidaat om 3♦ vast te leggen.
+- -PAKR7kKymyX2uXhMaHK (alert korter op één regel, visuele consistentie): gelijk; v952, elk bod op één korte regel, tik toont de hele uitleg.
+- -PAKSlXZr27g8HlsXSmN (de laatste uitleg verspringt): gelijk; v952, alle regels even hoog en even groot, knop Bieden blijft staan.
