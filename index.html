@@ -25754,7 +25754,8 @@ let gFitM = {key:null, vp:'', w:Infinity};
 // v952: in het vak op de telefoon staat per bod alleen de belofte (de tekst na de laatste pijl); de hele uitleg zit achter een tik op de regel
 function abKort(){ document.querySelectorAll('#gbid .ablist > .aball').forEach(r=>{ const bd = r.querySelector(':scope > b'); if(!bd || r.querySelector('.abk1')) return;
   const al = r.querySelector(':scope > .alc'), pt = r.querySelector('.abpt'), lb = r.querySelector('.lbr'), kop = bd.outerHTML+(al ? ' '+al.outerHTML : ''), P = pt ? pt.outerHTML : '', Lb = lb ? lb.outerHTML : '';
-  [bd, al, pt, lb].forEach(e=>e && e.remove()); const vol = r.innerHTML.replace(/^\s*–\s*/, '').trim(), kort = vol.split('→').pop().trim();
+  [bd, al, pt, lb].forEach(e=>e && e.remove()); const vol = r.innerHTML.replace(/^\s*–\s*/, '').trim(), dl = vol.split('→'), na = dl[dl.length-1].trim(), kaal = na.replace(/<[^>]+>/g, '').replace(/\uFE0E/g, '').trim();
+  const kort = dl.length>1 && /^(pas|doublet|redoublet|manche|slem|[1-7] ?(SA|[♠♥♦♣]))$/i.test(kaal) ? dl.slice(0, -1).join('→').trim() : na;      // v962 (Bas, 2 jan 2027: bij 2SA stond alleen "2SA"): is de tekst na de pijl alleen het bod zelf, dan de reden ervoor
   r.innerHTML = '<span class="abk1">'+kop+' <span class="abkt">'+kort+'</span></span>'+P+Lb; r._vol = vol; r._kort = kort; }); }
 document.addEventListener('click', e=>{ const r = e.target.closest && e.target.closest('#gbid .ablist > .aball'); if(!r || e.target.closest('[data-lb]')) return; const t = r.querySelector('.abkt'); if(!t || r._vol===undefined) return; const op = r.classList.toggle('vol'); t.innerHTML = op ? r._vol : r._kort; });
 let ABOPEN = false, ABAT = -1, ABFOR = null;      // v945: staat de biedbox voor (true) of de uitleg (false); telt per bod opnieuw
