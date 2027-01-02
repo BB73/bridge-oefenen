@@ -206,7 +206,7 @@
   r(O,'Na een sprong in een nieuwe kleur (19+) past de openaar niet onder de manche',{bij:()=>!on('twalsh'), na:['1D pas 1H pas 3C pas 3D pas','1D pas 1S pas 3C pas 3D pas','1C pas 1H pas 3D pas 3H pas'], als:h=>true, moet:['*niet pas']});
   r(O,'Reverse, dan zwak 2SA: openaar met 18+ biedt 3SA, met 16-17 past hij',{bij:()=>on('reverse')&&!on('twalsh'), na:['1C pas 1S pas 2H pas 2N pas','1D pas 1S pas 2H pas 2N pas','1C pas 1S pas 2D pas 2N pas','1C pas 1H pas 2D pas 2N pas'], als:(h,na)=>{const o='SHDC'.indexOf(na[1]),t='SHDC'.indexOf(na[15]),y='SHDC'.indexOf(na[8]);return h.len[o]===5&&h.len[t]===4&&h.len[y]<=2&&tus(h.hcp,16,19);}, moet:h=>[h.hcp>=18?'3N':'pas']});
   r(O,'Reverse is forcing: antwoorder past niet',{bij:()=>on('reverse')&&!on('twalsh'), na:['1C pas 1S pas 2H pas','1D pas 1S pas 2H pas','1C pas 1S pas 2D pas','1C pas 1H pas 2D pas'], als:h=>true, moet:['*niet pas']});
-  // ---------- v943: biedgrenzen van Berry5 voor Clubspelers ----------
+  // ---------- v947: biedgrenzen van Berry5 voor Clubspelers ----------
   { const BG='Biedgrenzen Berry5', aan=()=>state.bgr==='berry', g4=h=>h.len[S]<4&&h.len[H]<4, vl=h=>bal(h)&&g4(h)&&h.len[D]<5&&h.len[C]<5, l5=h=>bal(h)&&g4(h)&&(h.len[D]===5||h.len[C]===5);
     r(BG,'na 1SA: 2SA met 9 punten',{bij:aan, na:['1N pas'], als:h=>vl(h)&&h.hcp===9, moet:['2N']});
     r(BG,'na 1SA: pas met 8 punten zonder vijfkaart laag',{bij:aan, na:['1N pas'], als:h=>vl(h)&&h.hcp===8, moet:['pas']});
