@@ -384,8 +384,8 @@ module.exports = [
   {v:'v929', c:'3S pas pas X pas', hand:'T9.KQ643.753.952', goed:['4H'], kaart:'app', t:'partners informatiedoublet op 3 schoppen, 5 punten en een vijfkaart harten: 4 harten, niet laten staan'},
   {v:'v929', c:'3S X pas', hand:'6.T97632.864.JT9', goed:['4H'], kaart:'app', t:'partners informatiedoublet op 3 schoppen met 1 punt en een zeskaart harten: 4 harten'},
   {v:'v929', c:'3S pas pas X pas', hand:'843.J62.T82.K954', goed:['4C'], kaart:'app', t:'partners informatiedoublet op 3 schoppen met een vlakke zwakke hand: de beste kleur, niet passen uit zwakte'},
-  {v:'v937', c:'1H 1S 2S pas', hand:'875.AQ9652.3.AK6', goed:['4H','3C'], kaart:'app', t:'partners cuebid (steun, 10+) met 13 punten, een zeskaart en een singleton: de manche, niet 3 harten'},
-  {v:'v937', c:'1S 2C 3C pas', hand:'AQJ74.K983.QJ5.6', goed:['4S'], kaart:'app', t:'partners cuebid (steun, 10+) met 13 punten en een singleton: de manche'},
-  {v:'v937', c:'1S 2C 3C pas', hand:'AQJ74.K98.QJ5.62', goed:['3S'], kaart:'app', t:'partners cuebid (steun, 10+) met 13 punten zonder zeskaart of korte kleur: minimum, 3 schoppen'},
-  {v:'v937', c:'1C pas pas 2H pas 2N pas', hand:'KT8.AKQT975.82.3', goed:['4H'], kaart:'app', t:'eigen sprongvolgbod in de uitpas, partner 2SA: met een zevenkaart 4 harten, niet passen'},
+  {v:'v939', c:'1H 1S 2S pas', hand:'875.AQ9652.3.AK6', goed:['4H','3C'], kaart:'app', t:'partners cuebid (steun, 10+) met 13 punten, een zeskaart en een singleton: de manche, niet 3 harten'},
+  {v:'v939', c:'1S 2C 3C pas', hand:'AQJ74.K983.QJ5.6', goed:['4S'], kaart:'app', t:'partners cuebid (steun, 10+) met 13 punten en een singleton: de manche'},
+  {v:'v939', c:'1S 2C 3C pas', hand:'AQJ74.K98.QJ5.62', goed:['3S'], kaart:'app', t:'partners cuebid (steun, 10+) met 13 punten zonder zeskaart of korte kleur: minimum, 3 schoppen'},
+  {v:'v939', c:'1C pas pas 2H pas 2N pas', hand:'KT8.AKQT975.82.3', goed:['4H'], kaart:'app', t:'eigen sprongvolgbod in de uitpas, partner 2SA: met een zevenkaart 4 harten, niet passen'},
 ];

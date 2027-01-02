@@ -72,7 +72,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
     r('Past de tegenpartij, dan doet hij dat alleen met een negenkaart.', '1D pas 1S pas', h=>een(h, D) && h.len[D]===9 && tus(h.hcp, 11, 17) && ps(h)>=8, ['5D']);
     r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1D 1S pas 2S', h=>een(h, D) && tus(h.hcp, 12, 15) && ps(h)>=8 && ps(h)<10, ['3D']);
     r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1H 1S pas 2S', h=>een(h, H) && tus(h.hcp, 12, 17) && ps(h)>=9, ['4H']); }
-  // v937: de openaar na partners cuebid: een zeskaart of een korte kleur telt als extra
+  // v939: de openaar na partners cuebid: een zeskaart of een korte kleur telt als extra
   r('Een zeskaart, een singleton of een renonce telt als extra: dan bied je de manche al met 13.', '1S 2C 3C pas', h=>(h.len[S]===6 || h.len[S]===5 && Math.min(...h.len)<=1) && h.len[H]<=4 && h.len[D]<=4 && h.len[C]<=4 && tus(h.hcp, 13, 14), ['4S']);
   // v877: SA na partners volgbod, en niet te vroeg passen
   r('Met een singleton in partners kleur en iets minder nodig je uit: 2SA met 11–12 punten na een volgbod op 2-niveau', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===1 && mx(h)===5 && h.len[D]<5 && h.len[C]<5 && stop(h, S) && tus(h.hcp, 11, 12), ['2N']);
@@ -223,6 +223,9 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   // v881
   r('Bied je na 2♣ in de volgende ronde 3♣ of 3♦, dan is dat een echte kleur (vier of meer kaarten), 13 of meer punten en mancheforcing.', '1C pas 1S pas 1N pas 2C pas 2D pas 3C pas', h=>h.len[S]<3 && bal(h) && tus(h.hcp, 12, 14), ['niet pas'], {kaart:['checkback'], st:{cbv:'een'}});
   r('Bied je na 2♣ in de volgende ronde 3♣ of 3♦, dan is dat een echte kleur (vier of meer kaarten), 13 of meer punten en mancheforcing.', '1C pas 1S pas 1N pas 2C pas 2D pas', h=>h.len[S]===5 && h.len[C]===5 && h.suits[D][0]!==14 && h.suits[H][0]!==14 && tus(h.hcp, 13, 16), ['3C'], {kaart:['checkback'], st:{cbv:'een'}});
+  r('met een driekaart steun en 13 of 14 punten biedt hij 4 in jouw kleur, zonder steun met 14 punten 3SA.', '1C pas 1S pas 1N pas 2C pas 2D pas 2S pas', h=>h.len[S]===3 && tus(h.hcp, 13, 14), ['4S'], {kaart:['checkback'], st:{cbv:'twee'}});      // v935
+  r('met een driekaart steun en 13 of 14 punten biedt hij 4 in jouw kleur, zonder steun met 14 punten 3SA.', '1C pas 1S pas 1N pas 2C pas 2D pas 2S pas', h=>h.len[S]===2 && h.hcp===14, ['3N'], {kaart:['checkback'], st:{cbv:'twee'}});
+  r('Anders past hij.', '1C pas 1S pas 1N pas 2C pas 2D pas 2S pas', h=>h.hcp===12, ['pas'], {kaart:['checkback'], st:{cbv:'twee'}});
   r('De openaar biedt 3SA met stops in de andere kleuren; anders toont hij de stop die hij wel heeft.', '1C pas 1S pas 1N pas 2C pas 2D pas 3C pas', h=>h.len[S]===2 && h.suits[H][0]===14 && h.suits[D][0]===14 && tus(h.hcp, 12, 14), ['3N'], {kaart:['checkback'], st:{cbv:'een'}});
   // v880
   { const dk = h=>h.hcp+h.len.reduce((a, n)=>a+Math.max(0, 3-n), 0);
@@ -395,6 +398,16 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Je kunt afspreken dat het ook na een 3-opening geldt.', '3H', lm, lb, {st:{lm3:true}, kaart:['leaping']});
   r('een zwakke hand (0–7 punten) met een lange kleur die niet meer op 2-niveau kan.', '2S X pas', h=>h.hcp<=6 && [H, D, C].some(i=>h.len[i]>=5) && h.len[S]<=3 && h.len.filter(n=>n>=4).length===1, ['2N'], {kaart:['lebzw']});
   r('Met een zwakke hand (12–14 punten) bied je 2SA. Partner moet 3♣ bieden.', '1D pas 1S 2H', h=>(h.len[D]===6 || h.len[D]===7 && hon(h, D, 12)<2) && tus(h.hcp, 12, 14) && h.len[S]<=2 && h.len[H]<=3 && !(h.len[D]===7 && Math.min(...h.len)===0), ['2N'], {kaart:['goodbad'], zonder:['steundbl']});
+  { const vl = h=>['3334', '2344', '2335'].includes([...h.len].sort().join('')) && geen5(h);      // v938: Kokish-relay
+    r('2♥ van de openaar is dan een relay: echte harten, of een evenwichtige hand met 25 punten of meer.', '2C pas 2D pas', h=>vl(h) && tus(h.hcp, 25, 27), ['2H'], {kaart:['kokish']});
+    r('Partner biedt verplicht 2♠.', '2C pas 2D pas 2H pas', h=>h.hcp<=7, ['2S'], {kaart:['kokish']});
+    r('Daarna biedt de openaar 2SA met de evenwichtige hand van 25 of meer.', '2C pas 2D pas 2H pas 2S pas', h=>vl(h) && tus(h.hcp, 25, 27), ['2N'], {kaart:['kokish']});
+    r('Met 23 of 24 punten evenwichtig biedt de openaar meteen 2SA.', '2C pas 2D pas', h=>vl(h) && tus(h.hcp, 23, 24), ['2N'], {kaart:['kokish']}); }
+  { const dp = h=>h.len.reduce((a, n)=>a+Math.max(0, 3-n), 0), op = h=>h.len[S]>=5 && h.len[S]<=6 && h.len[H]<=2 && h.hcp>=13 && h.len.every((n, i)=>i===S || n<=4), st = h=>tus(h.hcp, 6, 9) && tus(h.len[S], 3, 4) && h.len[H]<=3 && mx(h)<=5;      // v936
+    r('Je hebt 16 of 17 punten, je korte kleuren meegeteld (renonce 3, singleton 2, doubleton 1).', '1S 2H 2S 3H', h=>op(h) && tus(h.hcp+dp(h), 16, 17), ['X'], {kaart:['maxdbl']});
+    r('Met 18 punten of meer bied je de manche zelf.', '1S 2H 2S 3H', h=>op(h) && h.hcp<=18 && tus(h.hcp+dp(h), 18, 20), ['4S'], {kaart:['maxdbl']});
+    r('Partner antwoordt op het doublet: met 9 punten of meer, zijn korte kleuren meegeteld, biedt hij de manche.', '1S 2H 2S 3H X pas', h=>st(h) && h.hcp+dp(h)>=9, ['4S'], {kaart:['maxdbl']});
+    r('Met minder biedt hij 3 in jullie kleur.', '1S 2H 2S 3H X pas', h=>st(h) && h.hcp+dp(h)<=8, ['3S'], {kaart:['maxdbl']}); }
   r('Na een lage kleur toont het beide hoge kleuren, 4-4.', '1D X 2D', h=>h.len[S]===4 && h.len[H]===4 && tus(h.hcp, 8, 10), ['X'], {kaart:['responsive']});
   r('Doublet: 13–15 punten en evenwichtig, óf 19 punten of meer met elke verdeling.', '2D', h=>bal(h) && geen5(h) && tus(h.hcp, 13, 15), ['X'], {st:{tmv:'bond'}, kaart:['tegenmulti'], multi:1});
   r('2♥ = kort in harten, 10–15. Doublet = kort in schoppen, 10–15, of 18+ met elke verdeling.', '2D', h=>h.len[H]<=1 && h.len[S]===4 && mx(h)<=5 && tus(h.hcp, 12, 15), ['2H'], {st:{tmv:'bergen'}, kaart:['tegenmulti'], multi:1});

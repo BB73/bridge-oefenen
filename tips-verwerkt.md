@@ -199,3 +199,11 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -PA8JhIALuRl4nYgrA8P (sprongvolgbod is toch 6–10 punten): klopt. De alert zei kaal 5–10; die noemt nu ook: gewoonlijk 6–10, met 5 alleen niet kwetsbaar tegen kwetsbaar.
 - -PA8HtcD-NQxTy35rmld (vraag ook waar ik verliezers kwijt kan): nieuwe functie, eerst een mock-up.
 - -PA7rAT2IgpIvWT3yIAu (4 harten plus 2 met samen 24 punten, kop min 5 IMP en bij 3 harten geen vaste afspraak): klopt. Slem en manche tellen in het realistische par pas mee vlak onder de puntengrens (slem vanaf 4 eronder, manche vanaf 2 eronder); de sprong naar 3 in eigen kleur bij het tweede bod is standaard mancheforcing, met uitnodigend als keuze op de systeemkaart (v917).
+
+## v939 (2 jan 2027)
+- -PAFaKVBiWZWJZz5BXGE (pas in plaats van 4♠ na 2♥, 2♠, 3♠ cuebid): smaak, niets veranderd. 4♠ gemeten 0,6 ±0,6 IMP beter op soortgelijke handen.
+- -PAGL5DeRFjjUa_2tak9 (1♠ met een zevenkaart en 7 punten na 1♥): deels gelijk, +0,9 ±0,25 IMP; nog niet veranderd, kandidaat voor een volgbod met zevenkaart.
+- -PAGqy1BhH4y00TGhhbL (mag partner passen op 1♠ na 1♣, 1♥, 1♠): ja, 1♠ is niet forcing; 1SA verliest 1,9 IMP.
+- -PAGrmTlyZzaevl0NIyY (zelfde spel, 4♥ gemist): passen blijft; 2♥ verliest 3,5 IMP, samen 22 punten.
+- -PAGsOpG42UMo84XFXrI (4♠ in plaats van 2SA na reverse en 2♠): smaak; op soortgelijke handen is 2SA 1,8 IMP beter.
+- -PAGFjAdwB2AwBBwwb_G (robot bood 3SA met zevenkaart ruiten op een 2 over 1-kaart): smaak, gemeten geen verschil; kandidaat om 3♦ vast te leggen.
