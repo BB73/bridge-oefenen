@@ -10449,7 +10449,7 @@ function newKKQ(stepKey){
   return null;
 }
 NEWCONV.kokish = sk => newKKQ(sk);
-// ---------- v939: Wolff sign-off. Na 1 in een kleur – 1 hoog – 2SA is 3♣ zwak: stoppen onder de manche. ----------
+// ---------- v940: Wolff sign-off. Na 1 in een kleur – 1 hoog – 2SA is 3♣ zwak: stoppen onder de manche. ----------
 function newWFQ(stepKey){
   const B = bidHTML, step = sk12(stepKey, 0.6);
   const opener = (mi, n) => h=>{ const L = h.len, t = [...L].sort().join(''); if(h.hcp<18 || h.hcp>19 || !(t==='3334' || t==='2344' || t==='2335') || L[0]>=5 || L[1]>=5 || L[mi]>3 || (n!=null && L[mi]!==n) || (mi===0 && L[1]>=4) || (L[2]===L[3] && L[2]!==3)) return null; return {x:L[2]>L[3] ? 'D' : 'C'}; };
@@ -13365,7 +13365,7 @@ function presetV935Match(){      // wie de kaart van vóór v935 ongewijzigd spe
   return Object.keys(PRESET_OLD935).find(id=>{ const P = PRESET_OLD935[id]; return CARDKEYS.filter(k=>P.card.includes(k)).sort().join(',')===cur && (state.ndl==null || state.ndl==='2S') && Object.keys(P.opts).every(k=>k==='sigChosen' || k==='sig' || k==='lt' || state[k]===P.opts[k] || (P.opts[k]===false && state[k]==null)); }) || null;
 }
 // v936: een conventie die later op een standaardkaart komt. Wie die kaart ongewijzigd speelt, krijgt hem erbij (state.pvb = laatste versie die is nagelopen).
-const PRESET_BIJ = [{v:936, id:'us21', add:['maxdbl'], sub:['responsief doublet,', 'responsief doublet, maximumdoublet,']}, {v:938, id:'us21', add:['kokish'], sub:['Gerber,', 'Gerber, Kokish-relay,']}, {v:939, id:'us21', add:['wolff'], sub:['Two-way Checkback,', 'Two-way Checkback, Wolff sign-off,']}];
+const PRESET_BIJ = [{v:936, id:'us21', add:['maxdbl'], sub:['responsief doublet,', 'responsief doublet, maximumdoublet,']}, {v:938, id:'us21', add:['kokish'], sub:['Gerber,', 'Gerber, Kokish-relay,']}, {v:940, id:'us21', add:['wolff'], sub:['Two-way Checkback,', 'Two-way Checkback, Wolff sign-off,']}];
 const PRESET_BIJ_V = Math.max(...PRESET_BIJ.map(x=>x.v));
 PRESET_BIJ.forEach(x=>{ const P = PRESETS[x.id]; P.card = P.card.concat(x.add.filter(k=>!P.card.includes(k))); if(x.sub) P.sub = P.sub.replace(x.sub[0], x.sub[1]); });
 function presetBijLoop(){ let klaar = false;
@@ -14340,7 +14340,7 @@ function alertSet(calls, conv){
   if((O==='2H' || O==='2S') && muider && quiet && resp==='3D') mark(2, 'Uitnodiging voor de manche in jouw hoge kleur: drie of meer kaarten mee, 13–15 punten');
   if((at(4)==='X' || (at(4)==='XX' && at(3)==='X')) && steunX(calls, o+4, has('steundbl'))) mark(4, at(4)==='X' ? 'Steundoublet: precies drie kaarten in partners kleur' : 'Steunredoublet: precies drie kaarten in partners kleur');
   if(at(4)==='X' && at(5)==='pas' && lv(at(6)) && lv(at(3)) && su(at(6))===su(at(3)) && steunX(calls, o+4, has('steundbl'))) mark(6, 'Cuebid: 13 of meer punten, vraagt een stop in hun kleur');      // v809
-  if(has('wolff')){ const k = calls.slice(o, o+9).join(' ')+' ', m = /^1([CDH]) pas 1([HS]) pas 2N pas 3C (?:pas (3D) )?/.exec(k); if(m && m[1]!==m[2]){ mark(6, 'Wolff sign-off: zwak, wil onder de manche stoppen; vraagt 3'+SYM.D+' of steun'); if(m[3]) mark(8, 'Wolff: verplicht, geen driekaart steun'); } }      // v939
+  if(has('wolff')){ const k = calls.slice(o, o+9).join(' ')+' ', m = /^1([CDH]) pas 1([HS]) pas 2N pas 3C (?:pas (3D) )?/.exec(k); if(m && m[1]!==m[2]){ mark(6, 'Wolff sign-off: zwak, wil onder de manche stoppen; vraagt 3'+SYM.D+' of steun'); if(m[3]) mark(8, 'Wolff: verplicht, geen driekaart steun'); } }      // v940
   if(has('kokish') && kokishAan(1) && calls.slice(o, o+4).join(' ')==='2C pas 2D pas' && at(4)==='2H'){ mark(4, 'Kokish-relay: harten, of '+(N2HI+3)+'+ evenwichtig; partner biedt 2'+SYM.S); if(at(5)==='pas' && at(6)==='2S') mark(6, 'Verplicht antwoord op de Kokish-relay; zegt niets over schoppen'); }      // v938
   if(has('maxdbl')) calls.forEach((b, i)=>{ if(b==='X'){ const a = maxDblPlek(calls.slice(0, i)); if(a) mark(i-o, 'Maximumdoublet: uitnodiging voor de manche in '+SYM[a.M]+', niet voor straf'); } });      // v936
   // de strafpas (Bas): die pas heeft een speciale betekenis en krijgt dus een alert, altijd, ook met een zwakke hand
@@ -16137,7 +16137,7 @@ function brBetekenis(calls, S, N, x, k){
   const on = onCardK, o = calls.findIndex(c=>c!=='pas'), op = calls[o], b = x.b, d = b[1], lvl = +b[0], si = SI[d], echt = b=>/^[1-7][CDHS]$/.test(b);
   const vol = (len, pt)=>({len, pt, kunst:1}), beide = calls.slice(0, x.i), mij = [...N].filter(y=>y.i<x.i), vorig = mij[mij.length-1], stil = calls.slice(o+1, x.i).every((c, j)=>j%2===1 || c==='pas');
   if(!vorig) return null;
-  if(on('wolff')){ const m = /^1([CDH]) pas 1([HS]) pas 2N pas(?: 3C pas)?$/.exec(beide.slice(o).join(' '));      // v939: Wolff sign-off
+  if(on('wolff')){ const m = /^1([CDH]) pas 1([HS]) pas 2N pas(?: 3C pas)?$/.exec(beide.slice(o).join(' '));      // v940: Wolff sign-off
     if(m && m[1]!==m[2]){ const w = /3C pas$/.test(beide.slice(o).join(' ')); if(!w && b==='3C') return vol([[SI[m[2]], 5]], [0, 5]); if(w && b==='3D') return vol([], [18, 19]); if(w && b==='3'+m[2]) return vol([[SI[m[2]], 3]], [18, 19]); } }
   if(kokishAan()){ const k = beide.slice(o).join(' ');      // v938: Kokish-relay
     if(k==='2C pas 2D pas' && b==='2H') return vol([], [22, 37]); if(k==='2C pas 2D pas 2H pas' && b==='2S') return vol([], [0, 11]);
@@ -19779,7 +19779,7 @@ function brKwManche(f0, vul, h, calls, dealer, r){
   if(!/^4[HS]$/.test(q.bid) || h.len[k]<6 && h.len[k]+brModel(calls, dealer).len[k]<8) return r;
   return r.bid==='pas' && x[n-1]==='3'+q.bid[1] && x[n-2]==='2'+q.bid[1] || n===3 && x[2]==='2'+x[1][1] && /^1[HS]$/.test(x[1]) ? r : w; }
 { const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ const r0 = f0(vul, h, calls, dealer), t0 = BR_T, r1 = brKwManche(f0, vul, h, calls, dealer, r0), r = brGedubbeld(h, calls, dealer, r1); BR_T = r===r0 ? t0 : {n:r===r1 ? 's' : 'i', bid:r.bid}; return r; }; }
-// v939: Wolff sign-off (keuze op de systeemkaart). Na 1 in een kleur – 1 hoog – 2SA (18–19) is 3♣ van de antwoorder zwak: hij wil onder de manche stoppen.
+// v940: Wolff sign-off (keuze op de systeemkaart). Na 1 in een kleur – 1 hoog – 2SA (18–19) is 3♣ van de antwoorder zwak: hij wil onder de manche stoppen.
 // De openaar biedt 3 in partners hoge kleur met een driekaart steun en anders 3♦ (kunstmatig); de antwoorder past of biedt 3 in zijn kleur, en dat is het eindcontract.
 // Bron: bridgebum.com/wolff_signoff.php. WOLFF_MIN = lengte in de eigen hoge kleur vanaf waar de zwakke hand 3♣ biedt.
 const WOLFF_MIN = 5;
