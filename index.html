@@ -27212,7 +27212,7 @@ const SDT_NM = {b:'Bieden', u:'Uitkomst', a:'Afspelen', t:'Tegenspel'};
 function sdtCat(z, def){ return z.k==='b' ? 'b' : !def ? 'a' : z.at===0 ? 'u' : 't'; }      // per categorie (Bas, 2 jan 2027): bieden, uitkomst (de eerste kaart), afspelen als leider, tegenspel
 function sdtCnt(zs, def){ const c = {b:0, u:0, a:0, t:0}; (zs || []).forEach(z=>{ c[sdtCat(z, def)]++; }); return c; }
 function sdtC(){ const p = pg(); if(!p.sdtc || typeof p.sdt!=='number'){ const t = {b:0, u:0, a:0, t:0}; try{ gl().forEach(e=>{ const zs = (e.zc || []).concat(e.zb || []); if(zs.length){ const c = sdtCnt(zs, !!(e.p && e.p.r==='t')); 'buat'.split('').forEach(k=>{ t[k] += c[k]; }); e.sdtc = c; glPut(e); } }); }catch(err){} p.sdtc = t; p.sdt = t.b+t.u+t.a+t.t; } return p.sdtc; }
-// v969 (Bas, 2 jan 2027: "Waar staat nu de 'beter dan' score?", kaart "Ja, zo bouwen"): de vier standen zichtbaar bovenaan Hele spellen, ook bij nul
+// v970 (Bas, 2 jan 2027: "Waar staat nu de 'beter dan' score?", kaart "Ja, zo bouwen"): de vier standen zichtbaar bovenaan Hele spellen, ook bij nul
 function sdtBox(){ let c = {b:0, u:0, a:0, t:0}; try{ c = sdtC(); }catch(e){} return '<div class="sdtbox" title="Slimmer dan de tip: zo vaak ging je tegen een tip in en scoorde je met open kaarten beter"><b><span class="sdtst">★</span> Slimmer dan de tip</b>'+'buat'.split('').map(k=>'<span>'+SDT_NM[k]+' <b>'+(c[k] || 0)+'</b></span>').join('')+'</div>'; }
 function sdtTxt(){ const c = sdtC(); return 'buat'.split('').filter(k=>c[k]).map(k=>SDT_NM[k]+' '+c[k]).join(', '); }
 function sdtN(){ sdtC(); return pg().sdt; }
