@@ -17488,6 +17488,13 @@ function brConv2(h, all, bids, calls, dealer){
         return two || !inv ? {bid:'3N', why:'geen fit → 3SA'} : {bid:ans==='2N' ? 'pas' : '2N', why:'geen fit, uitnodigend'+(ans==='2N' ? ' → pas' : ' → 2SA')};
       }
     }
+    // v934: Two-way Checkback, de openaar na de uitnodiging (2♣ – 2♦ – 2 hoog of 2SA): met een maximum de manche, anders passen. Er stond niets: de openaar paste altijd
+    if(two && (m = /^0:1([CD]) 1:pas 2:1([HS]) 3:pas 0:1N 1:pas 2:2C 3:pas 0:2D 1:pas 2:(2[HS]|2N) 3:pas$/.exec(key))){
+      const M = m[2], n = L[SI[M]], tf = 13, tn = 14;      // 1SA-herbieding is 12–14: met steun vanaf 13, zonder steun 14
+      if(m[3]==='2'+M){ if(n>=3) return p>=tf ? {bid:'4'+M, why:'2-way Checkback: 3k steun en maximum | manche'} : {bid:'pas', why:'2-way Checkback: minimum → pas'};
+        return p>=tn ? {bid:'3N', why:'2-way Checkback: geen 3k steun, maximum | manche'} : {bid:'pas', why:'2-way Checkback: minimum → pas'}; }
+      if(m[3]==='2N') return p>=tn ? {bid:'3N', why:'2-way Checkback: maximum | manche'} : {bid:'pas', why:'2-way Checkback: minimum → pas'};
+    }
   }
   // --- Steunen: storend of uitnodigend (zoals de oefening) ---
   {
