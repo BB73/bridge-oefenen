@@ -8269,7 +8269,7 @@ function gEvalDDS(st, seat, hidA, hidB, samples, budget){
     while(A.length>nA) B.push(A.pop()); while(A.length<nA) A.push(B.pop());
     return [A, B]; };
   let fit = null; try{ fit = gAucDeals(st, hidA, hidB, deal, samples); }catch(e){}
-  // v939, beperkte keuze (alleen de leider): speelde een tegenspeler bij het bijspelen een plaatje (10 tot en met heer), dan telt een verdeling waarin hij ook de kaart ernaast heeft half.
+  // v941, beperkte keuze (alleen de leider): speelde een tegenspeler bij het bijspelen een plaatje (10 tot en met heer), dan telt een verdeling waarin hij ook de kaart ernaast heeft half.
   // Met beide had hij de ene net zo goed als de andere kunnen leggen; met één van de twee had hij geen keus.
   const rc = []; if(seat%2===0 && hidA%2===1 && hidB%2===1){ let ld = 3, tk = []; const tr0 = st.trump===undefined ? 4 : st.trump;
     for(const card of st.played){ const q = (ld+tk.length)%4; if(tk.length && q%2===1 && gRank(card)>=10 && gRank(card)<=13 && gSuit(card)===gSuit(tk[0].card)) rc.push({q, s:gSuit(card), r:gRank(card)}); tk.push({seat:q, card}); if(tk.length===4){ ld = gWinner(tk, tr0).seat; tk = []; } } }
@@ -8644,7 +8644,7 @@ function gAltWhy2(st, seat, c){
       return '';
     }
     if(def && own.length>1){ const o = gOphouden(st, seat); if(o && o.neem===(r===14)) return gOphTxt(st, o); }
-    // v939: beperkte keuze. De tegenstander achter je legde eerder in deze kleur een plaatje en de kaart ernaast ontbreekt nog: snijden wint twee van de drie keer
+    // v941: beperkte keuze. De tegenstander achter je legde eerder in deze kleur een plaatje en de kaart ernaast ontbreekt nog: snijden wint twee van de drie keer
     if(!def && pos===3 && own.length>1 && beats(c)){ const na = (seat+1)%4, NM = ['Noord','Oost','Zuid','West'], cc = k => cardHTML(SUITS[su]+k); let ld = 3, tk = [], val = 0;
       for(const card of st.played.slice(0, st.played.length-trick.length)){ const q = (ld+tk.length)%4; if(tk.length && q===na && gSuit(card)===su && gSuit(tk[0].card)===su && gRank(card)>=10 && gRank(card)<=13) val = gRank(card); tk.push({seat:q, card}); if(tk.length===4){ ld = gWinner(tk, tr).seat; tk = []; } }
       const y = val ? [val-1, val+1].find(k=>k>=10 && k<=13 && !gone(k) && !ours(k)) : 0, open = []; for(let k=r+1;k<=14;k++) if(!gone(k) && !ours(k)) open.push(k);
@@ -18002,10 +18002,10 @@ function brConv(h, all, bids, calls, dealer){
   // door de biedtest gevonden: de openaar of de volgbieder paste op partners cuebid in de kleur van de tegenpartij
   if((m = /^0:1([CDHS]) 1:[12]([CDHS]) 2:([23])\2 3:pas$/.exec(key)) && m[1]!==m[2]){ const x = m[1], cue = m[3]+m[2];
     if(p>=15 && M(x)) return {bid:'4'+x, why:'cuebid (steun, 10+p) + extra → manche'};
-    // v939 (dagverslag 1 jan 2027): een zeskaart of een korte kleur is ook extra; met 13–14 punten en zo'n verdeling de manche
+    // v941 (dagverslag 1 jan 2027): een zeskaart of een korte kleur is ook extra; met 13–14 punten en zo'n verdeling de manche
     if(p>=13 && M(x) && (h.len[SI[x]]>=6 || Math.min(...h.len)<=1)) return {bid:'4'+x, why:'cuebid (steun, 10+p) + extra in de verdeling → manche'};
     const lv = [2,3,4].find(l=>bidRank(l+x)>bidRank(cue)); return {bid:lv+x, why:'cuebid (steun, 10+p); met een minimum je kleur terug, partner beslist over de manche'}; }
-  // v939 (gespeeld spel 1 jan 2027): na het eigen sprongvolgbod in een hoge kleur en partners 2SA niet passen met een zevenkaart of een dichte zeskaart
+  // v941 (gespeeld spel 1 jan 2027): na het eigen sprongvolgbod in een hoge kleur en partners 2SA niet passen met een zevenkaart of een dichte zeskaart
   if((m = /^(?:3:1([CDHS])|1:1([CDHS]) 2:pas 3:pas) 0:2([HS]) 1:pas 2:2N 3:pas$/.exec(key)) && m[3]!==(m[1]||m[2])){ const y = m[3], k = SI[y];
     if(h.len[k]>=7 || h.len[k]===6 && h.suits[k].filter(r=>r>=12).length===3) return {bid:'4'+y, why:'partners 2SA na mijn sprongvolgbod | lange, zelfstandige kleur → manche in '+SYM[y]}; }
   // v665 (Bas): na partners cuebid (steun, 10+p) en hun verhoging is er geen 3M meer; niet 3SA zonder stop, maar 4M met openingskracht, anders pas

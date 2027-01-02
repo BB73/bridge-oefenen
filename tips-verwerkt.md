@@ -200,7 +200,7 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -PA8HtcD-NQxTy35rmld (vraag ook waar ik verliezers kwijt kan): nieuwe functie, eerst een mock-up.
 - -PA7rAT2IgpIvWT3yIAu (4 harten plus 2 met samen 24 punten, kop min 5 IMP en bij 3 harten geen vaste afspraak): klopt. Slem en manche tellen in het realistische par pas mee vlak onder de puntengrens (slem vanaf 4 eronder, manche vanaf 2 eronder); de sprong naar 3 in eigen kleur bij het tweede bod is standaard mancheforcing, met uitnodigend als keuze op de systeemkaart (v917).
 
-## v939 (2 jan 2027)
+## v941 (2 jan 2027)
 - -PAFaKVBiWZWJZz5BXGE (pas in plaats van 4♠ na 2♥, 2♠, 3♠ cuebid): smaak, niets veranderd. 4♠ gemeten 0,6 ±0,6 IMP beter op soortgelijke handen.
 - -PAGL5DeRFjjUa_2tak9 (1♠ met een zevenkaart en 7 punten na 1♥): deels gelijk, +0,9 ±0,25 IMP; nog niet veranderd, kandidaat voor een volgbod met zevenkaart.
 - -PAGqy1BhH4y00TGhhbL (mag partner passen op 1♠ na 1♣, 1♥, 1♠): ja, 1♠ is niet forcing; 1SA verliest 1,9 IMP.
