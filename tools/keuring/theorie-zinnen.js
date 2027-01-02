@@ -72,7 +72,7 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
     r('Past de tegenpartij, dan doet hij dat alleen met een negenkaart.', '1D pas 1S pas', h=>een(h, D) && h.len[D]===9 && tus(h.hcp, 11, 17) && ps(h)>=8, ['5D']);
     r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1D 1S pas 2S', h=>een(h, D) && tus(h.hcp, 12, 15) && ps(h)>=8 && ps(h)<10, ['3D']);
     r('3 in zijn kleur met acht speelslagen, de manche met negen (in een lage kleur met tien).', '1H 1S pas 2S', h=>een(h, H) && tus(h.hcp, 12, 17) && ps(h)>=9, ['4H']); }
-  // v933: de openaar na partners cuebid: een zeskaart of een korte kleur telt als extra
+  // v937: de openaar na partners cuebid: een zeskaart of een korte kleur telt als extra
   r('Een zeskaart, een singleton of een renonce telt als extra: dan bied je de manche al met 13.', '1S 2C 3C pas', h=>(h.len[S]===6 || h.len[S]===5 && Math.min(...h.len)<=1) && h.len[H]<=4 && h.len[D]<=4 && h.len[C]<=4 && tus(h.hcp, 13, 14), ['4S']);
   // v877: SA na partners volgbod, en niet te vroeg passen
   r('Met een singleton in partners kleur en iets minder nodig je uit: 2SA met 11–12 punten na een volgbod op 2-niveau', '1S 2H pas', h=>h.len[S]===5 && h.len[H]===1 && mx(h)===5 && h.len[D]<5 && h.len[C]<5 && stop(h, S) && tus(h.hcp, 11, 12), ['2N']);
