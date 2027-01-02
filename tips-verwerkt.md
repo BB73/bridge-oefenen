@@ -209,3 +209,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -PAGFjAdwB2AwBBwwb_G (robot bood 3SA met zevenkaart ruiten op een 2 over 1-kaart): smaak, gemeten geen verschil; kandidaat om 3♦ vast te leggen.
 - -PAKR7kKymyX2uXhMaHK (alert korter op één regel, visuele consistentie): gelijk; v952, elk bod op één korte regel, tik toont de hele uitleg.
 - -PAKSlXZr27g8HlsXSmN (de laatste uitleg verspringt): gelijk; v952, alle regels even hoog en even groot, knop Bieden blijft staan.
+- -PAKRz8c-YiLa2WRHVBc (partner speelde de boer ruiten terug uit vrouw-boer-8, v954): niet; de boer was goed (klein kost 0,61 ±0,04 IMP op 1.200 spellen), de slag ging weg bij het eigen signaal met ruiten 9 uit aas-9-6. Niets veranderd; mock-up voor een waarschuwing bij een signaal dat een slag kost.
