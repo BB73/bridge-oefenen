@@ -13226,6 +13226,16 @@ function presetV933Match(){      // wie de kaart van vóór v933 ongewijzigd spe
   return Object.keys(PRESET_V933).find(id=>{ const P = PRESETS[id], N = PRESET_V933[id]; return CARDKEYS.filter(k=>P.card.includes(k)).sort().join(',')===cur && state.jacv==null && (state.ndl==null || state.ndl==='2S') && Object.keys(P.opts).every(k=>k in N || k==='sigChosen' || k==='sig' || k==='lt' || state[k]===P.opts[k] || (P.opts[k]===false && state[k]==null)); }) || null;
 }
 Object.keys(PRESET_V933).forEach(id=>{ PRESETS[id].opts = Object.assign({}, PRESETS[id].opts, PRESET_V933[id]); });
+// v934: VS 2 over 1 als topkaart, stap 1: keuzes die de app al had en die Bridge World Standard, BBO Advanced en Larry Cohen spelen
+const PRESET_V934 = {us21:{add:['checkback','exclusion','gambling','lebzw'], drop:['nmf'], opts:{ndl:'3S', cbv:'twee'},
+  sub:'Het Amerikaanse topsysteem: vijfkaart hoog, 1♣︎/1♦︎ beste lage kleur, 2 over 1 mancheforcing met 1SA 1 ronde forcing, inverted minors, Bergen-raises, Jacoby 2SA, splinters, Drury, Two-way Checkback, Smolen, Lebensohl (ook na hun zwakke twee), Gerber, Gambling 3SA, Michaels, DONT tegen 1SA, negatief doublet tot en met 3♠︎, steundoublet en responsief doublet, controlebiedingen, RKC 1430 met Exclusion, DOPI en ROPI. Uitkomen vierde van boven, hoog is aan.'}};
+const PRESET_OLD934 = {};
+Object.entries(PRESET_V934).forEach(([id, c])=>{ const P = PRESETS[id]; PRESET_OLD934[id] = {card:P.card.slice(), opts:P.opts};
+  P.card = P.card.filter(k=>!c.drop.includes(k)).concat(c.add.filter(k=>!P.card.includes(k))); P.opts = Object.assign({}, P.opts, c.opts); P.sub = c.sub; });
+function presetV934Match(){      // wie de kaart van vóór v934 ongewijzigd speelt, krijgt de nieuwe vanzelf
+  const cur = [...state.card].sort().join(',');
+  return Object.keys(PRESET_OLD934).find(id=>{ const P = PRESET_OLD934[id]; return CARDKEYS.filter(k=>P.card.includes(k)).sort().join(',')===cur && (state.ndl==null || state.ndl==='2S') && Object.keys(P.opts).every(k=>k==='sigChosen' || k==='sig' || k==='lt' || state[k]===P.opts[k] || (P.opts[k]===false && state[k]==null)); }) || null;
+}
 const PRESET_GROUPS = {nl:{name:'Nederlands', ids:['berryB','berryC','nbb','dd','app']}, int:{name:'Internationaal', ids:['sayc','us21','ita','nor','sef']}};
 function presetMatch(){
   const cur = [...state.card].sort().join(',');
@@ -13233,7 +13243,7 @@ function presetMatch(){
 }
 function presetApply(id){
   const P = PRESETS[id]; if(!P) return;
-  delete state.lt; delete state.lp; ['jacv','ndl'].forEach(k=>{ if(!(k in P.opts)) delete state[k]; }); Object.assign(state, JSON.parse(JSON.stringify(P.opts)));      // v933: keuzes die alleen bij Berry clubspelers horen, gaan niet mee naar een andere standaardkaart
+  delete state.lt; delete state.lp; ['jacv','ndl','cbv'].forEach(k=>{ if(!(k in P.opts)) delete state[k]; }); Object.assign(state, JSON.parse(JSON.stringify(P.opts)));      // v933: keuzes die alleen bij Berry clubspelers horen, gaan niet mee naar een andere standaardkaart
   state.card = CARDKEYS.filter(k=>P.card.includes(k)); state.preInit = 1; state.navAfter = ['kaart'];
   save(); gcEvent('kaart-'+id); location.reload();
 }
@@ -27960,6 +27970,7 @@ document.documentElement.dataset.sto = stoV();      // v732: theorie toont de te
 if(!state.preInit){ state.preInit = 1; CARD_OPEN.forEach(k=>{ if(!state.card.includes(k)) state.card.push(k); }); }      // preëmptief openen stond er altijd al stilzwijgend op
 state.card = CARDKEYS.filter(k=>k!=='openen' && state.card.includes(k));
 if(!state.pv454 || !state.pv455){ try{ let id = presetOldMatch(); if(id && state.pv454 && PRESET_V454[id].flag!=='pv455') id = null; if(id){ const P = PRESETS[id]; state.card = CARDKEYS.filter(k=>k!=='openen' && P.card.includes(k)); if(PRESET_V454[id].opts) Object.assign(state, PRESET_V454[id].opts); RKC = state.rkc || RKC; } }catch(e){} state.pv454 = 1; state.pv455 = 1; try{ save(); }catch(e){} }      // v454/v455: oude standaardkaart stil bijwerken
+if(!state.pv934){ try{ const id = presetV934Match(); if(id){ const P = PRESETS[id]; state.card = CARDKEYS.filter(k=>k!=='openen' && P.card.includes(k)); Object.assign(state, PRESET_V934[id].opts); } }catch(e){} state.pv934 = 1; try{ save(); }catch(e){} }      // v934
 if(!state.pv933){ try{ const id = presetV933Match(); if(id) Object.assign(state, PRESET_V933[id]); }catch(e){} state.pv933 = 1; try{ save(); }catch(e){} }      // v933
 syncPractice();
 fixEmptySel();
