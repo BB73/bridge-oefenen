@@ -1640,12 +1640,16 @@ main.table > #hand .void{font-size:calc(var(--H) / .74)!important;line-height:1}
 .abtog.terug{background:var(--surface, #fff);color:var(--ink);border:1.5px solid var(--line);box-shadow:none;font-weight:700;font-size:1.05rem}
 .abpane:not(.open) > .ablist{display:none}
 .ablist{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.ablist > .aball{margin:0;padding:.45rem .1rem;font-size:1.05rem;line-height:1.4;color:var(--ink)} .ablist > .aball + .aball{border-top:1px solid var(--line)}
-.ablist > .aball:first-child{font-size:1.18rem;padding:.55rem .6rem;border-radius:8px;background:rgba(120,140,130,.12)}
-.ablist > .aball.al:first-child{background:rgba(31,95,191,.12);border-left:5px solid #1F5FBF}
-.ablist > .aball:first-child + .aball{border-top:0}
+/* v952 (tips Bas, 2 jan 2027): elk bod op één korte regel, allemaal even groot en even hoog, zodat er niets verspringt; het nieuwste bod heeft alleen een vak. Een tik op de regel toont de hele uitleg */
+.ablist > .aball{display:flex;align-items:center;box-sizing:border-box;min-height:2.5rem;margin:0 0 .2rem;padding:0 .55rem;font-size:1.08rem;line-height:1.3;color:var(--ink);border-radius:8px;border-left:5px solid transparent;cursor:pointer}
+.ablist > .aball:not(.vol){height:2.5rem}
+.ablist > .aball:first-child{background:rgba(120,140,130,.14)}
+.ablist > .aball.al:first-child{background:rgba(31,95,191,.12);border-left-color:#1F5FBF}
+.ablist > .aball .abk1{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ablist > .aball.vol{padding-top:.35rem;padding-bottom:.35rem} .ablist > .aball.vol .abk1{white-space:normal}
+.ablist > .aball .abpt{flex:none;margin-left:.35rem} .ablist > .aball .lbr{float:none;flex:none;margin-left:.35rem}
 .ablist > .aball .alc{position:static!important;display:inline-flex!important;margin:0 .2rem!important;vertical-align:-.15em}
-@media (max-height:700px){ .abtog{height:2.4rem;font-size:1.1rem;margin-bottom:.2rem} .ablist > .aball{font-size:.95rem;padding:.3rem .1rem} .ablist > .aball:first-child{font-size:1.02rem;padding:.35rem .5rem} }
+@media (max-height:700px){ .abtog{height:2.4rem;font-size:1.1rem;margin-bottom:.2rem} .ablist > .aball{font-size:.95rem;min-height:2.1rem;padding:0 .45rem} .ablist > .aball:not(.vol){height:2.1rem} }
 @media not ((min-width:1000px) and (min-aspect-ratio:5/4) and (min-height:500px)){
   #game.bidmode > #gstatus.gsq{display:none!important}
   #game.bidmode #gbid > .smsq > .sqleg{display:block;position:absolute;left:9px;top:8px;margin:0;z-index:3;text-align:left;font-size:10px!important;line-height:1.5!important;font-weight:600;color:#E4EEE8}
@@ -21237,6 +21241,7 @@ function bidRender(){
   const pane = B.done || !rowsW.length ? '' : '<div class="abpane'+(ABOPEN ? '' : ' open')+'"><button type="button" class="abtog'+(ABOPEN ? ' terug' : '')+'" data-abtog="1">'+(ABOPEN ? '◂ Terug naar de uitleg' : 'Bieden')+'</button><div class="ablist">'+rowsW.slice().reverse().join('')+'</div></div>';
   $('gbid').innerHTML = html + alh + (AL.size && !B.done ? '' : pw) + pane + (B.done ? '<div id="bidsum"></div>' : box) + bpan;
   if(keep!==null) $('bidsum').innerHTML = keep;
+  abKort();
   klasFit();
   // v659: punten die nog niet berekend zijn, komen een tel later. v895 (tip "Speel het doet niets"): alleen als er deze keer echt een berekening openstaat. Voor een eigen bod zonder uitleg worden nooit punten berekend; dat hertekende het scherm eindeloos, en dan verdwijnt een knop terwijl je erop drukt.
   clearTimeout(abPts.tm); if(abPts.open){ const run = gRun, later = () => { if(run!==gRun || BIDS!==B) return; if(PTR_DOWN || performance.now()-PTR_UP<150){ abPts.tm = setTimeout(later, 60); return; } bidRender(); }; abPts.tm = setTimeout(later, 40); }
@@ -25704,6 +25709,12 @@ function gFit(){
   if(Math.abs(w - base) < 1){ sq.style.removeProperty('zoom'); delete sq.dataset.fit; }
 }
 let gFitM = {key:null, vp:'', w:Infinity};
+// v952: in het vak op de telefoon staat per bod alleen de belofte (de tekst na de laatste pijl); de hele uitleg zit achter een tik op de regel
+function abKort(){ document.querySelectorAll('#gbid .ablist > .aball').forEach(r=>{ const bd = r.querySelector(':scope > b'); if(!bd || r.querySelector('.abk1')) return;
+  const al = r.querySelector(':scope > .alc'), pt = r.querySelector('.abpt'), lb = r.querySelector('.lbr'), kop = bd.outerHTML+(al ? ' '+al.outerHTML : ''), P = pt ? pt.outerHTML : '', Lb = lb ? lb.outerHTML : '';
+  [bd, al, pt, lb].forEach(e=>e && e.remove()); const vol = r.innerHTML.replace(/^\s*–\s*/, '').trim(), kort = vol.split('→').pop().trim();
+  r.innerHTML = '<span class="abk1">'+kop+' <span class="abkt">'+kort+'</span></span>'+P+Lb; r._vol = vol; r._kort = kort; }); }
+document.addEventListener('click', e=>{ const r = e.target.closest && e.target.closest('#gbid .ablist > .aball'); if(!r || e.target.closest('[data-lb]')) return; const t = r.querySelector('.abkt'); if(!t || r._vol===undefined) return; const op = r.classList.toggle('vol'); t.innerHTML = op ? r._vol : r._kort; });
 let ABOPEN = false, ABAT = -1, ABFOR = null;      // v945: staat de biedbox voor (true) of de uitleg (false); telt per bod opnieuw
 document.addEventListener('click', e=>{ const t = e.target.closest && e.target.closest('[data-abtog]'); if(!t) return; ABOPEN = !ABOPEN; bidRender(); if(BIDS && BIDS.samen && typeof SM!=='undefined' && SM.game) smBidExtra(SM.game); });
 // v631: op de telefoon staat het lampje tijdens het bieden in de hoek rechtsboven van de tafel
