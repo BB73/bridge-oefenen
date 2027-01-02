@@ -21730,17 +21730,13 @@ document.addEventListener('click', e=>{
     try{ if(adv && brUnk(makeHand(B.hands[2]), B.calls, (B.dealer+2)%4)) adv = null; }catch(err){}      // v544: vangnet, geen oordeel waar de robot jullie conventie nog niet kent
     const call = x.dataset.abid, at = B.calls.length, commit = () => { if(BIDS!==B || B.done || B.calls.length!==at) return; if(adv && adv.bid==='pas' && call!=='pas'){ const no = brWhyNotV({we:sideVul(B.vul, 0), they:sideVul(B.vul, 1)}, makeHand(B.hands[2]), B.calls, (B.dealer+2)%4, call); if(no) adv = Object.assign({}, adv, {no}); } (B.adv = B.adv || {})[at] = adv; if(adv && adv.bid!==call && !(adv.ok||[]).includes(call) && !B.dev) B.dev = {at, call, adv:adv.bid, tip:1}; B.calls.push(call);      // v575 (tip): ook een gewone biedtip gaat mee in de zelfcontrole
      B.why.push(abOwnWhy(B, at, call, adv)); if(B.daily && DAILY[B.daily] && DAILY[B.daily].type==='bieden' && at===DAILY[B.daily].calls.length) dailyBid(B, call); bidAdvance(); };
-    // Controle op een bod dat een vergissing kan zijn. Alle drie moeten gelden: het wijkt af van je systeemkaart, het ligt minstens twee niveaus boven dat bod (of op 5-niveau of hoger), en met open kaarten gaat het minstens drie down.
+    // Controle op een bod dat een vergissing kan zijn: het wijkt af van je systeemkaart en ligt minstens twee niveaus boven dat bod.
+    // v962 (Bas, 2 jan 2027: "de tip mag niet gebaseerd zijn op dds"; kaart "Ja, bij twee niveaus of meer"): de vraag kijkt niet meer naar de andere handen
     const lv = b => /^[1-7][SHDCN]$/.test(b) ? +b[0] : 0, lvl = lv(call), ref = adv ? (lv(adv.bid) || Math.max(0, ...B.calls.map(lv))) : 0;
-    if(lvl && adv && adv.bid!==call && !(adv.ok||[]).includes(call) && (lvl>=ref+2 || lvl>=5) && B.sure!==at+'|'+call){
-      const run = gRun;
-      ddsLoad().then(()=>{ if(run!==gRun || BIDS!==B) return;
-        const tr = call[1]==='N' ? 4 : SUITS.indexOf(call[1]); let t = 0; [0,2].forEach(sd=>{ const v = 13 - window.DDS.solve(B.hands.map(h=>h.slice()), tr, (sd+1)%4, []); if(v>t && v<=13) t = v; });
-        if(lvl+6-t < 3){ commit(); return; }
-        bidPending = {go:()=>{ B.sure = at+'|'+call; B.ign = {at, call, adv:adv.bid}; commit(); }};
-        $('gtiptext').innerHTML = '<b>Weet je het zeker?</b> '+bidHTML(call)+' wijkt sterk af van je systeemkaart; die zegt hier '+(adv.bid==='pas' ? 'pas' : bidHTML(adv.bid))+'. Het kan een vergissing zijn.';
-        gTipMode(false); $('gtipgo').textContent = 'Toch bieden'; $('gtip').hidden = false;
-      }).catch(commit);
+    if(lvl && adv && adv.bid!==call && !(adv.ok||[]).includes(call) && lvl>=ref+2 && B.sure!==at+'|'+call){
+      bidPending = {go:()=>{ B.sure = at+'|'+call; B.ign = {at, call, adv:adv.bid}; commit(); }};
+      $('gtiptext').innerHTML = '<b>Weet je het zeker?</b> '+bidHTML(call)+' ligt twee niveaus of meer boven je systeemkaart; die zegt hier '+(adv.bid==='pas' ? 'pas' : bidHTML(adv.bid))+'. Het kan een vergissing zijn.';
+      gTipMode(false); $('gtipgo').textContent = 'Toch bieden'; $('gtip').hidden = false;
       return; }
     commit(); return;
   }
