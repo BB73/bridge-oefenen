@@ -16,6 +16,15 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('met twee even lange kleuren de hoogste.', '', h=>tus(h.hcp, 12, 19) && h.len[S]===5 && h.len[H]===5, ['1S']);
   r('Is de som 20 of meer, dan open je op 1-niveau; anders pas je.', '', h=>tus(h.hcp, 10, 11) && top2(h)+h.hcp>=20 && mx(h)<7, ['1C', '1D', '1H', '1S']);
   r('2♣: sterk en kunstmatig, vanaf 23 punten', '', h=>h.hcp>=23, ['2C']);
+  // v949: biedgrenzen van Berry5 voor Clubspelers
+  r('Na 1SA zonder vierkaart hoog: met 9 punten bied je 2SA, met 8 punten pas je.', '1N pas', h=>bal(h) && geen4(h) && h.len[D]<5 && h.len[C]<5 && h.hcp===9, ['2N'], {st:{bgr:'berry'}});
+  r('Na 1SA zonder vierkaart hoog: met 9 punten bied je 2SA, met 8 punten pas je.', '1N pas', h=>bal(h) && geen4(h) && h.len[D]<5 && h.len[C]<5 && h.hcp===8, ['pas'], {st:{bgr:'berry'}});
+  r('Een vijfkaart klaveren of ruiten telt een punt extra: dan bied je met 8 punten 2SA en met 9 punten 3SA.', '1N pas', h=>bal(h) && geen4(h) && (h.len[D]===5 || h.len[C]===5) && h.hcp===8, ['2N'], {st:{bgr:'berry'}});
+  r('Een vijfkaart klaveren of ruiten telt een punt extra: dan bied je met 8 punten 2SA en met 9 punten 3SA.', '1N pas', h=>bal(h) && geen4(h) && (h.len[D]===5 || h.len[C]===5) && h.hcp===9, ['3N'], {st:{bgr:'berry'}});
+  r('Na een transfer toont 2SA precies 8 punten; met 9 punten of meer en een vijfkaart hoog bied je 3SA.', '1N pas 2D pas 2H pas', h=>bal(h) && h.len[H]===5 && h.len[S]<4 && h.hcp===9, ['3N'], {st:{bgr:'berry'}});
+  r('Het 1SA-volgbod belooft 15–17 punten; met 18 punten doubleer je eerst.', '1H', h=>bal(h) && mx(h)===4 && h.len[H]===3 && stop(h, H) && h.hcp===18, ['X'], {st:{bgr:'berry'}});
+  r('Na 1♠ belooft 2♥ een vijfkaart harten en 10 punten of meer.', '1S pas', h=>h.len[H]===5 && h.len[S]<=2 && h.hcp===10 && mx(h)===5, ['2H'], {st:{bgr:'berry'}});
+  r('Zonder deze keuze nodig je na 1SA met 8 of 9 punten uit met 2SA.', '1N pas', h=>bal(h) && geen4(h) && h.len[D]<5 && h.len[C]<5 && h.hcp===8, ['2N']);
   // v917: sprong in eigen kleur bij het tweede bod
   r('Ook de sprong van de antwoorder in zijn eigen hoge kleur bij zijn tweede bod, nadat de openaar een nieuwe kleur bood: een zeskaart met 13 of meer punten (of NF met 9–12 punten, als dat zo op je kaart staat).', '1D pas 1H pas 2C pas', h=>h.len[H]===6 && mx(h)===6 && h.len[S]<4 && h.len[D]<4 && h.len[C]<4 && tus(h.hcp, 13, 15), ['3H'], {st:{sek:'mf'}});
   r('Ook de sprong van de antwoorder in zijn eigen hoge kleur bij zijn tweede bod, nadat de openaar een nieuwe kleur bood: een zeskaart met 13 of meer punten (of NF met 9–12 punten, als dat zo op je kaart staat).', '1D pas 1H pas 2C pas', h=>h.len[H]===6 && mx(h)===6 && h.len[S]<4 && h.len[D]<4 && h.len[C]<4 && tus(h.hcp, 10, 11) && hon(h, H, 11)>=2, ['3H'], {st:{sek:'inv'}});
