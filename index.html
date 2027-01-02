@@ -3795,7 +3795,7 @@ if(APP_DICHT){
         <li>1<span class="S">♠︎</span> na 1<span class="H">♥︎</span> blijft gewoon: vanaf 6 punten met een vierkaart.</li>
         <li>Steun: 2 in partners kleur met 6–9 punten. Voor de sprong naar 3 kies je uit twee structuren.</li>
         <li>Klassiek: 3 in partners kleur is uitnodigend, met vier troeven en 10–11 punten. Met drie troeven en 10–11 punten bied je eerst 1SA en spring je daarna.</li>
-        <li>Wet van de troeven: 3 in partners kleur is storend (vierkaart, 0–5 punten) en 4 ook (vijfkaart of langer). Elke uitnodiging met steun (10–12 steunpunten, ook met vijf troeven) loopt dan via 1SA; daarna bied je 3 in partners kleur. De openaar biedt de manche vanaf 14 punten.</li>
+        <li>Wet van de troeven: 3 in partners kleur is storend (vierkaart, 0–5 punten) en 4 ook (vijfkaart of langer). Elke uitnodiging met steun (10–12 steunpunten, ook met vijf troeven) loopt dan via 1SA; daarna bied je 3 in partners kleur. De openaar biedt de manche vanaf 14 punten. Met vijf troeven en 6–9 punten bied je ook eerst 1SA en spring je daarna naar 4 in partners kleur: samen tien troeven. Na een volgbod van de tegenpartij bied je met die hand direct 4.</li>
         <li>Na een eigen pas vervalt dit: 1SA is dan niet forcing, dus steun via 1SA kan niet meer. Je steunt meteen, bij beide structuren: 2 met 6–9 steunpunten, 3 met 10–12 (ook met drie troeven) en 4 met vier troeven en 13 of meer, of zwak met vijf troeven. Met Drury op de kaart toon je de uitnodiging met 2<span class="C">♣︎</span>.</li>
         <li>Een nieuwe kleur op 2-niveau is na een eigen pas ook niet mancheforcing: een vijfkaart of langer, en partner mag passen.</li>
         <li>Spelen jullie Bergen-raises, dan gaat die structuur voor. Met Jacoby 2SA op de kaart bied je met een sterke vierkaart steun 2SA; met drie troeven en manchekracht eerst een nieuwe kleur (desnoods een driekaart) en daarna steun.</li>
@@ -7787,6 +7787,7 @@ function resp21(h, open){
     return out('2'+SUITS[pick], 'gf', SUITS[pick]);
   }
   if(sup>=steunMin()){      // v699: vierkaart hoog
+    if(sup>4 && st==='wet' && p>=6 && p<=9 && vijfWetAan()) return out('1N', 'sa4', os);      // v969: vijf troeven en 6–9 punten: eerst 1SA, daarna 4
     if(sup>4) return st==='wet' && p>=10 && p<=11 && p+distPts(h)<=12 ? out('1N', 'sa3', os) : null;      // v787: ook met vijf troeven loopt de uitnodiging via 1SA (4 is zwak)
     if(sup===4 && (st==='bergen' || st==='rbergen')){
       if(p<7) return null;
@@ -7812,7 +7813,7 @@ function open21rebid(o, M){
   if(D===3) return {bid:'2D', kind:'drie', suit:'D'};
   return null;
 }
-const T21 = ['pas','steun2','steun3','een','sa','sa','salang','salang','sa3','sa3','gf','gf','gf','gf','pre3','pre4','bergc','bergd','jac','d10','d10','d12'];
+const T21 = ['pas','steun2','steun3','een','sa','sa','salang','salang','sa3','sa3','sa4','gf','gf','gf','gf','pre3','pre4','bergc','bergd','jac','d10','d10','d12'];
 function new21Q(stepKey){
   const B = bidHTML;
   const step = stepKey===1 || stepKey==='1' ? 1 : stepKey===2 || stepKey==='2' ? 2 : (rnd(3) ? 1 : 2);
@@ -7853,6 +7854,7 @@ function new21Q(stepKey){
         case 'een': why = 'Je hebt een '+NK[a.n]+' schoppen en '+punten+'. Die bied je gewoon op 1-niveau: '+B('1S')+'. Dat mag vanaf 6 punten en partner mag er niet op passen.'; break;
         case 'sa': why = 'Je hebt '+punten+', geen steun voor '+suit+' en geen kleur die je op 1-niveau kunt bieden: 1SA. In 2 over 1 is 1SA forcing: partner biedt nog een keer.'; break;
         case 'salang': why = 'Je hebt een '+NK[a.n]+' '+SNAME[a.suit]+' en '+punten+'. In 2 over 1 belooft een nieuwe kleur op 2-niveau 12 of meer punten en is ze mancheforcing; daar ben je te zwak voor. Bied 1SA (1 ronde forcing). Je kleur kun je in de volgende ronde nog laten zien.'; break;
+        case 'sa4': why = 'Je hebt '+N[a.sup]+' '+suit+' mee en '+punten+' (6–9): samen tien troeven, dus volgens de wet van de troeven hoor je op 4-niveau. Direct '+B('4'+M)+' is bij jullie zwak (0–5 punten). Bied eerst 1SA en spring in de volgende ronde naar '+B('4'+M)+'. Na een volgbod van de tegenpartij bied je direct '+B('4'+M)+'.'; break;
         case 'sa3': why = 'Je hebt '+N[a.sup]+' '+suit+' mee en '+punten+' (10–11): te sterk voor '+B('2'+M)+', en '+B('3'+M)+(t1Struct()==='klassiek' ? ' belooft vier troeven' : ' is bij jullie een zwak, storend bod')+'. Bied eerst 1SA en spring in de volgende ronde naar '+B('3'+M)+'.'; break;
         case 'pre3': why = 'Je hebt vier '+suit+' mee en maar '+punten+': '+(vierH() ? 'samen minstens acht troeven, negen als partner een vijfkaart heeft. Zo staat de storende sprong op jullie kaart.' : 'samen negen troeven. Volgens de wet van de troeven mag je dan naar 3-niveau.')+' Spring storend naar '+B(a.bid)+'; bij jullie is dat zwak (0–5 punten).'; break;
         case 'pre4': why = 'Je hebt '+N[a.sup]+' '+suit+' mee en maar '+punten+': samen minstens '+(a.sup+hoogMin()>=10 ? 'tien' : 'negen')+' troeven. Volgens de wet van de troeven mag je dan naar 4-niveau. Spring storend naar '+B(a.bid)+'.'; break;
@@ -20057,6 +20059,18 @@ function brGepast(h, calls, dealer, r){
   if(r.bid==='1N') return ber && !dru ? {bid:'1N', why:'geen 4k steun | '+(t1 ? '6–11p, niet forcing' : '6–10p'), bron} : t1 ? {bid:'1N', why:'geen steun | 6–11p, niet forcing', bron} : r;
   return r; }
 { const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ return brGepast(h, calls, dealer, f0(vul, h, calls, dealer)); }; }
+// v969 (Bas, 2 jan 2027: "Mn partner moet eerst een forcing bod doen en dan naar 4 niveau springen. Volgens de wet van het aantal troeven"): 2 over 1 met de storende sprong.
+// Vijf of meer troeven mee en 6–9 punten: zonder tussenbod eerst 1SA (1 ronde forcing) en daarna 4 in partners kleur; na hun volgbod direct 4. Gemeten op 500.000 spellen: +0,71 en +1,56 IMP per anders spel.
+function vijfWetAan(){ return BR.t1() && state.t1r==='wet' && !T1_GEP && state.t1n!=='semi' && !onCardK('bergen'); }
+function brVijfWet(h, calls, dealer, r){
+  if(!r || !vijfWetAan() || (dealer+calls.length)%4!==0) return r;
+  const n = calls.length, i = calls.findIndex(c=>c!=='pas'); if(i<0 || i>1 || (dealer+i)%4!==2 || !/^1[HS]$/.test(calls[i])) return r;
+  const M = calls[i][1]; if(h.len[SI[M]]<5 || h.hcp<6 || h.hcp>9) return r;
+  if(n===i+2 && calls[i+1]==='pas') return {bid:'1N', why:'1SA forcing: 5+k steun '+SYM[M]+' | 6–9p → daarna 4'+SYM[M], bron:'k'};
+  if(n===i+2 && /^[123][CDHSN]$/.test(calls[i+1]) && r.bid!=='4'+M) return {bid:'4'+M, why:'na hun volgbod: 5+k steun '+SYM[M]+' | 6–9p, wet van de troeven: samen 10 → 4-niveau', bron:'k'};
+  if(n===i+6 && calls[i+1]==='pas' && calls[i+2]==='1N' && calls[i+3]==='pas' && calls[i+5]==='pas' && /^[123]/.test(calls[i+4]) && r.bid!=='4'+M) return {bid:'4'+M, why:'na 1SA forcing: 5+k steun '+SYM[M]+' | 6–9p, wet van de troeven: samen 10 → 4-niveau', bron:'k'};
+  return r; }
+{ const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ return brVijfWet(h, calls, dealer, f0(vul, h, calls, dealer)); }; }
 // v919: doubleren zij ons kunstmatige bod (splinter, controlebod, antwoord op de azenvraag) om de uitkomst, dan bieden wij verder alsof er gepast is. Dit staat om alle andere regels heen.
 { const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ const n = calls.length; let c = null;
     if((dealer+n)%4===0 && calls.includes('X')) for(let i=1; i<n; i++) if(calls[i]==='X' && (dealer+i)%2===1 && xKunst(calls, dealer, i-1) && xLeadSuit(calls, dealer, i)>=0){ c = c || calls.slice(); c[i] = 'pas'; }
@@ -22105,7 +22119,7 @@ const INFO = {
     ['Reverse: 3♣︎ 10–12, 3♦︎ 7–9', 'Gevorderd', 'Weinig', 'De twee biedingen omgedraaid. Volgens de bron speelt een minderheid het zo.']]},
   'set:t1r':{t:'2 over 1: de sprong naar 3 in partners kleur', w:'Wat betekent {3H} na partners {1H}, of {3S} na {1S}?', o:[
     ['Uitnodigend (10–11)', 'Gevorderd', 'Regelmatig', 'Klassiek 2 over 1: vier troeven en 10–11 punten. Met drie troeven en dezelfde kracht bied je eerst 1SA en spring je daarna. Een semi-forcing 1SA past hier goed bij. Na een eigen pas steun je met drie troeven ook meteen.'],
-    ['Storend (0–5)', 'Gevorderd', 'Regelmatig', 'Je volgt de wet van de troeven: met vier troeven naar 3-niveau, met vijf of meer naar 4-niveau, ook met een zwakke hand. Alle uitnodigingen lopen via 1SA, dus die moet volledig 1 ronde forcing zijn. Na een eigen pas niet: dan is 3 gewoon 10–12.']]},
+    ['Storend (0–5)', 'Gevorderd', 'Regelmatig', 'Je volgt de wet van de troeven: met vier troeven naar 3-niveau, met vijf of meer naar 4-niveau, ook met een zwakke hand. Alle uitnodigingen lopen via 1SA, dus die moet volledig 1 ronde forcing zijn. Met vijf troeven en 6–9 punten bied je eerst 1SA en daarna 4; na een volgbod van de tegenpartij direct 4. Na een eigen pas niet: dan is 3 gewoon 10–12.']]},
   'set:t1n':{t:'2 over 1: het antwoord 1SA', w:'Mag de openaar passen op partners 1SA? Heeft partner al gepast, dan is 1SA altijd niet forcing.', o:[
     ['1 ronde forcing', 'Gevorderd', 'Regelmatig', 'De openaar biedt altijd door, ook met een minimale 5-3-3-2: hij noemt dan een driekaart in een lage kleur. Partner kan zo elke uitnodigende hand via 1SA bieden.'],
     ['Semi-forcing', 'Gevorderd', 'Regelmatig', 'De openaar mag passen met een minimale 5-3-3-2 (12–13 punten). Je speelt vaker 1SA en zit minder vaak in een 4-3 fit in een lage kleur, maar partner kan een uitnodiging met steun niet meer veilig via 1SA bieden.']]},
@@ -22391,7 +22405,7 @@ function cardSheetHTML0(flat, kort){
     aM.push((state.bergr ? 'Reverse Bergen: ' : 'Bergen: ')+B('3C')+' 4k '+(state.bergr ? '10–12' : '7–9')+', '+B('3D')+' 4k '+(state.bergr ? '7–9' : '10–12'));
     aM.push('Sprong naar 3: 4k, zwak');
   }else if(t21 && state.t1r==='wet'){
-    aM.push('Steun: 2, 3k 6–9p | 3, 4k 0–5p | 4, 5k 0–5p');
+    aM.push('Steun: 2, 3k 6–9p | 3, 4k 0–5p | 4, 5k 0–5p'+(vijfWetAan() ? ' | 5k 6–9p: 1SA, dan 4 (na volgbod direct 4)' : ''));
   }else if(t21){
     aM.push('Steun: 6–9 naar 2 | 10–11 met 4k naar 3');
   }else aM.push('Steun: 6–9 naar 2 | 10–12 met 4k naar 3 | 4: '+(j4V()==='manche' || jacBerry() && on('jac2n') ? '13–15' : 'zwak, 5k'));

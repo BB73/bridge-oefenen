@@ -45,6 +45,9 @@ window.SK = (() => {
   for(const M of [H,S]){ const o='1'+K[M], A='Antwoord op 1 '+(M===H?'harten':'schoppen'), na=metPas(o+' pas'), k=n=>n+K[M];
     r(A,'2 = driekaart steun, 6–9',{bij:vijf, na, als:h=>h.len[M]===3&&h.hcp>=6&&sp(h)<=9, moet:[k(2)], belooft:{[k(2)]:h=>h.len[M]>=3&&(tus(h.hcp,5,9)||!t21()&&tus(sp(h),6,10)||h.len[M]>=4&&tus(sp(h),6,9))}});      // v909: een gepaste hand met vier troeven telt zijn korte kleuren mee
     r(A,'3 = vierkaart steun, 0–5',{bij:wetSteun, na:[o+' pas'], als:h=>h.len[M]===4&&tus(h.hcp,2,5)&&mx(h)<7, moet:[k(3)], belooft:{[k(3)]:h=>h.len[M]===4&&h.hcp<=5}});
+    r(A,'vijfkaart steun, 6–9: eerst 1SA (v969)',{bij:()=>wetSteun()&&state.t1n!=='semi', na:[o+' pas'], als:h=>h.len[M]===5&&tus(h.hcp,6,9)&&mx(h)<6, moet:['1N']});
+    r(A,'vijfkaart steun, 6–9: na 1SA de sprong naar 4 (v969)',{bij:()=>wetSteun()&&state.t1n!=='semi', na:[o+' pas 1N pas 2C pas'], als:h=>h.len[M]===5&&tus(h.hcp,6,9)&&mx(h)<6, moet:[k(4)]});
+    r(A,'vijfkaart steun, 6–9: na hun volgbod direct 4 (v969)',{bij:()=>wetSteun()&&state.t1n!=='semi', na:[o+' 2C'], als:h=>h.len[M]===5&&tus(h.hcp,6,9)&&mx(h)<6&&h.len[C]<=3, moet:[k(4)]});
     r(A,'4 = vijfkaart steun, 0–5',{bij:wetSteun, na:[o+' pas'], als:h=>h.len[M]===5&&tus(h.hcp,0,5)&&mx(h)<7, moet:[k(4)], belooft:{[k(4)]:h=>h.len[M]>=5&&h.hcp<=5}});
     r(A,'2SA = Jacoby: vierkaart steun, mancheforcing',{bij:()=>on('jac2n')&&!jacBerry()&&vijf(), na:[o+' pas'], als:h=>h.len[M]===4&&h.hcp>=13&&mn(h)>=2&&!h.len.some((n,i)=>i!==M&&n>=5), moet:['2N'], belooft:{'2N':h=>h.len[M]>=4&&(h.hcp>=11||sp(h)>=13)}});
     r(A,'2SA (Jacoby) niet na een eigen pas',{bij:()=>on('jac2n')&&wetSteun(), na:['pas pas '+o+' pas'], als:h=>h.len[M]===4&&tus(h.hcp,10,11), moet:h=>['1N','2C','2D','2H','1S','3S','4S','4C','4D','4H','3H'], belooft:{'2N':h=>false}});
