@@ -153,6 +153,7 @@
     r(WF,'de openaar biedt verplicht 3 ruiten zonder driekaart',{bij:aan, na:'1C pas 1S pas 2N pas 3C pas', als:op(2), moet:['3D']});
     r(WF,'de antwoorder biedt 3 schoppen om te spelen',{bij:aan, na:'1C pas 1S pas 2N pas 3C pas 3D pas', als:zw, moet:['3S']});
     r(WF,'de openaar past op het eindcontract',{bij:aan, na:'1C pas 1S pas 2N pas 3C pas 3D pas 3S pas', als:op(2), moet:['pas']});
+    r(WF,'zonder Wolff past de zwakke hand op 2SA',{bij:()=>!on('wolff'), na:'1C pas 1S pas 2N pas', als:zw, moet:['pas']});
     r(WF,'de antwoorder past na de steun',{bij:aan, na:'1C pas 1S pas 2N pas 3C pas 3S pas', als:zw, moet:['pas']}); }
   { const KK='Kokish-relay', aan=()=>on('kokish')&&kokishAan(), vl=h=>['3334','2344','2335'].includes([...h.len].sort().join(''))&&h.len[S]<5&&h.len[H]<5;      // v938
     r(KK,'2 harten = relay met de sterke evenwichtige hand',{bij:aan, na:'2C pas 2D pas', als:h=>vl(h)&&tus(h.hcp,N2HI+3,N2HI+5), moet:['2H']});
