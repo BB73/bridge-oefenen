@@ -214,6 +214,6 @@
     r(BG,'na een transfer: 3SA met 9 punten',{bij:()=>aan()&&on('jacoby'), na:['1N pas 2D pas 2H pas'], als:h=>bal(h)&&h.len[H]===5&&h.len[S]<4&&h.hcp===9, moet:['3N']});
     r(BG,'1SA-volgbod is 15–17: met 18 eerst doublet',{bij:()=>aan()&&on('volgbod')&&on('doublet'), na:['1H'], als:h=>bal(h)&&mx(h)===4&&h.len[H]===3&&stop(h,H)&&h.hcp===18, moet:['X']});
     r(BG,'1 schoppen – 2 harten: vijfkaart, vanaf 10',{bij:()=>aan()&&!t21(), na:['1S pas'], als:h=>h.len[H]===5&&h.len[S]<=2&&mx(h)===5&&h.hcp===10, moet:['2H']});
-    r(BG,'zonder de Berry-grenzen: 2SA na 1SA ook met 8 punten',{bij:()=>!aan(), na:['1N pas'], als:h=>vl(h)&&h.hcp===8, moet:['2N']});
+    r(BG,'zonder de Berry-grenzen: 2SA na 1SA ook met 8 punten',{bij:()=>!aan()&&!puppet(), na:['1N pas'], als:h=>vl(h)&&h.hcp===8, moet:['2N']});
   }
 }
