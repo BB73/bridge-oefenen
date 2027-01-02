@@ -207,3 +207,4 @@ Een geplande taak of nieuwe sessie slaat deze over. Per regel: tip-id · versie 
 - -PAGrmTlyZzaevl0NIyY (zelfde spel, 4♥ gemist): passen blijft; 2♥ verliest 3,5 IMP, samen 22 punten.
 - -PAGsOpG42UMo84XFXrI (4♠ in plaats van 2SA na reverse en 2♠): smaak; op soortgelijke handen is 2SA 1,8 IMP beter.
 - -PAGFjAdwB2AwBBwwb_G (robot bood 3SA met zevenkaart ruiten op een 2 over 1-kaart): smaak, gemeten geen verschil; kandidaat om 3♦ vast te leggen.
+- -PAKRz8c-YiLa2WRHVBc (partner speelde de boer ruiten terug uit vrouw-boer-8, v949): niet; de boer was goed (klein kost 0,61 ±0,04 IMP op 1.200 spellen), de slag ging weg bij het eigen signaal met ruiten 9 uit aas-9-6. Niets veranderd; mock-up voor een waarschuwing bij een signaal dat een slag kost.
