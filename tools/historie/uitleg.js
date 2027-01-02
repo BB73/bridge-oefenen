@@ -3,6 +3,7 @@
 // soort 'bod': c = bieding tot nu toe (Noord begint), hand = van wie aan de beurt is, bod = wat hij biedt, bron = het label dat erbij hoort (k = SK, s = ST, i = IN); 'eigen': je eigen bod dat de robot niet zou doen; 'alert': het alertkaartje bij het bod;
 // kaart bij 'bod', 'eigen' en 'alert' = een andere standaardkaart dan app; 'tip': dl, H, L zoals in spelen.js, kaart = de kaart die de leider wil spelen, rule = de tip die er wel ('') of niet (niet:[…]) mag komen; 'analyse': een heel spel met H, dl, vul, c, L; scherm = welk scherm.
 module.exports = [
+  {v:'v953', soort:'bod', c:'pas pas 1D 1S pas', hand:'74.K76.53.KQT763', bod:'2C', moet:['5\\+k ♣', 'zeskaart'], niet:['6\\+k'], oud:'b151714', echt:1, t:'tip 2 jan 2027: een nieuwe kleur na partners volgbod belooft een vijfkaart (met 8–9 punten een zeskaart); de uitleg noemde de echte zeskaart'},
   {v:'v932', soort:'bod', c:'1N pas 2D pas', hand:'KQ4.82.AQ63.KJ42', bod:'2H', bron:'k', moet:['transfer'], niet:[], oud:'74946af', t:'de Jacoby-transfer uitvoeren krijgt het label SK: Jacoby staat op de kaart (Bas, 1 jan 2027)'},
   {v:'v932', soort:'bod', c:'1N pas 2C pas', hand:'KQ42.82.AQ63.KJ4', bod:'2S', bron:'k', moet:['Stayman'], niet:[], oud:'74946af', t:'het antwoord op Stayman krijgt het label SK'},
   {v:'v932', soort:'bod', c:'1D pas 1H pas', hand:'KQ42.82.AQ963.J4', bod:'1S', bron:'k', moet:['♠'], niet:[], oud:'74946af', t:'een nieuwe kleur als herbod van de openaar krijgt het label SK: het herbod staat op de kaart'},
