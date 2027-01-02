@@ -388,7 +388,7 @@ module.exports = [
   {v:'v941', c:'1S 2C 3C pas', hand:'AQJ74.K983.QJ5.6', goed:['4S'], kaart:'app', t:'partners cuebid (steun, 10+) met 13 punten en een singleton: de manche'},
   {v:'v941', c:'1S 2C 3C pas', hand:'AQJ74.K98.QJ5.62', goed:['3S'], kaart:'app', t:'partners cuebid (steun, 10+) met 13 punten zonder zeskaart of korte kleur: minimum, 3 schoppen'},
   {v:'v941', c:'1C pas pas 2H pas 2N pas', hand:'KT8.AKQT975.82.3', goed:['4H'], kaart:'app', t:'eigen sprongvolgbod in de uitpas, partner 2SA: met een zevenkaart 4 harten, niet passen'},
-  {v:'v942', c:'1D X 1N', hand:'KJ762.32.765.K43', goed:['2S'], kaart:'app', t:'zij bieden 1SA over partners doublet: vijfkaart schoppen met 7 punten, niet passen'},
-  {v:'v942', c:'1C X 1N', hand:'J32.K7652.Q65.43', goed:['2H'], kaart:'app', t:'zij bieden 1SA over partners doublet: vijfkaart harten met 6 punten'},
-  {v:'v942', c:'1C X 1N', hand:'J32.7652.KQ65.43', goed:['pas'], kaart:'app', t:'zij bieden 1SA over partners doublet: zonder vijfkaart hoog passen'},
+  {v:'v951', c:'1D X 1N', hand:'KJ762.32.765.K43', goed:['2S'], kaart:'app', t:'zij bieden 1SA over partners doublet: vijfkaart schoppen met 7 punten, niet passen'},
+  {v:'v951', c:'1C X 1N', hand:'J32.K7652.Q65.43', goed:['2H'], kaart:'app', t:'zij bieden 1SA over partners doublet: vijfkaart harten met 6 punten'},
+  {v:'v951', c:'1C X 1N', hand:'J32.7652.KQ65.43', goed:['pas'], kaart:'app', t:'zij bieden 1SA over partners doublet: zonder vijfkaart hoog passen'},
 ];
