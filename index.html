@@ -4461,6 +4461,39 @@ if(APP_DICHT){
         <li>Mis je de aas en de vrouw (H B T): speel twee keer naar de boer en de tien. Dat lukt drie van de vier keer.</li>
         <li>Kansen: een snit op één ontbrekende kaart lukt de helft van de keren. Aas en heer slaan in de hoop dat de vrouw valt lukt met negen kaarten samen in 53% van de gevallen, met acht kaarten in 33%. Hopen op een kale heer of aas lukt bijna nooit.</li>
       </ul>
+      <h3>Tegenspel: de volgorde bij het uitkomen</h3>
+      <p>Soms passen er twee regels tegelijk. Dan wint de regel die het hoogst in de lijst staat. De tip bij het uitkomen noemt het nummer van de regel.</p>
+      <p><b>Welke kleur, tegen SA</b></p>
+      <ol>
+        <li>Partners doublet op hun slem (Lightner): de kleur die hij aanwijst.</li>
+        <li>De kleur die partner bood, ook met een uitkomstdoublet. Uitzonderingen: een eigen serie van drie plaatjes in een vierkaart, of maar één kaart in partners kleur en zelf een vijfkaart met twee honneurs.</li>
+        <li>Tegen 6SA of 7SA: passief, niet van een losse heer of vrouw af.</li>
+        <li>Na partners informatiedoublet: je langste ongeboden kleur.</li>
+        <li>Je langste kleur, niet de kleur die de leider bood.</li>
+        <li>Twee even lange kleuren: boden zij alleen SA, dan de hoge kleur; anders de sterkste, dan de hoge kleur, dan de kleur zonder aas.</li>
+      </ol>
+      <p><b>Welke kleur, tegen troef</b></p>
+      <ol>
+        <li>Partners doublet op hun slem (Lightner): de kleur die hij aanwijst.</li>
+        <li>De kleur die partner bood. Uitzonderingen: een eigen serie van drie plaatjes, of een singleton in een andere kleur met één tot drie troeven.</li>
+        <li>De top van een honneurreeks: A H, H V of V B.</li>
+        <li>Een singleton, geen aas, met één tot drie troeven.</li>
+        <li>Troef, als de leider twee kleuren bood en in zijn tweede kleur speelt.</li>
+        <li>Tegen slem: je aas.</li>
+        <li>Met vier troeven: je langste kleur.</li>
+        <li>Een veilige kleur: kleintjes of de hoogste van een doubleton. Niet van een losse heer of een vork af, nooit onder een losse aas.</li>
+        <li>Anders je langste kleur.</li>
+      </ol>
+      <p><b>Welke kaart in die kleur</b></p>
+      <ol>
+        <li>Precies aas-heer: volgens de uitkomsttabel op je systeemkaart.</li>
+        <li>Een doubleton: de hoogste.</li>
+        <li>Een honneurcombinatie uit de uitkomsttabel, zoals A H, H V B of V B 10. Tegen troef is V B al genoeg, tegen SA heb je een serie van drie nodig.</li>
+        <li>In partners kleur: van drie kleintjes de hoogste, en tegen troef de aas, nooit eronder vandaan.</li>
+        <li>Romeins-Lavinthal tegen troef: uit alleen kleintjes de even kaart die naar je sterke kleur wijst.</li>
+        <li>Een kleur met een plaatje: je lengteafspraak, zoals de vierde van boven.</li>
+        <li>Alleen kleintjes: je afspraak voor kleintjes, anders de vierde van boven.</li>
+      </ol>
       <h3>Tegenspel: uitkomen</h3>
       <ul>
         <li>Heeft partner een kleur geboden, kom dan uit in partners kleur. Met twee kaarten de hoogste; met drie kleintjes de hoogste; met drie of meer en een plaatje erbij een kleintje. Tegen troef met de aas zonder de heer: de aas.</li>
@@ -21456,6 +21489,8 @@ const kvOn = () => state.gtips!=='uit';
 // v767 (keuze Bas, volgens de bronnen): de uitkomstkleur tegen SA zonder kleur van partner. 1) tegen 6SA/7SA passief; 2) je langste kleur die de leider
 // niet geboden heeft (een kleur van de dummy mag wel), bij gelijke lengte de sterkste (v898: na alleen SA-biedingen de hoge kleur), dan hoog boven laag, dan zonder aas; 3) anders toch je langste.
 // Robot (gAI) en de vraag na het bieden (kvLeadSuit) gebruiken allebei deze functie, de theorie zegt hetzelfde.
+// v958 (Bas, 2 jan 2027: "Kan die prioriteit ergens vastgelegd worden in de app?"; kaart "A en B: theorie en tip"): de tip noemt het nummer van de regel uit de theorie "Tegenspel: de volgorde bij het uitkomen"
+const uitR = (n, troef) => ' Dat is regel '+n+' van de volgorde bij het uitkomen tegen '+(troef ? 'troef' : 'SA')+'.';
 function ntLeadPick(cs, decl, slam, alleenSA, ong){ decl = decl || new Set();
   const by = s => cs.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a)), R = s => by(s).map(gRank), side = [0,1,2,3].filter(s=>by(s).length);
   if(!side.length) return null;
@@ -21465,10 +21500,10 @@ function ntLeadPick(cs, decl, slam, alleenSA, ong){ decl = decl || new Set();
   if(slam){      // passief: geen kleur met een losse heer of vrouw (die geeft de leider een slag), liefst een kleur zonder plaatjes
     const risk = s => { const r = R(s); if(r[0]<11) return 0; if(r.length>=2 && r[0]-r[1]===1 && r[0]>=11) return 0; if(r[0]===14) return 1; return 2; };
     const pick = side.slice().sort((a,b)=>risk(a)-risk(b) || hp(a)-hp(b) || by(b).length-by(a).length || a-b)[0];
-    return {s:pick, alt:[], why:'Vuistregel tegen slem in SA: kom passief uit, niet van een heer of vrouw af. De leider moet zijn slagen zelf vinden.'}; }
+    return {s:pick, alt:[], why:'Vuistregel tegen slem in SA: kom passief uit, niet van een heer of vrouw af. De leider moet zijn slagen zelf vinden.'+uitR(3)}; }
   // v917: na partners informatiedoublet je langste ongeboden kleur, niet een kleur die zij boden (ook niet die van de dummy)
   { const U = (ong||[]).filter(s=>by(s).length).sort(cmp); if(U.length){ const L = U[0], zij = side.filter(s=>!ong.includes(s) && by(s).length>by(L).length).sort(cmp)[0];
-      return {s:L, alt:U.filter(s=>s!==L && by(s).length===by(L).length && hp(s)===hp(L)), why:'Vuistregel tegen SA: partners informatiedoublet belooft de ongeboden kleuren, dus je langste ongeboden kleur ('+nm(L)+')'+(zij!==undefined ? ', niet '+nm(zij)+' die zij boden' : '')+'.'}; } }
+      return {s:L, alt:U.filter(s=>s!==L && by(s).length===by(L).length && hp(s)===hp(L)), why:'Vuistregel tegen SA: partners informatiedoublet belooft de ongeboden kleuren, dus je langste ongeboden kleur ('+nm(L)+')'+(zij!==undefined ? ', niet '+nm(zij)+' die zij boden' : '')+'.'+uitR(4)}; } }
   const long = side.filter(s=>by(s).length>=4 && !decl.has(s)).sort(cmp);
   const pool = long.length ? long : side.slice().sort(cmp);
   // v898: boden zij alleen SA tot 3SA (1SA – 3SA), dan bij gelijke lengte de hoge kleur: de dummy heeft daar meestal geen vierkaart. Niet als de lage kleur een (bijna) serie heeft.
@@ -21478,7 +21513,7 @@ function ntLeadPick(cs, decl, slam, alleenSA, ong){ decl = decl || new Set();
   const hon = s => { const h = by(s).filter(c=>gRank(c)>=11).map(c=>RANK[gRank(c)]); return h.length ? h.join('') : ' geen honneur'; };
   const skip = long.length ? side.filter(s=>decl.has(s) && by(s).length>=by(L).length).sort(cmp)[0] : undefined;
   const tieW = hoog!==undefined ? ', bij gelijke lengte de hoge kleur ('+nm(L)+'): zij boden alleen SA, dus de dummy heeft meestal geen vierkaart hoog'+(same.length ? '; '+same.map(nm).join(', ')+' is even goed' : '') : !eq.length ? '' : same.length ? '; even lang en even sterk, dus allebei goed' : eq.some(s=>hp(s)!==hp(L)) ? ', bij gelijke lengte de sterkste ('+nm(L)+hon(L)+' tegen '+eq.map(s=>nm(s)+hon(s)).join(', ')+')' : (L<=1) && eq.some(s=>s>1) ? ', bij gelijke lengte en sterkte de hoge kleur' : ', bij gelijke lengte en sterkte de kleur zonder aas';
-  return {s:L, alt:same, why:'Vuistregel tegen SA: je langste kleur'+(skip!==undefined ? ', maar niet de kleur die de leider bood ('+nm(skip)+')' : '')+tieW+'.'}; }
+  return {s:L, alt:same, why:'Vuistregel tegen SA: je langste kleur'+(skip!==undefined ? ', maar niet de kleur die de leider bood ('+nm(skip)+')' : '')+tieW+'.'+uitR(eq.length ? 6 : 5)}; }
 // de kleuren die de leider zelf (natuurlijk) bood, en of het een slem is; calls/dealer in echte zitplaatsen
 function ntLeadCtx(calls, dealer){ try{ const ct = brContract(calls, dealer); if(!ct) return {decl:new Set(), slam:false};
     const AL = (()=>{ try{ return alertDeal(calls, dealer); }catch(e){ return new Map(); } })();
@@ -21504,23 +21539,23 @@ function suitLeadPick(cs, tr, ctx){ ctx = ctx || {};
   const hp = s => R(s).reduce((t,r)=>t+Math.max(0, r-10), 0), nm = s => '<span class="'+SUITS[s]+'">'+SYM[SUITS[s]]+'</span>';
   if(!side.length){ const t = by(tr); return t.length ? {s:tr, card:t[t.length-1], why:'Je hebt alleen nog troef.'} : null; }
   const seq = side.filter(s=>{ const r = R(s); return r.length>=2 && r[0]-r[1]===1 && (r[0]>=12 || (r[0]>=11 && r.length>=3 && r[1]-r[2]===1)); }).sort((a,b)=>R(b)[0]-R(a)[0])[0];
-  if(seq!==undefined) return {s:seq, why:'Vuistregel: kom uit met de top van een honneurreeks.'};
+  if(seq!==undefined) return {s:seq, why:'Vuistregel: kom uit met de top van een honneurreeks.'+uitR(3, 1)};
   const single = T>=1 && T<=3 ? side.find(s=>by(s).length===1 && R(s)[0]<14) : undefined;
-  if(single!==undefined) return {s:single, why:'Vuistregel: een singleton is een goede uitkomst, dan kun je later introeven.'};
+  if(single!==undefined) return {s:single, why:'Vuistregel: een singleton is een goede uitkomst, dan kun je later introeven.'+uitR(4, 1)};
   const sq = ctx.seq || [];
-  if(T>=2 && sq.length>=2 && sq[0]!==tr && sq.includes(tr)){ const t = by(tr); return {s:tr, card:t[t.length-1], why:'Vuistregel: de leider bood twee kleuren en speelt in zijn tweede kleur ('+nm(tr)+'). Kom dan uit met troef: zo kan de dummy minder troeven.'}; }
-  if(ctx.slam){ const a = side.filter(s=>R(s)[0]===14).sort((x,y)=>by(x).length-by(y).length)[0]; if(a!==undefined) return {s:a, card:by(a)[0], why:'Tegen slem mag je je aas spelen: één slag heb je dan al, en vaak is er nog een tweede.'}; }
+  if(T>=2 && sq.length>=2 && sq[0]!==tr && sq.includes(tr)){ const t = by(tr); return {s:tr, card:t[t.length-1], why:'Vuistregel: de leider bood twee kleuren en speelt in zijn tweede kleur ('+nm(tr)+'). Kom dan uit met troef: zo kan de dummy minder troeven.'+uitR(5, 1)}; }
+  if(ctx.slam){ const a = side.filter(s=>R(s)[0]===14).sort((x,y)=>by(x).length-by(y).length)[0]; if(a!==undefined) return {s:a, card:by(a)[0], why:'Tegen slem mag je je aas spelen: één slag heb je dan al, en vaak is er nog een tweede.'+uitR(6, 1)}; }
   // het risico van een kleur: 0 kleintjes (of een serie), 1 een losse boer, 2 een losse vrouw, 3 een losse heer of een vork (H B, A V), 4 een losse aas
   const risk = s => { const r = R(s), has = x => r.includes(x); if(r[0]<11) return 0;
     if(has(14) && !has(13)) return 4; if(has(13) && !has(14) && !has(12)) return 3; if(has(12) && !has(13) && !has(11)) return 2; return r[0]===11 && !has(10) ? 1 : 0; };
   const longest = pool => pool.slice().sort((a,b)=>by(b).length-by(a).length || hp(b)-hp(a) || a-b)[0];
   const noAce = side.filter(s=>risk(s)<4);
-  if(T>=4){ const L = longest(noAce.length ? noAce : side), L0 = longest(side); return {s:L, why:'Vuistregel: met vier troeven kom je uit in je langste kleur'+(L!==L0 ? ' (niet onder je losse aas in '+nm(L0)+', dus '+nm(L)+')' : '')+'. Moet de leider daarin troeven, dan heb jij straks meer troeven dan hij.'}; }
+  if(T>=4){ const L = longest(noAce.length ? noAce : side), L0 = longest(side); return {s:L, why:'Vuistregel: met vier troeven kom je uit in je langste kleur'+(L!==L0 ? ' (niet onder je losse aas in '+nm(L0)+', dus '+nm(L)+')' : '')+'. Moet de leider daarin troeven, dan heb jij straks meer troeven dan hij.'+uitR(7, 1)}; }
   const safe = side.filter(s=>risk(s)<=1);
   if(safe.length){ const S = safe.slice().sort((a,b)=>risk(a)-risk(b) || by(b).length-by(a).length || a-b)[0], bad = side.filter(s=>risk(s)>=3);
-    return {s:S, why:'Vuistregel: kom veilig uit, met kleintjes'+(by(S).length===2 ? ' of de hoogste van een doubleton' : '')+(bad.length ? '; niet van '+bad.map(s=>nm(s)+by(s).filter(c=>gRank(c)>=11).map(c=>RANK[gRank(c)]).join('')).join(' of ')+' af, dat geeft de leider een slag' : '')+'.'}; }
+    return {s:S, why:'Vuistregel: kom veilig uit, met kleintjes'+(by(S).length===2 ? ' of de hoogste van een doubleton' : '')+(bad.length ? '; niet van '+bad.map(s=>nm(s)+by(s).filter(c=>gRank(c)>=11).map(c=>RANK[gRank(c)]).join('')).join(' of ')+' af, dat geeft de leider een slag' : '')+'.'+uitR(8, 1)}; }
   const L = longest(noAce.length ? noAce : side);
-  return {s:L, why:'Vuistregel: kom uit in je langste kleur'+(side.some(s=>risk(s)===4) ? ', niet onder een losse aas' : '')+'.'}; }
+  return {s:L, why:'Vuistregel: kom uit in je langste kleur'+(side.some(s=>risk(s)===4) ? ', niet onder een losse aas' : '')+'.'+uitR(9, 1)}; }
 function kvLeadSuit(cs, tr, ctx){
   const by = s => cs.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a)), side = [0,1,2,3].filter(s=>s!==tr && by(s).length);
   const hp = s => by(s).reduce((t,c)=>t+Math.max(0, gRank(c)-10), 0), lng = (a,b) => by(b).length-by(a).length || hp(b)-hp(a);      // v672 (Bas): bij even lange kleuren de sterkste (de meeste honneurpunten)
@@ -21550,7 +21585,7 @@ function kvAsk0(B, ct){
   const passes = s => B.calls.every((b,i)=>seat(i)!==s || b==='pas');
   if(ct.decl===1){      // jij komt uit
     { const ls = ligVan(B.calls, B.dealer, 2); if(ls>=0 && by(ls).length){ const good = gLigCard(by(ls)), opts = kvOpts(cs, good, tr);      // v883: Lightner-doublet
-      if(opts) return {lab:'Uitkomst', q:'Partner doubleerde hun slem (Lightner). Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(good), why:'Lightner staat op jullie systeemkaart: het doublet vraagt de eerste kleur van de dummy, en anders de bijkleur van de leider. Hier is dat '+kvS(ls)+': '+kvC(good)+'. Partner heeft daar een renonce en kan troeven.'}; } }
+      if(opts) return {lab:'Uitkomst', q:'Partner doubleerde hun slem (Lightner). Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(good), why:'Lightner staat op jullie systeemkaart: het doublet vraagt de eerste kleur van de dummy, en anders de bijkleur van de leider. Hier is dat '+kvS(ls)+': '+kvC(good)+'. Partner heeft daar een renonce en kan troeven.'+uitR(1, tr!==4)}; } }
     const oppS = new Set(B.calls.map((b,i)=>seat(i)%2===1 && nat(b,i) ? SI[b[1]] : -1).filter(x=>x>=0));
     const pi = B.calls.map((b,i)=>seat(i)===0 && (nat(b,i) && !oppS.has(SI[b[1]]) || xLeadSuit(B.calls, B.dealer, i)>=0) ? i : -1).filter(i=>i>=0).pop();      // v739: ook partners uitkomstdoublet
     const pS = pi===undefined ? -1 : B.calls[pi]==='X' ? xLeadSuit(B.calls, B.dealer, pi) : SI[B.calls[pi][1]];
@@ -21558,10 +21593,10 @@ function kvAsk0(B, ct){
       const ps = pS, b = by(ps), ex = gLeadException(cs, tr, ps);
       if(ex){ const pc = gPartnerLeadCard(b, tr===4); let opts = kvOpts(cs, ex.card, tr);      // v736: uitzondering, partners kleur staat er als keuze bij
         if(opts && !opts.includes(pc)){ const i = opts.findIndex(c=>c!==ex.card); if(i>=0) opts[i] = pc; else opts.push(pc); opts = opts.sort((a,c)=>gSuit(a)-gSuit(c) || gRank(c)-gRank(a)); }
-        if(opts) return {lab:'Uitkomst', q:(B.calls[pi]==='X' ? 'Partner doubleerde '+kvBid(B.calls[pi-1])+' (uitkomstdoublet)' : 'Partner bood '+kvBid(B.calls[pi]))+'. Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(ex.card), why:'Vuistregel: '+ex.why.replace(/^./, m=>m.toLowerCase())+' Dat is '+kvC(ex.card)+'.'}; }
+        if(opts) return {lab:'Uitkomst', q:(B.calls[pi]==='X' ? 'Partner doubleerde '+kvBid(B.calls[pi-1])+' (uitkomstdoublet)' : 'Partner bood '+kvBid(B.calls[pi]))+'. Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(ex.card), why:'Vuistregel: '+ex.why.replace(/^./, m=>m.toLowerCase())+' Dat is '+kvC(ex.card)+'.'+uitR(2, tr!==4).replace('Dat is regel 2', 'Het is de uitzondering op regel 2')}; }
       const good = gPartnerLeadCard(b, tr===4), opts = kvOpts(cs, good, tr);
       if(opts) return {lab:'Uitkomst', q:(B.calls[pi]==='X' ? 'Partner doubleerde '+kvBid(B.calls[pi-1])+' (uitkomstdoublet)' : 'Partner bood '+kvBid(B.calls[pi]))+'. Waarmee kom je uit?', opts:opts.map(kvC), good:opts.indexOf(good),
-        why:'Vuistregel: kom uit in partners kleur. '+(b.length===2 ? 'Met twee kaarten de hoogste' : b.length===1 ? 'Je hebt er maar één' : tr!==4 && gRank(b[0])===14 && gRank(b[1])!==13 ? 'Tegen troef niet onder de aas vandaan, dus de aas' : b.length===3 && gRank(b[0])<11 ? 'Met drie kleintjes de hoogste' : gRank(b[0])>=11 ? 'Met een plaatje volgens je uitkomstafspraak' : 'Zonder plaatje volgens je uitkomstafspraak')+': '+kvC(good)+'.'};
+        why:'Vuistregel: kom uit in partners kleur. '+(b.length===2 ? 'Met twee kaarten de hoogste' : b.length===1 ? 'Je hebt er maar één' : tr!==4 && gRank(b[0])===14 && gRank(b[1])!==13 ? 'Tegen troef niet onder de aas vandaan, dus de aas' : b.length===3 && gRank(b[0])<11 ? 'Met drie kleintjes de hoogste' : gRank(b[0])>=11 ? 'Met een plaatje volgens je uitkomstafspraak' : 'Zonder plaatje volgens je uitkomstafspraak')+': '+kvC(good)+'.'+uitR(2, tr!==4)};
     }
     const L = kvLeadSuit(cs, tr, ntLeadCtx(B.calls, B.dealer)); if(!L) return null;
     const good = L.card!=null ? L.card : gLeadUit(cs, L.s, tr), opts = kvOpts(cs, good, tr); if(!opts) return null;
@@ -21881,7 +21916,7 @@ function bladSaveBid(B, c){ let n = null; try{ if(ddsOK()) n = 13-window.DDS.sol
 function bladBack(id, na){ const o = bladFind(id); if(!o) return; if(na===true && BIDS && BIDS.blad===id) bladSave(null, id); gRun++; if(BIDS){ BIDS = null; bidRender(); } nav = ['blad', o.b.id, o.u.id, o.x.s, id].concat(na && bladRes(id) ? ['na'] : []); renderModes(); if(!dlg.open){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); } $('dbody').scrollTop = 0; }
 function bidStartRandomOrGame(){ if(state.gbid==='ja') bidStartRandom(); else gStart(); }
 const THEORY = {wolff:['Wolff sign-off'], kokish:['Kokish-relay'], maxdbl:['Maximumdoublet'], lebzw:['Doublet op hun zwakke twee'], kwant4:['Kwantitatief 4SA'], ingooi:['Spelen: elimineren'], promotie:['Tegenspel: troefpromotie'], goodbad:['Good-Bad 2SA'], gsf:['Grand Slam Force'], ntx:['Ontsnappen na 1SA'], responsive:['Responsief doublet'], cappelletti:['Cappelletti'], dopi:['DOPI en ROPI'], verdeel:['Spelen: kaarten onthouden'], aftel:['Spelen: kaarten onthouden'], inpren:['Spelen: een hand onthouden', 'Spelen: kaarten onthouden'], biedmem:['Spelen: kaarten onthouden'], controle:['Controlebiedingen'], lebensohl:['Lebensohl'], tegenmulti:['Verdediging tegen de Multi'], smolen:['Smolen'], drury:['Drury'], steundbl:['Steundoublet'], meetel:['Spelen: meetellen tijdens het spelen'], michaels:['Michaels cuebid'], ntnat:['Natuurlijk na hun volgbod op 1SA'], puppet2:['Puppet Stayman'], puppet1:['Puppet Stayman'], zwak2h:['Zwakke twee','Antwoorden op de zwakke twee'], zwak2a:['Zwakke twee','Antwoorden op de zwakke twee'], openen:['Openen'], stayman:['Opening','Stayman','Uitnodigingen'], jacoby:['Opening','Jacoby','Uitnodigingen'],
-  geen:['Opening','Stayman','Jacoby','Uitnodigingen','Biedgrenzen van Berry5'], doublet:['Informatiedoublet','Doublet op hun slem'], volgbod:['Volgbod'], negatief:['Negatief doublet'], wet:['Wet van de troeven'], steun:['Steunen: storend'], rkcb:['RKC'], exclusion:['Exclusion'], gerber:['Gerber'], acol2:['Acol-tweeën'], benji:['Benjamin'], leaping:['Wereldconventie'], bergen:['Bergen-raises'], jac2n:['Jacoby 2SA'], splinter:['Splinters'], montreal:['Montreal relay'], walsh:['Walsh'], twalsh:['Transfer Walsh'], bart:['Bart'], gazzilli:['Gazzilli'], bijbod:['Bijbod'], tellen:['Spelen: vaste'], snijden:['Spelen: snijden'], uitkomst:['Tegenspel: uitkomen'], doorsterk:['Tegenspel: door sterk'], handen:['Tegenspel: tweede hand'], signaal:['Tegenspel: signaleren'], ontwikkel:['Spelen: slagen ontwikkelen'], verliezers:['Spelen: verliezers tellen'], troef:['Spelen: troef trekken'], antw2:['Antwoorden op'], twee1:['2 over 1'], gambling:['Gambling'], inverted:['Inverted'], uppercue:['Upper cuebid'], unusual:['Upper cuebid'], rubensohl:['Rubensohl'], ballumer:['Ballumer'], checkback:['Checkback'], blackwood:['Blackwood'], nadbl:['Na een informatiedoublet'], ophouden:['Spelen: ophouden'], gevaar:['Spelen: de gevaarlijke'], entree:['Spelen: entrees'], veilig:['Spelen: veiligheidsspel'], dekken:['Tegenspel: honneur'], regel11:['Tegenspel: de regel van 11'], dsnit:['Spelen: dubbele snit'], combi:['Spelen: kansen combineren'], vrij:['Spelen: lange kleur'], weggooi:['Spelen: weggooien'], telhand:['Spelen: de hand uittellen'], lezen:['Spelen: de tegenpartij lezen'], biedlees:['Spelen: van bieding naar speelplan'], terug:['Tegenspel: terugspelen'], lengte:['Tegenspel: lengtesignaal'], ophoudt:['Tegenspel: je aas ophouden'], actief:['Tegenspel: actief of passief'], landy:['Landy'], mlandy:['Multi-Landy'], multi:['Multi 2'], flannery:['Flannery'], nmf:['New Minor'], vierde:['Vierde kleur'], reverse:['Reverse'], herhaal:['Tweede bod van de openaar'], texas:['Texas'], na2sa:['Na een 2SA-opening'], dont:['DONT'], muiderberg:['Muiderberg'], spel:['Spelen: een heel spel']};
+  geen:['Opening','Stayman','Jacoby','Uitnodigingen','Biedgrenzen van Berry5'], doublet:['Informatiedoublet','Doublet op hun slem'], volgbod:['Volgbod'], negatief:['Negatief doublet'], wet:['Wet van de troeven'], steun:['Steunen: storend'], rkcb:['RKC'], exclusion:['Exclusion'], gerber:['Gerber'], acol2:['Acol-tweeën'], benji:['Benjamin'], leaping:['Wereldconventie'], bergen:['Bergen-raises'], jac2n:['Jacoby 2SA'], splinter:['Splinters'], montreal:['Montreal relay'], walsh:['Walsh'], twalsh:['Transfer Walsh'], bart:['Bart'], gazzilli:['Gazzilli'], bijbod:['Bijbod'], tellen:['Spelen: vaste'], snijden:['Spelen: snijden'], uitkomst:['Tegenspel: de volgorde bij het uitkomen','Tegenspel: uitkomen'], doorsterk:['Tegenspel: door sterk'], handen:['Tegenspel: tweede hand'], signaal:['Tegenspel: signaleren'], ontwikkel:['Spelen: slagen ontwikkelen'], verliezers:['Spelen: verliezers tellen'], troef:['Spelen: troef trekken'], antw2:['Antwoorden op'], twee1:['2 over 1'], gambling:['Gambling'], inverted:['Inverted'], uppercue:['Upper cuebid'], unusual:['Upper cuebid'], rubensohl:['Rubensohl'], ballumer:['Ballumer'], checkback:['Checkback'], blackwood:['Blackwood'], nadbl:['Na een informatiedoublet'], ophouden:['Spelen: ophouden'], gevaar:['Spelen: de gevaarlijke'], entree:['Spelen: entrees'], veilig:['Spelen: veiligheidsspel'], dekken:['Tegenspel: honneur'], regel11:['Tegenspel: de regel van 11'], dsnit:['Spelen: dubbele snit'], combi:['Spelen: kansen combineren'], vrij:['Spelen: lange kleur'], weggooi:['Spelen: weggooien'], telhand:['Spelen: de hand uittellen'], lezen:['Spelen: de tegenpartij lezen'], biedlees:['Spelen: van bieding naar speelplan'], terug:['Tegenspel: terugspelen'], lengte:['Tegenspel: lengtesignaal'], ophoudt:['Tegenspel: je aas ophouden'], actief:['Tegenspel: actief of passief'], landy:['Landy'], mlandy:['Multi-Landy'], multi:['Multi 2'], flannery:['Flannery'], nmf:['New Minor'], vierde:['Vierde kleur'], reverse:['Reverse'], herhaal:['Tweede bod van de openaar'], texas:['Texas'], na2sa:['Na een 2SA-opening'], dont:['DONT'], muiderberg:['Muiderberg'], spel:['Spelen: een heel spel']};
 ['openen','zwak2h','zwak2a','volgbod','multi','muiderberg','uppercue','unusual','wet'].forEach(k=>{ if(THEORY[k]) THEORY[k].push('Kwetsbaarheid'); });
 ['bijbod','vierde','reverse','herhaal','twee1'].forEach(k=>{ if(THEORY[k]) THEORY[k].push('NF, 1F en MF'); });      // v842
 const THEORY_TITLE = {wolff:'Wolff sign-off', kokish:'Kokish-relay', maxdbl:'Maximumdoublet', lebzw:'Lebensohl na hun zwakke twee', kwant4:'Kwantitatief 4SA', ingooi:'Elimineren en ingooien', promotie:'Troefpromotie', goodbad:'Good-Bad 2SA', gsf:'Grand Slam Force', ntx:'Ontsnappen na 1SA – doublet', responsive:'Responsief doublet', cappelletti:'Cappelletti', dopi:'DOPI en ROPI', verdeel:'Kaarten onthouden', aftel:'Kaarten onthouden', inpren:'Kaarten onthouden', biedmem:'Kaarten onthouden', controle:'Controlebiedingen', lebensohl:'Lebensohl', tegenmulti:'Verdediging tegen de Multi', smolen:'Smolen', drury:'Drury', steundbl:'Steundoublet', meetel:'Meetellen tijdens het spelen', michaels:'Michaels cuebid', ntnat:'Natuurlijk na hun volgbod op 1SA', puppet2:'Puppet Stayman', puppet1:'Puppet Stayman', zwak2h:'Zwakke twee', zwak2a:'Zwakke twee', openen:'Openen', stayman:'Stayman', jacoby:'Jacoby', geen:'Bieden na 1SA', doublet:'Informatiedoublet', volgbod:'Volgbod', negatief:'Negatief doublet', wet:'Wet van de troeven', steun:'Steunen: storend of uitnodigend', rkcb:'RKC', exclusion:'Exclusion RKC', gerber:'Gerber', acol2:'Acol-tweeën', benji:'Benjamin', leaping:'Wereldconventie', bergen:'Bergen-raises', jac2n:'Jacoby 2SA', splinter:'Splinters', montreal:'Montreal relay', walsh:'Walsh', twalsh:'Transfer Walsh', bart:'Bart', gazzilli:'Gazzilli', bijbod:'Bijbod', tellen:'Slagen tellen', snijden:'Snijden', uitkomst:'Uitkomstkaart', doorsterk:'Door sterk, naar zwak', handen:'Tweede en derde hand', signaal:'Signaleren', ontwikkel:'Slagen ontwikkelen', verliezers:'Verliezers tellen', troef:'Troef trekken', antw2:'Antwoord op 2-opening', twee1:'2 over 1 mancheforcing', gambling:'Gambling 3SA', inverted:'Inverted minors', uppercue:'Upper cuebid en Unusual 2SA', unusual:'Upper cuebid en Unusual 2SA', rubensohl:'Rubensohl', ballumer:'Ballumer Stayman', checkback:'Checkback Stayman', blackwood:'Blackwood', ophouden:'Ophouden', gevaar:'De gevaarlijke hand', entree:'Entrees en deblokkeren', veilig:'Veiligheidsspel', dekken:'Honneur op honneur', regel11:'Regel van 11', dsnit:'Dubbele snit', combi:'Kansen combineren', vrij:'Lange kleur vrijspelen', weggooi:'Weggooien of troef trekken', telhand:'De hand uittellen', lezen:'De tegenpartij lezen', biedlees:'Van bieding naar speelplan', terug:'Partners kleur terugspelen', lengte:'Lengtesignaal', ophoudt:'Aas ophouden (tegenspel)', actief:'Actief of passief', nadbl:'Na hun doublet', landy:'Landy', mlandy:'Multi-Landy', multi:'Multi 2♦\uFE0E', nmf:'New Minor Forcing', vierde:'Vierde kleur forcing', reverse:'Reverse', herhaal:'Tweede bod openaar', texas:'Texas en lage transfers', na2sa:'Na 2SA van partner', dont:'DONT', muiderberg:'Muiderberg', spel:'Een heel spel spelen'};
