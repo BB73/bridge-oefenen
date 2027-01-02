@@ -2162,6 +2162,7 @@ html.kimg #game .rc.dbad .kf, html.kimg #game .tc.dbad .kf{box-shadow:inset 0 0 
 /* v842: NF, 1F of MF bij elk bod */
 .fsl{display:inline-block;box-sizing:border-box;min-width:2.2em;text-align:center;border:1.5px solid;border-radius:5px;padding:0 .3em;font-size:.76em;font-weight:800;line-height:1.35;vertical-align:.08em;white-space:nowrap;cursor:pointer;font-style:normal} .fsl.open,.hk.open{outline:2px solid #e08a00;outline-offset:1px}
 /* v849: het kaartje met de reden, na een tik op een label */
+#lbwhy .lbvol{margin-bottom:.4rem;padding-bottom:.4rem;border-bottom:1px solid #c9d0d8}
 #lbwhy{position:fixed;z-index:9999;box-sizing:border-box;max-height:60vh;overflow:auto;padding:.55rem .75rem;border:1.5px solid #8a96a3;border-radius:10px;background:var(--surface, #fff);color:var(--ink, #15191e);box-shadow:0 6px 18px rgba(0,0,0,.25);font:400 .92rem/1.4 var(--body, system-ui, sans-serif);text-align:left} #lbwhy.lbw-r1{border-color:#d9a520} #lbwhy.lbw-mf{border-color:#1f4e8c}
 .fsl-nf{color:#46525f;border-color:#8a96a3;background:#fff} .fsl-r1{color:#6b4700;border-color:#d9a520;background:#fff0c2} .fsl-mf{color:#fff;border-color:#1f4e8c;background:#1f4e8c}
 :root[data-theme="dark"] .fsl-nf{color:#d5dde5;border-color:#7f8b98;background:#2a323a} :root[data-theme="dark"] .fsl-r1{color:#ffe08a;border-color:#c99a1e;background:#463608} :root[data-theme="dark"] .fsl-mf{color:#fff;border-color:#5f9be6;background:#2a5fa8}
@@ -20301,7 +20302,8 @@ function lbTxt(soort, x){ if(FS_NM[soort]) return '<b>'+FS_NM[soort]+', '+FS_KOR
 let LB_OP = null;
 function lbSluit(){ const w = $('lbwhy'); if(w) w.remove(); if(LB_OP) LB_OP.classList.remove('open'); LB_OP = null; }
 function lbToon(l, soort){ const x = LB.get(l.dataset.lb), d = document.createElement('div'), vak = l.closest('.lbr') && l.closest('.lbr').parentElement || l.parentElement; lbSluit();
-  d.id = 'lbwhy'; d.className = 'lbw-'+soort; d.setAttribute('role', 'status'); d.innerHTML = lbTxt(soort, x); (l.closest('dialog') || document.body).appendChild(d);
+  d.id = 'lbwhy'; d.className = 'lbw-'+soort; d.setAttribute('role', 'status'); d.innerHTML = lbTxt(soort, x); { const rij = l.closest('.aball'); if(rij && rij._vol && rij._vol!==rij._kort && l.classList.contains('hk')) d.innerHTML = '<div class="lbvol"><b>Hele uitleg:</b> '+rij._vol+'</div>'+d.innerHTML; }      // v968: de weggelaten kop staat achter ST en SK
+  (l.closest('dialog') || document.body).appendChild(d);
   const r = l.getBoundingClientRect(), v = vak.getBoundingClientRect(), W = innerWidth, H = innerHeight, br = Math.min(W-24, Math.max(300, Math.min(440, v.width+12))); d.style.width = br+'px';      // onder de regel, of erboven als het daar niet past
   d.style.left = Math.max(12, Math.min(W-12-br, r.right+6-br))+'px'; const h = d.offsetHeight, onder = r.bottom+7; d.style.top = (onder+h<=H-6 ? onder : r.top-7-h>=6 ? r.top-7-h : Math.max(6, H-6-h))+'px';
   l.classList.add('open'); LB_OP = l; }
@@ -25800,6 +25802,7 @@ function abKortTxt(vol, pil){ const kaal = t => String(t).replace(/<[^>]+>/g, ''
   const KOP = /^(geen vaste afspraak, gekozen op punten en bieding|partner past|sprong|volgbod|sprongvolgbod|storend sprongvolgbod|herbod|uitpas|uitpaspositie|kleur herhalen|eigen kleur herhalen|op volgbod|steun volgbod|antwoord na volgbod|nieuwe kleur[^:|]*|2e kleur[^:|]*|voorkeur|X na pas|na [^:|]*|kwetsbaar|partners doublet is informatief|hun manche[^:|]*): /i;
   for(let i=0;i<2;i++){ const m = KOP.exec(k); if(m && (info(k.slice(m[0].length)) || /^geen vaste/i.test(m[0]))) k = k.slice(m[0].length); }
   { const z = k.replace(/\s*\([^()]*\)\s*$/, ''); if(z!==k && info(z)) k = z; }
+  { const z = k.replace(/^[1-7]-niveau, /, ''); if(z!==k && info(z)) k = z; }
   k = k.replace(/, soms met steun[^|<]*$/, '').trim();
   if(pil){ const d = k.split(' | '), r = d.filter(x=>!/^(\d+–\d+|\d+\+|hooguit \d+|≤ ?\d+) ?p$/.test(kaal(x))); if(r.length && r.length<d.length) k = r.join(' | '); }      // de punten staan al in het groene vakje ernaast
   return k; }
