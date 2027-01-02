@@ -2283,7 +2283,7 @@ html.klas body #game.bidmode #gbid > .box.grid7, #game #gbid > .box.grid7, main.
 .gacv{font-size:.64rem;line-height:1;font-weight:700;border-radius:4px;padding:2px 4px;border:1.5px solid var(--felt, #1E6A4E);color:var(--felt, #1E6A4E);white-space:nowrap;max-width:3rem;overflow:hidden}
 .gacv.no{border-color:#B23A2E;color:#B23A2E}
 .gatips{display:flex!important;align-items:center;gap:.5rem;width:100%;margin:.3rem 0 0;padding:.3rem .6rem;border-radius:10px;background:#FFF4CC;border:1px solid #E8C55A;text-align:left;cursor:pointer;color:#14211C}
-.gatips .gatt{flex:1} .gatips small{color:#56655E} .gatips .gazc{color:#8A5A00;font-weight:600} .gab.zc{background:#fff;color:#8A5A00;border:1.5px solid #C9A227;font-size:.72rem;width:auto;min-width:0;padding:0 .35rem;border-radius:9px;white-space:nowrap} .zcnote{display:block;margin-top:.2rem;padding:.25rem .45rem;border-left:3px solid #9AA5A0;background:rgba(128,128,128,.12);border-radius:6px;font-size:.8rem;line-height:1.3;color:inherit}
+.gatips .gatt{flex:1} .gatips small{color:#56655E} .gatips .gazc{color:#8A5A00;font-weight:600} .gab.zc{background:#fff;color:#8A5A00;border:1.5px solid #C9A227;font-size:.72rem;width:auto;min-width:0;padding:0 .35rem;border-radius:9px;white-space:nowrap} .sdtnote{display:block;margin-top:.25rem;padding:.25rem .45rem;border:1.5px solid #C9A227;background:#FFF7DC;border-radius:8px;font-size:.8rem;line-height:1.3;color:#5b4300} .sdtst{color:#C9A227} .zcnote{display:block;margin-top:.2rem;padding:.25rem .45rem;border-left:3px solid #9AA5A0;background:rgba(128,128,128,.12);border-radius:6px;font-size:.8rem;line-height:1.3;color:inherit}
 .gaact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin:.4rem 0 0}
 .gaact button{margin:0;padding:.4rem .1rem;border-radius:9px;border:2px solid var(--felt, #1E6A4E);background:var(--surface, #fff);color:var(--felt, #1E6A4E);font-weight:700;font-size:.8rem;white-space:nowrap;overflow:hidden;cursor:pointer}
 @media (min-width:900px){ .gaact{grid-template-columns:1fr 1fr} .gaact button{font-size:.88rem} }
@@ -22798,8 +22798,9 @@ const vgDots = a => a.length ? '<span class="vgdots">'+a.map(x=>'<i class="'+(x 
 function vgStrip(){
   const wk = [0,0]; { const a = pgWeekStart(), now = pgTomorrow(); ['b','s','t'].forEach(c=>{ const x = pgSum(c, a, now); wk[0] += x[0]; wk[1] += x[1]; }); }
   let cj = 0; try{ cj = Math.round(cjAt(0)); }catch(e){}
-  if(!LAPTOP()) return '<div class="vgstrip"><span>Cijfer <b>'+cj+'</b></span><span><b>'+wk[0]+'</b> deze week</span><span><b>'+pgStreakDays()+'</b> dagen op rij</span></div>';
-  return '<div class="vgstrip"><span>Bridgecijfer <b>'+cj+'</b>/100</span><span><b>'+wk[0]+'</b> vragen deze week</span><span><b>'+pgStreakDays()+'</b> dagen op rij</span>'
+  let sd = 0; try{ sd = sdtN(); }catch(e){}
+  if(!LAPTOP()) return '<div class="vgstrip"><span>Cijfer <b>'+cj+'</b></span><span><b>'+wk[0]+'</b> deze week</span><span><b>'+pgStreakDays()+'</b> dagen op rij</span>'+(sd ? '<span title="Slimmer dan de tip: '+sdtTxt()+'"><span class="sdtst">★</span> <b>'+sd+'</b></span>' : '')+'</div>';
+  return '<div class="vgstrip"><span>Bridgecijfer <b>'+cj+'</b>/100</span><span><b>'+wk[0]+'</b> vragen deze week</span><span><b>'+pgStreakDays()+'</b> dagen op rij</span>'+(sd ? '<span title="'+sdtTxt()+'"><span class="sdtst">★</span> Slimmer dan de tip <b>'+sd+'</b></span>' : '')
     + (LAPTOP() ? '<span>Weekdoel <b>'+Math.min(wk[0], PG_GOAL.n)+'/'+PG_GOAL.n+'</b></span><span class="mut vgr">laatste 4 weken, met de 4 weken ervoor</span>' : '')+'</div>'; }
 function vgCard(c){
   const A = VG_AREA[c], M = vgMain(c), R = vgRated(c), weak = R[0], strong = R.length>1 ? R.slice().sort((x,y)=>y.pct-x.pct || y.n-x.n)[0] : null;
@@ -23125,37 +23126,38 @@ function dbDay(phone, chart){
   return head+today+'<div class="dgcs"><div class="dgc"><h4>Je bridgecijfer, dag voor dag <b>'+cj+'</b></h4>'+line+'<p>Hoe goed je beheerst wat je al oefende, van 0 tot 100: per afspraak tellen je laatste '+CJ_N+' vragen. Je oefende '+cjDone()[0]+' van de '+cjDone()[1]+' afspraken.</p></div>'
     + '<div class="dgc"><h4>Vragen per dag <span class="mut">met percentage goed</span></h4>'+bars+'</div></div>'; }
 // mijlpalen: p.ms = {id: tijdstip}; 0 betekent: al gehaald voordat de app mijlpalen bijhield
-const MS_S = {n:[10,25,50,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000], r:[5,10,20,30,50], d:[2,3,5,7,14,21,30], c:[25,50,60,70,80,90], a:[3,5,10,20,30]};
+const MS_S = {n:[10,25,50,100,150,200,300,500,750,1000,1500,2000,3000,5000,7500,10000], r:[5,10,20,30,50], d:[2,3,5,7,14,21,30], c:[25,50,60,70,80,90], a:[3,5,10,20,30], z:[5,10,25,50,100]};
 let msNew = [];
 const msFmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 function msTotal(){ const p = pg(), me = pgDev(); let n = 0; Object.keys(state.stats || {}).forEach(k=>{ const x = state.stats[k]; if(k!=='fris' && x) n += x[1] || 0; });
   Object.keys(p.dv || {}).forEach(id=>{ if(id!==me) Object.values(p.dv[id] || {}).forEach(x=>{ n += (x && x[1]) || 0; }); }); return n; }
-function msVals(){ const p = pg(); return {n:msTotal(), r:Math.max(p.best, state.streak || 0), d:Math.max(pgStreakDays(), p.bestDays), c:Math.floor(cjAt(0)+1e-9), a:Object.keys(p.k).filter(k=>k!=='fris' && p.k[k].length).length}; }
+function msVals(){ const p = pg(); return {n:msTotal(), r:Math.max(p.best, state.streak || 0), d:Math.max(pgStreakDays(), p.bestDays), c:Math.floor(cjAt(0)+1e-9), a:Object.keys(p.k).filter(k=>k!=='fris' && p.k[k].length).length, z:sdtN()}; }
 function msCheck(extra){ const p = pg(), first = !p.ms; if(first) p.ms = {}; const out = [], hit = id => { if(p.ms[id]===undefined){ p.ms[id] = first ? 0 : Date.now()+out.length; out.push(id); } };
   const v = msVals(); Object.keys(MS_S).forEach(s=>MS_S[s].forEach(T=>{ if(v[s]>=T) hit(s+T); }));
   Object.keys(p.tr || {}).forEach(k=>{ const lv = (p.tr[k] || {}).lv || 0; if(lv>=1) hit('t1'); [3,6,9].forEach(m=>{ if(lv>=m) hit('t'+m+':'+k); }); });
   if(Object.keys(p.d).some(day=>p.d[day].ga || p.d[day].gt)) hit('spel');
   (extra || []).forEach(hit); return first ? [] : out; }
-function msText(id){ const m = /^([nrdca])(\d+)$/.exec(id), t = /^t([369]):(.+)$/.exec(id);
-  if(m){ const N = +m[2]; return m[1]==='n' ? (N===10 ? ['👋','Eerste <b>10 vragen</b>'] : ['🎯','<b>'+msFmt(N)+'</b> vragen beantwoord']) : m[1]==='r' ? ['⭐','<b>'+N+' goed</b> op rij'] : m[1]==='d' ? ['🔥','<b>'+N+' dagen</b> op rij geoefend'] : m[1]==='c' ? ['📈','Bridgecijfer <b>'+N+'</b> gehaald'] : ['🧩','<b>'+N+' afspraken</b> geoefend']; }
+function msText(id){ const m = /^([nrdcaz])(\d+)$/.exec(id), t = /^t([369]):(.+)$/.exec(id);
+  if(m){ const N = +m[2]; return m[1]==='n' ? (N===10 ? ['👋','Eerste <b>10 vragen</b>'] : ['🎯','<b>'+msFmt(N)+'</b> vragen beantwoord']) : m[1]==='r' ? ['⭐','<b>'+N+' goed</b> op rij'] : m[1]==='d' ? ['🔥','<b>'+N+' dagen</b> op rij geoefend'] : m[1]==='c' ? ['📈','Bridgecijfer <b>'+N+'</b> gehaald'] : m[1]==='z' ? ['★','<b>Slimmer dan de tip</b>, '+N+' keer'] : ['🧩','<b>'+N+' afspraken</b> geoefend']; }
   if(t) return [trMed(+t[1]), '<b>'+TR_NAME[t[1]][0].toUpperCase()+TR_NAME[t[1]].slice(1)+'</b> in '+pgName(t[2])];
   return id==='t1' ? ['🪜','Eerste <b>trede</b> op de trap'] : id==='spel' ? ['♠','Eerste <b>hele spel</b> gespeeld'] : id==='fl' ? ['💎','Een heel spel <b>foutloos</b> tegen DDS'] : null; }
 function msWhen(t){ if(!t) return 'eerder'; const d = new Date(t), d0 = pgAgo(0).getTime(); if(t>=d0) return 'vandaag'; if(t>=d0-864e5) return 'gisteren';
   return ['zo','ma','di','wo','do','vr','za'][d.getDay()]+' '+d.getDate()+' '+['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'][d.getMonth()]; }
 function msMsg(){ try{ const L = msNew.filter(id=>!/^t/.test(id)); msNew = []; if(!L.length) return '';      // een trede op de trap meldt de trap zelf al
-  const top = {}; L.forEach(id=>{ const m = /^([nrdca])(\d+)$/.exec(id); top[m ? m[1] : id] = id; }); const ids = Object.values(top), x = msText(ids[0]); if(!x) return '';
+  const top = {}; L.forEach(id=>{ const m = /^([nrdcaz])(\d+)$/.exec(id); top[m ? m[1] : id] = id; }); const ids = Object.values(top), x = msText(ids[0]); if(!x) return '';
   return '<span class="lmsg trm up"><b>🏅 Mijlpaal</b> · '+x[1].replace(/<\/?b>/g, '')+(ids.length>1 ? ' · en nog '+(ids.length-1) : '')+'</span>'; }catch(e){ return ''; } }
 function msNext(){ const p = pg(), v = msVals(), out = [], step = (s, cur) => { const T = MS_S[s].find(x=>x>cur); if(!T) return null; const P = MS_S[s].filter(x=>x<=cur).pop() || 0; return {T, f:(cur-P)/(T-P), left:T-cur}; };
   let x = step('n', v.n); if(x) out.push({f:x.f, h:'<b>'+msFmt(x.T)+' vragen</b>', s:'nog '+x.left+' te gaan'});
   x = step('c', v.c); if(x && v.n>=10) out.push({f:x.f*.95, h:'<b>bridgecijfer '+x.T+'</b>', s:'nog '+Math.max(1, Math.ceil(x.T-cjAt(0)))+' '+(x.T-cjAt(0)>1 ? 'punten' : 'punt')});
   const ds = pgStreakDays(), T = MS_S.d.find(y=>y>Math.max(ds, p.bestDays)); if(T && ds>=1) out.push({f:ds/T*.9, h:'<b>'+T+' dagen</b> op rij', s:'nog '+(T-ds)+' '+(T-ds===1 ? 'dag' : 'dagen')});
+  x = step('z', v.z); if(x && v.z>=1) out.push({f:x.f*.85, h:'<b>slimmer dan de tip</b>, '+x.T+' keer', s:'nog '+x.left+' te gaan'});
   let bt = null; Object.keys(p.tr || {}).forEach(k=>{ const t = p.tr[k]; if(!t || t.lv>=TR_N || !(PLAYABLE.includes(k) || BIDDABLE.includes(k)) || !(t.lv || (t.r || []).length)) return; const m = trMile(t.lv+1), f = (t.lv-(m-3)+(t.r || []).reduce((a,b)=>a+b,0)/TR_R/2)/3; if(!bt || f>bt.f) bt = {f, k, m, left:m-t.lv}; });
   if(bt) out.push({f:bt.f, k:bt.k, h:'<b>'+TR_NAME[bt.m]+'</b> in '+pgName(bt.k), s:'nog '+bt.left+' '+(bt.left===1 ? 'trede' : 'treden')});
   return out.sort((a,b)=>b.f-a.f); }
 function dbMijl(phone){ const p = pg(), ms = p.ms || {}, lv = Object.values(p.tr || {}).map(t=>(t && t.lv) || 0), cnt = (a, b) => lv.filter(x=>x>=a && x<b).length;
   const ids = Object.keys(ms).filter(id=>msText(id)), top = {};      // van wat 'eerder' is gehaald alleen het hoogste per soort
-  ids.filter(id=>!ms[id]).forEach(id=>{ const m = /^([nrdca])(\d+)$/.exec(id); if(m && (!top[m[1]] || +m[2]>top[m[1]])) top[m[1]] = +m[2]; });
-  const L = ids.filter(id=>{ const m = /^([nrdca])(\d+)$/.exec(id); return ms[id] || !m || top[m[1]]===+m[2]; }).sort((a,b)=>ms[b]-ms[a]);
+  ids.filter(id=>!ms[id]).forEach(id=>{ const m = /^([nrdcaz])(\d+)$/.exec(id); if(m && (!top[m[1]] || +m[2]>top[m[1]])) top[m[1]] = +m[2]; });
+  const L = ids.filter(id=>{ const m = /^([nrdcaz])(\d+)$/.exec(id); return ms[id] || !m || top[m[1]]===+m[2]; }).sort((a,b)=>ms[b]-ms[a]);
   const small = innerHeight<700, N = msNext().slice(0, small ? 1 : 2), room = phone ? (small ? 5 : innerHeight<800 ? 7 : 8) : (innerHeight<600 ? 4 : small ? 6 : 8), per = L.length>room ? room-1 : room, pages = Math.max(1, Math.ceil(L.length/per)), pgn = Math.min(msPg, pages-1), show = L.slice(pgn*per, pgn*per+per);      // bladeren in plaats van scrollen
   return (phone ? dbBack('', 'Sterk en zwak') : '')
     + '<div class="msk"><div><b>'+msFmt(msTotal())+'</b>vragen</div><div><b>🥇 '+cnt(9, 99)+'</b>goud</div><div><b>🥈 '+cnt(6, 9)+'</b>zilver</div><div><b>🥉 '+cnt(3, 6)+'</b>brons</div></div>'
@@ -25861,12 +25863,12 @@ function gaView(e, live){ const p = e && e.p, b = e && e.b;
   if(p && p.H && p.L){ const cards = glDec(p.L), log = cards.length===52 ? glLog(cards, p.tr) : [], def = p.r==='t';
     return {e, b, p:p.nc ? null : p, fail:!!p.nc && p.nt>=3, def, me:def ? p.me : 2, tr:p.tr, lv:p.lv, dbl:p.dbl||0, ns:p.ns, ew:13-p.ns, need:p.lv+6,
       dv:p.vk ? !!p.dv : undefined, sc:p.sc, start:glHDec(p.H), log, lead:log[0] ? log[0].card : null, n52:log.length===52,
-      tips:(p.tp||[]).map(t=>({at:t[0], card:t[1], best:t[2], txt:t[3]||'', ok:!!(log[t[0]] && log[t[0]].card!==t[1])})), bid:!!(b && b.c), los:p.los, top:p.top, zc:e.zc || (live && G && G.glId===e.id && G.zc) || [], afsLab:p.r==='d' ? 'Afspelen · partner' : undefined}; }
+      tips:(p.tp||[]).map(t=>({at:t[0], card:t[1], best:t[2], txt:t[3]||'', ok:!!(log[t[0]] && log[t[0]].card!==t[1])})), bid:!!(b && b.c), los:p.los, top:p.top, zc:e.zc || (live && G && G.glId===e.id && G.zc) || [], zb:e.zb || (live && G && G.glId===e.id && G.zb) || [], afsLab:p.r==='d' ? 'Afspelen · partner' : undefined}; }
   const g = G; if(!live || !g || !g.start) return null;
   const def = g.role==='tegen', lv = gLevel(g);
   return {e, b, p:null, fail:false, def, me:def ? g.me : 2, tr:g.trump, lv, dbl:g.dbl||0, ns:g.ns, ew:13-g.ns, need:g.need, dv:g.dvul,
     sc:(def ? -1 : 1)*bridgeScore(lv, g.trump, g.dbl||0, g.dvul===undefined ? false : !!g.dvul, g.ns), start:g.start, log:g.log||[], lead:g.log && g.log[0] ? g.log[0].card : g.lead, n52:!!(g.log && g.log.length===52),
-    tips:(g.tipL||[]).map(t=>Object.assign({}, t, {ok:!!(g.log && g.log[t.at] && g.log[t.at].card!==t.card)})), bid:!!GAUC, los:g.los, top:g.top, zc:g.zc || []}; }
+    tips:(g.tipL||[]).map(t=>Object.assign({}, t, {ok:!!(g.log && g.log[t.at] && g.log[t.at].card!==t.card)})), bid:!!GAUC, los:g.los, top:g.top, zc:g.zc || [], zb:g.zb || []}; }
 // conventies van jullie kant; een conventie waar je van je systeemkaart afweek (of die je kaart voorstelde en je niet gebruikte) is rood
 function gaConv(e, V){ const b = e && e.b; if(!(V ? V.bid : GAUC) || !b || !b.c) return null; const cv = hsConvOf(e); if(!cv) return null;
   const bad = {}; (b.dev||[]).forEach(d=>{ const t = gaTxt(d[2]); HSCV.forEach(([k, re])=>{ if(re.test(t)) (bad[k] = bad[k] || []).push(d); }); });
@@ -25879,7 +25881,7 @@ function gaTech(e, def, lead){ const p = e && e.p; if(!p || p.nc) return null; c
 const advSrc = (src, why) => HK_STD.test(String(why||'')) ? 's' : src==='k' ? 'k' : 'a';
 const advTxt = (src, why) => ({k:'je systeemkaart zegt', s:'de standaardafspraak is', a:'het advies was'})[advSrc(src, why)];
 const advTxtHoofd = d => { const t = advTxt(d[3], d[2]); return t.charAt(0).toUpperCase()+t.slice(1); };
-function gaTips(V){ const b = V.b; return {pl:V.tips, bd:V.bid && b ? (b.dev||[]) : [], calls:b && b.c ? b.c.split(' ') : [], zc:V.zc || []}; }
+function gaTips(V){ const b = V.b; return {pl:V.tips, bd:V.bid && b ? (b.dev||[]) : [], calls:b && b.c ? b.c.split(' ') : [], zc:V.zc || [], zb:V.zb || []}; }
 const gaZcTxt = n => '<span class="gazc">'+(n===1 ? '1 klopte' : n+' klopten')+' achteraf niet</span>';      // v695
 // de robots met jullie systeemkaart (v586), uit het bewaarde spel
 function gaSysTxt(sy){ if(!sy) return ''; const calls = String(sy.c||'').split(' ').filter(Boolean); let ct = null; try{ ct = brContract(calls, sy.dl); }catch(e){}
@@ -26210,12 +26212,14 @@ function gaDetail(v, o){ const {e, p, b, def, rot, POS, lead, tp, V} = o, X = ga
   if(v==='tech'){ const T = gaTech(e, def, lead) || [];
     return '<div class="gadet">'+head('Technieken')+(T.length ? T.map(t=>'<div class="gadi"><span class="gapic">'+(t.k==='uitk' && lead!=null ? gaCard(lead) : '<span class="gacv'+(t.loss ? ' no' : '')+'">'+GA_TQ[t.k]+'</span>')+'</span><div><b>'+t.nm+'</b><br>Slag '+t.ts.join(', ')+(t.loss ? ': kostte '+t.loss+' slag'+(t.loss===1 ? '' : 'en')+'.' : t.free ? ': kostte uiteindelijk niets.' : ': goed gedaan.')+'</div>'+gaB(t.loss ? 'r' : 'g', t.loss ? '−'+t.loss : '✓')+'</div>').join('') : '<p>In dit spel kwam geen bijzondere techniek voor.</p>')+'</div>'; }
   if(v==='tips'){ const zc = tp.zc || [], used = new Set(), zS = (at, c) => zc.find(z=>z.k==='s' && z.at===at && z.c===c), zB = at => zc.find(z=>z.k==='b' && z.at===at);      // v695: tips die achteraf niet klopten
-    const zEnd = ' De app geeft dit door aan de appmaster. Excuses!</span>';
-    const zNs = z => { used.add(z); return '<span class="zcnote"><b>Achteraf: deze tip klopte niet.</b> Je '+hsCard(z.c)+' kostte met open kaarten geen slag en '+(def ? 'jullie speelden het contract down.' : 'je maakte je contract.')+zEnd; };
-    const zNb = z => { used.add(z); return '<span class="zcnote"><b>Achteraf: deze tip klopte niet.</b> Jullie score ('+scoreTxt(z.s)+') haalde het par ('+scoreTxt(z.p)+'), en het advies '+hsCallTxt(z.a)+' had minder opgeleverd.'+zEnd; };
+    const sdtTl = z => { try{ const k = sdtCat(z, def), n = sdtC()[k]; return n ? ' Je teller bij '+SDT_NM[k]+' staat op '+n+'.' : ''; }catch(err){ return ''; } };
+    const zGoud = z => '<span class="sdtnote"><b><span class="sdtst">★</span> Slimmer dan de tip: +1</b> '+(z.k==='s' && z.d ? 'Je '+hsCard(z.c)+' leverde met open kaarten '+(z.d[0]-z.d[1]===1 ? 'een slag' : (z.d[0]-z.d[1])+' slagen')+' meer op dan de kaart van de tip.' : 'Jouw bod scoorde met open kaarten beter dan het advies.')+sdtTl(z)+'</span>';
+    const zEnd = ' De app geeft dit door aan de appmaster. Excuses!</span>', zbS = (at, c) => (tp.zb || []).find(z=>z.at===at && z.c===c);
+    const zNs = z => { used.add(z); return '<span class="zcnote"><b>Achteraf: deze tip klopte niet.</b> Je '+hsCard(z.c)+' kostte met open kaarten geen slag en '+(def ? 'jullie speelden het contract down.' : 'je maakte je contract.')+zEnd+zGoud(z); };
+    const zNb = z => { used.add(z); return '<span class="zcnote"><b>Achteraf: deze tip klopte niet.</b> Jullie score ('+scoreTxt(z.s)+') haalde het par ('+scoreTxt(z.p)+'), en het advies '+hsCallTxt(z.a)+' had minder opgeleverd.'+zEnd+zGoud(z); };
     const zBadge = gaB('zc', '✗ tip');
     const bd = tp.bd.map(d=>{ const z = zB(d[0]); return '<div class="gadi"><span class="gapic"><span class="gabid">'+hsCallTxt(tp.calls[d[0]]||'pas')+'</span></span><div><b>Bieden</b><br>'+advTxtHoofd(d)+' '+hsCallTxt(d[1])+(gaTxt(d[2]) ? ': '+esc(gaTxt(d[2])) : '')+'.'+(z ? zNb(z) : '')+'</div>'+(z ? zBadge : gaB('', '💡'))+'</div>'; });
-    const pl = tp.pl.map(t=>{ const z = t.ok ? null : zS(t.at, t.card); return '<div class="gadi"><span class="gapic">'+gaCard(t.card)+'</span><div><b>Slag '+(Math.floor(t.at/4)+1)+'</b><br>'+(t.txt || (t.best>=0 ? 'Waarom niet '+hsCard(t.best)+'?' : ''))+'<br><small>'+(t.ok ? 'Je koos daarna een andere kaart.' : 'Je speelde hem toch.')+'</small>'+(z ? zNs(z) : '')+'</div>'+(z ? zBadge : gaB(t.ok ? 'g' : '', t.ok ? '✓' : '💡'))+'</div>'; });
+    const pl = tp.pl.map(t=>{ const z = t.ok ? null : zS(t.at, t.card); return '<div class="gadi"><span class="gapic">'+gaCard(t.card)+'</span><div><b>Slag '+(Math.floor(t.at/4)+1)+'</b><br>'+(t.txt || (t.best>=0 ? 'Waarom niet '+hsCard(t.best)+'?' : ''))+'<br><small>'+(t.ok ? 'Je koos daarna een andere kaart.' : 'Je speelde hem toch.')+'</small>'+(z ? zNs(z) : !t.ok && zbS(t.at, t.card) ? zGoud(zbS(t.at, t.card)) : '')+'</div>'+(z ? zBadge : gaB(t.ok ? 'g' : '', t.ok ? '✓' : '💡'))+'</div>'; });
     zc.filter(z=>!used.has(z)).forEach(z=>{ if(z.k==='b') bd.push('<div class="gadi"><span class="gapic"><span class="gabid">'+hsCallTxt(z.c)+'</span></span><div><b>Bieden</b><br>De app vroeg "Weet je het zeker?" bij '+hsCallTxt(z.c)+' (volgens de systeemkaart '+hsCallTxt(z.a)+').'+zNb(z)+'</div>'+zBadge+'</div>');
       else pl.push('<div class="gadi"><span class="gapic">'+gaCard(z.c)+'</span><div><b>Slag '+(Math.floor(z.at/4)+1)+'</b><br>Weet je het zeker?'+(z.b>=0 ? ' Waarom niet '+hsCard(z.b)+'?' : '')+'<br><small>Je speelde hem toch.</small>'+zNs(z)+'</div>'+zBadge+'</div>'); });
     const lm = afLm(e), ks = lm ? afOefKs(lm) : [];
@@ -27076,7 +27080,7 @@ async function selfChkGame(g, auc){
   if(!ddsOK()) return;
   const def = g.role==='tegen', items = [], pause = () => new Promise(r=>setTimeout(r, 0));
   const good = def ? g.ns<g.need : g.ns>=g.need;
-  if(g.ign && good) for(const x of g.ign){
+  if(g.ign) for(const x of g.ign){      // v959: ook zonder gehaald contract telt een kaart die volgens DDS meer slagen gaf dan de tip voor de teller (nb), maar niet als melding
     const e = g.log[x.at]; if(!e || e.card!==x.card) continue;
     const hands = g.start.map(h=>h.slice()); g.log.slice(0, x.at).forEach(y=>{ hands[y.seat].splice(hands[y.seat].indexOf(y.card), 1); });
     const trick = g.log.slice(x.at - x.at%4, x.at), leader = trick.length ? trick[0].seat : x.seat, h = hands[x.seat];
@@ -27090,7 +27094,7 @@ async function selfChkGame(g, auc){
     if(x.rule==='incasseer'){ let won = 0; const ourS = s => def ? s%2===1 : s%2===0;      // v600 (tip): veiligheid gaat voor overslagen
       for(let k=0; k+4<=x.at - x.at%4; k+=4){ const w = gWinner(g.log.slice(k, k+4), g.trump); if(w && ourS(w.seat)) won++; }
       if(won + ref >= (def ? 14 - g.need : g.need)) continue; }
-    items.push({kind:'spel', at:x.at, slag:Math.floor(x.at/4)+1, card:x.card, best:x.best, rule:x.rule, txt:x.txt, dd:[r[x.card], ref]});
+    items.push({kind:'spel', at:x.at, slag:Math.floor(x.at/4)+1, card:x.card, best:x.best, rule:x.rule, txt:x.txt, dd:[r[x.card], ref], nb:good ? 0 : 1});
   }
   if(g.bidIgn){
     const po = {}; try{ await ddParInfo(g.start, !!g.dvul, !!g.ovul, 0, null, po); }catch(e){}
@@ -27098,15 +27102,16 @@ async function selfChkGame(g, auc){
       const sg = def ? -1 : 1, parUs = sg*po.parNs, lv = gLevel(g);
       let dt = -1; try{ dt = 13 - window.DDS.solve(g.start.map(h=>h.slice()), g.trump, 3, []); }catch(e){}
       const ddUs = sg*bridgeScore(lv, g.trump, g.dbl||0, !!g.dvul, dt), realUs = sg*bridgeScore(lv, g.trump, g.dbl||0, !!g.dvul, g.ns);
-      let worse = true; try{ if(auc) worse = selfAdvWorse(auc.H, auc.dealer, auc.vul, auc.calls, g.bidIgn.at, g.bidIgn.adv); }catch(e){}      // v600
+      let worse = false; try{ if(auc) worse = selfAdvWorse(auc.H, auc.dealer, auc.vul, auc.calls, g.bidIgn.at, g.bidIgn.adv); }catch(e){}      // v600
       if(dt>=0 && dt<=13 && selfAtPar(ddUs, parUs) && realUs>=parUs && worse) items.push({kind:'bied', at:g.bidIgn.at, call:g.bidIgn.call, adv:g.bidIgn.adv, tip:g.bidIgn.tip, score:realUs, par:parUs});
     }
   }
   if(!items.length) return;
   const ct = lv => lv+(g.trump===4 ? 'SA' : '♠♥♦♣'[g.trump]);
   const ctx = 'Contract '+ct(gLevel(g))+(g.dbl ? (g.dbl===2 ? ' XX' : ' X') : '')+' door Z, jij '+(def ? 'tegenspeler' : 'leider')+'; '+g.ns+' slagen voor de leider ('+g.need+' nodig). Handen '+selfHands(g.start)+'. '+(auc ? 'Bieding (gever '+'NOZW'[auc.dealer]+(auc.k ? ', gedraaid '+auc.k : '')+'): '+auc.calls.map(selfBid).join(' ')+'. ' : '')+'Spel: '+g.log.map(e=>selfCard(e.card)).join(' ');      // v693: ook de bieding, zodat een automatische tip na te spelen is
-  zcStore(g, items);
-  selfSend(items, ctx, g.samen ? 'Samen spelen' : 'Heel spel');
+  const echt = items.filter(x=>!x.nb), bon = items.filter(x=>x.nb);
+  zcStore(g, echt, bon);
+  if(echt.length) selfSend(echt, ctx, g.samen ? 'Samen spelen' : 'Heel spel');
 }
 // v600 (tips): een biedtip is pas fout als jouw bod met open kaarten méér oplevert dan het advies.
 // Daarvoor bieden de robots de bieding vanaf het advies opnieuw af (beide kanten met hun systeemkaart).
@@ -27117,8 +27122,8 @@ function selfSimFrom(H, dealer, vul, pre){ const hs = H.map(h=>makeHand(h)), cal
   return calls; }
 function selfDDns(H, dealer, vul, calls){ const ct = brContract(calls, dealer); if(!ct) return 0;
   const tr = 13 - window.DDS.solve(H.map(h=>h.slice()), ct.trump, (ct.decl+1)%4, []), v = bridgeScore(ct.level, ct.trump, ct.dbl||0, sideVul(vul, ct.decl%2), tr); return ct.decl%2===0 ? v : -v; }
-function selfAdvWorse(H, dealer, vul, calls, at, adv){ try{ if(at==null || !adv || at>=calls.length) return true;
-  return glImpOf(selfDDns(H, dealer, vul, calls) - selfDDns(H, dealer, vul, selfSimFrom(H, dealer, vul, calls.slice(0, at).concat([adv])))) >= 2; }catch(e){ return true; } }      // tip 11 dec: hetzelfde contract met een overslag verschil (1 IMP) maakt de biedtip niet fout
+function selfAdvWorse(H, dealer, vul, calls, at, adv){ try{ if(at==null || !adv || at>=calls.length) return false;      // v959 (Bas, 2 jan 2027): is het contract van het advies niet vast te stellen, dan telt er niets
+  return glImpOf(selfDDns(H, dealer, vul, calls) - selfDDns(H, dealer, vul, selfSimFrom(H, dealer, vul, calls.slice(0, at).concat([adv])))) >= 2; }catch(e){ return false; } }      // tip 11 dec: hetzelfde contract met een overslag verschil (1 IMP) maakt de biedtip niet fout
 // v613 (auto-tips 12 dec, 3♣ en 3♦ boven pas: +110 tegen par −100 en −420): scoort jouw contract met open kaarten méér dan het par,
 // dan lieten de tegenstanders (robots) iets liggen, bv. hun manche niet geboden. Dat zegt niets over de biedtip, dus geen melding.
 // Alleen als jouw contract het par haalt (binnen 0 IMP) en het advies minstens 2 IMP slechter uitkomt, klopte de tip niet.
@@ -27150,8 +27155,20 @@ function selfShow(el, items, def, top){
 }
 // v695 (Bas: "ik mis de zelfkritischheid van de app"): de uitkomst van de zelfcontrole hoort bij het spel (e.zc) en staat in het uitslagscherm bij de tips
 const zcPack = items => items.map(x=>x.kind==='bied' ? {k:'b', at:x.at, c:x.call, a:x.adv, t:x.tip ? 1 : 0, s:x.score, p:x.par} : {k:'s', at:x.at, c:x.card, b:x.best==null ? -1 : x.best, d:x.dd});
-function zcStore(g, items){ try{ const z = zcPack(items); g.zc = z;
-  const e = g.glId ? gl().find(x=>x.id===g.glId) : null; if(e){ e.zc = z; glPut(e); }
+// v959 (Bas, 2 jan 2027: "Als de speler het heeft overruled en het was uiteindelijk terecht, dan moet hij bonuspunten krijgen"; kaart "Eigen teller: slimmer dan de tip"):
+// elke tip waar je tegenin ging en die achteraf niet klopte, telt één keer mee op een eigen teller (p.sdt). Het bridgecijfer en de IMP's van het spel veranderen er niet door.
+// De eerste keer telt de app de spellen mee die al bewaard zijn; e.sdt = het aantal dat van dit spel al is meegeteld.
+const SDT_NM = {b:'Bieden', u:'Uitkomst', a:'Afspelen', t:'Tegenspel'};
+function sdtCat(z, def){ return z.k==='b' ? 'b' : !def ? 'a' : z.at===0 ? 'u' : 't'; }      // per categorie (Bas, 2 jan 2027): bieden, uitkomst (de eerste kaart), afspelen als leider, tegenspel
+function sdtCnt(zs, def){ const c = {b:0, u:0, a:0, t:0}; (zs || []).forEach(z=>{ c[sdtCat(z, def)]++; }); return c; }
+function sdtC(){ const p = pg(); if(!p.sdtc || typeof p.sdt!=='number'){ const t = {b:0, u:0, a:0, t:0}; try{ gl().forEach(e=>{ const zs = (e.zc || []).concat(e.zb || []); if(zs.length){ const c = sdtCnt(zs, !!(e.p && e.p.r==='t')); 'buat'.split('').forEach(k=>{ t[k] += c[k]; }); e.sdtc = c; glPut(e); } }); }catch(err){} p.sdtc = t; p.sdt = t.b+t.u+t.a+t.t; } return p.sdtc; }
+function sdtTxt(){ const c = sdtC(); return 'buat'.split('').filter(k=>c[k]).map(k=>SDT_NM[k]+' '+c[k]).join(', '); }
+function sdtN(){ sdtC(); return pg().sdt; }
+function sdtAdd(g, e, zs){ const p = pg(), t = sdtC(), c = sdtCnt(zs, g.role==='tegen'), al = (e ? e.sdtc : g.sdtc) || {}; let d = 0;
+  'buat'.split('').forEach(k=>{ const x = c[k]-(al[k] || 0); if(x>0){ t[k] += x; d += x; } else c[k] = al[k] || 0; });
+  if(d){ p.sdt += d; if(e) e.sdtc = c; g.sdtc = c; try{ msNew = msNew.concat(msCheck()); }catch(err){} try{ save(); }catch(err){} } }
+function zcStore(g, items, bon){ try{ const z = zcPack(items), zb = zcPack(bon || []); g.zc = z; g.zb = zb;
+  const e = g.glId ? gl().find(x=>x.id===g.glId) : null; try{ sdtAdd(g, e, z.concat(zb)); }catch(err){} if(e){ e.zc = z; if(zb.length) e.zb = zb; glPut(e); }
   if(g===G && typeof gAnaDraw==='function') gAnaDraw();
   if(g.smId && typeof smAnaDraw==='function') smAnaDraw(); }catch(err){} }
 // v741 (wens Bas 20 dec): na elk spel nagaan of een doublet of redoublet op het eindcontract achteraf gunstig was.
