@@ -3696,7 +3696,7 @@ if(APP_DICHT){
         <li><b>De openaar na 2 in zijn kleur:</b> pas met een minimum (tot 15 punten), 3 in de kleur als uitnodiging met 16–18, de manche met 19 of meer.</li>
         <li><b>Na die uitnodiging</b> biedt partner de manche met 8–9 punten en past hij met 6–7.</li>
         <li><b>De openaar na de uitnodigende sprong naar 3:</b> pas met 12–13 punten, de manche met 14 of meer. Met een singleton of renonce en hooguit zes verliezers bied je de manche ook met minder. Per kleur tel je in de hoogste drie kaarten elke kaart die geen aas, heer of vrouw is als verliezer.</li>
-        <li><b>De openaar na het cuebid:</b> 3 in de kleur met een minimum, de manche met 14 of meer.</li>
+        <li><b>De openaar na het cuebid:</b> 3 in de kleur met een minimum, de manche met 14 of meer. Een zeskaart, een singleton of een renonce telt als extra: dan bied je de manche al met 13.</li>
         <li><b>De openaar na een storende sprong:</b> meestal pas. Partner is zwak; hij bood zo hoog om de tegenpartij dwars te zitten, niet omdat de manche erin zit. Alleen met 17 of meer punten bied je de manche, of vanaf 14 met een zeskaart, een singleton of een renonce.</li>
       </ul>
       <p>Spelen jullie Bergen-raises of de steunstructuur volgens de Wet bij 2 over 1, dan is de sprong naar 3 ook zonder tussenbod zwak. De app laat de uitnodigende sprong dan weg.</p>
@@ -4445,6 +4445,7 @@ if(APP_DICHT){
         <li>Met twee honneurs naast elkaar (H V of A V B) speel je er twee keer naartoe.</li>
         <li>Mis je alleen de vrouw: met acht kaarten samen of minder snijd je, met negen sla je aas en heer. Sla eerst één hoge kaart als dat kan, voor het geval de vrouw kaal zit.</li>
         <li>Mis je alleen de heer: met tien kaarten samen of minder snijd je, met elf sla je de aas.</li>
+        <li>Beperkte keuze: mis je vrouw en boer en valt er in de eerste ronde één van de twee bij de tegenstander die na je hoge kaarten speelt, dan snijd je in de tweede ronde op de andere. Met vrouw en boer samen had hij net zo goed de andere kunnen leggen; met één van de twee had hij geen keus. Snijden wint dan twee van de drie keer.</li>
         <li>Mis je de aas en de vrouw (H B T): speel twee keer naar de boer en de tien. Dat lukt drie van de vier keer.</li>
         <li>Kansen: een snit op één ontbrekende kaart lukt de helft van de keren. Aas en heer slaan in de hoop dat de vrouw valt lukt met negen kaarten samen in 53% van de gevallen, met acht kaarten in 33%. Hopen op een kale heer of aas lukt bijna nooit.</li>
       </ul>
@@ -8293,17 +8294,22 @@ function gEvalDDS(st, seat, hidA, hidB, samples, budget){
     while(A.length>nA) B.push(A.pop()); while(A.length<nA) A.push(B.pop());
     return [A, B]; };
   let fit = null; try{ fit = gAucDeals(st, hidA, hidB, deal, samples); }catch(e){}
-  const t0 = Date.now(); let done = 0;
+  // v941, beperkte keuze (alleen de leider): speelde een tegenspeler bij het bijspelen een plaatje (10 tot en met heer), dan telt een verdeling waarin hij ook de kaart ernaast heeft half.
+  // Met beide had hij de ene net zo goed als de andere kunnen leggen; met één van de twee had hij geen keus.
+  const rc = []; if(seat%2===0 && hidA%2===1 && hidB%2===1){ let ld = 3, tk = []; const tr0 = st.trump===undefined ? 4 : st.trump;
+    for(const card of st.played){ const q = (ld+tk.length)%4; if(tk.length && q%2===1 && gRank(card)>=10 && gRank(card)<=13 && gSuit(card)===gSuit(tk[0].card)) rc.push({q, s:gSuit(card), r:gRank(card)}); tk.push({seat:q, card}); if(tk.length===4){ ld = gWinner(tk, tr0).seat; tk = []; } } }
+  const gew = (A, B) => { let w = 1; for(const e of rc){ const h = e.q===hidA ? A : B; if(h.some(c=>gSuit(c)===e.s && Math.abs(gRank(c)-e.r)===1 && gRank(c)>=10 && gRank(c)<=13)) w *= 0.5; } return w; };
+  const t0 = Date.now(); let done = 0, wsom = 0;
   for(let n=0;n<samples;n++){
     if(n>=1 && Date.now()-t0>budget) break;
     const [A, B] = fit && fit[n] || deal();
     const hands = st.hands.map(h=>h.slice()); hands[hidA] = A; hands[hidB] = B;
     const r = window.DDS.solveAll(hands, st.trump===undefined ? 4 : st.trump, leader, trick, legal);
     if(legal.some(c=>r[c]<0)) continue;
-    legal.forEach(c=>{ sum[c] += r[c]; }); done++;
+    const w = rc.length ? gew(A, B) : 1; legal.forEach(c=>{ sum[c] += w*r[c]; }); done++; wsom += w;
   }
   if(!done) return null;
-  legal.forEach(c=>{ sum[c] /= done; });
+  legal.forEach(c=>{ sum[c] /= wsom; });
   sum.n = done;
   return sum;
 }
@@ -8663,6 +8669,12 @@ function gAltWhy2(st, seat, c){
       return '';
     }
     if(def && own.length>1){ const o = gOphouden(st, seat); if(o && o.neem===(r===14)) return gOphTxt(st, o); }
+    // v941: beperkte keuze. De tegenstander achter je legde eerder in deze kleur een plaatje en de kaart ernaast ontbreekt nog: snijden wint twee van de drie keer
+    if(!def && pos===3 && own.length>1 && beats(c)){ const na = (seat+1)%4, NM = ['Noord','Oost','Zuid','West'], cc = k => cardHTML(SUITS[su]+k); let ld = 3, tk = [], val = 0;
+      for(const card of st.played.slice(0, st.played.length-trick.length)){ const q = (ld+tk.length)%4; if(tk.length && q===na && gSuit(card)===su && gSuit(tk[0].card)===su && gRank(card)>=10 && gRank(card)<=13) val = gRank(card); tk.push({seat:q, card}); if(tk.length===4){ ld = gWinner(tk, tr).seat; tk = []; } }
+      const y = val ? [val-1, val+1].find(k=>k>=10 && k<=13 && !gone(k) && !ours(k)) : 0, open = []; for(let k=r+1;k<=14;k++) if(!gone(k) && !ours(k)) open.push(k);
+      if(y && r<y && own.some(k=>k>y) && open.length===1 && open[0]===y && !st.voids[(seat+3)%4][su])
+        return 'Beperkte keuze: '+NM[na]+' legde eerder '+cc(val)+'. Met '+cc(val)+' en '+cc(y)+' samen had '+NM[na]+' net zo goed de andere kunnen leggen; met één van de twee was er geen keus. '+cc(y)+' zit dus eerder bij '+NM[(seat+3)%4]+': snijd met '+cc(r)+'.'; }
     // v918: bewaar je oversteek. Beide handen kunnen de slag nemen; neem hem aan de kant die zijn hoge kaart niet nodig heeft om bij een lange kleur te komen
     if(!def && !trick.some(t=>t.seat===pa) && mate.length && own.length>1 && mate[0]>wr && winners.length && (tr===4 || ws!==tr || su===tr)){
       const KL = ['schoppen','harten','ruiten','klaveren'], lang = z => { const h = st.hands[z]; if(h.some(x=>gSuit(x)!==su && gRank(x)>=13)) return -1; for(let x=0;x<4;x++) if(x!==su && x!==tr && h.filter(y=>gSuit(y)===x).length>=4 && st.hands[0].concat(st.hands[2]).filter(y=>gSuit(y)===x).length>=7) return x; return -1; };
@@ -18059,7 +18071,12 @@ function brConv(h, all, bids, calls, dealer){
   // door de biedtest gevonden: de openaar of de volgbieder paste op partners cuebid in de kleur van de tegenpartij
   if((m = /^0:1([CDHS]) 1:[12]([CDHS]) 2:([23])\2 3:pas$/.exec(key)) && m[1]!==m[2]){ const x = m[1], cue = m[3]+m[2];
     if(p>=15 && M(x)) return {bid:'4'+x, why:'cuebid (steun, 10+p) + extra → manche'};
+    // v941 (dagverslag 1 jan 2027): een zeskaart of een korte kleur is ook extra; met 13–14 punten en zo'n verdeling de manche
+    if(p>=13 && M(x) && (h.len[SI[x]]>=6 || Math.min(...h.len)<=1)) return {bid:'4'+x, why:'cuebid (steun, 10+p) + extra in de verdeling → manche'};
     const lv = [2,3,4].find(l=>bidRank(l+x)>bidRank(cue)); return {bid:lv+x, why:'cuebid (steun, 10+p); met een minimum je kleur terug, partner beslist over de manche'}; }
+  // v941 (gespeeld spel 1 jan 2027): na het eigen sprongvolgbod in een hoge kleur en partners 2SA niet passen met een zevenkaart of een dichte zeskaart
+  if((m = /^(?:3:1([CDHS])|1:1([CDHS]) 2:pas 3:pas) 0:2([HS]) 1:pas 2:2N 3:pas$/.exec(key)) && m[3]!==(m[1]||m[2])){ const y = m[3], k = SI[y];
+    if(h.len[k]>=7 || h.len[k]===6 && h.suits[k].filter(r=>r>=12).length===3) return {bid:'4'+y, why:'partners 2SA na mijn sprongvolgbod | lange, zelfstandige kleur → manche in '+SYM[y]}; }
   // v665 (Bas): na partners cuebid (steun, 10+p) en hun verhoging is er geen 3M meer; niet 3SA zonder stop, maar 4M met openingskracht, anders pas
   if((m = /^0:1([HS]) 1:[12]([CDHS]) 2:([23])\2 3:([34])\2$/.exec(key)) && m[1]!==m[2] && bidRank('4'+m[1])>bidRank(m[4]+m[2]))
     return p>=12 ? {bid:'4'+m[1], why:'cuebid (steun, 10+p) + openingskracht → manche'} : {bid:'pas', why:'cuebid (steun, 10+p) + min → pas'};
