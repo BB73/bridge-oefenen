@@ -7787,7 +7787,7 @@ function resp21(h, open){
     return out('2'+SUITS[pick], 'gf', SUITS[pick]);
   }
   if(sup>=steunMin()){      // v699: vierkaart hoog
-    if(sup>4 && st==='wet' && p>=6 && p<=9 && vijfWetAan()) return out('1N', 'sa4', os);      // v969: vijf troeven en 6–9 punten: eerst 1SA, daarna 4
+    if(sup>4 && st==='wet' && p>=6 && p<=9 && vijfWetAan()) return out('1N', 'sa4', os);      // v971: vijf troeven en 6–9 punten: eerst 1SA, daarna 4
     if(sup>4) return st==='wet' && p>=10 && p<=11 && p+distPts(h)<=12 ? out('1N', 'sa3', os) : null;      // v787: ook met vijf troeven loopt de uitnodiging via 1SA (4 is zwak)
     if(sup===4 && (st==='bergen' || st==='rbergen')){
       if(p<7) return null;
@@ -7832,11 +7832,11 @@ function new21Q(stepKey){
         const p = me.h.hcp, kl = NK[me.h.len[3]]+' klaveren';
         // opwaarderen: goede zeskaart (aas of heer, en twee van de vijf hoogste) plus een singleton of renonce
         const cl = me.h.suits[3], top = cl.filter(r=>r>=10).length, kort = me.h.len.some(l=>l<=1);
-        const upg = want==='d10' && dgf && me.h.len[3]===6 && (cl.includes(14) || cl.includes(13)) && top>=2 && kort;
+        const upg = UPG21 && want==='d10' && dgf && me.h.len[3]===6 && (cl.includes(14) || cl.includes(13)) && top>=2 && kort;
         const answer = (want==='d12' || !dgf || upg) ? '2C' : '1N';
         const why = upg ? 'Je hebt '+pts(p)+', maar een goede '+kl+' en een korte kleur. Zo\'n hand is meer waard dan de punten zeggen: met lengtepunten (1 voor de zesde kaart) en de korte kleur kom je op ongeveer 12, en je hebt maar 8 verliezers. De meeste spelers waarderen dit op naar '+B('2C')+' (mancheforcing). '+B('1N')+' is met een singleton ook geen mooi bod. Zonder korte kleur of met een zwakke zeskaart blijf je bij '+B('1N')+'.'
           : want==='d12' ? 'Je hebt een '+kl+' en '+pts(p)+': genoeg voor de manche. Bied '+B('2C')+'. '+(dgf ? 'Bij jullie is ook '+B('2C')+' na '+B('1D')+' mancheforcing.' : 'Bij jullie belooft '+B('2C')+' na '+B('1D')+' 10 of meer punten; je kracht laat je daarna zien.')
-          : dgf ? 'Je hebt een '+kl+' en '+pts(p)+'. Bij jullie is '+B('2C')+' na '+B('1D')+' mancheforcing (12 of meer punten); daar ben je net te licht voor. Bied 1SA.'
+          : dgf ? 'Je hebt een '+kl+' en '+pts(p)+'. Bij jullie is '+B('2C')+' na '+B('1D')+' mancheforcing (12 of meer punten); daar ben je net te licht voor, ook met een goede zeskaart en een korte kleur. Bied 1SA.'
           : 'Je hebt een '+kl+' en '+pts(p)+'. Bij jullie is 2 over 1 alleen mancheforcing na '+B('1H')+' en '+B('1S')+'. Na '+B('1D')+' belooft '+B('2C')+' 10 of meer punten: bied je kleur.';
         return {conv:'twee1', idx:1, d:{why, kind:want+(dgf ? 'g' : 't'), prompt:'Jullie spelen 2 over 1. Partner opent '+B('1D')+' en Oost past. Wat bied je?'}, me:me.h, partner:n.h, answer,
                 box:'open', last:'1D', auction:{start:1, calls:['1D','pas']}, hasNext:false};
@@ -16023,6 +16023,8 @@ function brOpen(h, third, pos){
 }
 // Antwoord op de opening van partner (Zuid); tegenstanders hebben gepast
 // opwaarderen: goede zeskaart (aas of heer en twee van de vijf hoogste) met een singleton of renonce
+// v971 (Bas, 2 jan 2027: "2 over 1 is 12+pnt", "Met 2 over 1 MF nooit meer naar 2 nivo met 10-11 pnt"): de opwaardering staat uit
+let UPG21 = false;
 function brUpg(h, i){ const cs = h.suits[i]; return h.len[i]>=6 && (cs.includes(14) || cs.includes(13)) && cs.filter(r=>r>=10).length>=2 && h.len.some(l=>l<=1); }
 function brRespond(h, open){
   const p = h.hcp, L = h.len, bal = BR.bal(h), o = open, os = o[1], oi = SI[os];
@@ -16096,7 +16098,7 @@ function brRespond(h, open){
     if(os==='H' && L[0]>=4) return {bid:'1S', why:'4+k ♠︎'};
     const t1 = BR.t1(), lim = t1 ? 12 : 10;
     const up = [3,2,1].find(i=>i!==oi && brUpg(h, i) && bidRank('2'+SUITS[i])>bidRank(o));
-    if(t1 && p>=10 && p<lim && up!==undefined) return {bid:'2'+SUITS[up], why:'goede 6k + korte kleur → mancheforcing'};
+    if(UPG21 && t1 && p>=10 && p<lim && up!==undefined) return {bid:'2'+SUITS[up], why:'goede 6k + korte kleur → mancheforcing'};
     if(p>=lim){ const c = [3,2,1].filter(i=>i!==oi && L[i]>=(i===1 ? 5 : 4) && bidRank('2'+SUITS[i])>bidRank(o)).sort((a,b)=>L[b]-L[a])[0]; if(c!==undefined) return {bid:'2'+SUITS[c], why:t1 ? '2/1: nieuwe kleur | mancheforcing' : 'nieuwe kleur: 2-niveau | 10+p'}; }
     if(p>=(t1 ? 12 : 16) && bal){ const mi = [3,2].filter(i=>L[i]>=3).sort((a,b)=>L[b]-L[a])[0]; if(mi!==undefined) return {bid:'2'+SUITS[mi], why:t1 && p<16 ? '2/1: langste lage kleur | mancheforcing' : 'evenwichtig | 16+p → eerst nieuwe kleur (3SA = 13–15p)', sterk:p>=16}; }      // v602 (vraag Bas): 3SA heeft een bovengrens
     if(!t1 && p>=13 && p<=15 && bal) return {bid:'3N', why:'evenwichtig | 13–15p'};
@@ -16114,7 +16116,7 @@ function brRespond(h, open){
     if(o==='1C' && L[2]>=4 && L[2]>L[m] && p>=12) return {bid:'1D', why:'♦︎ langste + openingskracht → eerst ♦︎, '+SYM[SUITS[m]]+' later'};
     return {bid:'1'+SUITS[m], why: o==='1C' && L[2]>=4 && p>=12 ? 'Walsh: '+SYM[SUITS[m]]+' ≥ ♦︎ → eerst'+twee : o==='1C' && L[2]>=4 ? 'Walsh: 4+k '+SYM[SUITS[m]]+' (♦︎ overslaan, minder dan opening)'+twee : (o==='1C' && onCardK('montreal') ? 5 : 4)+'+k '+SYM[SUITS[m]]+(L[0]===L[1] && L[0]>=5 ? ': met twee 5k bied je de hoogste' : twee)}; }
   if(o==='1C' && L[2]>=4) return {bid:'1D', why:'4+k ♦︎'};
-  { const up = [3,2].find(i=>i!==oi && brUpg(h, i) && bidRank('2'+SUITS[i])>bidRank(o)); if(BR.t1() && p>=10 && p<=11 && up!==undefined) return {bid:'2'+SUITS[up], why:'goede 6k + korte kleur → mancheforcing'}; }
+  { const up = [3,2].find(i=>i!==oi && brUpg(h, i) && bidRank('2'+SUITS[i])>bidRank(o)); if(UPG21 && BR.t1() && p>=10 && p<=11 && up!==undefined) return {bid:'2'+SUITS[up], why:'goede 6k + korte kleur → mancheforcing'}; }
   // v602 (vraag Bas): 3SA is 13–15. Met 16 of meer (evenwichtig, of met vijf kaarten steun) eerst een nieuwe kleur, forcing; daarna steun en azen vragen of kwantitatief verder
   if(p>=16 && L[oi]>=5 && onCardK('inverted')) return {bid:'2'+os, why:'Inverted minors: 5k '+SYM[os]+' mee | 10+p, forcing', sterk:true};
   if(p>=16 && (bal || L[oi]>=5)){ const nk = os==='D' ? (L[3]>=3 ? '2C' : null) : (L[2]>=3 ? '1D' : null);
@@ -17957,7 +17959,7 @@ function brConv2(h, all, bids, calls, dealer){
   // --- Steundoublet (zoals de oefening newSDQ): met twee kaarten steun, 12–14 en een vlakke hand pas je ---
   if(on('steundbl') && (m = /^0:1([CD]) 1:pas 2:1([HS]) 3:([12][CDHS])$/.exec(key)) && L[SI[m[2]]]===2 && p<=14 && Math.min(...L)>=2 && Math.max(...L)<=4) return {bid:'pas', why:'steundoublet: geen 3k steun, vlak | min'};
   // --- 2-over-1 na 1♦: een goede zeskaart klaveren met een korte kleur waardeer je op (zoals de oefening new21Q) ---
-  if(on('twee1') && state.t1d!=='tien' && key==='2:1D 3:pas' && L[3]===6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && p>=10 && p<=11){ const cl = h.suits[3];
+  if(UPG21 && on('twee1') && state.t1d!=='tien' && key==='2:1D 3:pas' && L[3]===6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && p>=10 && p<=11){ const cl = h.suits[3];
     if((cl.includes(14) || cl.includes(13)) && cl.filter(r=>r>=10).length>=2 && L.some(l=>l<=1)) return {bid:'2C', why:'goede 6k ♣︎ + korte kleur → 2♣ mancheforcing'}; }
   // --- Jacoby 2SA (zoals de oefening): mancheforcing steun en de korte kleur van de openaar ---
   const jacPP = seat => all.slice(0, bids[0].i).some(x=>x.seat===seat);      // v633: als gepaste hand geen Jacoby 2SA
@@ -18102,7 +18104,7 @@ function brResp1(h, all, bids){
   const A = all.slice(bids[0].i), key = A.map(x=>x.seat+':'+x.b).join(' '), p = h.hcp, L = h.len, on = onCardK; let m;
   // --- Eerste antwoord op partners opening van 1 in een kleur: dezelfde regels als de oefening Bijbod (respAction) ---
   if(on('twee1') && key==='2:1D 3:pas' && bids[0].i<2 && state.t1d!=='tien' && L[3]>=5 && L[3]<=6 && L[0]<=3 && L[1]<=3 && L[2]<=3 && h.hcp>=10 && h.hcp<=11){      // v573: zoals de oefening 2 over 1 (2♣ na 1♦ is mancheforcing)
-    const cl = h.suits[3], upg = L[3]===6 && (cl.includes(14) || cl.includes(13)) && cl.filter(r=>r>=10).length>=2 && L.some(l=>l<=1);
+    const cl = h.suits[3], upg = UPG21 && L[3]===6 && (cl.includes(14) || cl.includes(13)) && cl.filter(r=>r>=10).length>=2 && L.some(l=>l<=1);
     return upg ? {bid:'2C', why:'2/1: goede 6k ♣︎ + korte kleur → mancheforcing'} : {bid:'1N', why:'2/1: 2♣ mancheforcing, dus 1SA | 10–11p'}; }
   // v787 (Bas, 25 dec): na een eigen pas gelden bij 2 over 1 dezelfde steunregels van de systeemkaart (2 = 6–9, 1SA en dan 3 = 10–11, storend 3/4), behalve als Drury de uitnodiging toont
   if(on('twee1') && (m = /^2:(1[HS]) 3:pas$/.exec(key)) && all.slice(0, bids[0].i).some(x=>x.seat===0)){ let r = null; try{ r = resp21(h, m[1]); }catch(e){}
@@ -20059,7 +20061,7 @@ function brGepast(h, calls, dealer, r){
   if(r.bid==='1N') return ber && !dru ? {bid:'1N', why:'geen 4k steun | '+(t1 ? '6–11p, niet forcing' : '6–10p'), bron} : t1 ? {bid:'1N', why:'geen steun | 6–11p, niet forcing', bron} : r;
   return r; }
 { const f0 = brBidV; brBidV = function(vul, h, calls, dealer){ return brGepast(h, calls, dealer, f0(vul, h, calls, dealer)); }; }
-// v969 (Bas, 2 jan 2027: "Mn partner moet eerst een forcing bod doen en dan naar 4 niveau springen. Volgens de wet van het aantal troeven"): 2 over 1 met de storende sprong.
+// v971 (Bas, 2 jan 2027: "Mn partner moet eerst een forcing bod doen en dan naar 4 niveau springen. Volgens de wet van het aantal troeven"): 2 over 1 met de storende sprong.
 // Vijf of meer troeven mee en 6–9 punten: zonder tussenbod eerst 1SA (1 ronde forcing) en daarna 4 in partners kleur; na hun volgbod direct 4. Gemeten op 500.000 spellen: +0,71 en +1,56 IMP per anders spel.
 function vijfWetAan(){ return BR.t1() && state.t1r==='wet' && !T1_GEP && state.t1n!=='semi' && !onCardK('bergen'); }
 function brVijfWet(h, calls, dealer, r){
