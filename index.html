@@ -16043,7 +16043,7 @@ function brBetekenis(calls, S, N, x, k){
   const on = onCardK, o = calls.findIndex(c=>c!=='pas'), op = calls[o], b = x.b, d = b[1], lvl = +b[0], si = SI[d], echt = b=>/^[1-7][CDHS]$/.test(b);
   const vol = (len, pt)=>({len, pt, kunst:1}), beide = calls.slice(0, x.i), mij = [...N].filter(y=>y.i<x.i), vorig = mij[mij.length-1], stil = calls.slice(o+1, x.i).every((c, j)=>j%2===1 || c==='pas');
   if(!vorig) return null;
-  if(b==='X' && on('maxdbl')){ const a = maxDblPlek(beide); if(a) return vol([[SI[a.M], 4]], [13, 17]); }      // v936: maximumdoublet
+  if(b==='X' && on('maxdbl')){ const a = maxDblPlek(beide); if(a) return vol([[SI[a.M], 4]], [11, 17]); }      // v936: maximumdoublet
   // antwoorden op de azen- en herenvraag (4SA, exclusion) zijn geen kleuren
   { const v = beide.findIndex((c, i)=>i>o && c==='4N' && (x.i-i)%2===0);
     if(si!==undefined && lvl>=5 && v>=0 && beide.slice(0, v).some((c, i)=>echt(c) && (v-i)%2===0)) return vol((v-x.i)%4===0 && N.some(y=>y.i<v && y.b[1]===d && echt(y.b)) ? [[si, 3]] : []);      // de vrager kiest een kleur die ik noemde: steun
@@ -19686,7 +19686,7 @@ function brMaxDbl(h, calls, dealer, r){
   const n = calls.length, a = maxDblPlek(calls), w = h.hcp+distPts(h);
   if(a){ const M = a.M; if(!/^(pas|X|3[HS])$/.test(r.bid) || (r.bid[0]==='3' && r.bid[1]!==M)) return r;
     if(w>=18) return {bid:'4'+M, why:'te sterk voor het maximumdoublet | manche'};
-    if(w>=16) return {bid:'X', why:'maximumdoublet: uitnodiging voor de manche in '+SYM[M]+' | 16–17p'};
+    if(w>=16) return {bid:'X', why:'maximumdoublet: uitnodiging voor de manche in '+SYM[M]+', 16–17 met de korte kleuren mee'};
     return r.bid==='X' ? {bid:'pas', why:'X zou een maximumdoublet zijn (uitnodiging) → pas'} : r; }
   const b = n>=6 && calls[n-2]==='X' && calls[n-1]==='pas' ? maxDblPlek(calls.slice(0, n-2)) : null;
   if(b){ const M = b.M, v = h.hcp+(h.len[SI[M]]>=3 ? distPts(h) : 0);
