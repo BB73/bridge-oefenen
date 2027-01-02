@@ -8761,10 +8761,38 @@ function gRulePick(st, seat, ev){
   for(const x of ok){ const w = gAltWhy(st, seat, x); if(w) return {card:x, why:w}; }
   return {card:ok.reduce((a,b)=>Math.abs(ev[a]-ev[b])<1e-9 ? (gRank(b)<gRank(a) ? b : a) : (ev[b]>ev[a] ? b : a)), why:''};
 }
+// v960: de kaart en de reden uit de volgorde bij het uitkomen, dezelfde stappen als de robot (gAIRegel0) en de kernvraag (kvAsk0); rekent niets uit
+function gLeadRegel(st, seat){
+  try{
+    const hand = st.hands[seat], tr = st.trump===undefined ? 4 : st.trump, sa = tr===4;
+    const by = s => hand.filter(c=>gSuit(c)===s).sort((a,b)=>gRank(b)-gRank(a)), cT = c => cardHTML(SUITS[gSuit(c)]+gRank(c));
+    const card = gAIRegel(Object.assign({}, st, {defSuit:null}), seat);      // een kopie: de robot onthoudt zijn kleur in defSuit
+    const ps = gPartnerSuit(st, seat);
+    if(ps!=null){
+      const ex = gLeadException(hand, tr, ps);
+      if(ex) return {card, alt:[], why:'Vuistregel: '+ex.why.replace(/^./, m=>m.toLowerCase())+uitR(2, !sa).replace('Dat is regel 2', 'Het is de uitzondering op regel 2')};
+      const b = by(ps);
+      return {card, alt:[], why:'Vuistregel: kom uit in partners kleur. '+(b.length===2 ? 'Met twee kaarten de hoogste' : b.length===1 ? 'Je hebt er maar één' : !sa && gRank(b[0])===14 && gRank(b[1])!==13 ? 'Tegen troef niet onder de aas vandaan, dus de aas' : b.length===3 && gRank(b[0])<11 ? 'Met drie kleintjes de hoogste' : gRank(b[0])>=11 ? 'Met een plaatje volgens je uitkomstafspraak' : 'Zonder plaatje volgens je uitkomstafspraak')+': '+cT(card)+'.'+uitR(2, !sa)};
+    }
+    let ctx = sa ? {decl:new Set(), slam:false} : {};
+    try{ const A = st.auc; if(A && A.calls) ctx = ntLeadCtx(A.calls, A.dealer); }catch(e){}
+    const P = sa ? ntLeadPick(hand, ctx.decl, ctx.slam, ctx.alleenSA, ctx.ong) : suitLeadPick(hand, tr, ctx);
+    if(!P || !P.why) return null;
+    return {card, alt:P.alt||[], why:P.why};
+  }catch(e){ return null; }
+}
 function gTip(st, seat, card, evReady){
   const legal = gLegal(st, seat);
   if(legal.length<2) return null;
   if(!st.trick.length && !st.played.length){ const ls = gLigSuit(st, seat); if(ls>=0){ if(gSuit(card)===ls) return null; const c = gRulePick(st, seat, null).card; return {rule:'lightner', best:c, text:'Weet je het zeker? Waarom niet '+cardHTML(SUITS[gSuit(c)]+gRank(c))+'? '+GLIGWHY}; } }
+  // v960 (Bas, 2 jan 2027: "de tip mag niet gebaseerd zijn op dds"): bij de uitkomst vergelijkt de waarschuwing alleen met de kaart uit de volgorde bij het uitkomen, zonder berekening
+  if(!st.trick.length && !st.played.length && seat%2===1){
+    const R = gLeadRegel(st, seat); if(!R || R.card===card) return null;
+    const cT = c => cardHTML(SUITS[gSuit(c)]+gRank(c));
+    if(gSuit(card)===gSuit(R.card)) return {rule:'uitkomst', best:R.card, text:'Weet je het zeker? Waarom niet '+cT(R.card)+'? De kleur klopt. Welke kaart je in die kleur speelt, staat in de volgorde bij het uitkomen onder “Welke kaart in die kleur”.'};
+    if(R.alt.includes(gSuit(card))) return null;      // even lang en even sterk: allebei goed
+    return {rule:'uitkomst', best:R.card, text:'Weet je het zeker? Waarom niet '+cT(R.card)+'? '+R.why};
+  }
   const n = st.hands[seat].length;
   const ev = ((n<=7 && st.trump===4 && seat%2===0) || ddsOK()) ? (evReady || gTipEval(st, seat, n<=5 ? 20 : n===6 ? 10 : 6)) : null;
   if(ev){
@@ -27006,7 +27034,7 @@ function gAdvance(){
     gBusy = false; gRender();
     // alvast uitrekenen terwijl je nadenkt, zodat de vraag er meteen is als je een kaart aantikt
     const run = gRun, at = G.played.length, seat = G.turn, n = G.hands[seat].length;
-    if(((n<=7 && G.trump===4 && seat%2===0) || ddsOK()) && gLegal(G, seat).length>1) setTimeout(()=>{
+    if(G.played.length && ((n<=7 && G.trump===4 && seat%2===0) || ddsOK()) && gLegal(G, seat).length>1) setTimeout(()=>{      // v960: bij de uitkomst rekent de tip niet
       if(run!==gRun || !G || G.over || G.played.length!==at || G.turn!==seat || state.conv!=='spel') return;
       G.pre = {at, seat, ev:gTipEval(G, seat, n<=5 ? 20 : n===6 ? 10 : 6)};
     }, 80);
