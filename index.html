@@ -2284,7 +2284,7 @@ html.klas body #game.bidmode #gbid > .box.grid7, #game #gbid > .box.grid7, main.
 .gacv{font-size:.64rem;line-height:1;font-weight:700;border-radius:4px;padding:2px 4px;border:1.5px solid var(--felt, #1E6A4E);color:var(--felt, #1E6A4E);white-space:nowrap;max-width:3rem;overflow:hidden}
 .gacv.no{border-color:#B23A2E;color:#B23A2E}
 .gatips{display:flex!important;align-items:center;gap:.5rem;width:100%;margin:.3rem 0 0;padding:.3rem .6rem;border-radius:10px;background:#FFF4CC;border:1px solid #E8C55A;text-align:left;cursor:pointer;color:#14211C}
-.gatips .gatt{flex:1} .gatips small{color:#56655E} .gatips .gazc{color:#8A5A00;font-weight:600} .gab.zc{background:#fff;color:#8A5A00;border:1.5px solid #C9A227;font-size:.72rem;width:auto;min-width:0;padding:0 .35rem;border-radius:9px;white-space:nowrap} .sdtnote{display:block;margin-top:.25rem;padding:.25rem .45rem;border:1.5px solid #C9A227;background:#FFF7DC;border-radius:8px;font-size:.8rem;line-height:1.3;color:#5b4300} .sdtst{color:#C9A227} .zcnote{display:block;margin-top:.2rem;padding:.25rem .45rem;border-left:3px solid #9AA5A0;background:rgba(128,128,128,.12);border-radius:6px;font-size:.8rem;line-height:1.3;color:inherit}
+.gatips .gatt{flex:1} .gatips small{color:#56655E} .gatips .gazc{color:#8A5A00;font-weight:600} .gab.zc{background:#fff;color:#8A5A00;border:1.5px solid #C9A227;font-size:.72rem;width:auto;min-width:0;padding:0 .35rem;border-radius:9px;white-space:nowrap} .sdtbox{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;padding:4px 9px;border:1.5px solid #C9A227;border-radius:10px;background:#FFF8E1;font-size:.84rem;color:#4a3b00} .sdtbox > b{margin-right:2px} .sdtbox > span{background:#fff;border:1px solid #E4CF86;border-radius:9px;padding:0 7px;white-space:nowrap} .sdtbox > span b{font-size:.98rem;color:#17202b} @media (max-height:700px) and (max-width:999px){ .sdtbox{flex-wrap:nowrap;font-size:.7rem;gap:2px 3px;padding:2px 5px} .sdtbox > b{font-size:0;margin:0} .sdtbox > b .sdtst{font-size:.9rem} .sdtbox > span{padding:0 3px} .sdtbox > span b{font-size:.8rem} } .sdtnote{display:block;margin-top:.25rem;padding:.25rem .45rem;border:1.5px solid #C9A227;background:#FFF7DC;border-radius:8px;font-size:.8rem;line-height:1.3;color:#5b4300} .sdtst{color:#C9A227} .zcnote{display:block;margin-top:.2rem;padding:.25rem .45rem;border-left:3px solid #9AA5A0;background:rgba(128,128,128,.12);border-radius:6px;font-size:.8rem;line-height:1.3;color:inherit}
 .gaact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin:.4rem 0 0}
 .gaact button{margin:0;padding:.4rem .1rem;border-radius:9px;border:2px solid var(--felt, #1E6A4E);background:var(--surface, #fff);color:var(--felt, #1E6A4E);font-weight:700;font-size:.8rem;white-space:nowrap;overflow:hidden;cursor:pointer}
 @media (min-width:900px){ .gaact{grid-template-columns:1fr 1fr} .gaact button{font-size:.88rem} }
@@ -24164,13 +24164,13 @@ function hsPaged(rows){ const k = hsRowsFit(), pages = Math.max(1, Math.ceil(row
 function hsEmpty(){ return '<p class="ressum">Hier komen je hele spellen: hoe je biedt tegen het par, hoe je afspeelt en hoe je tegenspeelt, met open kaarten nagerekend. Je hebt '+(hsPer==='all' ? 'nog geen heel spel gespeeld' : 'in deze periode nog geen heel spel gespeeld')+'.</p><button class="vggo do" data-vgspel="1"><span>Speel een heel spel</span><b>›</b></button>'; }
 function hsDash(){
   const L = hsList(), S = hsStats(L), lap = LAPTOP();
-  if(!L.length) return hsEmpty();
+  if(!L.length) return sdtBox()+hsEmpty();
   Object.assign(S, hsWorst(L.slice().reverse()));
   const C = hsCards(S);
-  if(!lap) return '<div class="hsgrid">'+C.join('')+'</div>';
+  if(!lap) return sdtBox()+'<div class="hsgrid">'+C.join('')+'</div>';
   const R = L.slice().reverse().map(e=>hsRow(e, hsRole(e)+(e.club ? ' · club '+e.club : '')+(e.b && e.b.f ? ' · bieden '+(e.b.sd>=e.b.pv ? 'op par' : 'onder par') : '')+(e.p ? ' · '+(e.p.r==='l' ? 'afspel '+hsI(e.p.ns-e.p.ddL) : 'tegenspel '+hsI((e.p.me===3 ? -e.p.ll : 0)+e.p.gi-e.p.mi))+(e.p.er.length ? ' ('+hsErrTxt(e)+')' : '') : ''), e.p ? hsI(hsImp(e))+' IMP' : '–', e.p ? hsCls(hsImp(e)) : ''));
   const k = hsRowsFit();
-  return '<div class="hsgrid">'+C.join('')+'</div>'+(k>0 && R.length ? '<div class="hsrecent"><h3>Laatste spellen <small>klik voor het spel met handen, bieden en slagen</small></h3>'+R.slice(0, k).join('')+'</div>' : ''); }
+  return sdtBox()+'<div class="hsgrid">'+C.join('')+'</div>'+(k>0 && R.length ? '<div class="hsrecent"><h3>Laatste spellen <small>klik voor het spel met handen, bieden en slagen</small></h3>'+R.slice(0, k).join('')+'</div>' : ''); }
 function hsDetail(kind){
   const L = hsList().slice().reverse(), S = hsStats(hsList()); let h = '', rows = [];
   if(kind==='hsT'){ const P = L.filter(e=>e.p);
@@ -27212,6 +27212,8 @@ const SDT_NM = {b:'Bieden', u:'Uitkomst', a:'Afspelen', t:'Tegenspel'};
 function sdtCat(z, def){ return z.k==='b' ? 'b' : !def ? 'a' : z.at===0 ? 'u' : 't'; }      // per categorie (Bas, 2 jan 2027): bieden, uitkomst (de eerste kaart), afspelen als leider, tegenspel
 function sdtCnt(zs, def){ const c = {b:0, u:0, a:0, t:0}; (zs || []).forEach(z=>{ c[sdtCat(z, def)]++; }); return c; }
 function sdtC(){ const p = pg(); if(!p.sdtc || typeof p.sdt!=='number'){ const t = {b:0, u:0, a:0, t:0}; try{ gl().forEach(e=>{ const zs = (e.zc || []).concat(e.zb || []); if(zs.length){ const c = sdtCnt(zs, !!(e.p && e.p.r==='t')); 'buat'.split('').forEach(k=>{ t[k] += c[k]; }); e.sdtc = c; glPut(e); } }); }catch(err){} p.sdtc = t; p.sdt = t.b+t.u+t.a+t.t; } return p.sdtc; }
+// v969 (Bas, 2 jan 2027: "Waar staat nu de 'beter dan' score?", kaart "Ja, zo bouwen"): de vier standen zichtbaar bovenaan Hele spellen, ook bij nul
+function sdtBox(){ let c = {b:0, u:0, a:0, t:0}; try{ c = sdtC(); }catch(e){} return '<div class="sdtbox" title="Slimmer dan de tip: zo vaak ging je tegen een tip in en scoorde je met open kaarten beter"><b><span class="sdtst">★</span> Slimmer dan de tip</b>'+'buat'.split('').map(k=>'<span>'+SDT_NM[k]+' <b>'+(c[k] || 0)+'</b></span>').join('')+'</div>'; }
 function sdtTxt(){ const c = sdtC(); return 'buat'.split('').filter(k=>c[k]).map(k=>SDT_NM[k]+' '+c[k]).join(', '); }
 function sdtN(){ sdtC(); return pg().sdt; }
 function sdtAdd(g, e, zs){ const p = pg(), t = sdtC(), c = sdtCnt(zs, g.role==='tegen'), al = (e ? e.sdtc : g.sdtc) || {}; let d = 0;
