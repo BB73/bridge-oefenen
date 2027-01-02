@@ -396,6 +396,11 @@ window.TZ = (() => { const S=0, H=1, D=2, C=3, R = [], tus = (x, a, b)=>x>=a && 
   r('Je kunt afspreken dat het ook na een 3-opening geldt.', '3H', lm, lb, {st:{lm3:true}, kaart:['leaping']});
   r('een zwakke hand (0–7 punten) met een lange kleur die niet meer op 2-niveau kan.', '2S X pas', h=>h.hcp<=6 && [H, D, C].some(i=>h.len[i]>=5) && h.len[S]<=3 && h.len.filter(n=>n>=4).length===1, ['2N'], {kaart:['lebzw']});
   r('Met een zwakke hand (12–14 punten) bied je 2SA. Partner moet 3♣ bieden.', '1D pas 1S 2H', h=>(h.len[D]===6 || h.len[D]===7 && hon(h, D, 12)<2) && tus(h.hcp, 12, 14) && h.len[S]<=2 && h.len[H]<=3 && !(h.len[D]===7 && Math.min(...h.len)===0), ['2N'], {kaart:['goodbad'], zonder:['steundbl']});
+  { const vl = h=>['3334', '2344', '2335'].includes([...h.len].sort().join('')) && geen5(h);      // v938: Kokish-relay
+    r('2♥ van de openaar is dan een relay: echte harten, of een evenwichtige hand met 25 punten of meer.', '2C pas 2D pas', h=>vl(h) && tus(h.hcp, 25, 27), ['2H'], {kaart:['kokish']});
+    r('Partner biedt verplicht 2♠.', '2C pas 2D pas 2H pas', h=>h.hcp<=7, ['2S'], {kaart:['kokish']});
+    r('Daarna biedt de openaar 2SA met de evenwichtige hand van 25 of meer.', '2C pas 2D pas 2H pas 2S pas', h=>vl(h) && tus(h.hcp, 25, 27), ['2N'], {kaart:['kokish']});
+    r('Met 23 of 24 punten evenwichtig biedt de openaar meteen 2SA.', '2C pas 2D pas', h=>vl(h) && tus(h.hcp, 23, 24), ['2N'], {kaart:['kokish']}); }
   { const dp = h=>h.len.reduce((a, n)=>a+Math.max(0, 3-n), 0), op = h=>h.len[S]>=5 && h.len[S]<=6 && h.len[H]<=2 && h.hcp>=13 && h.len.every((n, i)=>i===S || n<=4), st = h=>tus(h.hcp, 6, 9) && tus(h.len[S], 3, 4) && h.len[H]<=3 && mx(h)<=5;      // v936
     r('Je hebt 16 of 17 punten, je korte kleuren meegeteld (renonce 3, singleton 2, doubleton 1).', '1S 2H 2S 3H', h=>op(h) && tus(h.hcp+dp(h), 16, 17), ['X'], {kaart:['maxdbl']});
     r('Met 18 punten of meer bied je de manche zelf.', '1S 2H 2S 3H', h=>op(h) && h.hcp<=18 && tus(h.hcp+dp(h), 18, 20), ['4S'], {kaart:['maxdbl']});
